@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bannedWords, checkLengths, simplifiedChars } from '../tools/content-rules.ts';
+import { bannedWords, simplifiedChars } from '../tools/content-rules.ts';
 
 describe('簡體字', () => {
   it('抓得到簡體字', () => {
@@ -18,14 +18,5 @@ describe('禁用詞', () => {
     expect(bannedWords('反對！誘導訊問')).toHaveLength(1);
     expect(bannedWords('審判長，反對。')).toHaveLength(1);
     expect(bannedWords('檢察官反對停止羈押')).toEqual([]);
-  });
-});
-
-describe('字數', () => {
-  const node = (text: string, choice = '是') => ({ N: [{ id: 'T.1', scene: 'court', text, choices: [{ id: 'a', text: choice, verdict: 'ok', why: '理由', law: [] }] }] });
-  it('剛好上限可以，多一字不行', () => {
-    expect(checkLengths('t', node('字'.repeat(60), '字'.repeat(40)))).toEqual([]);
-    expect(checkLengths('t', node('字'.repeat(61)))).toHaveLength(1);
-    expect(checkLengths('t', node('字', '字'.repeat(41)))).toHaveLength(1);
   });
 });

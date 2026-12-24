@@ -1,4 +1,4 @@
-// 內容檢查的規則（純函式，由 tests/ 測試）。P3 會再加上節點可到達、條號允許清單等檢查。
+// 內容檢查的規則（純函式，由 tests/ 測試）。劇本的檢查在 story-rules.ts。
 
 export const NODE_MAX = 60;    // 對白每格
 export const CHOICE_MAX = 40;  // 玩家選項
@@ -43,25 +43,5 @@ export function checkText(where: string, text: string): Problem[] {
   const out: Problem[] = [], simp = simplifiedChars(text);
   if (simp.length) out.push({ where, what: `簡體字：${simp.join('')}` });
   for (const w of bannedWords(text)) out.push({ where, what: `禁用詞：${w}` });
-  return out;
-}
-
-/** 走訪劇本資料，檢查節點與選項的字數（格式見 ENGINE G2） */
-export function checkLengths(where: string, data: unknown): Problem[] {
-  const out: Problem[] = [], seen = new Set<object>();
-  const check = (v: unknown, max: number, label: string) => {
-    if (typeof v !== 'string') return;
-    const n = textLength(v);
-    if (n > max) out.push({ where: `${where} ${label}`, what: `${n} 字，超過 ${max} 字` });
-  };
-  const walk = (v: unknown) => {
-    if (!v || typeof v !== 'object' || seen.has(v)) return;
-    seen.add(v);
-    const o = v as Record<string, unknown>;
-    if ('scene' in o) check(o.text, NODE_MAX, String(o.id));
-    if ('verdict' in o && 'why' in o) check(o.text, CHOICE_MAX, `選項 ${String(o.id)}`);
-    Object.values(o).forEach(walk);
-  };
-  walk(data);
   return out;
 }
