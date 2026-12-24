@@ -80,3 +80,5 @@ html:not(.hints) .choices small{display:none}
 .page a{color:var(--accent);display:inline-flex;align-items:center;min-height:44px} .page pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8em}
 @media (orientation:landscape) and (max-height:480px){ .menu.two{grid-template-columns:1fr 1fr} .menu.two .go{grid-column:1/-1} .page.home>*+*{margin-top:10px!important} }
 @media (prefers-reduced-motion:reduce){ .veil{transition:none} } .calm .veil{transition:none}
+.say .ghost{padding:0 14px}
+.objection .choices{align-items:stretch} .objection .choices button{height:100%}
