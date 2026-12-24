@@ -20,9 +20,12 @@ export async function loadAvatar(member: CastMember, quality: Quality): Promise<
   scene.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     o.frustumCulled = false;
-    if (member.duty && o.geometry.hasAttribute('_robe')) {
+    o.castShadow = o.receiveShadow = true;
+    const { name } = o.material;
+    if (member.duty && (name === 'robe' || name === 'robe_skirt')) {
       o.material.dispose();
       o.material = robeMaterial(TRIM[member.duty]);
+      o.material.name = name; // Actor 靠名稱找下襬
       robed = true;
     }
   });

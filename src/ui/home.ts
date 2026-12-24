@@ -4,7 +4,7 @@ export function showHome(root: HTMLElement) {
   root.innerHTML = `
     <main class="home">
       <h1>刑事法庭模擬器</h1>
-      <p>目前是開發版，可以參觀空的刑事法庭，還不能開始遊戲。</p>
+      <p>目前是開發版，可以參觀坐滿人的刑事法庭，還不能開始遊戲。</p>
       <p id="gl"></p>
       <a class="button" href="#dev-court">參觀刑事法庭</a>
       <a class="button" href="#dev-cast">查看全部角色</a>

@@ -1,8 +1,8 @@
 // 開發用：列出所有角色，確認模型能載入、法袍顏色正確。縮圖各渲染一格，點開才有即時 3D。
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CAST, type CastMember, type Duty } from '../content/cast.ts';
 import { animPrefix, disposeModel, loadAvatar, loadClip, type Quality } from '../scene/models.ts';
+import { applyLight } from '../scene/light.ts';
 import { TRIM } from '../scene/robe.ts';
 
 const TRIM_NAME: Record<Duty, string> = {
@@ -43,14 +43,9 @@ export function showCast(root: HTMLElement): () => void {
     status.textContent = '這台裝置無法建立 3D 畫面（WebGL2）。';
     return () => {};
   }
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#8d877b');
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.45; // 壓低到鑲邊看起來接近色碼
-  const key = new THREE.DirectionalLight('#fff4e2', 0.7);
-  key.position.set(1.5, 3, 3);
-  scene.add(key);
+  const environment = applyLight(renderer, scene); // 與法庭相同，顏色才準
   const camera = new THREE.PerspectiveCamera(32, 3 / 4, 0.1, 20);
   camera.position.set(0, 1.15, 3.6);
   camera.lookAt(0, 0.93, 0);
@@ -154,6 +149,7 @@ export function showCast(root: HTMLElement): () => void {
     gone = true;
     dialog.close();
     renderer.setAnimationLoop(null);
+    environment.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   };

@@ -63,5 +63,6 @@ h1 { font-size: 1.75rem; line-height: 1.25; margin: 0; }
   background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: inherit; cursor: pointer;
 }
 .shots button[aria-pressed="true"] { background: var(--accent); color: #1a1509; border-color: var(--accent); }
+.shots button:disabled { opacity: .5; cursor: default; }
 .shots kbd { font: inherit; font-size: .8125rem; opacity: .85; }
 @media (pointer: coarse) { .shots kbd { display: none; } }

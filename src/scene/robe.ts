@@ -10,7 +10,7 @@ export const TRIM: Record<Duty, string> = {
   interpreter: '#a98a5a',
 };
 
-/** _robe.x 是鑲邊座標（小於 1 為鑲邊），_robe.y 小於 0 是領口開口 */
+/** _robe.x 是鑲邊座標，小於 1 為鑲邊 */
 export function robeMaterial(trim: string) {
   const m = new THREE.MeshStandardMaterial({ color: '#0b0b0e', roughness: 0.82, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
@@ -19,7 +19,7 @@ export function robeMaterial(trim: string) {
       '#include <begin_vertex>', '#include <begin_vertex>\nvRobe = _robe;');
     s.fragmentShader = 'uniform vec3 uTrim; varying vec2 vRobe;\n' + s.fragmentShader.replace(
       '#include <color_fragment>',
-      '#include <color_fragment>\nif (vRobe.y < 0.0) discard;\nfloat w = fwidth(vRobe.x); diffuseColor.rgb = mix(uTrim, diffuseColor.rgb, smoothstep(1.0 - w, 1.0 + w, vRobe.x));');
+      '#include <color_fragment>\nfloat w = fwidth(vRobe.x); diffuseColor.rgb = mix(uTrim, diffuseColor.rgb, smoothstep(1.0 - w, 1.0 + w, vRobe.x));');
   };
   m.customProgramCacheKey = () => 'robe';
   return m;

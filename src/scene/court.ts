@@ -10,6 +10,8 @@ export interface Court {
   group: THREE.Group;
   /** 玩家坐在審判長位置時，隱藏自己的椅子、螢幕與名牌 */
   hidePresiding: (hidden: boolean) => void;
+  /** 欄杆中央的活動門，0 是關、1 是開 */
+  openGate: (k: number) => void;
   dispose: () => void;
 }
 
@@ -69,8 +71,21 @@ export function createCourt(materials: MaterialSet): Court {
   instances((c) => F.longSeat(c, 4.2), [2.4, 3.5, 4.6, 5.7].flatMap((z) => [-2.95, 2.95].map((x): Place => ({ at: [x, 0, z], turn: Math.PI }))));
   instances((c) => F.longSeat(c, 1.2), [-2, 2].map((x): Place => ({ at: [x, 0, -0.6], turn: Math.PI })));
 
+  // 活動門：兩扇共用同一組零件，轉軸在兩側，往旁聽區推開
+  const leaves = instances((c) => {
+    c.box('oak', 0.56, 0.05, 0.06, 0.3, 0.86, 0);
+    c.box('walnut', 0.56, 0.62, 0.03, 0.3, 0.5, 0);
+    c.box('metal', 0.03, 0.08, 0.06, 0.52, 0.76, 0);
+  }, [{ at: [-0.6, 0, 0], turn: 0 }, { at: [0.6, 0, 0], turn: Math.PI }]);
+
   return {
     group,
+    openGate(k) {
+      for (const m of leaves) for (const s of [0, 1]) {
+        m.setMatrixAt(s, new THREE.Matrix4().makeRotationY(s ? Math.PI + k * 1.45 : -k * 1.45).setPosition(s ? 0.6 : -0.6, 0, 0));
+        m.instanceMatrix.needsUpdate = true;
+      }
+    },
     hidePresiding(hidden) {
       ownGroup.visible = !hidden;
       for (const m of judgeChairs) m.count = hidden ? 2 : 3;
@@ -183,14 +198,11 @@ function floorDesks(b: Builder) {
 }
 
 function gallery(b: Builder) {
-  // 欄杆與中央 1.2 公尺寬的活動門
+  // 欄杆；中央 1.2 公尺寬的活動門另外做，才能開關
   const side = ROOM.right - 0.6;
   b.at(0, 0, 0, 0, () => {
     for (const s of [-1, 1]) {
       F.railing(b, side, 0.9, s * (0.6 + side / 2));
-      b.box('oak', 0.56, 0.05, 0.06, s * 0.3, 0.86, 0);
-      b.box('walnut', 0.56, 0.62, 0.03, s * 0.3, 0.5, 0);
-      b.box('metal', 0.03, 0.08, 0.06, s * 0.08, 0.76, 0);
     }
     for (const s of [-1, 1]) sign(b, '證人候席', s * 2, 0.8, 0.045, 0, 0.36);
   });

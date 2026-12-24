@@ -39,9 +39,13 @@ export const SEATS = {
   companion: { at: [3.8, 0, -0.95], turn: TO_LEFT, face: SIT },
   defender: { at: [-3.65, 0, -4.15], turn: TO_RIGHT, face: SIT },
   defendant: { at: [-3.65, 0, -2.85], turn: TO_RIGHT, face: SIT },
-  witness: { at: [0, 0, -3], turn: TO_BENCH, face: STAND },
+  witness: { at: [0, 0, -2.6], turn: TO_BENCH, face: STAND }, // 離台子 0.6：說話時手會往前伸 0.5
+  specialInterpreter: { at: [0.7, 0, -2.6], turn: TO_BENCH, face: STAND },
+  waiting: { at: [2, 0, -0.6], turn: TO_BENCH, face: SIT },
   bailiff: { at: [-4.9, 0, -2.2], turn: TO_RIGHT, face: STAND },
 } satisfies Record<string, Seat>;
+/** 旁聽長椅上有人坐的位置 [x, z] */
+export const GALLERY_SEATS: [number, number][] = [[-2.1, 2.4], [-3.4, 2.4], [2.3, 2.4], [-2.7, 3.5], [1.8, 3.5], [3.5, 3.5]];
 export type SeatId = keyof typeof SEATS;
 
 export const DESKS = {

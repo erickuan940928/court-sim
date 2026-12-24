@@ -64,9 +64,11 @@ describe('畫質分級', () => {
   it('低於 24 fps 才降級，依序關陰影、降像素比', () => {
     expect(stepDown('high', 24, false)).toBe('high');
     expect(stepDown('high', 20, false)).toBe('medium');
-    expect(settings('medium', false)).toEqual({ shadows: false, pixelRatio: 2 });
+    expect(settings('medium', false)).toEqual({ shadows: false, freezeGallery: false, pixelRatio: 2 });
     expect(stepDown('medium', 20, false)).toBe('low');
-    expect(stepDown('low', 5, false)).toBe('low');
+    expect(stepDown('low', 20, false)).toBe('lowest');
+    expect(stepDown('lowest', 5, false)).toBe('lowest');
+    expect(settings('lowest', true).freezeGallery).toBe(true);
   });
   it('手機沒有即時陰影，像素比最高 1.5', () => {
     for (const l of levelsFor(true)) expect(settings(l, true).shadows).toBe(false);

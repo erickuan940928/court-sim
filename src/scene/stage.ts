@@ -1,6 +1,6 @@
 // 舞台：渲染器、燈光、鏡位切換、畫質分級。場景內容由外面加進來。
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { applyLight, sunLight } from './light.ts';
 import type { Vec3 } from './layout.ts';
 import { blendPose, shotPose, type Pose, type ShotId } from './shots.ts';
 import { levelsFor, SAMPLE_MS, settings, stepDown, type Level } from './quality.ts';
@@ -17,17 +17,20 @@ export class Stage {
   readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 40);
   /** 每半秒回報一次 */
   onStats: (s: Stats) => void = () => {};
+  /** 說話者實際的臉部位置；沒有人物時回傳 undefined，用座位表的預設臉高 */
+  faceOf: (shot: ShotId) => Vec3 | undefined = () => undefined;
   /** 每一格開始前呼叫，dt 是秒 */
   onFrame: (dt: number) => void = () => {};
 
   private host: HTMLElement;
   private mobile: boolean;
   private environment: THREE.WebGLRenderTarget;
-  private sun = new THREE.DirectionalLight('#fff3e0', 0.5);
+  private sun = sunLight();
   private observer: ResizeObserver;
   private calm = matchMedia('(prefers-reduced-motion: reduce)');
   private shot: ShotId;
   private face: Vec3 | undefined;
+  private chasing = false;
   private pose: Pose;
   private move: { from: Pose; start: number } | null = null;
   private level: Level;
@@ -44,26 +47,16 @@ export class Stage {
     this.shot = shot;
     this.level = levelsFor(mobile)[0]!;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.toneMapping = THREE.NeutralToneMapping; // 不用 ACES：法袍的藍、紫會變亮
-    this.renderer.toneMappingExposure = 1;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    const room = new RoomEnvironment();
-    this.environment = pmrem.fromScene(room, 0.04);
-    room.dispose();
-    pmrem.dispose();
-    this.scene.environment = this.environment.texture;
-    this.scene.environmentIntensity = 0.6;
+    this.environment = applyLight(this.renderer, this.scene, this.sun);
     this.scene.background = new THREE.Color('#f7f1e4');
-    this.sun.position.set(1.5, 6, 3);
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.02;
     this.sun.shadow.radius = 4;
     Object.assign(this.sun.shadow.camera, { left: -8, right: 8, top: 11, bottom: -9, near: -8, far: 20 });
-    this.scene.add(new THREE.HemisphereLight('#ffffff', '#b9a58a', 1.2), this.sun);
 
     host.append(this.renderer.domElement);
     this.pose = shotPose(shot, false);
@@ -77,10 +70,12 @@ export class Stage {
 
   get current(): ShotId { return this.shot; }
 
-  /** face：說話者實際的臉部位置 */
-  goTo(shot: ShotId, face?: Vec3) {
+  get quality() { return settings(this.level, this.mobile); }
+
+  goTo(shot: ShotId) {
     this.shot = shot;
-    this.face = face;
+    this.face = this.faceOf(shot);
+    this.chasing = false;
     if (this.calm.matches) this.snap();
     else this.move = { from: this.pose, start: performance.now() };
   }
@@ -157,9 +152,23 @@ export class Stage {
       else this.pose = blendPose(this.move.from, target, t);
     }
     this.onFrame(dt);
+    this.follow(dt);
     this.draw();
     this.count(now);
   };
+
+  /** 人起立、坐下或換人時，鏡頭跟著臉移動；待機的微小晃動不跟，畫面才穩 */
+  private follow(dt: number) {
+    const real = this.faceOf(this.shot);
+    if (!real) return;
+    const face = this.face ?? real;
+    const gap = Math.hypot(real[0] - face[0], real[1] - face[1], real[2] - face[2]);
+    if (gap > 0.08) this.chasing = true;
+    else if (gap < 0.01) this.chasing = false;
+    const k = this.calm.matches ? 1 : 1 - Math.exp(-4 * dt);
+    this.face = this.chasing ? [0, 1, 2].map((i) => face[i]! + (real[i]! - face[i]!) * k) as Vec3 : face;
+    if (this.chasing && !this.move) this.snap();
+  }
 
   private count(now: number) {
     this.window.frames++;
