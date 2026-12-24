@@ -9,6 +9,8 @@ const MOVE_MS = 600;
 /** 材質第一次顯示要編譯，這段時間不列入量測 */
 const WARM_UP_MS = 1500;
 
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
 export interface Stats { fps: number; calls: number; triangles: number; level: Level; auto: boolean }
 
 export class Stage {
@@ -19,15 +21,18 @@ export class Stage {
   onStats: (s: Stats) => void = () => {};
   /** 說話者實際的臉部位置；沒有人物時回傳 undefined，用座位表的預設臉高 */
   faceOf: (shot: ShotId) => Vec3 | undefined = () => undefined;
-  /** 每一格開始前呼叫，dt 是秒 */
+  /** 每一格先呼叫這個更新人物，dt 是秒 */
   onFrame: (dt: number) => void = () => {};
+  /** 攝影機擺好之後、畫出來之前呼叫；決定哪些東西在畫面外要隱藏 */
+  onView: () => void = () => {};
+  /** 減少動態：鏡頭直接切換 */
+  calm: () => boolean = () => reduced.matches;
 
   private host: HTMLElement;
   private mobile: boolean;
   private environment: THREE.WebGLRenderTarget;
   private sun = sunLight();
   private observer: ResizeObserver;
-  private calm = matchMedia('(prefers-reduced-motion: reduce)');
   private shot: ShotId;
   private face: Vec3 | undefined;
   private chasing = false;
@@ -72,11 +77,12 @@ export class Stage {
 
   get quality() { return settings(this.level, this.mobile); }
 
-  goTo(shot: ShotId) {
+  /** cut：不緩動，直接切過去 */
+  goTo(shot: ShotId, cut = false) {
     this.shot = shot;
     this.face = this.faceOf(shot);
     this.chasing = false;
-    if (this.calm.matches) this.snap();
+    if (cut || this.calm()) this.snap();
     else this.move = { from: this.pose, start: performance.now() };
   }
 
@@ -139,6 +145,8 @@ export class Stage {
     this.camera.lookAt(...to);
     this.camera.fov = fov;
     this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld();
+    this.onView();
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -165,7 +173,7 @@ export class Stage {
     const gap = Math.hypot(real[0] - face[0], real[1] - face[1], real[2] - face[2]);
     if (gap > 0.08) this.chasing = true;
     else if (gap < 0.01) this.chasing = false;
-    const k = this.calm.matches ? 1 : 1 - Math.exp(-4 * dt);
+    const k = this.calm() ? 1 : 1 - Math.exp(-4 * dt);
     this.face = this.chasing ? [0, 1, 2].map((i) => face[i]! + (real[i]! - face[i]!) * k) as Vec3 : face;
     if (this.chasing && !this.move) this.snap();
   }

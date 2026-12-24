@@ -69,12 +69,14 @@ export function microphone(b: Builder, x: number, z: number, top = DESK_TOP) {
   });
 }
 
-export function gavel(b: Builder, x: number, z: number, top: number) {
-  b.at(x, top, z, 0.5, () => {
-    b.cylinder('walnut', 0.06, 0.025, 0, 0.0125, 0);
-    b.cylinder('walnut', 0.026, 0.09, 0, 0.052, 0, { z: Math.PI / 2 });
-    b.cylinder('oak', 0.009, 0.22, 0, 0.052, -0.13, { x: Math.PI / 2 });
-  });
+export function gavelBlock(b: Builder, x: number, z: number, top: number) {
+  b.at(x, top, z, 0.5, () => b.cylinder('walnut', 0.06, 0.025, 0, 0.0125, 0));
+}
+/** 法槌。原點在握柄尾端，抬起時繞 X 軸轉 */
+export const GAVEL_GRIP = { y: 0.052, z: -0.24, turn: 0.5 };
+export function gavel(b: Builder) {
+  b.cylinder('walnut', 0.026, 0.09, 0, 0, 0.24, { z: Math.PI / 2 });
+  b.cylinder('oak', 0.009, 0.22, 0, 0, 0.11, { x: Math.PI / 2 });
 }
 
 /** 旋轉椅。人物的骨盆就在原點上方，椅背要在後面。tall 是法官的高背椅 */

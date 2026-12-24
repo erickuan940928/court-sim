@@ -67,11 +67,13 @@
 .review li{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:4px} .review .v{justify-self:start;padding:0 10px;border:1px solid currentColor;border-radius:3px;font-size:.84em} .ok{color:#b9d3a6}.flaw{color:#e9c27a}.illegal{color:#f3ab96}.discretion{color:#bccbe2} .review small,.note{color:var(--soft);font-size:.84em}
 
 /* ── 以下是程式另外加的 ── */
+html:not(.hints) .choices small{display:none}
 .game [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rest{visibility:hidden}   /* 還沒出現的字先佔位，對話框不會一直長高 */
 .choices:focus{outline:none}
 .veil{background:#0c0b08;opacity:0;transition:opacity .28s linear;pointer-events:none} .veil.on{opacity:1}
+.play .view canvas{display:block;width:100%;height:100%}
 .play .view{background:radial-gradient(ellipse at 50% 30%,#3a3223,var(--bg) 75%)}   /* 沒有 3D 時的底色 */
 .toast{position:absolute;left:8px;right:8px;top:calc(60px + env(safe-area-inset-top));width:fit-content;margin:0 auto!important;padding:6px 14px!important;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--soft);pointer-events:none}
 .menu button small{display:block;color:var(--soft);font-size:.8em} .menu .go small{color:inherit}

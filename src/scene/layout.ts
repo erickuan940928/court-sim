@@ -1,4 +1,6 @@
 // 刑事法庭的座標（docs/SCENES.md S1）。單位公尺，Y 向上；法檯在 −Z，檢察官在 +X，辯護人與被告在 −X。
+import type { DoorId } from '../engine/types.ts';
+
 export type Vec3 = [number, number, number];
 
 export interface Seat {
@@ -47,6 +49,15 @@ export const SEATS = {
 /** 旁聽長椅上有人坐的位置 [x, z] */
 export const GALLERY_SEATS: [number, number][] = [[-2.1, 2.4], [-3.4, 2.4], [2.3, 2.4], [-2.7, 3.5], [1.8, 3.5], [3.5, 3.5]];
 export type SeatId = keyof typeof SEATS;
+
+/** 走位路線（S1）：從門到位子經過的點 [x, z]。離場走相反方向；沒有的路線就直接出現或消失 */
+export const ROUTES: Record<DoorId, Partial<Record<SeatId, [number, number][]>>> = {
+  public: {
+    witness: [[0, 6.6], [0, 1.2], [0, -1.2], [0, -2.6]],
+    specialInterpreter: [[0, 6.6], [0, -1.2], [0.45, -1.8], [0.7, -2.6]],
+  },
+  custody: { defendant: [[-5.35, -5.5], [-4.6, -5.2], [-4.55, -3.5], [-3.68, -3.5], [-3.65, -2.85]] },
+};
 
 export const DESKS = {
   bench: { at: [0, -7.3], length: 7.6, depth: 0.75, turn: TO_GALLERY },

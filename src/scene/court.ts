@@ -12,8 +12,13 @@ export interface Court {
   hidePresiding: (hidden: boolean) => void;
   /** 欄杆中央的活動門，0 是關、1 是開 */
   openGate: (k: number) => void;
+  /** 法槌抬起的程度，0 是放在槌座上 */
+  liftGavel: (k: number) => void;
   dispose: () => void;
 }
+
+/** 槌座的位置 [x, z] */
+const GAVEL: [number, number] = [0.3, DESKS.bench.at[1] - 0.02];
 
 type Place = { at: readonly [number, number, number]; turn: number };
 
@@ -63,6 +68,14 @@ export function createCourt(materials: MaterialSet): Court {
   const ownGroup = meshes(own);
   group.add(ownGroup);
 
+  const hammer = new Builder();
+  F.gavel(hammer);
+  const gavelGroup = meshes(hammer);
+  const { y, z: back, turn } = F.GAVEL_GRIP;
+  gavelGroup.position.set(GAVEL[0] + Math.sin(turn) * back, top + y, GAVEL[1] + Math.cos(turn) * back);
+  gavelGroup.rotation.set(0, turn, 0, 'YXZ');
+  group.add(gavelGroup);
+
   // 審判長的椅子排最後，少畫一張就等於隱藏
   const judgeChairs = instances((c) => F.chair(c, true), [SEATS.judgeLeft, SEATS.judgeRight, SEATS.presiding]);
   const chairs: Place[] = [SEATS.clerk, SEATS.interpreter, SEATS.prosecutor, SEATS.participant, SEATS.companion, SEATS.defender, SEATS.defendant];
@@ -86,6 +99,7 @@ export function createCourt(materials: MaterialSet): Court {
         m.instanceMatrix.needsUpdate = true;
       }
     },
+    liftGavel(k) { gavelGroup.rotation.x = -0.7 * k; },
     hidePresiding(hidden) {
       ownGroup.visible = !hidden;
       for (const m of judgeChairs) m.count = hidden ? 2 : 3;
@@ -156,7 +170,7 @@ function bench(b: Builder) {
     F.microphone(b, s * 1.35, z + 0.1, top);
   }
   F.microphone(b, -0.19, z + 0.1, top);
-  F.gavel(b, 0.3, z - 0.02, top);
+  F.gavelBlock(b, ...GAVEL, top);
 }
 
 function floorDesks(b: Builder) {

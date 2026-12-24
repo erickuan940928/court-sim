@@ -5,13 +5,12 @@ import { resume, start, walkTo, type Game, type Step } from './engine/engine.ts'
 import { Saves } from './engine/save.ts';
 import { Settings } from './ui/options.ts';
 import { showChapters, showCredits, showHome, showReview, type Nav } from './ui/pages.ts';
-import { play, type ShowMaker } from './ui/play.ts';
+import { play } from './ui/play.ts';
 import { devPage, sameNode } from './ui/route.ts';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const saves = new Saves(() => localStorage, BOOK);
 const settings = new Settings(saves);
-const makeShow: ShowMaker | undefined = undefined;
 
 let leave = () => {};
 /** 換畫面前先清掉上一個 */
@@ -36,7 +35,7 @@ const nav: Nav = {
 function run(first: Step, keep = true) {
   const review = (game: Game) => screen(() => showReview(app, nav, game));
   if (!first.node) review(first.game);
-  else screen(() => play(app, { first, settings, makeShow, onStep: (g) => !keep || saves.save(g), onEnd: review, onHome: nav.home }));
+  else screen(() => play(app, { first, settings, makeShow: async (...a) => (await import('./ui/show.ts')).makeShow(...a), onStep: (g) => !keep || saves.save(g), onEnd: review, onHome: nav.home }));
 }
 
 async function route() {

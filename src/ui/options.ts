@@ -31,6 +31,7 @@ export class Settings {
   private apply() {
     document.documentElement.dataset.size = this.value.size;
     document.documentElement.classList.toggle('calm', this.calm);
+    document.documentElement.classList.toggle('hints', this.value.hints);
     this.onChange();
   }
 }

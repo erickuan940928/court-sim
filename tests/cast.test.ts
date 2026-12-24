@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import source from '../tools/cast.json';
 import { CAST } from '../src/content/cast.ts';
-import { devPage } from '../src/ui/route.ts';
+import { devPage, sameNode } from '../src/ui/route.ts';
 
 const avatars: Record<string, { src: string; robe?: boolean }> = source.avatars;
 const models = new URL('../public/models/', import.meta.url);
@@ -26,8 +26,10 @@ describe('角色', () => {
 });
 
 it('開發頁可用查詢參數或錨點開啟', () => {
-  expect(devPage('?dev=cast', '')).toBe('cast');
-  expect(devPage('', '#dev-cast')).toBe('cast');
+  expect(devPage('?dev=cast', '')).toEqual({ page: 'cast' });
+  expect(devPage('', '#dev-cast')).toEqual({ page: 'cast' });
   expect(devPage('', '')).toBeNull();
   expect(devPage('?dev=cast', '#home')).toBeNull();
+  expect(devPage('', '#dev-node-D.ev.040')).toEqual({ page: 'node', node: 'D.ev.040' });
+  expect(sameNode('D.ev.040', 'D-ev-040')).toBe(true);
 });

@@ -1,7 +1,8 @@
 // 鏡位表（docs/SCENES.md S7）。只算數字，不碰 three，方便測試。
+import type { CamId } from '../engine/types.ts';
 import { facePoint, type SeatId, type Vec3 } from './layout.ts';
 
-export type ShotId = 'bench' | 'judges' | 'gallery' | 'defense' | 'witness' | 'prosecutor' | 'defender' | 'defendant' | 'victim';
+export type ShotId = CamId;
 
 interface Shot {
   from: Vec3;
@@ -23,6 +24,14 @@ export const SHOTS: Record<ShotId, Shot> = {
   defender: { from: [-0.7, 1.5, -4.5], to: 'defender', fov: [36, 46], lift: true },
   defendant: { from: [-0.7, 1.5, -3.2], to: 'defendant', fov: [36, 46], lift: true },
   victim: { from: [1.1, 1.45, -1.9], to: 'participant', fov: [36, 46], lift: true },
+  testimony: { from: [0.35, 1.6, -5.75], to: [0.35, 1.6, -2.6], fov: [36, 46], lift: true },
+  clerk: { from: [-0.1, 1.5, -3.85], to: 'clerk', fov: [36, 46], lift: true },
+  interpreter: { from: [0.1, 1.5, -3.85], to: 'interpreter', fov: [36, 46], lift: true },
+  judgeLeft: { from: [-2.2, 1.9, -4.9], to: 'judgeLeft', fov: [36, 46], lift: true },
+  judgeRight: { from: [2.2, 1.9, -4.9], to: 'judgeRight', fov: [36, 46], lift: true },
+  presiding: { from: [0, 1.85, -4.8], to: 'presiding', fov: [36, 46], lift: true },
+  bailiff: { from: [-2.2, 1.6, -1.5], to: 'bailiff', fov: [36, 46], lift: true },
+  audience: { from: [0.4, 1.9, -1.1], to: [-2.3, 1, 2.7], fov: [50, 62] },
 };
 export const SHOT_IDS = Object.keys(SHOTS) as ShotId[];
 

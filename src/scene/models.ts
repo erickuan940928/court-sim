@@ -42,6 +42,7 @@ export function loadClip(name: string): Promise<THREE.AnimationClip> {
       return g.animations[0];
     });
     clips.set(name, p);
+    p.catch(() => clips.delete(name)); // 下次可以再試
   }
   return p;
 }

@@ -10,15 +10,16 @@ import { docsBody, lawBody, logBody, openSheet, settingsBody, type Sheet } from 
 
 /** 3D 這一邊要做的事。做不到時就只剩文字 */
 export interface Show {
-  /** 載完才算準備好 */
-  ready: Promise<void>;
   /** 直接擺成目前的樣子，不演過場 */
   restore(step: Step): void;
+  /** 有東西沒載到時的說明 */
+  warning?: string | undefined;
   /** 演這一步 */
   perform(step: Step): void;
   dispose(): void;
 }
-export type ShowMaker = (view: HTMLElement, settings: Settings, game: Game, progress: (text: string) => void) => Promise<Show>;
+/** 全部載完才回傳 */
+export type ShowMaker = (view: HTMLElement, settings: Settings, step: Step, progress: (text: string) => void) => Promise<Show>;
 
 const CHARS_PER_SECOND = 25;
 /** 選項剛出現時不接受點擊，避免連點時誤選 */
@@ -107,7 +108,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
 
     const law = node.law?.length ? button('法條', () => open('法條', lawBody(node.law!)), 'ghost') : undefined;
     const list = h('ol', { class: 'choices', tabindex: '-1', 'aria-label': '選項' }, ...choices.map((c, i) => h('li', {},
-      h('button', { type: 'button', onclick: () => pick(i) }, h('b', {}, String(i + 1)), h('span', {}, c.text), settings.value.hints && h('small', {}, c.law.join('、'))))));
+      h('button', { type: 'button', onclick: () => pick(i) }, h('b', {}, String(i + 1)), h('span', {}, c.text), h('small', {}, c.law.join('、'))))));
     const showChoices = () => {
       const since = performance.now();
       list.hidden = false;
@@ -167,6 +168,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
         const began = performance.now();
         let count = 0;
         const timer = setInterval(() => {
+          if (settings.calm) { clearInterval(timer); finish(); return; }
           const n = Math.floor(((performance.now() - began) / 1000) * CHARS_PER_SECOND);
           if (n >= text.length) { clearInterval(timer); finish(); return; }
           if (n === count) return;
@@ -206,12 +208,11 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
     bottom.replaceChildren(h('div', { class: 'say' }, status), h('div', { class: 'foot' }, skip));
     skip.focus({ preventScroll: true });
     try {
-      const s = await make(view, settings, step.game, (t) => { status.textContent = t; });
-      if (closed) { s.dispose(); return; }
-      await s.ready.catch((e: unknown) => { s.dispose(); throw e; });
+      const s = await make(view, settings, step, (t) => { status.textContent = t; });
       if (closed) { s.dispose(); return; }
       s.restore(step);
       show = s;
+      if (s.warning) toast(s.warning);
     } catch (e) {
       console.error(e);
       if (!closed) toast('3D 畫面沒有載入，改用文字進行。');
