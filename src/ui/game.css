@@ -66,7 +66,45 @@
 .menu{display:grid;gap:10px} .menu button{min-height:52px;padding:0 18px;border:1px solid var(--line);text-align:left} .menu .go{border-color:var(--accent)}
 .review li{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:4px} .review .v{justify-self:start;padding:0 10px;border:1px solid currentColor;border-radius:3px;font-size:.84em} .ok{color:#b9d3a6}.flaw{color:#e9c27a}.illegal{color:#f3ab96}.discretion{color:#bccbe2} .review small,.note{color:var(--soft);font-size:.84em}
 
+/* ── P4 新增 ── */
+/* 搜索票聲請書：上面是文件，下面是這一項的選項。批過的字用紅筆 */
+.bottom.form{max-height:none;top:calc(56px + env(safe-area-inset-top))} .bottom.form .say{flex:1 1 auto;max-height:none;padding:0;border-radius:9px 9px 0 0} .bottom.form .choices{flex:0 0 auto;max-height:46dvh;padding-top:10px!important}
+.slip{min-height:100%;padding:12px 14px 14px;line-height:1.5} .slip h3{margin-bottom:.4em;font-size:1.1em}
+.slip dl{display:grid;grid-template-columns:auto 1fr;gap:0 .8em;padding-bottom:8px!important;border-bottom:1px solid #191713;font-size:.88em} .slip dt{color:#5d564a}
+.slip ol{display:grid} .slip li{display:grid;grid-template-columns:auto 1fr auto;gap:0 .7em;align-items:baseline;padding:5px 6px 5px 8px;text-indent:0;border-bottom:1px solid #d8d2c4;border-left:3px solid transparent}
+.slip li b{font-weight:700} .slip li span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#5d564a} .slip li em{font-style:normal;font-weight:700;color:#a5281b}
+.slip li[aria-current]{border-left-color:#8a6a2f;background:#f3ecdc} .slip li[aria-current] span{white-space:normal;color:inherit}
+/* 二十四小時：每一列是一個開關，按下去就是「不計入」 */
+.bottom.clock,.bottom.cards{max-height:none;top:auto} .bottom.clock{top:calc(56px + env(safe-area-inset-top))}
+.sum{padding:10px 14px 8px;border-bottom:1px solid var(--line)} .calc{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .7em;font-variant-numeric:tabular-nums} .calc strong{font-size:1.15em} .calc small{color:var(--soft);font-size:.8em}
+.meter{position:relative;height:12px;margin:8px 0 22px;background:var(--raise);border-radius:3px} .meter i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:3px;transition:width .25s} .meter.late i{background:var(--warn)}
+.meter b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)} .meter b::after{content:"24 小時";position:absolute;top:100%;right:-1.6em;font-size:12px;font-weight:400;line-height:18px;white-space:nowrap;color:var(--soft)}
+.rows{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 6px!important} .rows li+li{border-top:1px solid var(--line)}
+.rows button{display:grid;grid-template-columns:1fr auto;gap:0 10px;width:100%;min-height:52px;padding:7px 8px;text-align:left;line-height:1.4} .rows time{grid-column:1;color:var(--soft);font-size:.82em;font-variant-numeric:tabular-nums} .rows span{grid-column:1} .rows em{grid-area:1/2/3/3;align-self:center;font-style:normal;font-variant-numeric:tabular-nums;text-align:right}
+.rows button:hover{background:var(--raise)} .rows [aria-pressed=true]{background:var(--raise)} .rows [aria-pressed=true] span{color:var(--soft)} .rows [aria-pressed=true] em{color:var(--accent);font-weight:600}
+.clock .foot,.cards .foot{padding-top:8px;border-top:1px solid var(--line)} .clock .foot .go,.cards .foot .go{flex:1}
+/* 勾選 */
+.bottom.cards{max-height:calc(61dvh - 8px)} .cards .say{flex:0 0 auto;max-height:28dvh}
+.picks{display:grid;gap:6px;padding:0 10px 8px!important;min-height:0;overflow-y:auto} .picks button{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;width:100%;min-height:46px;padding:7px 12px;text-align:left;line-height:1.4;background:var(--raise);border:1px solid var(--line)}
+.picks i{width:20px;height:20px;border:2px solid var(--soft);border-radius:3px;display:grid;place-items:center;font-style:normal} .picks [aria-pressed=true]{border-color:var(--accent)} .picks [aria-pressed=true] i{background:var(--accent);border-color:var(--accent)} .picks [aria-pressed=true] i::after{content:"";width:5px;height:10px;margin-top:-3px;border:solid var(--on-accent);border-width:0 2.5px 2.5px 0;rotate:45deg}
+.rows.more::after,.picks.more::after{content:"往下還有";display:block;position:sticky;bottom:-1px;padding:14px 0 6px;text-align:center;font-size:13px;color:var(--soft);background:linear-gradient(transparent,var(--bg) 55%);pointer-events:none} .picks.more::after{bottom:-8px;margin-bottom:-8px}   /* 和選項一樣，還沒捲到底時由程式加上 more */
+/* 案卷：還沒看過的文件、紅字註記 */
+.dot::after{content:"";display:inline-block;width:8px;height:8px;margin-left:4px;border-radius:50%;background:var(--warn);vertical-align:.35em} .files .new::after{content:"新";margin-left:.6em;padding:0 .4em;border:1px solid var(--warn);border-radius:3px;color:var(--warn);font-size:.78em}
+.stamp{justify-self:center;width:fit-content;margin:0 auto .8em!important;padding:2px .8em!important;border:2px solid #a5281b;color:#a5281b;font-weight:700;text-align:center;line-height:1.5}
+/* 檢討頁：同一個步驟、同一次開庭放在一起 */
+.review h2{padding:18px 0 6px;font-size:1.05em;line-height:1.4} .review h2 time{display:block;font-weight:400;font-size:.8em;color:var(--soft)}
+@media (orientation:landscape){ .bottom.clock,.bottom.form{max-height:none} }
+@media (min-width:1024px) and (min-height:640px){ .bottom.form,.bottom.clock{top:76px} .bottom.cards{max-height:calc(52dvh - 20px)} .picks{grid-template-columns:1fr 1fr} }
+@media (orientation:landscape) and (max-height:480px){
+  .bottom.pick.form{align-items:stretch} .bottom.pick.form .say{max-height:none;height:100%;border:0} .bottom.pick.form .choices{max-height:100%;align-self:end}
+  .bottom.clock,.bottom.cards{left:8px;right:8px;translate:none;width:auto;top:calc(54px + env(safe-area-inset-top));max-height:none;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 54%} .bottom.clock .rows,.bottom.cards .picks{grid-area:1/2/3/3;border-left:1px solid var(--line)} .sum{border:0;overflow-y:auto;display:flex;flex-direction:column} .sum>*{flex:none} .sum .ask{order:3;margin-top:6px} .bottom.cards .picks{padding-top:8px!important;align-content:start} .bottom.cards .say{max-height:none}
+  .bottom.cards{grid-template-columns:minmax(0,1fr) 46%;background:none;border:0;gap:8px;align-items:end} .bottom.cards .say{align-self:end} .bottom.cards .say,.bottom.cards .foot,.bottom.cards .picks{background:var(--panel);border:1px solid var(--line);border-radius:10px} .bottom.cards .picks{max-height:100%} .bottom.cards .foot{padding:8px}
+  .clock .foot{flex-wrap:wrap}
+}
+
 /* ── 以下是程式另外加的 ── */
+.slip-law{padding:6px 14px 8px!important}
+.rows:focus,.picks:focus{outline:none}
 html:not(.hints) .choices small{display:none}
 .game [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

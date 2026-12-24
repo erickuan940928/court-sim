@@ -32,6 +32,10 @@ export const SHOTS: Record<ShotId, Shot> = {
   presiding: { from: [0, 1.85, -4.8], to: 'presiding', fov: [36, 46], lift: true },
   bailiff: { from: [-2.2, 1.6, -1.5], to: 'bailiff', fov: [36, 46], lift: true },
   audience: { from: [0.4, 1.9, -1.1], to: [-2.3, 1, 2.7], fov: [50, 62] },
+  room: { from: [1.6, 2.3, 0.45], to: [-0.35, 0.95, -5.2], fov: [50, 62] },
+  desk: { from: [0, 1.5, -1.62], to: [0, 1.08, 0.8], fov: [46, 56] },
+  deskLeft: { from: [0.05, 1.5, -1.62], to: 'deskLeft', fov: [36, 46], lift: true },
+  deskRight: { from: [-0.05, 1.5, -1.62], to: 'deskRight', fov: [36, 46], lift: true },
 };
 export const SHOT_IDS = Object.keys(SHOTS) as ShotId[];
 

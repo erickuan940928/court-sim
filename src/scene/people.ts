@@ -201,7 +201,7 @@ export class People {
       const { trip } = p;
       if (trip && !trip.begun && this.now >= trip.from && !this.blocked(trip)) {
         trip.begun = true;
-        void p.actor.walkTo(trip.points, p.spot.turn).then(() => { if (p.trip === trip) this.arrive(p); });
+        void p.actor.walkTo(trip.points, trip.out ? heading(trip.points) : p.spot.turn).then(() => { if (p.trip === trip) this.arrive(p); });
       }
       if (p.due !== undefined && this.now >= p.due) { p.due = undefined; this.adopt(p); }
       p.lag += dt;
@@ -279,6 +279,12 @@ export class People {
     const chair = chief ? this.get(chief)?.face() : undefined;
     for (const [id, p] of this.persons) p.actor.lookAt(id !== focus ? target : id === chief ? undefined : chair);
   }
+}
+
+/** 最後一段路的方向 */
+function heading(points: THREE.Vector3[]): number {
+  const [a, b] = points.slice(-2) as [THREE.Vector3, THREE.Vector3];
+  return Math.atan2(b.x - a.x, b.z - a.z);
 }
 
 const frustum = new THREE.Frustum();

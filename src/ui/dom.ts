@@ -10,4 +10,10 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<s
   e.append(...children.filter((c): c is Node | string => c !== null && c !== undefined && c !== false));
   return e;
 }
+/** 日期，有時刻就一起顯示：2026-10-17 16:30 → 2026 年 10 月 17 日　16:30 */
+export function dateText(date: string): string {
+  const [day, time] = date.split(' ');
+  const [y, m, d] = day!.split('-').map(Number);
+  return `${y} 年 ${m} 月 ${d} 日${time ? `　${time}` : ''}`;
+}
 export const button = (text: string, onclick: () => void, cls?: string) => h('button', { type: 'button', class: cls, onclick }, text);

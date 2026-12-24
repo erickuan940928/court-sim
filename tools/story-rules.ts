@@ -1,16 +1,18 @@
 // 劇本檢查（ENGINE G7）。純函式，由 tests/ 測試；tools/check-content.ts 會呼叫。
-import { choose, moves, next, start, type Book, type Step, type Story } from '../src/engine/engine.ts';
-import { SEES } from '../src/engine/sight.ts';
-import { homePosture } from '../src/engine/state.ts';
-import type { Effect, Node } from '../src/engine/types.ts';
+import { choose, docBody, moves, next, seeded, start, visibleDocs, type Book, type Step, type Story } from '../src/engine/engine.ts';
+import { PLACES, SEES } from '../src/engine/sight.ts';
+import { homePosture, test } from '../src/engine/state.ts';
+import type { Effect, Node, RoleId, SceneId } from '../src/engine/types.ts';
 import { lawProblem, type LawText } from '../src/rules/law.ts';
 import { checkText, CHOICE_MAX, NODE_MAX, textLength, type Problem } from './content-rules.ts';
 
+/** 至少玩幾次；還有東西沒出現過就繼續，最多到 MAX_PLAYS */
 const PLAYS = 300;
+const MAX_PLAYS = 3000;
 const MAX_STEPS = 2000;
 
-/** codes：ENGINE G5 列出的錯誤代碼 */
-export function checkStory(book: Book, law: LawText, codes: ReadonlySet<string>): Problem[] {
+/** codes：ENGINE G5 列出的錯誤代碼；most：最多隨機玩幾次 */
+export function checkStory(book: Book, law: LawText, codes: ReadonlySet<string>, most = MAX_PLAYS): Problem[] {
   const out: Problem[] = [];
   const ids = new Set<string>();
   for (const s of book.stories) {
@@ -20,17 +22,18 @@ export function checkStory(book: Book, law: LawText, codes: ReadonlySet<string>)
     }
   }
   for (const s of book.stories) {
-    for (const n of s.nodes) out.push(...checkNode(n, law, codes));
-    for (const d of s.docs) for (const t of [d.title, ...d.body]) out.push(...checkText(`文件 ${d.id}`, t));
+    for (const n of s.nodes) out.push(...checkNode(n, law, codes, s.chapter.me));
+    out.push(...checkText(s.chapter.id, [s.chapter.title, s.chapter.brief, ...Object.values(s.chapter.titles ?? {})].join('\n')));
+    for (const d of s.docs) for (const t of [d.title, d.mark ?? '', ...d.body.map((b) => (typeof b === 'string' ? b : b.text))]) out.push(...checkText(`文件 ${d.id}`, t));
   }
-  const links = book.stories.flatMap(checkLinks);
+  const links = book.stories.flatMap((s) => [...checkLinks(s), ...s.nodes.flatMap(checkWidget)]);
   out.push(...links);
   // 連結有錯時玩不起來，先修好再說
-  if (!links.length) for (const s of book.stories) out.push(...playMany(book, s));
+  if (!links.length) for (const s of book.stories) out.push(...playMany(book, s, most));
   return out;
 }
 
-function checkNode(n: Node, law: LawText, codes: ReadonlySet<string>): Problem[] {
+function checkNode(n: Node, law: LawText, codes: ReadonlySet<string>, me: RoleId): Problem[] {
   const out: Problem[] = [];
   const bad = (what: string, where = n.id) => out.push({ where, what });
   const text = (t: string | undefined, max: number, where: string) => {
@@ -50,7 +53,7 @@ function checkNode(n: Node, law: LawText, codes: ReadonlySet<string>): Problem[]
   if (n.choices) {
     if (!n.choices.some((c) => !c.if && !c.hidden)) bad('至少要有一個選項沒有 if 也沒有 hidden');
     if (new Set(n.choices.map((c) => c.id)).size !== n.choices.length) bad('選項代號重複');
-    if (n.who && !n.widget && n.cam === 'bench' && n.who !== 'presiding') bad('別人說話又有選項時，要用近景鏡位');
+    if (n.who && !n.widget && n.cam === 'bench' && n.who !== me) bad('別人說話又有選項時，要用近景鏡位');
   }
   for (const c of n.choices ?? []) {
     const where = `${n.id} 選項 ${c.id}`;
@@ -70,6 +73,42 @@ function checkNode(n: Node, law: LawText, codes: ReadonlySet<string>): Problem[]
     if (!n.choices?.some((c) => c.id === w.late)) bad(`late 指的選項不存在：${w.late}`);
     // 畫面固定：有理由在左、駁回在右
     if (n.choices?.filter((c) => !c.hidden).map((c) => c.id).join() !== 'sustain,overrule') bad('異議的按鈕要依序是 sustain、overrule');
+  }
+  return out;
+}
+
+/** 特殊互動的資料：指到的格、選項、卡片都要存在 */
+function checkWidget(n: Node): Problem[] {
+  const out: Problem[] = [];
+  const bad = (what: string) => out.push({ where: n.id, what });
+  const w = n.widget;
+  const ids = (n.choices ?? []).map((c) => c.id);
+  const words = (list: string[]) => { for (const t of list) out.push(...checkText(n.id, t)); };
+  if (w?.kind === 'warrant') {
+    words([w.form.title, ...w.form.head.flat(), ...w.form.rows.flatMap((r) => [r.label, r.ask, ...Object.values(r.mark)])]);
+    const row = w.form.rows.find((r) => r.node === n.id);
+    if (!row) bad('聲請書裡沒有這一格的列');
+    else for (const id of ids) if (!row.mark[id]) bad(`聲請書沒有寫選項 ${id} 要批什麼字`);
+  }
+  if (w?.kind === 'clock') {
+    words([w.done.ok, w.done.late, ...w.rows.map((r) => r.text)]);
+    w.rows.forEach((r, i) => {
+      if (!(r.from < r.to)) bad(`時段的先後不對：${r.from}`);
+      if (i && w.rows[i - 1]!.to !== r.from) bad(`時段沒有相連：${r.from}`);
+    });
+    for (const to of Object.values(w.to)) if (!ids.includes(to)) bad(`to 指的選項不存在：${to}`);
+    for (const id of ids) if (!Object.values(w.to).includes(id)) bad(`沒有結果會選到 ${id}`);
+  }
+  if (w?.kind === 'cards') {
+    words([w.done, ...w.cards.map((c) => c.text)]);
+    const cards = w.cards.map((c) => c.id);
+    for (const r of w.rules) {
+      if (!ids.includes(r.to)) bad(`規則指的選項不存在：${r.to}`);
+      for (const id of [...(r.has ?? []), ...(r.lacks ?? [])]) if (!cards.includes(id)) bad(`規則指的卡不存在：${id}`);
+    }
+    const last = w.rules.at(-1);
+    if (!last || last.if || last.has || last.lacks) bad('最後一條規則不能有條件');
+    for (const id of ids) if (!w.rules.some((r) => r.to === id)) bad(`沒有規則會選到 ${id}`);
   }
   return out;
 }
@@ -106,26 +145,22 @@ function checkLinks(s: Story): Problem[] {
   return out;
 }
 
-/** 固定種子的亂數 */
-export function seeded(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** 隨機玩很多次：都要走得到 END，每一格都要出現過，說話的人要在場、看得到臉 */
-function playMany(book: Book, s: Story): Problem[] {
+/** 隨機玩很多次：都要走得到 END，每一格都要出現過，每一份文件、每一行有條件的文字也是；說話的人要在場、看得到臉 */
+function playMany(book: Book, s: Story, most: number): Problem[] {
   const random = seeded(20261224);
   const found = new Map<string, Problem>();
   const seen = new Set<string>();
+  const want = new Map<string, string>(s.nodes.map((n) => [n.id, n.id]));
+  for (const d of s.docs) {
+    want.set(d.id, `文件 ${d.id}`);
+    d.body.forEach((t, i) => { if (typeof t !== 'string') want.set(`${d.id}#${i}`, `文件 ${d.id} 第 ${i + 1} 段`); });
+  }
   const report = (where: string, what: string) => found.set(`${where}${what}`, { where, what });
-  for (let i = 0; i < PLAYS; i++) {
+  let plays = 0;
+  for (; plays < PLAYS || (plays < most && [...want.keys()].some((k) => !seen.has(k))); plays++) {
     let last = s.chapter.start;
     try {
+      let scene: SceneId | undefined;
       let step: Step = start(book, s.chapter.id, { random });
       for (let n = 0; ; n++) {
         for (const id of step.entered) seen.add(id);
@@ -133,6 +168,17 @@ function playMany(book: Book, s: Story): Problem[] {
         last = step.node.id;
         if (n >= MAX_STEPS) { report(last, `走了 ${MAX_STEPS} 格還沒結束`); break; }
         checkSight(step, step.node, s, report);
+        for (const id of step.entered) {
+          const n = book.node(id);
+          if (scene && n.scene && n.scene !== scene && !n.fade) report(id, '換場景要有 fade');
+          scene = n.scene ?? scene;
+        }
+        const { state } = step.game;
+        for (const d of visibleDocs(s, state)) {
+          seen.add(d.id);
+          d.body.forEach((t, i) => { if (typeof t !== 'string' && test(t.if, state)) seen.add(`${d.id}#${i}`); });
+          if (!docBody(d, state).length) report(step.node.id, `文件 ${d.id} 變成空白`);
+        }
         const options = moves(step.node, step.game.state);
         const pick = options[Math.floor(random() * options.length)]!;
         step = pick === null ? next(book, step.game) : choose(book, step.game, pick);
@@ -141,12 +187,18 @@ function playMany(book: Book, s: Story): Problem[] {
       report(last, e instanceof Error ? e.message : String(e));
     }
   }
-  for (const n of s.nodes) if (!seen.has(n.id)) report(n.id, `玩了 ${PLAYS} 次都沒有走到，條件可能永遠不成立`);
+  for (const [k, name] of want) if (!seen.has(k)) report(name, `玩了 ${plays} 次都沒有出現過，條件可能永遠不成立`);
   return [...found.values()];
 }
 
 function checkSight(step: Step, node: Node, s: Story, report: (where: string, what: string) => void) {
   const { view } = step.game.state;
+  const place = PLACES[view.scene];
+  if (!place) report(node.id, `還沒有這個場景：${view.scene}`);
+  else {
+    if (!place.cams.includes(view.cam)) report(node.id, `${view.scene} 沒有鏡位 ${view.cam}`);
+    for (const [role, seat] of Object.entries(view.seats)) if (seat && !place.seats.includes(seat)) report(node.id, `${view.scene} 沒有 ${role} 的位子 ${seat}`);
+  }
   for (const role of Object.keys(node.anim ?? {}) as (keyof NonNullable<Node['anim']>)[]) {
     if (node.stage?.some((c) => ('exit' in c && c.exit === role) || ('remove' in c && c.remove === role))) continue; // 正要離場
     if (!(role in view.posture)) report(node.id, `anim 裡的 ${role} 不在場`);

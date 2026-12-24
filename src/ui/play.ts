@@ -1,12 +1,15 @@
 // 遊戲畫面：把引擎的輸出變成文字、選項與面板，並通知 3D。沒有 3D 也能玩完。
 import { person } from '../content/people.ts';
 import { BOOK } from '../content/story.ts';
-import { choose, next, visibleChoices, type Game, type Step } from '../engine/engine.ts';
+import { choose, next, unread, visibleChoices, type Game, type Step } from '../engine/engine.ts';
+import { test } from '../engine/state.ts';
 import type { Node as StoryNode } from '../engine/types.ts';
-import { button, h } from './dom.ts';
+import { CUSTODY_HOURS } from '../rules/law-constants.ts';
+import { button, dateText, h } from './dom.ts';
 import { countdown, objectionText } from './objection.ts';
 import type { Settings } from './options.ts';
 import { docsBody, lawBody, logBody, openSheet, settingsBody, type Sheet } from './sheets.ts';
+import { cardsPanel, clockPanel, warrantPaper } from './widgets.ts';
 
 /** 3D 這一邊要做的事。做不到時就只剩文字 */
 export interface Show {
@@ -39,15 +42,24 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
   const { settings } = o;
   let step = o.first;
   const story = BOOK.story(step.game.chapter);
-  const { me } = story.chapter;
+  const { me, titles } = story.chapter;
 
   const veil = h('div', { class: 'veil' });
   const view = h('div', { class: 'view', 'aria-hidden': 'true' }, veil);
   const title = h('strong');
   const date = h('time');
+  const docs = button('案卷', () => {
+    open('案卷', docsBody(story, step.game, () => { o.onStep(step.game); dot(); }));
+    root.querySelector('.sheet .paper')?.scrollIntoView({ block: 'nearest' });
+  });
+  const dot = () => {
+    const some = unread(story, step.game).length > 0;
+    docs.classList.toggle('dot', some);
+    docs.setAttribute('aria-label', some ? '案卷，有還沒看過的文件' : '案卷');
+  };
   const top = h('header', { class: 'top' }, h('div', {}, title, date),
-    button('案卷', () => open('案卷', docsBody(story, step.game))),
-    button('紀錄', () => { open('紀錄', logBody(step.game, me)); const b = root.querySelector('.sheet .body'); if (b) b.scrollTop = b.scrollHeight; }),
+    docs,
+    button('紀錄', () => { open('紀錄', logBody(step.game, story.chapter)); const b = root.querySelector('.sheet .body'); if (b) b.scrollTop = b.scrollHeight; }),
     button('設定', () => open('設定', settingsBody(settings, [button('回首頁', o.onHome, 'ghost')]))));
   const edge = h('div', { class: 'edge', hidden: true });
   const live = h('p', { class: 'sr', 'aria-live': 'polite' });
@@ -65,6 +77,8 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
   /** 按「繼續」時要做的事；有選項時是 undefined */
   let advance: (() => void) | undefined;
   let pick: (index: number) => void = () => {};
+  /** 勾選時按 Enter 送出。點空白處不算 */
+  let submit: (() => void) | undefined;
 
   function open(name: string, body: Node[]) {
     sheet?.close();
@@ -95,9 +109,9 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
   function render(node: StoryNode) {
     const { state } = step.game;
     title.textContent = state.view.step;
-    date.dateTime = state.view.date;
-    const [y, m, d] = state.view.date.split('-').map(Number);
-    date.textContent = `${y} 年 ${m} 月 ${d} 日`;
+    date.dateTime = state.view.date.replace(' ', 'T');
+    date.textContent = dateText(state.view.date);
+    dot();
 
     const held = document.activeElement === document.body || bottom.contains(document.activeElement);
     const choices = visibleChoices(node, state);
@@ -105,6 +119,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
     stop = () => { for (const s of stops.splice(0)) s(); };
     advance = undefined;
     pick = () => {};
+    submit = undefined;
 
     const law = node.law?.length ? button('法條', () => open('法條', lawBody(node.law!)), 'ghost') : undefined;
     const list = h('ol', { class: 'choices', tabindex: '-1', 'aria-label': '選項' }, ...choices.map((c, i) => h('li', {},
@@ -127,7 +142,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
     let fresh: HTMLElement;
     if (node.widget?.kind === 'objection') {
       const { late, seconds } = node.widget;
-      const { nodes, left } = objectionText(node.widget);
+      const { nodes, left } = objectionText(node.widget, titles);
       live.textContent = '';
       fresh = h('section', { class: 'bottom pick objection' }, h('div', { class: 'say', role: 'alert' }, ...nodes), list);
       bottom.replaceWith(fresh);
@@ -136,11 +151,40 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       stops.push(countdown(seconds, edge, left, {
         paused: () => sheet !== undefined || document.hidden, enabled: () => settings.value.timer, onLate: () => go(choose(BOOK, step.game, late)),
       }));
+    } else if (node.widget?.kind === 'warrant') {
+      const { form } = node.widget;
+      const paper = warrantPaper(form, node.id, (id) => state.choices.filter((c) => c.node === id).at(-1)?.choice);
+      live.textContent = node.text ?? '';
+      fresh = h('section', { class: 'bottom pick form' }, h('div', { class: 'say', tabindex: '0', 'aria-label': form.title }, paper, law && h('p', { class: 'slip-law' }, law)), list);
+      bottom.replaceWith(fresh);
+      bottom = fresh;
+      showChoices();
+    } else if (node.widget?.kind === 'clock' || node.widget?.kind === 'cards') {
+      const since = performance.now();
+      const fast = () => performance.now() - since < GUARD_MS;
+      const done = (id: string, log: string) => go(choose(BOOK, step.game, id, [{ log }]));
+      live.textContent = node.text ?? '';
+      let first: HTMLElement;
+      if (node.widget.kind === 'clock') {
+        const c = clockPanel(node.text ?? '', node.widget, CUSTODY_HOURS, law, done);
+        fresh = c.panel;
+        first = c.list;
+      } else {
+        const c = cardsPanel(node.text ?? '', node.widget, (x) => test(x, state), law, done);
+        fresh = c.panel;
+        first = c.list;
+        pick = c.toggle;
+        submit = c.submit;
+      }
+      fresh.addEventListener('click', (e) => { if (fast()) { e.stopPropagation(); e.preventDefault(); } }, true);
+      bottom.replaceWith(fresh);
+      bottom = fresh;
+      if (held) first.focus({ preventScroll: true });
     } else {
       const text = [...(node.text ?? '')];
       const shown = h('span');
       const rest = h('span', { class: 'rest' }, text.join(''));
-      const who = node.who && person(node.who, node.who === me);
+      const who = node.who && person(node.who, node.who === me, titles);
       const say = h('div', { class: 'say' },
         who && h('p', { class: 'name' }, h('b', { class: `plate${who.judge ? ' judge' : ''}` }, who.plate), who.title, node.voice && '（只聽得到聲音）'),
         h('p', { class: !who && 'narrate', 'aria-hidden': 'true' }, shown, rest));
@@ -154,9 +198,11 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       bottom = fresh;
 
       let done = false;
+      let timer: ReturnType<typeof setInterval> | undefined;
       const finish = () => {
         if (done) return;
         done = true;
+        clearInterval(timer);
         shown.textContent = text.join('');
         rest.textContent = '';
         if (say.scrollHeight > say.clientHeight + 2) say.tabIndex = 0;
@@ -167,10 +213,10 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       else {
         const began = performance.now();
         let count = 0;
-        const timer = setInterval(() => {
-          if (settings.calm) { clearInterval(timer); finish(); return; }
+        timer = setInterval(() => {
+          if (settings.calm) { finish(); return; }
           const n = Math.floor(((performance.now() - began) / 1000) * CHARS_PER_SECOND);
-          if (n >= text.length) { clearInterval(timer); finish(); return; }
+          if (n >= text.length) { finish(); return; }
           if (n === count) return;
           count = n;
           shown.textContent = text.slice(0, n).join('');
@@ -192,7 +238,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
     if (sheet || !begun || e.ctrlKey || e.metaKey || e.altKey) return;
     const enter = e.key === 'Enter' || e.key === ' ';
     if (enter && e.repeat) { e.preventDefault(); return; } // 按住不放不會一直往下跳
-    if (enter && !(e.target as Element).closest?.('button,a')) { e.preventDefault(); advance?.(); }
+    if (enter && !(e.target as Element).closest?.('button,a')) { e.preventDefault(); (submit ?? advance)?.(); }
     if (/^[1-9]$/.test(e.key) && !e.repeat) pick(Number(e.key) - 1);
   };
   addEventListener('keydown', key);
@@ -203,7 +249,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
     if (step.node) render(step.node);
   }
   async function prepare(make: ShowMaker) {
-    const status = h('p', { role: 'status' }, '法庭準備中…');
+    const status = h('p', { role: 'status' }, '場景準備中…');
     const skip = button('先看文字', begin, 'ghost');
     bottom.replaceChildren(h('div', { class: 'say' }, status), h('div', { class: 'foot' }, skip));
     skip.focus({ preventScroll: true });

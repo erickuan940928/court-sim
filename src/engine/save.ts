@@ -1,12 +1,13 @@
 // 存檔（ENGINE G3）。儲存空間由外面給，讀寫都不會丟出錯誤。
-import type { Book, Game } from './engine.ts';
+import { resume, start, type Book, type Game, type Step } from './engine.ts';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export interface Box { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void }
 export type Loaded = { ok: Game } | { ok?: undefined; problem: 'none' | 'broken' };
 
 const NOW = 'court-sim.save';
 const startKey = (chapter: string) => `court-sim.start.${chapter}`;
+const resultKey = (chapter: string) => `court-sim.result.${chapter}`;
 const OPTIONS = 'court-sim.settings';
 const bag = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -24,6 +25,22 @@ export class Saves {
   /** 章節起點：從章節選單重來時用 */
   saveStart(game: Game) { this.put(startKey(game.chapter), { version: SAVE_VERSION, game }); }
   loadStart(chapter: string): Loaded { return this.parse(startKey(chapter)); }
+
+  /** 章節結果：走到 END 時的狀態，下一章從這裡接 */
+  saveResult(game: Game) { this.put(resultKey(game.chapter), { version: SAVE_VERSION, game }); }
+  loadResult(chapter: string): Loaded { return this.parse(resultKey(chapter)); }
+
+  /** 開始一章，並留下章節起點。示範和第一章每次都是全新的；onward 是從上一章接著玩，不沿用以前的起點 */
+  begin(chapter: string, onward = false): Step {
+    const { order } = this.book.story(chapter).chapter;
+    const before = order > 1 ? this.book.stories.find((s) => s.chapter.order === order - 1)?.chapter.id : undefined;
+    const old = order > 1 && !onward ? this.loadStart(chapter).ok : undefined;
+    if (old) return resume(this.book, old);
+    const carry = before === undefined ? undefined : this.loadResult(before).ok?.state;
+    const first = start(this.book, chapter, carry ? { carry } : {});
+    this.saveStart(first.game);
+    return first;
+  }
 
   saveOptions(options: object) { this.put(OPTIONS, options); }
   loadOptions(): Record<string, unknown> {
@@ -51,8 +68,8 @@ export class Saves {
     const v = this.get(key);
     if (v === undefined) return { problem: 'none' };
     if (!bag(v) || v.version !== SAVE_VERSION || !bag(v.game)) return { problem: 'broken' };
-    const { chapter, node, state, log } = v.game;
-    if (typeof chapter !== 'string' || typeof node !== 'string' || !Array.isArray(log) || !bag(state)) return { problem: 'broken' };
+    const { chapter, node, state, log, docs, seen } = v.game;
+    if (typeof chapter !== 'string' || typeof node !== 'string' || !Array.isArray(log) || !Array.isArray(docs) || !Array.isArray(seen) || !bag(state)) return { problem: 'broken' };
     if (!bag(state.view) || !bag(state.view.seats) || !bag(state.view.posture) || !bag(state.view.mood) || !bag(state.stance) || !Array.isArray(state.choices)) return { problem: 'broken' };
     const story = this.book.stories.find((s) => s.chapter.id === chapter);
     if (!story || (node !== 'END' && !story.nodes.some((n) => n.id === node))) return { problem: 'broken' };

@@ -5,7 +5,7 @@ export type Posture = 'sit' | 'stand';
 export type Mood = 'nervous' | 'sad';
 /** 畫面該長什麼樣子。3D 只照著擺，讀檔時直接回到這個樣子 */
 export interface View {
-  scene: SceneId; cam: CamId; step: string; date: string;
+  scene: SceneId; cam: CamId; step: string; date: string; light: 'day' | 'night';
   /** 在場的人坐在哪裡。旁聽人沒有座位代號，只出現在 posture */
   seats: Partial<Record<RoleId, SeatId>>;
   posture: Partial<Record<RoleId, Posture>>;
@@ -16,7 +16,8 @@ export interface State {
   ev: Record<string, { admitted: boolean | null; investigated: boolean }>;
   notice: { lesser: boolean };
   errors: { code: ErrCode; node: string; note: string }[];
-  choices: { node: string; choice: string; verdict: Verdict }[];
+  /** step、date 是選的當下畫面上的步驟和日期 */
+  choices: { node: string; choice: string; verdict: Verdict; step: string; date: string }[];
   score: { guilt: number };
   f: Record<string, unknown>;
   view: View;
@@ -62,9 +63,9 @@ export function apply(effects: Effect[] | undefined, state: object, log: (text: 
   }
 }
 
-export const JUDGES: readonly RoleId[] = ['presiding', 'judge_a', 'judge_b'];
+export const JUDGES: readonly RoleId[] = ['presiding', 'judge_a', 'judge_b', 'judge_warrant'];
 /** 這些位子沒有椅子，只能站著 */
-export const STANDING_SEATS: readonly SeatId[] = ['witness', 'specialInterpreter', 'bailiff'];
+export const STANDING_SEATS: readonly SeatId[] = ['witness', 'specialInterpreter', 'bailiff', 'deskLeft', 'deskRight'];
 export const homePosture = (seat: SeatId | undefined): Posture => (seat && STANDING_SEATS.includes(seat) ? 'stand' : 'sit');
 export const isPosture = (a: AnimId): a is Posture => a === 'sit' || a === 'stand';
 export const isMood = (a: AnimId): a is Mood | 'calm' => a === 'nervous' || a === 'sad' || a === 'calm';
@@ -75,7 +76,7 @@ export function freshState(truth: State['truth']): State {
   for (let i = 1; i <= 13; i++) ev[`E${i}`] = { admitted: null, investigated: false };
   return {
     role: null, route: null, truth, detention: null, ev, notice: { lesser: false }, errors: [], choices: [], score: { guilt: 0 }, f: {},
-    view: { scene: 'court', cam: 'gallery', step: '', date: '', seats: {}, posture: {}, mood: {} },
+    view: { scene: 'court', cam: 'gallery', step: '', date: '', light: 'day', seats: {}, posture: {}, mood: {} },
     stance: { fixed: {}, quiet: {} },
   };
 }

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { person } from '../src/content/people.ts';
@@ -114,8 +115,8 @@ describe('存檔', () => {
     expect(saves.load()).toEqual({ problem: 'none' });
     const { game } = play([...GOOD]).at(-1)!;
     const wrong: unknown[] = [
-      { version: 0, game }, { version: 1 }, { version: 1, game: { ...game, node: 'D.nope' } }, { version: 1, game: { ...game, chapter: 'x' } },
-      { version: 1, game: { ...game, state: {} } }, { version: 1, game: { ...game, state: { ...game.state, choices: [{ node: 'D.open.030', choice: 'x' }] } } }, null, 3,
+      { version: 1, game }, { version: 2 }, { version: 2, game: { ...game, node: 'D.nope' } }, { version: 2, game: { ...game, chapter: 'x' } },
+      { version: 2, game: { ...game, state: {} } }, { version: 2, game: { ...game, state: { ...game.state, choices: [{ node: 'D.open.030', choice: 'x' }] } } }, null, 3,
     ];
     for (const w of ['{', ...wrong.map((x) => JSON.stringify(x))]) {
       b.data.set('court-sim.save', w);
@@ -136,16 +137,18 @@ describe('走到指定的格', () => {
 });
 
 describe('迴圈', () => {
-  const story = (nodes: Node[]): Story => ({ chapter: { id: 't', title: 't', order: 0, me: 'presiding', start: nodes[0]!.id, date: '2027-01-01', cast: {}, audience: 0 }, nodes, docs: [] });
+  const story = (nodes: Node[]): Story => ({ chapter: { id: 't', title: 't', brief: 't', order: 0, me: 'presiding', start: nodes[0]!.id, date: '2027-01-01', cast: {}, audience: 0 }, nodes, docs: [] });
   it('停不下來時丟出錯誤，不會當掉', () => {
     expect(() => start(new Book([story([{ id: 'a', next: 'a' }])]), 't')).toThrow('停不下來');
   });
 });
 
 describe('檔案', () => {
-  it('型別和文件相同，示範劇情沒有改過', () => {
+  it('型別和文件相同，附的劇本沒有改過', () => {
     const file = (p: string) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-    expect(file('src/content/demo.ts')).toBe(file('docs/samples/demo.ts'));
+    const sha = (p: string) => createHash('sha256').update(file(p)).digest('hex');
+    expect(sha('src/content/demo.ts')).toBe('7d375a06dcf7eb16527b32a63d1cfbf10473b768cb2d88cfc78fcff99cebbde2');
+    expect(sha('src/content/j1.ts')).toBe('c560e7236255dcb3b193ca8d542f710662d5de1d7c695d8e4ef9c965f4ca79fc');
     expect(file('src/engine/types.ts')).toContain(/```ts\n([\s\S]*?)```/.exec(file('docs/ENGINE.md'))![1]!);
   });
   it('姓名與職稱', () => {

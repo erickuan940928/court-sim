@@ -4,7 +4,7 @@ import type { Game } from '../engine/engine.ts';
 import type { Loaded, Saves } from '../engine/save.ts';
 import type { Verdict } from '../engine/types.ts';
 import { lawName } from '../rules/law.ts';
-import { button, h } from './dom.ts';
+import { button, dateText, h } from './dom.ts';
 import type { Settings } from './options.ts';
 import { openSheet, settingsBody } from './sheets.ts';
 
@@ -14,8 +14,8 @@ const VERDICT: Record<Verdict, string> = { ok: '妥適', flaw: '有瑕疵', ille
 export interface Nav {
   home: () => void; chapters: () => void; credits: () => void;
   resume: (game: Game) => void;
-  /** 從章節起點開始 */
-  begin: (chapter: string) => void;
+  /** 開始一章；onward 是從上一章接著玩 */
+  begin: (chapter: string, onward?: boolean) => void;
 }
 
 function page(root: HTMLElement, cls: string, ...children: (Node | false | undefined)[]) {
@@ -29,14 +29,14 @@ const note = (text = DISCLAIMER) => h('p', { class: 'note' }, text);
 
 export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Settings) {
   const saved: Loaded = saves.load();
-  const first = BOOK.stories[0]!.chapter;
+  const first = BOOK.stories.find((s) => s.chapter.order >= 1)!.chapter;
   const old = saved.ok;
   const title = old && BOOK.story(old.chapter).chapter.title;
   const over = old?.node === 'END';
   const game = page(root, 'home',
     h('img', { class: 'hero', src: `${import.meta.env.BASE_URL}ui/home.webp`, alt: '從審判長的位子看出去：法庭裡的人都站著，等你開庭。' }),
     h('h1', {}, '刑事法庭模擬器'),
-    h('p', {}, '你是審判長。開庭、訊問、處理異議，每個決定都會留下紀錄。'),
+    h('p', {}, '你是法官。從搜索票開始，走完一件殺人案，每個決定都會留下紀錄。'),
     !old && saved.problem === 'broken' && h('p', { class: 'note', role: 'alert' }, '之前的存檔和現在的版本不合，請重新開始。'),
     h('div', { class: 'menu two' },
       old && button(over ? `看檢討：${title}` : `繼續：${title}`, () => nav.resume(old), 'go'),
@@ -53,23 +53,33 @@ export function showChapters(root: HTMLElement, nav: Nav, saves: Saves) {
     h('div', { class: 'menu' },
       ...BOOK.stories.map(({ chapter }) => {
         const b = button(chapter.title, () => nav.begin(chapter.id));
-        b.append(h('small', {}, saves.loadStart(chapter.id).ok ? '玩過了，從你當時的狀態重來' : '還沒玩過，從預設狀態開始'));
+        b.append(h('small', {}, chapter.brief));
+        // 示範和第一章每次都是全新的，不必註明
+        if (chapter.order > 1) b.append(h('small', {}, saves.loadStart(chapter.id).ok ? '玩過了，從你當時的狀態重來。' : '還沒玩過，從預設狀態開始。'));
         return b;
       }),
       button('回首頁', nav.home)),
     note('重玩會蓋掉目前的進度。'));
 }
 
+/** 只列這一章的決定，同一個步驟、同一次開庭放在一起 */
 export function showReview(root: HTMLElement, nav: Nav, game: Game) {
   const story = BOOK.story(game.chapter);
-  const items = game.state.choices.filter((c) => story.nodes.some((n) => n.id === c.node)).map((c) => {
-    const choice = BOOK.node(c.node).choices!.find((x) => x.id === c.choice)!;
-    return h('li', {}, h('p', {}, choice.text), h('span', { class: `v ${choice.verdict}` }, VERDICT[choice.verdict]), h('p', {}, choice.why),
-      h('small', {}, choice.law.map(lawName).join('、')));
-  });
+  const groups: { step: string; date: string; items: HTMLElement[] }[] = [];
+  for (const c of game.state.choices) {
+    const choice = story.nodes.find((n) => n.id === c.node)?.choices?.find((x) => x.id === c.choice);
+    if (!choice) continue;
+    let g = groups.at(-1);
+    if (g?.step !== c.step || g.date !== c.date) groups.push(g = { step: c.step, date: c.date, items: [] });
+    g.items.push(h('li', {}, h('p', {}, choice.text), h('span', { class: `v ${choice.verdict}` }, VERDICT[choice.verdict]), h('p', {}, choice.why),
+      h('small', {}, choice.law.map(lawName).join('、'))));
+  }
+  const after = BOOK.stories.find((s) => s.chapter.order > story.chapter.order)?.chapter;
   page(root, '', h('h1', {}, '這次的決定'), note('法律留給法官裁量的事沒有標準答案，只列出你的選擇和依據。'),
-    h('ol', { class: 'review' }, ...items),
-    h('div', { class: 'menu' }, button('再玩一次', () => nav.begin(game.chapter), 'go'), button('回首頁', nav.home)), note());
+    ...groups.map((g) => h('section', { class: 'review' }, h('h2', {}, g.step, h('time', { datetime: g.date.replace(' ', 'T') }, dateText(g.date))), h('ol', {}, ...g.items))),
+    !after && note('後面的章節還在製作。'),
+    h('div', { class: 'menu' }, after && button(`下一章：${after.title}`, () => nav.begin(after.id, true), 'go'),
+      button('再玩一次', () => nav.begin(game.chapter), after ? undefined : 'go'), button('回首頁', nav.home)), note());
 }
 
 export function showCredits(root: HTMLElement, nav: Nav) {

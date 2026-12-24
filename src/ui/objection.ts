@@ -1,14 +1,14 @@
 // 異議處分的倒數。只回傳選了哪個選項，記帳與跳格由引擎做。
 import { person } from '../content/people.ts';
-import type { Widget } from '../engine/types.ts';
+import type { Chapter, Widget } from '../engine/types.ts';
 import { h } from './dom.ts';
 
 type Objection = Extract<Widget, { kind: 'objection' }>;
 
-export function objectionText(w: Objection): { nodes: Node[]; left: HTMLElement } {
+export function objectionText(w: Objection, titles?: Chapter['titles']): { nodes: Node[]; left: HTMLElement } {
   // 每秒會變的數字不給螢幕閱讀器念，不然會一直打斷
   const left = h('span', { 'aria-hidden': 'true' });
-  const name = (id: Objection['by']) => person(id).record;
+  const name = (id: Objection['by']) => person(id, false, titles).record;
   return {
     left,
     nodes: [

@@ -19,13 +19,14 @@ const TITLE: Partial<Record<RoleId, string>> = {
   witness_ruan: '證人', witness_cai: '證人', witness_gao: '證人', police_jiang: '證人，偵查佐', expert_fang: '鑑定人，法醫師', expert_qiu: '鑑定人，精神科醫師',
 };
 /** 只有一位，筆錄直接寫職稱 */
-const BY_TITLE: RoleId[] = ['prosecutor', 'prosecutor_inv', 'defender', 'defendant', 'clerk', 'bailiff', 'daughter', 'interpreter'];
+const BY_TITLE: RoleId[] = ['prosecutor', 'prosecutor_inv', 'defender', 'defendant', 'clerk', 'clerk_plain', 'bailiff', 'daughter', 'interpreter'];
 
-/** me：這個人是不是玩家自己 */
-export function person(id: RoleId, me = false): Person {
+/** me：這個人是不是玩家自己；titles：這一章另外指定的職稱 */
+export function person(id: RoleId, me = false, titles: Partial<Record<RoleId, string>> = {}): Person {
+  if (id === 'judge_warrant') return { plate: '法官', title: me ? '你' : '', record: '法官', judge: true }; // 沒有模型，不在 CAST 裡
   const c = CAST.find((x) => x.id === id);
   if (!c) throw new Error(`沒有這個人：${id}`);
-  const title = TITLE[id] ?? c.title;
+  const title = titles[id] ?? TITLE[id] ?? c.title;
   const judge = JUDGES.includes(id);
   if (me) return { plate: title, title: '你', record: title, judge };
   if (id === 'presiding') return { plate: title, title: '', record: title, judge };

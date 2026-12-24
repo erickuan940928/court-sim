@@ -1,9 +1,9 @@
 // 右側面板：案卷、紀錄、法條、設定
 import { person } from '../content/people.ts';
-import { visibleDocs, type Game, type Line, type Story } from '../engine/engine.ts';
+import { docBody, markSeen, newestDoc, unread, visibleDocs, type Game, type Line, type Story } from '../engine/engine.ts';
 import { articleName, loadLawText, parseLaw, type Citation, type LawText } from '../rules/law.ts';
 import { isMobile, LEVEL_NAME, levelsFor } from '../scene/quality.ts';
-import type { RoleId } from '../engine/types.ts';
+import type { Chapter, Doc, RoleId } from '../engine/types.ts';
 import { button, h } from './dom.ts';
 import type { Options, Settings } from './options.ts';
 
@@ -40,27 +40,36 @@ export function openSheet(host: HTMLElement, title: string, body: Node[], onclos
   return { close };
 }
 
-export function docsBody(story: Story, game: Game): Node[] {
+/** 先顯示最新的那一份；看過的記在 game 裡，onSeen 負責存檔 */
+export function docsBody(story: Story, game: Game, onSeen: () => void): Node[] {
   const docs = visibleDocs(story, game.state);
-  if (!docs.length) return [h('p', { class: 'note' }, '目前沒有文件。')];
+  const newest = newestDoc(story, game);
+  if (!newest) return [h('p', { class: 'note' }, '目前沒有文件。')];
   const paper = h('article', { class: 'paper' });
-  const buttons = docs.map((d, i) => button(d.title, () => show(i)));
-  const show = (i: number) => {
-    buttons.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
-    paper.replaceChildren(h('h3', {}, docs[i]!.title), ...docs[i]!.body.map((t) => h('p', {}, t)));
+  const buttons = docs.map((d) => button(d.title, () => show(d)));
+  const show = (d: Doc) => {
+    markSeen(game, d);
+    onSeen();
+    const left = unread(story, game);
+    docs.forEach((x, k) => {
+      buttons[k]!.setAttribute('aria-current', String(x === d));
+      buttons[k]!.classList.toggle('new', left.includes(x));
+    });
+    paper.replaceChildren(h('h3', {}, d.title), ...(d.mark ? [h('p', { class: 'stamp' }, d.mark)] : []), ...docBody(d, game.state).map((t) => h('p', {}, t)));
   };
-  show(0);
+  show(newest);
   return [h('ol', { class: 'files' }, ...buttons.map((b) => h('li', {}, b))), paper];
 }
 
-export function logBody(game: Game, me: RoleId): Node[] {
+export function logBody(game: Game, { me, titles, title }: Chapter): Node[] {
+  const record = (id: RoleId) => person(id, id === me, titles).record;
   const row = (l: Line) => {
-    if (l.kind === 'say') return h('p', {}, `${person(l.who!, l.who === me).record}：${l.text}`);
-    if (l.kind === 'act') return h('p', {}, h('b', {}, `${person(me, true).record}決定：${l.text}`));
-    if (l.kind === 'ruling') return h('p', {}, h('b', {}, `${person(me, true).record}處分：${l.text}`));
+    if (l.kind === 'say') return h('p', {}, `${record(l.who!)}：${l.text}`);
+    if (l.kind === 'act') return h('p', {}, h('b', {}, `${record(me)}決定：${l.text}`));
+    if (l.kind === 'ruling') return h('p', {}, h('b', {}, `${record(me)}處分：${l.text}`));
     return h('p', {}, `（${l.text}）`);
   };
-  return [h('article', { class: 'paper' }, h('h3', {}, '審判筆錄'), ...game.log.map(row))];
+  return [h('article', { class: 'paper' }, h('h3', {}, title), ...game.log.map(row))];
 }
 
 export function lawBody(refs: string[]): Node[] {

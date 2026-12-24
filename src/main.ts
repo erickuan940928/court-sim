@@ -1,7 +1,7 @@
 import './ui/style.css';
 import './ui/game.css';
 import { BOOK } from './content/story.ts';
-import { resume, start, walkTo, type Game, type Step } from './engine/engine.ts';
+import { resume, walkTo, type Game, type Step } from './engine/engine.ts';
 import { Saves } from './engine/save.ts';
 import { Settings } from './ui/options.ts';
 import { showChapters, showCredits, showHome, showReview, type Nav } from './ui/pages.ts';
@@ -25,17 +25,12 @@ const nav: Nav = {
   chapters: () => screen(() => showChapters(app, nav, saves)),
   credits: () => screen(() => showCredits(app, nav)),
   resume: (game) => run(resume(BOOK, game)),
-  begin: (chapter) => {
-    const old = saves.loadStart(chapter).ok;
-    const first = old ? resume(BOOK, old) : start(BOOK, chapter);
-    if (!old) saves.saveStart(first.game);
-    run(first);
-  },
+  begin: (chapter, onward) => run(saves.begin(chapter, onward)),
 };
 function run(first: Step, keep = true) {
   const review = (game: Game) => screen(() => showReview(app, nav, game));
   if (!first.node) review(first.game);
-  else screen(() => play(app, { first, settings, makeShow: async (...a) => (await import('./ui/show.ts')).makeShow(...a), onStep: (g) => !keep || saves.save(g), onEnd: review, onHome: nav.home }));
+  else screen(() => play(app, { first, settings, makeShow: async (...a) => (await import('./ui/show.ts')).makeShow(...a), onStep: (g) => !keep || saves.save(g), onEnd: (g) => { if (keep) saves.saveResult(g); review(g); }, onHome: nav.home }));
 }
 
 async function route() {

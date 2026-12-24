@@ -33,7 +33,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
   if (import.meta.env.DEV) Object.assign(window, { court: rig }); // 檢查用
 
   let persons = 0;
-  const count = () => progress(`法庭準備中　人物 ${persons}／${cast.length}`);
+  const count = () => progress(`場景準備中　人物 ${persons}／${cast.length}`);
   count();
   const [ok, pictures] = await Promise.all([people.load(cast, mobile ? 'lo' : 'hi', (done) => { persons = done; count(); }), rig.materials.ready]);
   stage.startMeasuring();

@@ -45,6 +45,9 @@ export const SEATS = {
   specialInterpreter: { at: [0.7, 0, -2.6], turn: TO_BENCH, face: STAND },
   waiting: { at: [2, 0, -0.6], turn: TO_BENCH, face: SIT },
   bailiff: { at: [-4.9, 0, -2.2], turn: TO_RIGHT, face: STAND },
+  // 法官辦公室：站在書桌對面
+  deskLeft: { at: [0.38, 0, 0.8], turn: TO_BENCH, face: STAND },
+  deskRight: { at: [-0.38, 0, 0.8], turn: TO_BENCH, face: STAND },
 } satisfies Record<string, Seat>;
 /** 旁聽長椅上有人坐的位置 [x, z] */
 export const GALLERY_SEATS: [number, number][] = [[-2.1, 2.4], [-3.4, 2.4], [2.3, 2.4], [-2.7, 3.5], [1.8, 3.5], [3.5, 3.5]];
@@ -56,7 +59,10 @@ export const ROUTES: Record<DoorId, Partial<Record<SeatId, [number, number][]>>>
     witness: [[0, 6.6], [0, 1.2], [0, -1.2], [0, -2.6]],
     specialInterpreter: [[0, 6.6], [0, -1.2], [0.45, -1.8], [0.7, -2.6]],
   },
-  custody: { defendant: [[-5.35, -5.5], [-4.6, -5.2], [-4.55, -3.5], [-3.68, -3.5], [-3.65, -2.85]] },
+  custody: {
+    defendant: [[-5.35, -5.5], [-4.6, -5.2], [-4.55, -3.5], [-3.68, -3.5], [-3.65, -2.85]],
+    bailiff: [[-5.35, -5.5], [-4.75, -5.1], [-4.9, -2.2]],
+  },
 };
 
 export const DESKS = {

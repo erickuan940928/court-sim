@@ -1,18 +1,20 @@
 // 開發用：坐滿人的刑事法庭。可切換鏡位與畫質、讓人物起立坐下說話，看 fps 與 draw calls。
-import { SEES } from '../engine/sight.ts';
+import { PLACES, SEES } from '../engine/sight.ts';
 import { homePosture, JUDGES } from '../engine/state.ts';
 import type { RoleId } from '../engine/types.ts';
 import { isMobile, LEVEL_NAME, levelsFor, type Level } from '../scene/quality.ts';
 import type { SeatId } from '../scene/layout.ts';
 import type { Casting } from '../scene/people.ts';
 import { Rig } from '../scene/rig.ts';
-import { SHOT_IDS, type ShotId } from '../scene/shots.ts';
+import type { ShotId } from '../scene/shots.ts';
 
 const SHOT_NAME: Record<ShotId, string> = {
   bench: '審判長視角', judges: '法檯', gallery: '旁聽席全景', defense: '辯護人與被告', witness: '應訊台',
   prosecutor: '檢察官', defender: '辯護人', defendant: '被告', victim: '訴訟參與人',
   testimony: '證人與特約通譯', clerk: '書記官', interpreter: '庭內通譯', judgeLeft: '左邊的法官', judgeRight: '右邊的法官', presiding: '審判長', bailiff: '法警', audience: '旁聽人',
+  room: '審查庭全景', desk: '辦公桌', deskLeft: '桌前左邊', deskRight: '桌前右邊',
 };
+const COURT_SHOTS = PLACES.court!.cams;
 
 /** 開場的人與座位；旁聽人沒有座位代號 */
 export const COURT_CAST: [RoleId, SeatId?][] = [
@@ -46,7 +48,7 @@ export function showCourt(root: HTMLElement): () => void {
           <button type="button" id="talk" disabled>說話三秒</button>
           <button type="button" id="swap" disabled>換證人</button>
         </div>
-        <div class="shots" role="group" aria-label="鏡位">${SHOT_IDS.map((id, i) => `
+        <div class="shots" role="group" aria-label="鏡位">${COURT_SHOTS.map((id, i) => `
           <button type="button" data-shot="${id}" aria-pressed="false">${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}${SHOT_NAME[id]}</button>`).join('')}
         </div>
       </div>
@@ -126,7 +128,7 @@ export function showCourt(root: HTMLElement): () => void {
   const select = root.querySelector<HTMLSelectElement>('#quality')!;
   select.addEventListener('change', () => stage.setQuality(select.value as Level | 'auto'));
   const key = (e: KeyboardEvent) => {
-    const id = /^[1-9]$/.test(e.key) ? SHOT_IDS[Number(e.key) - 1] : undefined;
+    const id = /^[1-9]$/.test(e.key) ? COURT_SHOTS[Number(e.key) - 1] : undefined;
     if (id && !e.ctrlKey && !e.metaKey && !e.altKey) go(id);
   };
   addEventListener('keydown', key);

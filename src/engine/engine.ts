@@ -4,8 +4,9 @@ import type { Chapter, Choice, Doc, Effect, Node, RoleId, SceneId, StageCue } fr
 
 export interface Story { chapter: Chapter; nodes: Node[]; docs: Doc[] }
 export interface Line { kind: 'say' | 'narrate' | 'act' | 'ruling' | 'note'; who?: RoleId; text: string }
-/** 可以整個存起來的進度。node 是 'END' 表示這一章結束 */
-export interface Game { chapter: string; node: string; state: State; log: Line[] }
+/** 可以整個存起來的進度。node 是 'END' 表示這一章結束。
+ *  docs 是文件版本依出現的先後，seen 是看過的版本；內容變了就算新的一份 */
+export interface Game { chapter: string; node: string; state: State; log: Line[]; docs: string[]; seen: string[] }
 export type Gesture = { gesture: 'nod' | 'shake' | 'read'; who: RoleId };
 export type Cue = StageCue | Gesture;
 /** 走了一步的結果。cues 是這一步要演的過場，讀檔時是空的 */
@@ -41,11 +42,11 @@ export function start(book: Book, id: string, o: { carry?: State; random?: () =>
   const state = o.carry ? structuredClone(o.carry) : freshState((['A', 'B', 'C'] as const)[Math.floor((o.random ?? Math.random)() * 3)]!);
   if (!o.carry) apply(chapter.init, state, (text) => log.push({ kind: 'note', text }));
   const { view } = state;
-  Object.assign(view, { date: chapter.date, seats: { ...chapter.cast }, posture: {}, mood: {} });
+  Object.assign(view, { date: chapter.date, light: 'day', seats: { ...chapter.cast }, posture: {}, mood: {} });
   state.stance = { fixed: {}, quiet: {} };
   for (const role of Object.keys(chapter.cast) as RoleId[]) view.posture[role] = homePosture(chapter.cast[role]);
   for (let i = 1; i <= chapter.audience; i++) view.posture[`citizen_${i}`] = 'sit';
-  return enter(book, { chapter: id, node: chapter.start, state, log }, chapter.start);
+  return enter(book, { chapter: id, node: chapter.start, state, log, docs: [], seen: [] }, chapter.start);
 }
 
 /** 沒有選項的格，按「繼續」 */
@@ -61,7 +62,7 @@ export function choose(book: Book, game: Game, id: string, extra: Effect[] = [])
   const choice = node.choices?.find((c) => c.id === id);
   if (!choice || (choice.if && !test(choice.if, game.state))) throw new Error(`${node.id} 沒有選項 ${id}`);
   const g = structuredClone(game);
-  g.state.choices.push({ node: node.id, choice: id, verdict: choice.verdict });
+  g.state.choices.push({ node: node.id, choice: id, verdict: choice.verdict, step: g.state.view.step, date: g.state.view.date });
   if (choice.err) g.state.errors.push({ code: choice.err, node: node.id, note: choice.why });
   g.log.push({ kind: node.widget?.kind === 'objection' ? 'ruling' : 'act', who: book.story(g.chapter).chapter.me, text: choice.text });
   apply([...(choice.set ?? []), ...extra], g.state, (text) => g.log.push({ kind: 'note', text }));
@@ -80,6 +81,26 @@ export const visibleChoices = (node: Node, state: State): Choice[] =>
 /** 玩家的角色依法看得到、而且已經出現的文件 */
 export const visibleDocs = (story: Story, state: State): Doc[] =>
   story.docs.filter((d) => d.for.includes(story.chapter.me) && (!d.if || test(d.if, state)));
+
+/** 這份文件現在顯示哪幾段 */
+export const docBody = (d: Doc, state: State): string[] =>
+  d.body.flatMap((t) => (typeof t === 'string' ? [t] : test(t.if, state) ? [t.text] : []));
+/** 文件的版本：有條件的段落變了，就是新的一份 */
+export const docKey = (d: Doc, state: State): string =>
+  `${d.id}:${d.body.flatMap((t, i) => (typeof t === 'string' || !test(t.if, state) ? [] : [i])).join('.')}`;
+export const unread = (story: Story, game: Game): Doc[] => visibleDocs(story, game.state).filter((d) => !game.seen.includes(docKey(d, game.state)));
+/** 最後出現的那一份 */
+export function newestDoc(story: Story, game: Game): Doc | undefined {
+  const order = (d: Doc) => game.docs.indexOf(docKey(d, game.state));
+  return visibleDocs(story, game.state).reduce<Doc | undefined>((a, d) => (a && order(a) > order(d) ? a : d), undefined);
+}
+export function markSeen(game: Game, d: Doc) {
+  const key = docKey(d, game.state);
+  if (!game.seen.includes(key)) game.seen.push(key);
+}
+
+/** 這一章會用到的場景 */
+export const scenesIn = (story: Story): SceneId[] => [...new Set(story.nodes.flatMap((n) => (n.scene ? [n.scene] : [])))];
 
 /** 這一章會出現的所有人，包含旁聽人；一次載好 */
 export function rolesIn(story: Story): RoleId[] {
@@ -123,6 +144,10 @@ function enter(book: Book, game: Game, first: string): Step {
     if (node.widget?.kind === 'objection' && node.widget.reply) log.push({ kind: 'say', who: node.widget.ask.who, text: node.widget.reply });
     if (node.text || node.choices) {
       posture(node, state, me);
+      for (const d of visibleDocs(book.story(game.chapter), state)) {
+        const key = docKey(d, state);
+        if (!game.docs.includes(key)) game.docs.push(key);
+      }
       return { game, node, cues, fade, entered };
     }
     id = exitOf(node, state);
@@ -163,7 +188,7 @@ function direct(node: Node, state: State, cues: Cue[]) {
       else view.mood[role] = a;
     } else cues.push({ gesture: a, who: role });
   }
-  for (const key of ['scene', 'cam', 'step', 'date'] as const) if (node[key] !== undefined) Object.assign(view, { [key]: node[key] });
+  for (const key of ['scene', 'cam', 'step', 'date', 'light'] as const) if (node[key] !== undefined) Object.assign(view, { [key]: node[key] });
 }
 
 /** 說話的人自動起立；連續兩格沒輪到他說話就坐下。法官除外，劇本用 anim 指定過的也除外 */
@@ -183,24 +208,31 @@ function posture(node: Node, state: State, me: RoleId) {
   stance.quiet[who] = 0;
 }
 
-/** 用最短的走法走到某一格，開發頁用。走不到就回傳 undefined */
-export function walkTo(book: Book, target: string, limit = 20000): Step | undefined {
+/** 固定種子的亂數 */
+export function seeded(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** 走到某一格，開發頁用：先每一格都選第一個選項，走不到再隨機試玩。走不到就回傳 undefined */
+export function walkTo(book: Book, target: string, plays = 20000): Step | undefined {
   const story = book.storyOf(target);
   if (!story) return undefined;
-  const seen = new Set<string>();
-  let queue = [start(book, story.chapter.id, { random: () => 0 })];
-  while (queue.length && seen.size < limit) {
-    const later: Step[] = [];
-    for (const step of queue) {
+  const random = seeded(4);
+  for (let i = 0; i < plays; i++) {
+    let step = start(book, story.chapter.id, { random: () => 0 });
+    for (let k = 0; k < LIMIT; k++) {
       if (step.entered.includes(target)) return step;
-      if (!step.node) continue;
-      const { view, stance, choices, ...facts } = step.game.state;
-      const key = `${step.node.id} ${JSON.stringify(facts)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      later.push(...moves(step.node, step.game.state).map((m) => (m === null ? next(book, step.game) : choose(book, step.game, m))));
+      if (!step.node) break;
+      const all = moves(step.node, step.game.state);
+      const pick = all[i ? Math.floor(random() * all.length) : 0]!;
+      step = pick === null ? next(book, step.game) : choose(book, step.game, pick);
     }
-    queue = later;
   }
   return undefined;
 }
@@ -208,6 +240,12 @@ export function walkTo(book: Book, target: string, limit = 20000): Step | undefi
 /** 這一格能做的事：選項代號（含逾時），null 是「繼續」 */
 export function moves(node: Node, state: State): (string | null)[] {
   if (!node.choices) return [null];
-  const late = node.widget?.kind === 'objection' ? [node.widget.late] : [];
-  return [...visibleChoices(node, state).map((c) => c.id), ...late];
+  const w = node.widget;
+  const open = visibleChoices(node, state).map((c) => c.id);
+  // 勾選的結果由規則決定，條件不成立的規則選不到
+  if (w?.kind === 'cards') {
+    const can = new Set(w.rules.filter((r) => !r.if || test(r.if, state)).map((r) => r.to));
+    return open.filter((id) => can.has(id));
+  }
+  return w?.kind === 'objection' ? [...open, w.late] : open;
 }
