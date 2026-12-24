@@ -9,11 +9,12 @@ const TRIM_NAME: Record<Duty, string> = {
   judge: '藍色鑲邊', prosecutor: '紫色鑲邊', lawyer: '白色鑲邊', clerk: '黑色鑲邊', interpreter: '土黃色鑲邊',
 };
 
-export function showCast(root: HTMLElement) {
+/** 回傳離開這一頁時要呼叫的清理函式 */
+export function showCast(root: HTMLElement): () => void {
   root.innerHTML = `
     <main class="cast">
       <header>
-        <a class="button" href="#">回首頁</a>
+        <a class="button" href="#home">回首頁</a>
         <h1>全部角色</h1>
         <p id="status" role="status"></p>
       </header>
@@ -40,13 +41,14 @@ export function showCast(root: HTMLElement) {
     renderer = new THREE.WebGLRenderer({ antialias: true });
   } catch {
     status.textContent = '這台裝置無法建立 3D 畫面（WebGL2）。';
-    return;
+    return () => {};
   }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#8d877b');
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  const key = new THREE.DirectionalLight('#fff4e2', 1.6);
+  scene.environmentIntensity = 0.45; // 壓低到鑲邊看起來接近色碼
+  const key = new THREE.DirectionalLight('#fff4e2', 0.7);
   key.position.set(1.5, 3, 3);
   scene.add(key);
   const camera = new THREE.PerspectiveCamera(32, 3 / 4, 0.1, 20);
@@ -63,15 +65,18 @@ export function showCast(root: HTMLElement) {
   }
 
   let viewerClosed = Promise.resolve();
+  let gone = false;
 
   async function thumbnails() {
     let ok = 0;
     for (const [i, member] of CAST.entries()) {
+      if (gone) return;
       status.textContent = `載入中：${i + 1}／${CAST.length}`;
       const button = root.querySelector<HTMLButtonElement>(`[data-id="${member.id}"]`)!;
       try {
         const { model } = await pose(member);
         await viewerClosed; // 檢視視窗與縮圖共用同一個渲染器
+        if (gone) return disposeModel(model);
         renderer.setPixelRatio(1);
         renderer.setSize(300, 400, false);
         camera.aspect = 3 / 4;
@@ -144,4 +149,12 @@ export function showCast(root: HTMLElement) {
   });
   root.querySelector('#close')!.addEventListener('click', () => dialog.close());
   void thumbnails();
+
+  return () => {
+    gone = true;
+    dialog.close();
+    renderer.setAnimationLoop(null);
+    renderer.dispose();
+    renderer.forceContextLoss();
+  };
 }

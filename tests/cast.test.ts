@@ -29,4 +29,5 @@ it('開發頁可用查詢參數或錨點開啟', () => {
   expect(devPage('?dev=cast', '')).toBe('cast');
   expect(devPage('', '#dev-cast')).toBe('cast');
   expect(devPage('', '')).toBeNull();
+  expect(devPage('?dev=cast', '#home')).toBeNull();
 });

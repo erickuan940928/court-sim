@@ -33,7 +33,7 @@ h1 { font-size: 1.75rem; line-height: 1.25; margin: 0; }
 .cast li canvas { width: 100%; height: auto; aspect-ratio: 3 / 4; background: #3a352a; margin-bottom: 8px; }
 .cast li strong, .cast li span { padding: 0 10px; }
 .cast li span { color: var(--soft); font-size: .875rem; }
-.cast li .error { color: #ffb4a3; }
+.cast li .error { color: #ffb4a3; overflow-wrap: anywhere; }
 .trim { display: flex; align-items: center; gap: 6px; }
 .trim i { width: 14px; height: 14px; border: 1px solid var(--soft); border-radius: 3px; }
 .cast dialog { width: min(100vw, 640px); height: min(100dvh, 820px); max-width: none; max-height: none; padding: 0; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
