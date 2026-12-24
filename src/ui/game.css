@@ -66,7 +66,7 @@
 .menu{display:grid;gap:10px} .menu button{min-height:52px;padding:0 18px;border:1px solid var(--line);text-align:left} .menu .go{border-color:var(--accent)}
 .review li{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:4px} .review .v{justify-self:start;padding:0 10px;border:1px solid currentColor;border-radius:3px;font-size:.84em} .ok{color:#b9d3a6}.flaw{color:#e9c27a}.illegal{color:#f3ab96}.discretion{color:#bccbe2} .review small,.note{color:var(--soft);font-size:.84em}
 
-/* ── P4 新增 ── */
+/* ── 特殊互動、案卷註記、檢討頁分組 ── */
 /* 搜索票聲請書：上面是文件，下面是這一項的選項。批過的字用紅筆 */
 .bottom.form{max-height:none;top:calc(56px + env(safe-area-inset-top))} .bottom.form .say{flex:1 1 auto;max-height:none;padding:0;border-radius:9px 9px 0 0} .bottom.form .choices{flex:0 0 auto;max-height:46dvh;padding-top:10px!important}
 .slip{min-height:100%;padding:12px 14px 14px;line-height:1.5} .slip h3{margin-bottom:.4em;font-size:1.1em}
@@ -102,7 +102,22 @@
   .clock .foot{flex-wrap:wrap}
 }
 
+/* ── P5 新增 ── */
+.slip li b{min-width:3em}   /* 證據清單的項目名稱有兩個字和三個字，對齊 */
+/* 有選項的時候，「法條」放在名牌右邊，不另外佔一行；沒有名牌（旁白）就放在旁白右邊 */
+.pick:not(.form,.objection) .say{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start} .pick .say>p{grid-column:1/-1} .pick .say>.name,.pick .say>.narrate{grid-column:1} .pick .say>.side{grid-column:2;grid-row:1;margin-left:10px!important}
+/* 手機點完「繼續」，下面剛好出現的選項會一直亮著，看起來像已經選了；沒有滑鼠的裝置不要亮 */
+@media (hover:none){.choices button:hover{border-color:var(--line)}}
+/* 分成兩類：不畫勾選框，右邊是標記 */
+.picks.tags button{grid-template-columns:1fr auto} .picks.tags em{min-width:4.2em;padding:1px .5em;border:1px solid var(--line);border-radius:3px;font-style:normal;font-size:.88em;text-align:center;color:var(--soft)} .picks.tags [aria-pressed=true] em{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+/* 案卷：清單收成一行 */
+details.files{display:block} details.files summary{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;list-style:none} details.files summary::-webkit-details-marker{display:none} details.files summary::before{content:"";width:7px;height:7px;margin-right:10px;border:solid var(--accent);border-width:0 2px 2px 0;rotate:-45deg} details.files[open] summary::before{rotate:45deg} details.files ol{display:grid;gap:6px;margin-top:6px!important}
+.paper h3{text-wrap:balance}   /* 標題太長要換行時，兩行一樣長 */
+/* 檢討頁：當時勾選的內容 */
+.review .picked{color:var(--soft);font-size:.92em}
+
 /* ── 以下是程式另外加的 ── */
+.docs{display:grid;gap:12px}
 .slip-law{padding:6px 14px 8px!important}
 .rows:focus,.picks:focus{outline:none}
 html:not(.hints) .choices small{display:none}

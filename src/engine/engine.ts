@@ -35,11 +35,16 @@ export class Book {
   storyOf(id: string): Story | undefined { return this.index.get(id)?.story; }
 }
 
+/** 每次開始一章都重抽。亂數是 0 時得到 0，測試與開發頁就照劇本的順序 */
+export const drawSeed = (random: () => number): number => Math.floor(random() * 2 ** 32);
+
 /** 開始一章。carry 是上一章結束時的狀態；沒有就從預設狀態開始 */
 export function start(book: Book, id: string, o: { carry?: State; random?: () => number } = {}): Step {
   const { chapter } = book.story(id);
+  const random = o.random ?? Math.random;
   const log: Line[] = [];
-  const state = o.carry ? structuredClone(o.carry) : freshState((['A', 'B', 'C'] as const)[Math.floor((o.random ?? Math.random)() * 3)]!);
+  const state = o.carry ? structuredClone(o.carry) : freshState((['A', 'B', 'C'] as const)[Math.floor(random() * 3)]!);
+  state.seed = drawSeed(random);
   if (!o.carry) apply(chapter.init, state, (text) => log.push({ kind: 'note', text }));
   const { view } = state;
   Object.assign(view, { date: chapter.date, light: 'day', seats: { ...chapter.cast }, posture: {}, mood: {} });
@@ -62,7 +67,8 @@ export function choose(book: Book, game: Game, id: string, extra: Effect[] = [])
   const choice = node.choices?.find((c) => c.id === id);
   if (!choice || (choice.if && !test(choice.if, game.state))) throw new Error(`${node.id} 沒有選項 ${id}`);
   const g = structuredClone(game);
-  g.state.choices.push({ node: node.id, choice: id, verdict: choice.verdict, step: g.state.view.step, date: g.state.view.date });
+  const note = extra.flatMap((e) => e.log ?? []).join('');
+  g.state.choices.push({ node: node.id, choice: id, verdict: choice.verdict, step: g.state.view.step, date: g.state.view.date, ...(note && { note }) });
   if (choice.err) g.state.errors.push({ code: choice.err, node: node.id, note: choice.why });
   g.log.push({ kind: node.widget?.kind === 'objection' ? 'ruling' : 'act', who: book.story(g.chapter).chapter.me, text: choice.text });
   apply([...(choice.set ?? []), ...extra], g.state, (text) => g.log.push({ kind: 'note', text }));
@@ -85,9 +91,14 @@ export const visibleDocs = (story: Story, state: State): Doc[] =>
 /** 這份文件現在顯示哪幾段 */
 export const docBody = (d: Doc, state: State): string[] =>
   d.body.flatMap((t) => (typeof t === 'string' ? [t] : test(t.if, state) ? [t.text] : []));
-/** 文件的版本：有條件的段落變了，就是新的一份 */
-export const docKey = (d: Doc, state: State): string =>
-  `${d.id}:${d.body.flatMap((t, i) => (typeof t === 'string' || !test(t.if, state) ? [] : [i])).join('.')}`;
+/** 紅字註記。有條件的顯示第一個成立的 */
+export const docMark = (d: Doc, state: State): string | undefined =>
+  typeof d.mark === 'string' ? d.mark : d.mark?.find((m) => test(m.if, state))?.text;
+/** 文件的版本：有條件的段落或註記變了，就是新的一份 */
+export function docKey(d: Doc, state: State): string {
+  const mark = Array.isArray(d.mark) ? d.mark.findIndex((m) => test(m.if, state)) : -1;
+  return `${d.id}:${d.body.flatMap((t, i) => (typeof t === 'string' || !test(t.if, state) ? [] : [i])).join('.')}${mark < 0 ? '' : `!${mark}`}`;
+}
 export const unread = (story: Story, game: Game): Doc[] => visibleDocs(story, game.state).filter((d) => !game.seen.includes(docKey(d, game.state)));
 /** 最後出現的那一份 */
 export function newestDoc(story: Story, game: Game): Doc | undefined {
@@ -109,6 +120,7 @@ export function rolesIn(story: Story): RoleId[] {
   for (const n of story.nodes) for (const c of n.stage ?? []) {
     if ('enter' in c) out.add(c.enter);
     if ('put' in c) out.add(c.put);
+    if ('audience' in c) for (let i = 1; i <= c.audience; i++) out.add(`citizen_${i}` as RoleId);
   }
   return [...out];
 }
@@ -160,7 +172,16 @@ function direct(node: Node, state: State, cues: Cue[]) {
   const { view, stance } = state;
   const forget = (role: RoleId) => { for (const bag of [view.seats, view.posture, view.mood, stance.fixed, stance.quiet]) delete bag[role]; };
   for (const cue of node.stage ?? []) {
+    if ('clear' in cue) {
+      for (const role of Object.keys(view.posture) as RoleId[]) forget(role);
+      cues.length = 0; // 這一步之前還沒演的走位也不用演了
+    }
     cues.push(cue);
+    if ('audience' in cue) for (let i = 1; i <= 6; i++) {
+      const role = `citizen_${i}` as RoleId;
+      forget(role);
+      if (i <= cue.audience) view.posture[role] = 'sit';
+    }
     if ('enter' in cue || 'put' in cue) {
       const role = 'enter' in cue ? cue.enter : cue.put;
       forget(role);

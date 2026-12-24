@@ -1,4 +1,4 @@
-// 第一章三種特殊互動的畫面（來自 docs/samples/widgets.ts）。只負責顯示和回報結果，記帳、存檔、跳到哪一格由引擎做。
+// 特殊互動的畫面（來自 docs/samples/widgets.ts）。只負責顯示和回報結果，記帳、存檔、跳到哪一格由引擎做。
 import type { Cond, WarrantForm, Widget } from '../engine/types.ts';
 import { pickCards } from '../rules/cards.ts';
 import { countClock, hm, minutes } from '../rules/clock.ts';
@@ -14,9 +14,9 @@ const more = (list: HTMLElement) => {
   return list;
 };
 
-/** 聲請書。decided＝那一格最近一次選了哪個 choice */
-export function warrantPaper(form: WarrantForm, current: string, decided: (node: string) => string | undefined) {
-  const list = form.rows.map((r) => {
+/** 逐項審的表：搜索票聲請書、證據清單。decided＝那一格最近一次選了哪個 choice；test＝這一列要不要列出來 */
+export function warrantPaper(form: WarrantForm, current: string, decided: (node: string) => string | undefined, test: (c: Cond) => boolean) {
+  const list = form.rows.filter((r) => !r.if || test(r.if)).map((r) => {
     const done = r.node === current ? undefined : decided(r.node);
     return h('li', { 'aria-current': r.node === current && 'step' }, h('b', {}, r.label), h('span', {}, r.ask), done !== undefined && h('em', {}, r.mark[done]));
   });
@@ -67,19 +67,33 @@ export function clockPanel(ask: string, w: Extract<Widget, { kind: 'clock' }>, l
   };
 }
 
-/** 勾選卡片。數字鍵可以勾選（toggle），Enter 送出（submit） */
+/** 勾選卡片。數字鍵可以勾選（toggle），Enter 送出（submit）。有 tags 時不畫勾選框，右邊顯示兩種標記，點一下換另一種 */
 export function cardsPanel(ask: string, w: Extract<Widget, { kind: 'cards' }>, test: (c: Cond) => boolean, law: HTMLElement | undefined, done: Done) {
   const on = new Set<string>();
+  const { tags } = w;
   const items = w.cards.map((c) => {
-    const b = h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { if (!on.delete(c.id)) on.add(c.id); pressed(b, on.has(c.id)); } },
-      h('i', { 'aria-hidden': 'true' }), h('span', {}, c.text));
+    const tag = tags && h('em', {}, tags[0]);
+    const b = h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => {
+      if (!on.delete(c.id)) on.add(c.id);
+      pressed(b, on.has(c.id));
+      if (tag) tag.textContent = tags[on.has(c.id) ? 1 : 0];
+    } }, !tags && h('i', { 'aria-hidden': 'true' }), h('span', {}, c.text), tag);
     return b;
   });
+  const said = (list: string) => (tags ? `你列為「${tags[1]}」的：${list || '沒有'}。` : list ? `你勾選了：${list}。` : '你什麼都沒有勾選。');
   const go = button(w.done, () => done(pickCards(w.rules, on, test),
-    on.size ? `你勾選了：${w.cards.filter((c) => on.has(c.id)).map((c) => c.text.replace(/。$/, '')).join('；')}。` : '你什麼都沒有勾選。'), 'go');
-  const list = more(h('ol', { class: 'picks', tabindex: '-1', 'aria-label': '可以選好幾個' }, ...items.map((b) => h('li', {}, b))));
+    said(w.cards.filter((c) => on.has(c.id)).map((c) => c.text.replace(/。$/, '')).join('；'))), 'go');
+  const list = more(h('ol', { class: tags ? 'picks tags' : 'picks', tabindex: '-1', 'aria-label': tags ? `點一下，在「${tags[0]}」和「${tags[1]}」之間切換` : '可以選好幾個' },
+    ...items.map((b) => h('li', {}, b))));
   return {
     list, toggle: (i: number) => items[i]?.click(), submit: () => go.click(),
     panel: h('section', { class: 'bottom cards' }, h('div', { class: 'say' }, h('p', { class: 'narrate' }, ask)), list, h('div', { class: 'foot' }, law, go)),
   };
+}
+
+/** 案卷的文件清單。收成一行，點開才列出全部；選了一份就收起來。current＝正在看的那一份；fresh＝還沒看過的 */
+export function fileList<T extends { title: string }>(docs: T[], current: T, fresh: T[], open: (d: T) => void): HTMLElement {
+  return h('details', { class: 'files' },
+    h('summary', { class: fresh.length > 0 && 'new' }, `全部 ${docs.length} 份文件`),
+    h('ol', {}, ...docs.map((d) => h('li', {}, h('button', { type: 'button', class: fresh.includes(d) && 'new', 'aria-current': String(d === current), onclick: () => open(d) }, d.title)))));
 }

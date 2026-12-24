@@ -1,11 +1,12 @@
 // 右側面板：案卷、紀錄、法條、設定
 import { person } from '../content/people.ts';
-import { docBody, markSeen, newestDoc, unread, visibleDocs, type Game, type Line, type Story } from '../engine/engine.ts';
+import { docBody, docMark, markSeen, newestDoc, unread, visibleDocs, type Game, type Line, type Story } from '../engine/engine.ts';
 import { articleName, loadLawText, parseLaw, type Citation, type LawText } from '../rules/law.ts';
 import { isMobile, LEVEL_NAME, levelsFor } from '../scene/quality.ts';
 import type { Chapter, Doc, RoleId } from '../engine/types.ts';
 import { button, h } from './dom.ts';
 import type { Options, Settings } from './options.ts';
+import { fileList } from './widgets.ts';
 
 export interface Sheet { close: () => void }
 
@@ -23,7 +24,8 @@ export function openSheet(host: HTMLElement, title: string, body: Node[], onclos
   const key = (e: KeyboardEvent) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (e.key !== 'Tab') return;
-    const all = [...sheet.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],[tabindex="0"]')];
+    const all = [...sheet.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],summary,[tabindex="0"]')]
+      .filter((x) => x.tagName === 'SUMMARY' || !x.closest('details:not([open])')); // 收起來的清單不能停
     const edge = e.shiftKey ? all[0] : all.at(-1);
     if (document.activeElement !== edge && sheet.contains(document.activeElement)) return;
     e.preventDefault();
@@ -45,20 +47,16 @@ export function docsBody(story: Story, game: Game, onSeen: () => void): Node[] {
   const docs = visibleDocs(story, game.state);
   const newest = newestDoc(story, game);
   if (!newest) return [h('p', { class: 'note' }, '目前沒有文件。')];
-  const paper = h('article', { class: 'paper' });
-  const buttons = docs.map((d) => button(d.title, () => show(d)));
+  const box = h('div', { class: 'docs' });
   const show = (d: Doc) => {
     markSeen(game, d);
     onSeen();
-    const left = unread(story, game);
-    docs.forEach((x, k) => {
-      buttons[k]!.setAttribute('aria-current', String(x === d));
-      buttons[k]!.classList.toggle('new', left.includes(x));
-    });
-    paper.replaceChildren(h('h3', {}, d.title), ...(d.mark ? [h('p', { class: 'stamp' }, d.mark)] : []), ...docBody(d, game.state).map((t) => h('p', {}, t)));
+    const mark = docMark(d, game.state);
+    box.replaceChildren(fileList(docs, d, unread(story, game), (x) => { show(x); box.querySelector('summary')?.focus(); }),
+      h('article', { class: 'paper' }, h('h3', {}, d.title), mark && h('p', { class: 'stamp' }, mark), ...docBody(d, game.state).map((t) => h('p', {}, t))));
   };
   show(newest);
-  return [h('ol', { class: 'files' }, ...buttons.map((b) => h('li', {}, b))), paper];
+  return [box];
 }
 
 export function logBody(game: Game, { me, titles, title }: Chapter): Node[] {

@@ -148,6 +148,7 @@ describe('檔案', () => {
     const file = (p: string) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
     const sha = (p: string) => createHash('sha256').update(file(p)).digest('hex');
     expect(sha('src/content/demo.ts')).toBe('7d375a06dcf7eb16527b32a63d1cfbf10473b768cb2d88cfc78fcff99cebbde2');
+    expect(sha('src/content/j2.ts')).toBe('4bba2049d4a0e916c7f2ec9faf66ce4c434a2d95208bea1ed869e89f106c9e3d');
     expect(sha('src/content/j1.ts')).toBe('c560e7236255dcb3b193ca8d542f710662d5de1d7c695d8e4ef9c965f4ca79fc');
     expect(file('src/engine/types.ts')).toContain(/```ts\n([\s\S]*?)```/.exec(file('docs/ENGINE.md'))![1]!);
   });

@@ -5,6 +5,7 @@ import { choose, next, unread, visibleChoices, type Game, type Step } from '../e
 import { test } from '../engine/state.ts';
 import type { Node as StoryNode } from '../engine/types.ts';
 import { CUSTODY_HOURS } from '../rules/law-constants.ts';
+import { mix } from '../rules/mix.ts';
 import { button, dateText, h } from './dom.ts';
 import { countdown, objectionText } from './objection.ts';
 import type { Settings } from './options.ts';
@@ -50,7 +51,6 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
   const date = h('time');
   const docs = button('案卷', () => {
     open('案卷', docsBody(story, step.game, () => { o.onStep(step.game); dot(); }));
-    root.querySelector('.sheet .paper')?.scrollIntoView({ block: 'nearest' });
   });
   const dot = () => {
     const some = unread(story, step.game).length > 0;
@@ -114,7 +114,8 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
     dot();
 
     const held = document.activeElement === document.body || bottom.contains(document.activeElement);
-    const choices = visibleChoices(node, state);
+    const usable = visibleChoices(node, state);
+    const choices = node.widget?.kind === 'objection' ? usable : mix(usable, state.seed, node.id); // 異議的按鈕位置固定
     const stops: (() => void)[] = [];
     stop = () => { for (const s of stops.splice(0)) s(); };
     advance = undefined;
@@ -153,7 +154,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       }));
     } else if (node.widget?.kind === 'warrant') {
       const { form } = node.widget;
-      const paper = warrantPaper(form, node.id, (id) => state.choices.filter((c) => c.node === id).at(-1)?.choice);
+      const paper = warrantPaper(form, node.id, (id) => state.choices.filter((c) => c.node === id).at(-1)?.choice, (c) => test(c, state));
       live.textContent = node.text ?? '';
       fresh = h('section', { class: 'bottom pick form' }, h('div', { class: 'say', tabindex: '0', 'aria-label': form.title }, paper, law && h('p', { class: 'slip-law' }, law)), list);
       bottom.replaceWith(fresh);
@@ -193,7 +194,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       const foot = h('div', { class: 'foot' }, law, node.choices ? undefined : forward);
       list.hidden = true;
       fresh = h('section', { class: `bottom${node.choices ? ' pick' : ''}` }, say, node.choices ? list : foot);
-      if (node.choices && law) say.append(h('p', { style: 'margin-top:6px' }, law));
+      if (node.choices && law) say.append(h('p', { class: 'side' }, law));
       bottom.replaceWith(fresh);
       bottom = fresh;
 

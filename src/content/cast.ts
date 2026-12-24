@@ -13,6 +13,8 @@ export const CAST: CastMember[] = [
   { id: 'presiding', name: '玩家', title: '審判長', duty: 'judge' },
   { id: 'judge_a', name: '莊惟中', title: '法官', duty: 'judge' },
   { id: 'judge_b', name: '葉沛琪', title: '法官', duty: 'judge' },
+  { id: 'judge_a_plain', name: '莊惟中', title: '法官' },
+  { id: 'judge_b_plain', name: '葉沛琪', title: '法官' },
   { id: 'prosecutor', name: '梁書瑜', title: '公訴檢察官', duty: 'prosecutor' },
   { id: 'prosecutor_inv', name: '顧衡之', title: '偵查檢察官', duty: 'prosecutor' },
   { id: 'defender', name: '溫若瑾', title: '辯護人', duty: 'lawyer' },

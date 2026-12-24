@@ -1,7 +1,7 @@
 // 劇本檢查（ENGINE G7）。純函式，由 tests/ 測試；tools/check-content.ts 會呼叫。
 import { choose, docBody, moves, next, seeded, start, visibleDocs, type Book, type Step, type Story } from '../src/engine/engine.ts';
 import { PLACES, SEES } from '../src/engine/sight.ts';
-import { homePosture, test } from '../src/engine/state.ts';
+import { homePosture, test, type State } from '../src/engine/state.ts';
 import type { Effect, Node, RoleId, SceneId } from '../src/engine/types.ts';
 import { lawProblem, type LawText } from '../src/rules/law.ts';
 import { checkText, CHOICE_MAX, NODE_MAX, textLength, type Problem } from './content-rules.ts';
@@ -24,7 +24,7 @@ export function checkStory(book: Book, law: LawText, codes: ReadonlySet<string>,
   for (const s of book.stories) {
     for (const n of s.nodes) out.push(...checkNode(n, law, codes, s.chapter.me));
     out.push(...checkText(s.chapter.id, [s.chapter.title, s.chapter.brief, ...Object.values(s.chapter.titles ?? {})].join('\n')));
-    for (const d of s.docs) for (const t of [d.title, d.mark ?? '', ...d.body.map((b) => (typeof b === 'string' ? b : b.text))]) out.push(...checkText(`文件 ${d.id}`, t));
+    for (const d of s.docs) for (const t of [d.title, ...(typeof d.mark === 'string' ? [d.mark] : (d.mark ?? []).map((m) => m.text)), ...d.body.map((b) => (typeof b === 'string' ? b : b.text))]) out.push(...checkText(`文件 ${d.id}`, t));
   }
   const links = book.stories.flatMap((s) => [...checkLinks(s), ...s.nodes.flatMap(checkWidget)]);
   out.push(...links);
@@ -67,6 +67,10 @@ function checkNode(n: Node, law: LawText, codes: ReadonlySet<string>, me: RoleId
     if (c.verdict !== 'illegal' && c.err) bad('不是違法的選項不能寫 err', where);
     if (c.err && !codes.has(c.err)) bad(`ENGINE G5 沒有這個代碼：${c.err}`, where);
   }
+  for (const c of n.stage ?? []) {
+    if (('clear' in c || 'audience' in c) && !n.fade) bad('clear、audience 只能用在有 fade 的格');
+    if ('audience' in c && !(Number.isInteger(c.audience) && c.audience >= 0 && c.audience <= 6)) bad(`旁聽人數要是 0～6：${c.audience}`);
+  }
   const w = n.widget;
   if (w?.kind === 'objection') {
     for (const t of [w.ask.text, w.ground, w.reply]) text(t, NODE_MAX, `${n.id} 異議`);
@@ -88,7 +92,10 @@ function checkWidget(n: Node): Problem[] {
     words([w.form.title, ...w.form.head.flat(), ...w.form.rows.flatMap((r) => [r.label, r.ask, ...Object.values(r.mark)])]);
     const row = w.form.rows.find((r) => r.node === n.id);
     if (!row) bad('聲請書裡沒有這一格的列');
-    else for (const id of ids) if (!row.mark[id]) bad(`聲請書沒有寫選項 ${id} 要批什麼字`);
+    else {
+      for (const id of ids) if (!row.mark[id]) bad(`聲請書沒有寫選項 ${id} 要批什麼字`);
+      if (JSON.stringify(row.if) !== JSON.stringify(n.if)) bad('這一列的 if 和這一格的 if 不一樣');
+    }
   }
   if (w?.kind === 'clock') {
     words([w.done.ok, w.done.late, ...w.rows.map((r) => r.text)]);
@@ -100,14 +107,16 @@ function checkWidget(n: Node): Problem[] {
     for (const id of ids) if (!Object.values(w.to).includes(id)) bad(`沒有結果會選到 ${id}`);
   }
   if (w?.kind === 'cards') {
-    words([w.done, ...w.cards.map((c) => c.text)]);
+    words([w.done, ...(w.tags ?? []), ...w.cards.map((c) => c.text)]);
+    if (w.tags && w.tags.length !== 2) bad('tags 要剛好兩個');
     const cards = w.cards.map((c) => c.id);
     for (const r of w.rules) {
       if (!ids.includes(r.to)) bad(`規則指的選項不存在：${r.to}`);
-      for (const id of [...(r.has ?? []), ...(r.lacks ?? [])]) if (!cards.includes(id)) bad(`規則指的卡不存在：${id}`);
+      for (const id of [...(r.has ?? []), ...(r.lacks ?? []), ...(r.fewer?.[1] ?? [])]) if (!cards.includes(id)) bad(`規則指的卡不存在：${id}`);
+      if (r.fewer && r.fewer[0] > r.fewer[1].length) bad(`fewer 的數字超過它列的卡數：${r.fewer[0]}`);
     }
     const last = w.rules.at(-1);
-    if (!last || last.if || last.has || last.lacks) bad('最後一條規則不能有條件');
+    if (!last || last.if || last.has || last.lacks || last.fewer) bad('最後一條規則不能有條件');
     for (const id of ids) if (!w.rules.some((r) => r.to === id)) bad(`沒有規則會選到 ${id}`);
   }
   return out;
@@ -145,6 +154,15 @@ function checkLinks(s: Story): Problem[] {
   return out;
 }
 
+/** 後面的章節要用到的結果，不論怎麼玩都要定案 */
+const ENDINGS: Record<string, (s: State) => string[]> = {
+  J2: (s) => [
+    ...(s.route ? [] : ['沒有決定路線']),
+    ...Object.entries(s.ev).flatMap(([id, e]) => (typeof e.admitted === 'boolean' ? [] : [`${id} 的證據能力沒有定案`])),
+    ...(test({ flag: 'f.j2.join' }, s) ? [] : ['羅以恩不是訴訟參與人']),
+  ],
+};
+
 /** 隨機玩很多次：都要走得到 END，每一格都要出現過，每一份文件、每一行有條件的文字也是；說話的人要在場、看得到臉 */
 function playMany(book: Book, s: Story, most: number): Problem[] {
   const random = seeded(20261224);
@@ -154,6 +172,7 @@ function playMany(book: Book, s: Story, most: number): Problem[] {
   for (const d of s.docs) {
     want.set(d.id, `文件 ${d.id}`);
     d.body.forEach((t, i) => { if (typeof t !== 'string') want.set(`${d.id}#${i}`, `文件 ${d.id} 第 ${i + 1} 段`); });
+    if (Array.isArray(d.mark)) d.mark.forEach((_, i) => want.set(`${d.id}!${i}`, `文件 ${d.id} 第 ${i + 1} 個註記`));
   }
   const report = (where: string, what: string) => found.set(`${where}${what}`, { where, what });
   let plays = 0;
@@ -164,7 +183,7 @@ function playMany(book: Book, s: Story, most: number): Problem[] {
       let step: Step = start(book, s.chapter.id, { random });
       for (let n = 0; ; n++) {
         for (const id of step.entered) seen.add(id);
-        if (!step.node) break;
+        if (!step.node) { for (const what of ENDINGS[s.chapter.id]?.(step.game.state) ?? []) report(last, `這一章結束時${what}`); break; }
         last = step.node.id;
         if (n >= MAX_STEPS) { report(last, `走了 ${MAX_STEPS} 格還沒結束`); break; }
         checkSight(step, step.node, s, report);
@@ -177,6 +196,7 @@ function playMany(book: Book, s: Story, most: number): Problem[] {
         for (const d of visibleDocs(s, state)) {
           seen.add(d.id);
           d.body.forEach((t, i) => { if (typeof t !== 'string' && test(t.if, state)) seen.add(`${d.id}#${i}`); });
+          if (Array.isArray(d.mark)) { const i = d.mark.findIndex((m) => test(m.if, state)); if (i >= 0) seen.add(`${d.id}!${i}`); }
           if (!docBody(d, state).length) report(step.node.id, `文件 ${d.id} 變成空白`);
         }
         const options = moves(step.node, step.game.state);

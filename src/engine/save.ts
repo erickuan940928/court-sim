@@ -1,5 +1,5 @@
 // 存檔（ENGINE G3）。儲存空間由外面給，讀寫都不會丟出錯誤。
-import { resume, start, type Book, type Game, type Step } from './engine.ts';
+import { drawSeed, resume, start, type Book, type Game, type Step } from './engine.ts';
 
 export const SAVE_VERSION = 2;
 export interface Box { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void }
@@ -30,12 +30,15 @@ export class Saves {
   saveResult(game: Game) { this.put(resultKey(game.chapter), { version: SAVE_VERSION, game }); }
   loadResult(chapter: string): Loaded { return this.parse(resultKey(chapter)); }
 
-  /** 開始一章，並留下章節起點。示範和第一章每次都是全新的；onward 是從上一章接著玩，不沿用以前的起點 */
+  /** 開始一章，並留下章節起點。選項的順序每次重抽。示範和第一章每次都是全新的；onward 是從上一章接著玩，不沿用以前的起點 */
   begin(chapter: string, onward = false): Step {
     const { order } = this.book.story(chapter).chapter;
     const before = order > 1 ? this.book.stories.find((s) => s.chapter.order === order - 1)?.chapter.id : undefined;
     const old = order > 1 && !onward ? this.loadStart(chapter).ok : undefined;
-    if (old) return resume(this.book, old);
+    if (old) {
+      old.state.seed = drawSeed(Math.random);
+      return resume(this.book, old);
+    }
     const carry = before === undefined ? undefined : this.loadResult(before).ok?.state;
     const first = start(this.book, chapter, carry ? { carry } : {});
     this.saveStart(first.game);
@@ -75,6 +78,8 @@ export class Saves {
     if (!story || (node !== 'END' && !story.nodes.some((n) => n.id === node))) return { problem: 'broken' };
     const known = (c: unknown) => bag(c) && typeof c.node === 'string' && this.book.storyOf(c.node)?.nodes.find((n) => n.id === c.node)?.choices?.some((x) => x.id === c.choice);
     if (!state.choices.every(known)) return { problem: 'broken' };
+    // P4 的存檔沒有 seed：照劇本的順序，玩到一半的人可以接著玩
+    if (typeof state.seed !== 'number') state.seed = 0;
     return { ok: v.game as unknown as Game };
   }
 }

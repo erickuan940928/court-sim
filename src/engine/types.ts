@@ -1,8 +1,9 @@
 // 劇本格式，和 docs/ENGINE.md G2 完全相同。需要新欄位時先問，不要直接加。
 export type Verdict = 'ok' | 'flaw' | 'illegal' | 'discretion';
 export type RoleId =            // CASE.md C2；presiding 是審判長。citizen_1～6 在通常程序當旁聽人，在國民法官法庭是國民法官
-  | 'judge_warrant'             // P4：第一章的玩家，強制處分庭法官。只有第一人稱，沒有模型，不放進 cast 和 stage
-  | 'clerk_plain'               // P4：書記官的便服模型，辦公室用。姓名、職稱、名牌都和 clerk 一樣
+  | 'judge_warrant'             // 第一章的玩家，強制處分庭法官。只有第一人稱，沒有模型，不放進 cast 和 stage
+  | 'clerk_plain'               // 書記官的便服模型，辦公室用。姓名、職稱、名牌都和 clerk 一樣
+  | 'judge_a_plain' | 'judge_b_plain'   // P5：莊惟中、葉沛琪的便服模型，辦公室用。姓名、職稱、名牌和 judge_a、judge_b 一樣，也屬於法官
   | 'presiding' | 'judge_a' | 'judge_b' | 'clerk' | 'interpreter' | 'bailiff'
   | 'prosecutor' | 'prosecutor_inv' | 'defender' | 'defendant' | 'daughter' | 'interp_vi'
   | 'witness_ruan' | 'witness_cai' | 'witness_gao' | 'police_jiang' | 'expert_fang' | 'expert_qiu'
@@ -11,11 +12,11 @@ export type SceneId = 'court' | 'courtCitizen' | 'office' | 'detentionCourt' | '
 export type SeatId =            // SCENES.md S1
   | 'presiding' | 'judgeLeft' | 'judgeRight' | 'clerk' | 'interpreter' | 'prosecutor' | 'participant' | 'companion'
   | 'defender' | 'defendant' | 'witness' | 'specialInterpreter' | 'waiting' | 'bailiff'
-  | 'deskLeft' | 'deskRight';                       // P4：辦公室裡站在書桌對面，左右是玩家看過去的左右
+  | 'deskLeft' | 'deskRight';                       // 辦公室裡站在書桌對面，左右是玩家看過去的左右
 export type CamId =             // SCENES.md S7
   | 'bench' | 'judges' | 'gallery' | 'defense' | 'witness' | 'prosecutor' | 'defender' | 'defendant' | 'victim'
   | 'clerk' | 'interpreter' | 'judgeLeft' | 'judgeRight' | 'presiding' | 'bailiff' | 'testimony' | 'audience'
-  | 'desk' | 'deskLeft' | 'deskRight' | 'room';     // P4：前三個是辦公室，room 是羈押審查庭全景
+  | 'desk' | 'deskLeft' | 'deskRight' | 'room';     // 前三個是辦公室，room 是羈押審查庭全景
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
 
@@ -29,22 +30,24 @@ export type StageCue =
   | { put: RoleId; seat: SeatId }                   // 直接出現在位子上，不走路
   | { remove: RoleId }                              // 直接離場
   | { all: 'stand' | 'sit' }                        // 全體起立、坐下；法官不動
+  | { clear: true }                                 // P5：請所有人離場，旁聽人也是。換場時放在最前面，後面再 put 這一場的人
+  | { audience: number }                            // P5：旁聽人數改成 0～6。clear 和 audience 只能用在有 fade 的格
   | { gavel: 1 | 2 | 3 };                           // 敲法槌幾下
 
 export interface Chapter {
   id: string; title: string; order: number;         // order 0 是示範，1 起是正式章節
-  brief: string;                                    // P4：一句話說明玩家是誰、要做什麼。首頁和章節選單用
+  brief: string;                                    // 一句話說明玩家是誰、要做什麼。首頁和章節選單用
   me: RoleId;                                       // 玩家扮演誰
-  start: string; date: string;                      // 第一格；日期例：'2027-05-11'，要顯示時刻就寫 '2026-10-17 16:30'（P4）
+  start: string; date: string;                      // 第一格；日期例：'2027-05-11'，要顯示時刻就寫 '2026-10-17 16:30'
   cast: Partial<Record<RoleId, SeatId>>;            // 開場時誰在哪個位子，沒寫的人不在場
-  titles?: Partial<Record<RoleId, string>>;         // P4：這一章的職稱和平常不同時才寫，例：{ police_jiang: '偵查佐' }
+  titles?: Partial<Record<RoleId, string>>;         // 這一章的職稱和平常不同時才寫，例：{ police_jiang: '偵查佐' }
   audience: number;                                 // 旁聽人數，0～6；不公開的程序寫 0
   init?: Effect[];                                  // 沒玩過前面、直接從這一章開始時的預設狀態
 }
 export interface Node {
   id: string;                                       // 例：'J1.detention.030'
   scene?: SceneId; cam?: CamId; step?: string; date?: string;   // 不寫＝沿用上一格；一章的第一格要寫 scene、cam、step。換 scene 的那一格要有 fade
-  light?: 'day' | 'night';                          // P4：辦公室的光線，不寫＝沿用上一格，一章開始時是 day
+  light?: 'day' | 'night';                          // 辦公室的光線，不寫＝沿用上一格，一章開始時是 day
   who?: RoleId; voice?: true;                       // 誰在說話，不寫＝旁白；voice＝只聽到聲音，人不在場（電話、門外）
   text?: string;                                    // 沒有 text 也沒有 choices＝不停留，做完 set、stage、branch 就走
   fade?: true;                                      // 先淡出再淡入，約 0.6 秒。跳時間、換場景時用；put、remove 在全黑時完成
@@ -53,7 +56,7 @@ export interface Node {
   if?: Cond;                                        // 不成立就整格跳過（set、stage 都不做），走 next
   set?: Effect[];
   choices?: Choice[];                               // 有選項就停下來等玩家
-  widget?: Widget;                                  // 特殊互動，結果一定是 choices 裡的一個。clock、cards 的 choices 不顯示成按鈕（P4）
+  widget?: Widget;                                  // 特殊互動，結果一定是 choices 裡的一個。clock、cards 的 choices 不顯示成按鈕
   branch?: { if: Cond; to: string }[];              // 離開這一格時由上往下檢查，第一個成立的就走過去；都不成立走 next
   next?: string;                                    // 沒有 choices，或有 if、branch 時必填；結局用 'END'
 }
@@ -69,21 +72,21 @@ export interface Choice {
 }
 export type Widget =
   | { kind: 'objection'; ask: { who: RoleId; text: string }; by: RoleId; ground: string; reply?: string; seconds: number; late: string }  // late＝逾時要選的 choice id
-  | { kind: 'warrant'; form: WarrantForm }          // P4：搜索票聲請書，一格審一項，選項照一般的方式選
-  | { kind: 'clock'; rows: ClockRow[]; done: { ok: string; late: string }; to: { right: string; late: string; over: string; under: string } }   // P4：二十四小時時間表
-  | { kind: 'cards'; cards: { id: string; text: string }[]; done: string; rules: CardRule[] }   // P4：勾選幾張卡，再依規則決定是哪個 choice
-  | { kind: 'evidence' | 'vote'; data: unknown };   // P5 以後做到哪個再定
-export interface WarrantForm {                      // P4
+  | { kind: 'warrant'; form: WarrantForm }          // 一張表，一格審一項，選項照一般的方式選。第一章是搜索票聲請書，第二章是證據清單
+  | { kind: 'clock'; rows: ClockRow[]; done: { ok: string; late: string }; to: { right: string; late: string; over: string; under: string } }   // 二十四小時時間表
+  | { kind: 'cards'; cards: { id: string; text: string }[]; done: string; rules: CardRule[]; tags?: [string, string] }   // 勾選幾張卡，再依規則決定是哪個 choice。P5：有 tags 時不畫勾選框，每張卡右邊顯示兩種標記之一，點一下換另一種，例：['不爭執', '爭點']；第二種等於有勾
+  | { kind: 'vote'; data: unknown };                // P7 再定
+export interface WarrantForm {
   title: string; head: [string, string][];          // 標題；抬頭欄位，例：['案由', '殺人']
-  rows: { node: string; label: string; ask: string; mark: Record<string, string> }[];   // node＝審這一項的那一格；mark＝選了哪個 choice 就在表上批什麼字
+  rows: { node: string; label: string; ask: string; mark: Record<string, string>; if?: Cond }[];   // node＝審這一項的那一格；mark＝選了哪個 choice 就在表上批什麼字；if（P5）＝不成立就不列這一項
 }
-export interface ClockRow { from: string; to: string; text: string; off: boolean }   // P4：off＝依法不計入。例：'2026-10-17 20:45'
-export interface CardRule { if?: Cond; has?: string[]; lacks?: string[]; to: string }   // P4：由上往下，第一條成立的就是結果。has＝勾了其中任何一張，lacks＝其中任何一張沒勾
+export interface ClockRow { from: string; to: string; text: string; off: boolean }   // off＝依法不計入。例：'2026-10-17 20:45'
+export interface CardRule { if?: Cond; has?: string[]; lacks?: string[]; fewer?: [number, string[]]; to: string }   // 由上往下，第一條成立的就是結果。has＝勾了其中任何一張，lacks＝其中任何一張沒勾，fewer（P5）＝這幾張裡勾到的不到幾張
 export interface Doc {                              // 案卷裡的文件
   id: string; title: string; ev?: string;           // ev 例：'E1'
   for: RoleId[];                                    // 依法看得到的角色
   if?: Cond;                                        // 成立才出現在案卷裡
-  mark?: string;                                    // P4：文件上方的紅字註記，例：'限制閱覽：辯護人看不到'
-  body: (string | { if: Cond; text: string })[];    // 一個元素一段；有 if 的，成立才顯示（P4）
+  mark?: string | { if: Cond; text: string }[];     // 文件上方的紅字註記，例：'限制閱覽：辯護人看不到'。寫成清單時（P5），顯示第一個成立的，都不成立就不顯示
+  body: (string | { if: Cond; text: string })[];    // 一個元素一段；有 if 的，成立才顯示
 }
 export type ErrCode = `ERR_${string}`;              // 名單見 G5

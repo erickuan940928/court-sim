@@ -71,7 +71,7 @@ export function showReview(root: HTMLElement, nav: Nav, game: Game) {
     if (!choice) continue;
     let g = groups.at(-1);
     if (g?.step !== c.step || g.date !== c.date) groups.push(g = { step: c.step, date: c.date, items: [] });
-    g.items.push(h('li', {}, h('p', {}, choice.text), h('span', { class: `v ${choice.verdict}` }, VERDICT[choice.verdict]), h('p', {}, choice.why),
+    g.items.push(h('li', {}, h('p', {}, choice.text), c.note && h('p', { class: 'picked' }, c.note), h('span', { class: `v ${choice.verdict}` }, VERDICT[choice.verdict]), h('p', {}, choice.why),
       h('small', {}, choice.law.map(lawName).join('、'))));
   }
   const after = BOOK.stories.find((s) => s.chapter.order > story.chapter.order)?.chapter;

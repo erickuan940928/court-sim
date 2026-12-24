@@ -16,8 +16,10 @@ export interface State {
   ev: Record<string, { admitted: boolean | null; investigated: boolean }>;
   notice: { lesser: boolean };
   errors: { code: ErrCode; node: string; note: string }[];
-  /** step、date 是選的當下畫面上的步驟和日期 */
-  choices: { node: string; choice: string; verdict: Verdict; step: string; date: string }[];
+  /** 選項打亂用的數字（ENGINE G8 第 14 點），0 是照劇本的順序 */
+  seed: number;
+  /** step、date 是選的當下畫面上的步驟和日期；note 是勾選卡片、時間表時標了什麼 */
+  choices: { node: string; choice: string; verdict: Verdict; step: string; date: string; note?: string }[];
   score: { guilt: number };
   f: Record<string, unknown>;
   view: View;
@@ -63,7 +65,7 @@ export function apply(effects: Effect[] | undefined, state: object, log: (text: 
   }
 }
 
-export const JUDGES: readonly RoleId[] = ['presiding', 'judge_a', 'judge_b', 'judge_warrant'];
+export const JUDGES: readonly RoleId[] = ['presiding', 'judge_a', 'judge_b', 'judge_a_plain', 'judge_b_plain', 'judge_warrant'];
 /** 這些位子沒有椅子，只能站著 */
 export const STANDING_SEATS: readonly SeatId[] = ['witness', 'specialInterpreter', 'bailiff', 'deskLeft', 'deskRight'];
 export const homePosture = (seat: SeatId | undefined): Posture => (seat && STANDING_SEATS.includes(seat) ? 'stand' : 'sit');
@@ -75,7 +77,7 @@ export function freshState(truth: State['truth']): State {
   const ev: State['ev'] = {};
   for (let i = 1; i <= 13; i++) ev[`E${i}`] = { admitted: null, investigated: false };
   return {
-    role: null, route: null, truth, detention: null, ev, notice: { lesser: false }, errors: [], choices: [], score: { guilt: 0 }, f: {},
+    role: null, route: null, truth, seed: 0, detention: null, ev, notice: { lesser: false }, errors: [], choices: [], score: { guilt: 0 }, f: {},
     view: { scene: 'court', cam: 'gallery', step: '', date: '', light: 'day', seats: {}, posture: {}, mood: {} },
     stance: { fixed: {}, quiet: {} },
   };
