@@ -14,13 +14,6 @@ h1 { font-size: 1.75rem; line-height: 1.25; margin: 0; }
 }
 .button:hover { background: var(--panel); }
 
-.home { min-height: 100dvh; max-width: 34rem; margin: auto; padding: 24px 20px; display: grid; align-content: center; gap: 16px; }
-.home p { margin: 0; }
-.home .button { background: var(--accent); color: #1a1509; font-weight: 600; }
-.note { color: var(--soft); font-size: .9rem; }
-.note summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; }
-.note pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
-
 .cast { max-width: 1240px; margin: auto; padding: 16px; }
 .cast header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
 .cast header p { margin: 0; color: var(--soft); }

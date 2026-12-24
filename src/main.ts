@@ -1,25 +1,60 @@
 import './ui/style.css';
-import { devPage } from './ui/route.ts';
-import { showHome } from './ui/home.ts';
+import './ui/game.css';
+import { BOOK } from './content/story.ts';
+import { resume, start, walkTo, type Game, type Step } from './engine/engine.ts';
+import { Saves } from './engine/save.ts';
+import { Settings } from './ui/options.ts';
+import { showChapters, showCredits, showHome, showReview, type Nav } from './ui/pages.ts';
+import { play, type ShowMaker } from './ui/play.ts';
+import { devPage, sameNode } from './ui/route.ts';
 
 const app = document.querySelector<HTMLElement>('#app')!;
+const saves = new Saves(() => localStorage, BOOK);
+const settings = new Settings(saves);
+const makeShow: ShowMaker | undefined = undefined;
 
 let leave = () => {};
-
-async function start() {
+/** 換畫面前先清掉上一個 */
+function screen(show: () => (() => void) | void) {
   leave();
   leave = () => {};
-  const page = devPage(location.search, location.hash);
-  if (page === 'cast') {
-    const { showCast } = await import('./ui/dev-cast.ts');
-    leave = showCast(app);
-  } else if (page === 'court') {
-    const { showCourt } = await import('./ui/dev-court.ts');
-    leave = showCourt(app);
-  } else {
-    showHome(app);
-  }
+  leave = show() ?? (() => {});
 }
 
-addEventListener('hashchange', () => void start());
-void start();
+const nav: Nav = {
+  home: () => { if (location.hash.startsWith('#dev-') || devPage(location.search, location.hash)) location.hash = 'home'; else screen(() => showHome(app, nav, saves, settings)); },
+  chapters: () => screen(() => showChapters(app, nav, saves)),
+  credits: () => screen(() => showCredits(app, nav)),
+  resume: (game) => run(resume(BOOK, game)),
+  begin: (chapter) => {
+    const old = saves.loadStart(chapter).ok;
+    const first = old ? resume(BOOK, old) : start(BOOK, chapter);
+    if (!old) saves.saveStart(first.game);
+    run(first);
+  },
+};
+function run(first: Step, keep = true) {
+  const review = (game: Game) => screen(() => showReview(app, nav, game));
+  if (!first.node) review(first.game);
+  else screen(() => play(app, { first, settings, makeShow, onStep: (g) => !keep || saves.save(g), onEnd: review, onHome: nav.home }));
+}
+
+async function route() {
+  const dev = devPage(location.search, location.hash);
+  if (dev?.page === 'cast') {
+    const { showCast } = await import('./ui/dev-cast.ts');
+    screen(() => showCast(app));
+  } else if (dev?.page === 'court') {
+    const { showCourt } = await import('./ui/dev-court.ts');
+    screen(() => showCourt(app));
+  } else if (dev?.page === 'node') {
+    // 檢查用：自動走到那一格，不動玩家的存檔
+    const id = BOOK.stories.flatMap((s) => s.nodes).find((n) => sameNode(n.id, dev.node!))?.id;
+    const step = id && walkTo(BOOK, id);
+    if (step) run(resume(BOOK, step.game), false);
+    else app.textContent = `沒有這一格，或走不到：${dev.node}`;
+  } else nav.home();
+}
+
+addEventListener('hashchange', () => void route());
+void route();
