@@ -1,10 +1,11 @@
 // 刑事法庭（docs/SCENES.md S1）。只有空間與家具，不含人物與劇情。
 import * as THREE from 'three';
+import { assembly, type Place } from './assembly.ts';
 import { Builder } from './builder.ts';
 import * as F from './furniture.ts';
-import { createLabelTexture, plate, sign } from './labels.ts';
+import { plate, sign } from './labels.ts';
 import { DESK_TOP, DESKS, PLATFORM, PODIUM, ROOM, SEATS, type Desk, type Seat } from './layout.ts';
-import type { MaterialId, MaterialSet } from './materials.ts';
+import type { MaterialSet } from './materials.ts';
 
 export interface Court {
   group: THREE.Group;
@@ -20,39 +21,8 @@ export interface Court {
 /** 槌座的位置 [x, z] */
 const GAVEL: [number, number] = [0.3, DESKS.bench.at[1] - 0.02];
 
-type Place = { at: readonly [number, number, number]; turn: number };
-
 export function createCourt(materials: MaterialSet): Court {
-  const group = new THREE.Group();
-  const labelTexture = createLabelTexture();
-  const contactTexture = softSquare();
-  const label = new THREE.MeshStandardMaterial({ map: labelTexture, roughness: 0.5 });
-  const contact = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, depthWrite: false, toneMapped: false });
-  const material = (key: string) => (key === 'label' ? label : key === 'contact' ? contact : materials.get(key as MaterialId));
-
-  function finish<T extends THREE.Mesh>(mesh: T, key: string): T {
-    mesh.name = key;
-    mesh.castShadow = !['wall', 'ceiling', 'floor', 'lamp', 'contact', 'label'].includes(key); // 天花板不能擋住主光
-    mesh.receiveShadow = !['lamp', 'contact'].includes(key);
-    return mesh;
-  }
-  function meshes(b: Builder) {
-    const g = new THREE.Group();
-    for (const [key, geometry] of b.merged()) g.add(finish(new THREE.Mesh(geometry, material(key)), key));
-    return g;
-  }
-  function instances(make: (b: Builder) => void, places: Place[]) {
-    const b = new Builder();
-    make(b);
-    return [...b.merged()].map(([key, geometry]) => {
-      const mesh = finish(new THREE.InstancedMesh(geometry, material(key), places.length), key);
-      places.forEach((p, i) => mesh.setMatrixAt(i, new THREE.Matrix4().makeRotationY(p.turn).setPosition(...p.at)));
-      mesh.computeBoundingSphere();
-      group.add(mesh);
-      return mesh;
-    });
-  }
-
+  const { group, meshes, instances, dispose } = assembly(materials);
   const b = new Builder();
   room(b);
   bench(b);
@@ -104,13 +74,7 @@ export function createCourt(materials: MaterialSet): Court {
       ownGroup.visible = !hidden;
       for (const m of judgeChairs) m.count = hidden ? 2 : 3;
     },
-    dispose() {
-      group.traverse((o) => {
-        if (o instanceof THREE.Mesh) o.geometry.dispose();
-        if (o instanceof THREE.InstancedMesh) o.dispose();
-      });
-      for (const x of [label, contact, labelTexture, contactTexture]) x.dispose();
-    },
+    dispose,
   };
 }
 
@@ -226,20 +190,4 @@ function gallery(b: Builder) {
   plate(b, '記者席', -1.95, DESK_TOP, z);
   plate(b, '學習法官（檢察官）席', 2.25, DESK_TOP, z, 0, 0.6);
   for (const s of [-1, 1]) sign(b, '旁聽席', s * 2.95, 0.74, 2.4 + 0.262, 0, 0.36);
-}
-
-/** 中間實、邊緣淡出的方形暗影 */
-function softSquare(): THREE.CanvasTexture {
-  const n = 64;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = n;
-  const c = canvas.getContext('2d')!;
-  const image = c.createImageData(n, n);
-  const edge = (i: number) => Math.min(1, Math.min(i + 0.5, n - i - 0.5) / (n * 0.3));
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const k = edge(x) * edge(y);
-    image.data[(y * n + x) * 4 + 3] = 120 * k * k * (3 - 2 * k);
-  }
-  c.putImageData(image, 0, 0);
-  return new THREE.CanvasTexture(canvas);
 }

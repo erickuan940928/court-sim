@@ -1,6 +1,6 @@
 // 把引擎的 view 和過場演成 3D（ENGINE G8）。只照引擎的輸出擺，不決定劇情。
 import { BOOK } from '../content/story.ts';
-import { rolesIn, type Cue, type Step } from '../engine/engine.ts';
+import { rolesIn, scenesIn, type Cue, type Step } from '../engine/engine.ts';
 import { SEES } from '../engine/sight.ts';
 import type { View } from '../engine/state.ts';
 import type { RoleId } from '../engine/types.ts';
@@ -20,7 +20,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
   const host = document.createElement('div');
   view.prepend(host);
   const veil = view.querySelector<HTMLElement>('.veil')!;
-  const rig = new Rig(host, first.game.state.view.cam, mobile);
+  const rig = new Rig(host, first.game.state.view.cam, mobile, scenesIn(story));
   const { stage, people } = rig;
   const old = settings.onChange;
   let quality: string | undefined;
@@ -36,6 +36,8 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
   const count = () => progress(`場景準備中　人物 ${persons}／${cast.length}`);
   count();
   const [ok, pictures] = await Promise.all([people.load(cast, mobile ? 'lo' : 'hi', (done) => { persons = done; count(); }), rig.materials.ready]);
+  // 還沒輪到的場景先編譯好材質，換場景時才不會卡住
+  stage.renderer.compile(stage.scene, stage.camera);
   stage.startMeasuring();
 
   /** 全黑時要做的事；被下一步打斷時會立刻做完 */
@@ -82,6 +84,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
     warning: ok < cast.length ? '有些人物沒有載入，劇情可以照常進行。' : pictures.ok < pictures.total ? '有些貼圖沒有載入，劇情可以照常進行。' : undefined,
     restore(step) {
       const v = step.game.state.view;
+      rig.enter(v.scene, v.light, v.date);
       arrange(v);
       stage.goTo(v.cam, true);
       speak(step);
@@ -91,6 +94,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
       const v = step.game.state.view;
       if (step.fade) {
         const run = () => {
+          rig.enter(v.scene, v.light, v.date);
           arrange(v, new Set(step.cues.flatMap((c) => ('enter' in c ? [c.enter] : 'exit' in c ? [c.exit] : []))));
           act(step.cues, true);
           stage.goTo(v.cam, true);
@@ -102,6 +106,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
         dark = { timer: setTimeout(flush, FADE_MS), run };
         return;
       }
+      rig.enter(v.scene, v.light, v.date);
       // 上一格還在走的人：要拍他或輪到他說話，就直接到定位，鏡頭也直接切
       const cut = people.hurry((id, seat) => id === step.node?.who || (seat !== undefined && SEES[v.cam].includes(seat)));
       const delay = act(step.cues, false);

@@ -19,7 +19,7 @@ export class Actor {
   private readonly jaw: Layer; private readonly neck: Layer; private readonly head: Layer; private readonly lids: Layer[]; private readonly layers: Layer[];
   private skirt: THREE.Object3D | undefined; private action: THREE.AnimationAction | undefined; private target: THREE.Vector3 | undefined;
   private pose: 'sit' | 'stand' | 'walk' = 'stand'; private seat: Seat = 'table'; private feeling: Mood = 'neutral';
-  private queue: Step | undefined; private walk: { points: THREE.Vector3[]; turn: number; done: () => void } | undefined;
+  private queue: Step | undefined; private walk: { points: THREE.Vector3[]; turn: number | undefined; done: () => void } | undefined;
   private t = 0; private talkUntil = 0; private mouth = 0; private yaw = 0; private order = 0;
   private blinkAt = 1 + Math.random() * 4; private fidgetAt = 0;
 
@@ -71,8 +71,8 @@ export class Actor {
     if (id === 'nod' || id === 'shake' || id === 'read') return this.gesture({ nod: 'gestic_listen_accept_01', shake: 'gestic_listen_deny_01', read: 'documents_idle' }[id]);
     this.mood(id === 'calm' ? 'neutral' : id); return Promise.resolve();
   }
-  /** 沿著點走過去，最後轉到 turn（y 軸弧度）。坐著的人會先起立 */
-  async walkTo(points: THREE.Vector3[], turn: number): Promise<void> {
+  /** 沿著點走過去，最後轉到 turn（y 軸弧度）；沒給就走到為止，不再轉身。坐著的人會先起立 */
+  async walkTo(points: THREE.Vector3[], turn?: number): Promise<void> {
     const order = ++this.order; await this.stand(); if (order !== this.order) return;   // 起立途中被叫去做別的事
     this.clear(); this.pose = 'walk'; this.play('walk_neutral', 0.25);
     return new Promise(done => { this.walk = { points: points.map(p => p.clone()), turn, done }; });
@@ -124,6 +124,7 @@ export class Actor {
   private step(dt: number) {
     const w = this.walk!, at = this.root.position, goal = w.points[0];
     if (!goal) {                                                    // 走到了，原地轉向
+      if (w.turn === undefined) { this.walk = undefined; this.pose = 'stand'; w.done(); return; }
       const d = wrap(w.turn - this.root.rotation.y), s = 4 * dt; if (Math.abs(d) > s) { this.root.rotation.y += Math.sign(d) * s; return; }
       this.root.rotation.y = w.turn; this.walk = undefined; this.pose = 'stand'; this.play(this.rest(), 0.3); w.done(); return;
     }

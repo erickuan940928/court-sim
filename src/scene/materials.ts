@@ -11,7 +11,8 @@ export const TILE: Record<string, { size: number; grain?: 'u' | 'v' }> = {
   leather: { size: 0.9 },
 };
 
-export type MaterialId = 'oak' | 'walnut' | 'wall' | 'ceiling' | 'floor' | 'leather' | 'metal' | 'black' | 'plastic' | 'lamp' | 'screen';
+export type MaterialId = 'oak' | 'walnut' | 'wall' | 'ceiling' | 'floor' | 'leather' | 'metal' | 'black' | 'plastic' | 'lamp' | 'screen'
+  | 'paper' | 'pink' | 'blue' | 'shade' | 'sky';
 
 export interface MaterialSet {
   get: (id: MaterialId) => THREE.Material;
@@ -61,6 +62,12 @@ export function createMaterials(quality: Quality, anisotropy: number): MaterialS
     plastic: new THREE.MeshStandardMaterial({ color: '#f1f0ea', roughness: 0.4 }),
     lamp: new THREE.MeshBasicMaterial({ color: '#fffaf0' }),
     screen: new THREE.MeshStandardMaterial({ color: '#10141a', roughness: 0.25 }),
+    // 辦公室：卷宗、燈罩、窗外
+    paper: new THREE.MeshStandardMaterial({ color: '#efeae0', roughness: 0.8 }),
+    pink: new THREE.MeshStandardMaterial({ color: '#d9a9a0', roughness: 0.8 }),
+    blue: new THREE.MeshStandardMaterial({ color: '#7f93a8', roughness: 0.8 }),
+    shade: new THREE.MeshStandardMaterial({ color: '#e9dcc0', roughness: 0.7, emissive: '#ffcf8a', emissiveIntensity: 0 }),
+    sky: new THREE.MeshBasicMaterial({ color: '#dfe9f2' }),
   };
   return {
     get: (id) => set[id],

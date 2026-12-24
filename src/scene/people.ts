@@ -59,6 +59,8 @@ export class People {
   private gazeAt = 0;
   private speaker: { id: string; until: number } | undefined;
   private closed = false;
+  /** 玩家不在畫面裡時，眼睛的位置（ENGINE G8 第 12 點） */
+  eyes: THREE.Vector3 | undefined;
   /** 活動門開的程度，0～1 */
   gate = 0;
 
@@ -179,7 +181,7 @@ export class People {
   }
   perform(id: string, anim: AnimId) { void this.get(id)?.perform(anim); }
 
-  /** 說話；其他人看向說話的人，說話的人看審判長（審判長看應訊台） */
+  /** 說話；其他人看向說話的人，說話的人看審判長（審判長看應訊台）。沒有這個人時，當成玩家在說話 */
   talk(id: string, ms: number) {
     if (this.speaker?.id !== id) this.hush();
     this.get(id)?.talk(ms);
@@ -201,7 +203,7 @@ export class People {
       const { trip } = p;
       if (trip && !trip.begun && this.now >= trip.from && !this.blocked(trip)) {
         trip.begun = true;
-        void p.actor.walkTo(trip.points, trip.out ? heading(trip.points) : p.spot.turn).then(() => { if (p.trip === trip) this.arrive(p); });
+        void p.actor.walkTo(trip.points, trip.out ? undefined : p.spot.turn).then(() => { if (p.trip === trip) this.arrive(p); });
       }
       if (p.due !== undefined && this.now >= p.due) { p.due = undefined; this.adopt(p); }
       p.lag += dt;
@@ -274,17 +276,11 @@ export class People {
 
   private updateGaze() {
     const focus = this.speaker?.id ?? this.occupant('witness');
-    const target = focus && this.persons.get(focus)?.spot ? this.get(focus)?.face() : undefined;
+    const target = focus && this.persons.get(focus)?.spot ? this.get(focus)?.face() : this.speaker ? this.eyes : undefined;
     const chief = this.occupant('presiding');
-    const chair = chief ? this.get(chief)?.face() : undefined;
+    const chair = chief ? this.get(chief)?.face() : this.eyes;
     for (const [id, p] of this.persons) p.actor.lookAt(id !== focus ? target : id === chief ? undefined : chair);
   }
-}
-
-/** 最後一段路的方向 */
-function heading(points: THREE.Vector3[]): number {
-  const [a, b] = points.slice(-2) as [THREE.Vector3, THREE.Vector3];
-  return Math.atan2(b.x - a.x, b.z - a.z);
 }
 
 const frustum = new THREE.Frustum();

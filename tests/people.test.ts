@@ -3,7 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { SEES } from '../src/engine/sight.ts';
 import { ROUTES, SEATS, type SeatId } from '../src/scene/layout.ts';
 import { clipNames, gallerySpot } from '../src/scene/people.ts';
+import { clockAngles } from '../src/scene/rooms.ts';
 import { SHOTS } from '../src/scene/shots.ts';
+
+describe('羈押審查庭的掛鐘', () => {
+  const at = (date: string) => clockAngles(date).map((a) => Math.round((-a * 180) / Math.PI) % 360);
+  it('照日期裡的時刻；沒寫就指 9:30', () => {
+    expect(at('2026-10-18 23:10')).toEqual([335, 60]);
+    expect(at('2026-10-19 03:20')).toEqual([100, 120]);
+    expect(at('2026-10-19')).toEqual([285, 180]);
+  });
+});
 
 describe('法庭上的人', () => {
   it('旁聽人有六個不同的位子', () => {

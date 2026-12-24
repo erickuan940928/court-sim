@@ -10,7 +10,7 @@ export function contact(b: Builder, w: number, d: number, x = 0, z = 0) {
 }
 
 /** 正面的飾板：深色底，凸出一排淺色板 */
-function panelled(b: Builder, length: number, height: number, bottom: number, z: number, count: number) {
+export function panelled(b: Builder, length: number, height: number, bottom: number, z: number, count: number) {
   b.box('walnut', length, height, 0.03, 0, bottom + height / 2, z);
   const w = length / count;
   for (let i = 0; i < count; i++) {

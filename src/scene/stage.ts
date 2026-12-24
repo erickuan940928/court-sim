@@ -73,6 +73,13 @@ export class Stage {
     this.renderer.setAnimationLoop(this.tick);
   }
 
+  /** 換光線。燈的數量不變，材質才不用重新編譯 */
+  setLight(v: { environment: number; hemisphere: number; sun: number }) {
+    this.scene.environmentIntensity = v.environment;
+    this.sun.intensity = v.sun;
+    for (const o of this.scene.children) if (o instanceof THREE.HemisphereLight) o.intensity = v.hemisphere;
+  }
+
   get current(): ShotId { return this.shot; }
 
   get quality() { return settings(this.level, this.mobile); }
