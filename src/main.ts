@@ -9,9 +9,13 @@ let leave = () => {};
 async function start() {
   leave();
   leave = () => {};
-  if (devPage(location.search, location.hash) === 'cast') {
+  const page = devPage(location.search, location.hash);
+  if (page === 'cast') {
     const { showCast } = await import('./ui/dev-cast.ts');
     leave = showCast(app);
+  } else if (page === 'court') {
+    const { showCourt } = await import('./ui/dev-court.ts');
+    leave = showCourt(app);
   } else {
     showHome(app);
   }
