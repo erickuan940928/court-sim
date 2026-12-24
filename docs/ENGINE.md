@@ -13,44 +13,93 @@
 
 ## G2 資料格式
 
-```ts
-type Verdict = 'ok' | 'flaw' | 'illegal' | 'discretion';
+下面這段型別原封不動放進 `src/engine/types.ts`。後面每一章都照這個格式寫，需要新欄位時先停下來問，不要各章各加各的。
+完整範例看 `docs/samples/demo.ts`。
 
-interface Node {
-  id: string;                 // 例：'J1.detention.030'
-  scene: SceneId;             // SCENES.md 的場景代號
-  cam?: CameraId;             // 鏡位，不填沿用上一格
-  who?: RoleId;               // 說話者；不填＝旁白
-  text: string;
-  anim?: Partial<Record<RoleId, AnimId>>;
-  law?: string[];             // 例：['刑訴§287']，顯示在「法條」按鈕
-  if?: Cond;                  // 條件不成立就跳過，走 next
-  set?: Effect[];
-  choices?: Choice[];         // 有選項就停下等玩家
-  next?: string;              // 沒有 choices，或有 if 時必填；結局節點用 'END'
-  timer?: number;             // 秒；只用在異議處分，逾時視為「未即時處分」
+```ts
+export type Verdict = 'ok' | 'flaw' | 'illegal' | 'discretion';
+export type RoleId =            // CASE.md C2；presiding 是審判長。citizen_1～6 在通常程序當旁聽人，在國民法官法庭是國民法官
+  | 'presiding' | 'judge_a' | 'judge_b' | 'clerk' | 'interpreter' | 'bailiff'
+  | 'prosecutor' | 'prosecutor_inv' | 'defender' | 'defendant' | 'daughter' | 'interp_vi'
+  | 'witness_ruan' | 'witness_cai' | 'witness_gao' | 'police_jiang' | 'expert_fang' | 'expert_qiu'
+  | `citizen_${number}` | 'reserve_1' | 'reserve_2';
+export type SceneId = 'court' | 'courtCitizen' | 'office' | 'detentionCourt' | 'deliberation' | 'selection' | 'briefing';
+export type SeatId =            // SCENES.md S1
+  | 'presiding' | 'judgeLeft' | 'judgeRight' | 'clerk' | 'interpreter' | 'prosecutor' | 'participant' | 'companion'
+  | 'defender' | 'defendant' | 'witness' | 'specialInterpreter' | 'waiting' | 'bailiff';
+export type CamId =             // SCENES.md S7
+  | 'bench' | 'judges' | 'gallery' | 'defense' | 'witness' | 'prosecutor' | 'defender' | 'defendant' | 'victim'
+  | 'clerk' | 'interpreter' | 'judgeLeft' | 'judgeRight' | 'presiding' | 'bailiff' | 'testimony' | 'audience';
+export type DoorId = 'public' | 'custody';
+export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
+
+// 同一個物件寫了好幾個鍵，就是全部都要成立。路徑用點分隔，例：'ev.E4.admitted'
+export interface Cond { all?: Cond[]; any?: Cond[]; not?: Cond; flag?: string; eq?: [string, unknown]; gte?: [string, number] }
+export interface Effect { set?: [string, unknown]; add?: [string, number]; log?: string }   // log＝寫一行進紀錄
+
+export type StageCue =
+  | { enter: RoleId; door: DoorId; seat: SeatId }   // 從門走進來，到位子後坐下或站好
+  | { exit: RoleId; door: DoorId }                  // 走出去
+  | { put: RoleId; seat: SeatId }                   // 直接出現在位子上，不走路
+  | { remove: RoleId }                              // 直接離場
+  | { all: 'stand' | 'sit' }                        // 全體起立、坐下；法官不動
+  | { gavel: 1 | 2 | 3 };                           // 敲法槌幾下
+
+export interface Chapter {
+  id: string; title: string; order: number;
+  me: RoleId;                                       // 玩家扮演誰
+  start: string; date: string;                      // 第一格；日期例：'2027-05-11'
+  cast: Partial<Record<RoleId, SeatId>>;            // 開場時誰在哪個位子，沒寫的人不在場
+  audience: number;                                 // 旁聽人數，0～6；不公開的程序寫 0
+  init?: Effect[];                                  // 沒玩過前面、直接從這一章開始時的預設狀態
 }
-interface Choice {
+export interface Node {
+  id: string;                                       // 例：'J1.detention.030'
+  scene?: SceneId; cam?: CamId; step?: string; date?: string;   // 不寫＝沿用上一格；一章的第一格要寫 scene、cam、step
+  who?: RoleId; voice?: true;                       // 誰在說話，不寫＝旁白；voice＝只聽到聲音，人不在場（電話、門外）
+  text?: string;                                    // 沒有 text 也沒有 choices＝不停留，做完 set、stage、branch 就走
+  fade?: true;                                      // 先淡出再淡入，約 0.6 秒。跳時間、換場景時用；put、remove 在全黑時完成
+  stage?: StageCue[]; anim?: Partial<Record<RoleId, AnimId>>;
+  law?: string[];                                   // 寫法見下面，顯示在「法條」按鈕
+  if?: Cond;                                        // 不成立就整格跳過（set、stage 都不做），走 next
+  set?: Effect[];
+  choices?: Choice[];                               // 有選項就停下來等玩家
+  widget?: Widget;                                  // 特殊互動，結果一定是 choices 裡的一個
+  branch?: { if: Cond; to: string }[];              // 離開這一格時由上往下檢查，第一個成立的就走過去；都不成立走 next
+  next?: string;                                    // 沒有 choices，或有 if、branch 時必填；結局用 'END'
+}
+export interface Choice {
   id: string; text: string;
-  if?: Cond;
+  if?: Cond; hidden?: true;                         // hidden＝不顯示成按鈕，只有逾時之類的情況會走到
   verdict: Verdict;
-  law: string[];              // 必填，至少一條
-  why: string;                // 必填：結束後檢討用，兩句以內說清楚為什麼
-  err?: ErrCode;              // verdict 為 illegal 時必填
+  law: string[];                                    // 至少一條
+  why: string;                                      // 結束後檢討用，兩句以內說清楚為什麼
+  err?: ErrCode;                                    // verdict 是 illegal 時必填，其他不能寫
   set?: Effect[];
   next: string;
 }
-type Cond = { all?: Cond[]; any?: Cond[]; not?: Cond; flag?: string; eq?: [string, unknown]; gte?: [string, number] };
-type Effect = { set?: [string, unknown]; add?: [string, number]; log?: string };
+export type Widget =
+  | { kind: 'objection'; ask: { who: RoleId; text: string }; by: RoleId; ground: string; reply?: string; seconds: number; late: string }  // late＝逾時要選的 choice id
+  | { kind: 'warrant' | 'clock' | 'evidence' | 'cards' | 'vote'; data: unknown };   // P4 以後做到哪個再定 data
+export interface Doc {                              // 案卷裡的文件
+  id: string; title: string; ev?: string;           // ev 例：'E1'
+  for: RoleId[];                                    // 依法看得到的角色
+  if?: Cond;                                        // 成立才出現在案卷裡
+  body: string[];                                   // 一個元素一段
+}
+export type ErrCode = `ERR_${string}`;              // 名單見 G5
 ```
 
-特殊互動（各自一個元件，資料仍放 content）：
-- `ClockPuzzle`：二十四小時時間軸，玩家勾選哪些時段可以扣除
-- `WarrantForm`：搜索票逐項准駁
-- `Objection`：異議處分（有理由／駁回），限時，附「看剛才那句問話」；設定裡可以關閉倒數
-- `EvidenceRuling`：證據能力裁定，選結論＋理由
-- `Vote`：評議表決
-- `Dossier`：案卷，隨時可開，只顯示目前角色依法看得到的內容
+**`law` 的寫法**：`法規簡稱§條` 後面接項、款，例如 `刑訴§94`、`刑訴§166-2Ⅱ`、`刑訴§95Ⅰ①`、`法組§84Ⅲ`、`國法細則§237Ⅳ`。不是條文的依據只有 `法槌使用要點一`、`憲判8`。
+原文放在 `src/rules/law-text.json`（已備妥 365 條，不要改寫，也不要整份讀進來）。它同時是允許清單：檔案裡沒有的條、項、款都不能用。
+結構：`laws['刑訴'].name` 是全名，`laws['刑訴'].art['166-1']` 是「項」的陣列，每一項的第 0 個是本文、第 1 個起是各款；不是條文的依據在 `notes`。畫面上用全名，例如「刑事訴訟法第 166 條之 2 第 2 項」；法條面板顯示整條原文，標出引用的那一項或那一款。
+
+**特殊互動**各自一個元件，資料放在 `widget`：
+- `objection`（`Objection`）：異議處分，附原問句、異議理由、對造意見，限時；設定裡可以關閉倒數。**P3 完成**
+- `warrant`（`WarrantForm`）：搜索票逐項准駁。`clock`（`ClockPuzzle`）：二十四小時時間軸，勾選哪些時段可以扣除。`evidence`（`EvidenceRuling`）：證據能力裁定，選結論＋理由。`cards`：從幾張卡勾選幾張。`vote`：評議表決
+- 元件只回傳選了哪個 choice，需要時再附幾個 `Effect`。記帳、存檔、跳到哪一格都由引擎做
+
+案卷隨時可開，只列 `for` 有玩家角色、`if` 也成立的文件。
 
 ## G3 狀態
 
@@ -65,9 +114,16 @@ errors: { code, node, note }[]
 choices: { node, choice, verdict }[]
 score.guilt: number                 // 有罪心證分數，CASE.md C11
 verdict: { luo: Crime, he: Crime }, sentence, reasons[]
+f.*                                 // 各章自己用的旗標，例：f.demo.sit
+view: { scene, cam, step, date, seats: { 角色: 位子 }, posture: { 角色: 'sit' | 'stand' }, mood: { 角色: 'nervous' | 'sad' } }
 ```
 
-存檔放 localStorage，讀寫都包 try/catch；存檔有版本號，版本不合就提示重新開始，不要讓畫面壞掉。
+`view` 由引擎依 `cast`、`stage`、`anim` 算出來，3D 只照著擺。這樣讀檔時才能直接回到同一個畫面。
+
+**存檔**放 localStorage，讀寫都包 try/catch。
+- 每進一格自動存：版本號、章、格、狀態、紀錄。設定另外存。
+- 每一章開始時多留一份「章節起點」。章節選單列出所有章：玩過的從自己當時的狀態重來；沒玩過的用 `init` 的預設狀態，並註明。
+- 版本不合、或存檔指到不存在的格，就提示重新開始，不要讓畫面壞掉。
 
 ## G4 評議算票（寫成純函式並測試）
 
@@ -151,8 +207,23 @@ verdict: { luo: Crime, he: Crime }, sentence, reasons[]
 
 ## G7 內容檢查（`npm test` 要跑）
 
-- 每個節點可到達；`next` 都存在；沒有死路；沒有走不完的迴圈
-- 每個選項都有 `law`、`why`；`illegal` 都有 `err`；有選項的節點至少一個選項沒有 `if`，避免全部被隱藏而卡住
-- `law` 只能出現 LAW.md 或 CASE.md 有的法規與條號（做一份允許清單；寫成「§177～§187」的範圍要展開）
-- 沒有簡體字；沒有 CLAUDE.md 列的禁用詞；文字長度不超標
-- 用兩組固定選擇（全對、故意違法）自動從頭跑到結局，斷言上級審結果
+- 每一格都走得到；`start`、`next`、`to`、`late` 指到的都存在；每一格都走得到 `END`。可以有迴圈（例如重做一次），但不能有出不去的迴圈
+- 每個選項都有 `law`、`why`；`illegal` 都有 `err`，其他評價都沒有；有選項的格至少一個選項沒有 `if` 也沒有 `hidden`，避免全部被隱藏而卡住
+- `law` 的格式正確，而且 `law-text.json` 查得到那一條、那一項、那一款
+- 說話的人當時在場（`voice` 除外），而且那個鏡位在直式也看得到他的臉（SCENES S7 的表）；玩家自己說話不檢查
+- 沒有簡體字；沒有 CLAUDE.md 列的禁用詞；對白每格 60 字內、選項 40 字內。`law-text.json` 是官方原文，不檢查
+- 用固定亂數種子隨機玩 300 次，每次都在 2,000 格內走到 `END`
+- 用兩組固定選擇（全對、故意違法）自動從頭跑到結局，斷言上級審結果（P7 起）
+
+## G8 播放規則
+
+1. **引擎是純程式**：`src/engine` 不碰 DOM、不碰 three.js。輸入是「下一格」「選了哪個」「逾時」，輸出是新的狀態和要顯示的內容。介面和 3D 只讀它的輸出，所以 3D 載不到時也能用文字玩完。
+2. **進一格的順序**：檢查 `if` → 套用 `set` → 套用 `stage`、`anim`、`cam`、`step`、`date` → 寫進紀錄 → 存檔 → 顯示文字。讀檔回到這一格時只顯示，不重做前面的步驟。
+3. **文字**：每秒約 25 字逐字出現。點一下先補完整句，再點才到下一格。減少動態時直接顯示整句，`fade` 也改成直接切換。
+4. **說話動作**：時間是字數 × 0.16 秒，最少 1 秒；離開這一格就停。玩家自己的台詞也照做，只是第一人稱鏡位看不到自己。
+5. **起立坐下由引擎處理，劇本只寫例外**。在法庭裡說話的人如果坐著，就先起立，法官除外；連續兩格沒輪到他說話才坐下，這樣一問一答時不會一直起立坐下。`anim` 寫了 `sit` 或 `stand` 就照 `anim`，一直到 `anim` 再改（例：審判長許可被告坐著回答）。
+6. **走路不擋劇情**。下一格要拍他、或輪到他說話時還沒走到，就直接放到定位，那一次鏡頭直接切、不緩動；其他情況改用 2.5 倍速走完。
+7. **倒數**在打開面板、切到別的分頁時暫停。逾時自動選 `late` 指的選項。
+8. **防誤觸**：選項剛出現的 0.4 秒內不接受點擊和按鍵。
+9. **淡出淡入**：`fade` 的那一格，全黑時就把人和鏡頭擺好，淡入時鏡頭不再移動。
+10. **載入**：進一章之前，先算出這一章會出現的所有人（`cast` 加上所有 `stage`），一次載好，還沒進場的先藏起來。讀檔時照 `view` 直接擺好，不重播動作。

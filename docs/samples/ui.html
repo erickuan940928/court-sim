@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>介面版面參考</title>
+<!--
+  版面參考。已在 360×640、640×360、1280×720，文字標準／大／特大，用法庭實際畫面當背景測過。
+  <style> 整段搬到 src/ui 使用；下面的 HTML 只是示範結構，內容改由引擎提供。
+  看法：ui.html?state=choices&size=xl　state 有 home line choices objection docs log law settings review
+-->
+<style>
+:root{color-scheme:dark}
+.game{
+  --bg:#16140f; --panel:rgba(22,20,15,.93); --raise:#2b261d; --ink:#f1ebdd; --soft:#cfc6b4; --line:#5f5645;
+  --accent:#c9a66b; --on-accent:#1a1509; --warn:#f3ab96;
+  --ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --doc:"BiauKaiTC","BiauKai","DFKai-SB","標楷體","Kaiti TC","Noto Serif TC",serif;   /* 台灣司法文書用標楷體 */
+  --fs:17px;
+}
+[data-size=l] .game{--fs:20px} [data-size=xl] .game{--fs:24px}
+@media (min-width:1024px) and (min-height:640px){ .game{--fs:19px} [data-size=l] .game{--fs:22px} [data-size=xl] .game{--fs:26px} }
+
+*{box-sizing:border-box} body{margin:0;background:#16140f;-webkit-text-size-adjust:100%}
+.game{color:var(--ink);position:fixed;inset:0;height:100dvh;overflow:hidden;font:400 var(--fs)/1.6 var(--ui);touch-action:manipulation}
+.game p,.game h1,.game h2,.game ol,.game dl,.game dd,.game blockquote{margin:0;padding:0} .game ol{list-style:none}
+.game button{font:inherit;color:inherit;background:none;border:0;border-radius:6px;min-height:44px;cursor:pointer}
+.game :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.view,.view>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* 上方細條：目前步驟、日期、三個鈕 */
+.top{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:8px;min-height:48px;padding:env(safe-area-inset-top) max(4px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));background:var(--panel);font-size:15px;line-height:1.3}
+.top div{flex:1;min-width:0} .top strong{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top time{font-size:12.5px;color:var(--soft)}
+.top button{min-width:46px;padding:0 6px} .top button:hover{background:var(--raise)}
+
+/* 下方：對話與選項。上緣不可以高過說話者的下巴：直式 38%、橫式 48% */
+.bottom{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-height:calc(61dvh - 8px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.say{padding:10px 14px 8px;min-height:0;overflow-y:auto;flex:0 1 auto} .pick .say{flex:0 0 auto;max-height:28dvh}
+.name{display:flex;align-items:baseline;gap:8px;margin-bottom:4px!important;font-size:.88em;color:var(--soft)}
+.plate{padding:1px 10px;border-radius:3px;background:#f2f1ec;color:#1d1b17;font-weight:600} .plate.judge{background:#e3bd86;color:#2b1d10}   /* 法官木質名牌，其他人白色席位牌，和法庭裡一樣 */
+.narrate{color:var(--soft)}
+.foot{display:flex;justify-content:flex-end;gap:8px;padding:0 10px 8px} .foot button{padding:0 14px}
+.go{background:var(--accent)!important;color:var(--on-accent)!important;font-weight:600} .ghost{border:1px solid var(--line)!important}
+.choices{display:grid;gap:8px;padding:2px 10px 10px!important;min-height:0;overflow-y:auto;flex:0 1 auto}
+.choices.more::after{content:"往下還有選項";position:sticky;bottom:-10px;margin-bottom:-10px;padding:14px 0 6px;text-align:center;font-size:13px;color:var(--soft);background:linear-gradient(transparent,var(--bg) 55%);pointer-events:none}   /* 還沒捲到底時由程式加上 more */
+.choices button{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;width:100%;min-height:48px;padding:9px 12px;text-align:left;line-height:1.45;background:var(--raise);border:1px solid var(--line)}
+.choices button:hover{border-color:var(--accent)} .choices b{color:var(--accent);font-variant-numeric:tabular-nums} .choices small{grid-column:2;color:var(--soft);font-size:.78em}
+
+/* 異議 */
+.edge{position:absolute;left:0;right:0;top:calc(48px + env(safe-area-inset-top));height:5px;background:var(--accent);transform:scaleX(var(--left,1))} .edge.last{background:var(--warn)}
+.objection .say{display:grid;gap:6px;max-height:38dvh} .objection h2{display:flex;justify-content:space-between;align-items:baseline;font-size:1.25em;line-height:1.3} .objection h2 span{font-size:.72em;font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+.objection blockquote{padding:6px 12px;border-left:3px solid var(--accent);background:var(--raise)} .objection dl{display:grid;grid-template-columns:auto 1fr;gap:0 10px;font-size:.92em} .objection dt{color:var(--soft)}
+.objection .choices{grid-template-columns:1fr 1fr} .objection .choices button{align-content:center;min-height:56px}
+
+/* 橫放的手機：選項移到右半邊，說話者的臉留在左邊看得到 */
+@media (orientation:landscape){ .bottom{max-height:calc(51dvh - 8px)} .bottom:not(.wide){left:50%;right:auto;translate:-50%;width:min(860px,100% - 16px)} }
+@media (min-width:1024px) and (min-height:640px){ .bottom{bottom:20px;max-height:calc(52dvh - 20px)} .top strong{font-size:17px} .top time{font-size:14px} .top button{font-size:16px;padding:0 12px} }
+@media (orientation:landscape) and (max-height:480px){
+  .name{margin-bottom:2px!important} .say{padding:8px 12px 6px} .foot{padding-bottom:6px}
+  .bottom.pick{left:8px;right:8px;translate:none;width:auto;top:calc(56px + env(safe-area-inset-top));max-height:none;display:grid;grid-template-columns:minmax(0,1fr) 43%;gap:8px;align-items:end;background:none;border:0}
+  .bottom.pick>*{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:100%} .bottom.pick .say{max-height:51dvh} .bottom.objection .say{max-height:56dvh} .bottom.pick .choices{padding:8px!important;grid-template-columns:1fr} .bottom.pick .choices button{min-height:48px}
+}
+
+/* 右側面板：案卷、紀錄、法條、設定。直式時蓋滿 */
+.sheet{position:absolute;inset:0 0 0 auto;width:min(480px,100%);display:flex;flex-direction:column;background:#1c1913;border-left:1px solid var(--line);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0}
+.sheet header{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 16px;border-bottom:1px solid var(--line)} .sheet h2{font-size:1.1em} .sheet header button{padding:0 14px}
+.body{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 24px;display:grid;gap:14px;align-content:start}
+.files{display:grid;gap:6px} .files button{width:100%;text-align:left;padding:8px 12px;border:1px solid var(--line)} .files [aria-current=true]{border-color:var(--accent);background:var(--raise)}
+.paper{background:#fcfbf8;color:#191713;font-family:var(--doc);padding:20px 18px 26px;line-height:1.75;overflow-wrap:anywhere} .paper h3{margin:0 0 .6em;text-align:center;font-size:1.2em;letter-spacing:.12em} .paper p+p{margin-top:.5em} .paper .cite{border-left:3px solid #8a6a2f;padding-left:12px;font-weight:700} .paper li{padding-left:1.6em;text-indent:-1.6em}
+.set{display:grid;gap:6px;border:0;margin:0;padding:0} .set legend{padding:0;color:var(--soft);font-size:.9em} .seg{display:flex;flex-wrap:wrap;gap:6px} .seg button{padding:0 14px;border:1px solid var(--line)} .seg [aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+
+/* 整頁：首頁、檢討 */
+.home .hero{display:block;width:calc(100% + 40px);max-width:none;margin:-24px -20px 0!important;aspect-ratio:16/9;object-fit:cover;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+@media (orientation:landscape){ .page.home{display:grid;align-content:center;justify-items:start;padding:20px max(32px,6vw)} .page.home>*{width:min(23rem,44vw);margin-inline:0!important} .page.home .hero{position:absolute;inset:0;z-index:-2;width:100%;height:100%;margin:0!important;aspect-ratio:auto;-webkit-mask:none;mask:none} .page.home{isolation:isolate} .page.home::before{content:"";position:absolute;inset:0;z-index:-1;width:auto;background:linear-gradient(90deg,rgba(22,20,15,.96) 30%,rgba(22,20,15,.72) 48%,transparent 68%)} }
+@media (orientation:landscape) and (max-height:480px){ .page.home{align-content:start} .menu{gap:8px} .menu button{min-height:46px} }
+.page{position:absolute;inset:0;overflow-y:auto;background:var(--bg);padding:max(24px,env(safe-area-inset-top)) 20px 32px} .page>*{max-width:42rem;margin-inline:auto!important} .page h1{font-size:1.6em;line-height:1.3} .page>*+*{margin-top:16px!important}
+.menu{display:grid;gap:10px} .menu button{min-height:52px;padding:0 18px;border:1px solid var(--line);text-align:left} .menu .go{border-color:var(--accent)}
+.review li{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:4px} .review .v{justify-self:start;padding:0 10px;border:1px solid currentColor;border-radius:3px;font-size:.84em} .ok{color:#b9d3a6}.flaw{color:#e9c27a}.illegal{color:#f3ab96}.discretion{color:#bccbe2} .review small,.note{color:var(--soft);font-size:.84em}
+</style>
+</head>
+<body>
+<div class="game">
+  <div class="view"><img alt="" hidden></div>
+  <header class="top"><div><strong>調查證據：證人蔡萬壽</strong><time datetime="2027-05-11">2027 年 5 月 11 日</time></div><button>案卷</button><button>紀錄</button><button>設定</button></header>
+
+  <section data-s="line" class="bottom">
+    <div class="say" aria-live="polite"><p class="name"><b class="plate">蔡萬壽</b>證人</p><p>對……眼鏡放在店裡。我看到的是衣服，沒看到臉。那天路燈又壞了一盞，我站在店門口，離巷口大概有五十公尺那麼遠。</p></div>
+    <div class="foot"><button class="ghost">法條</button><button class="go">繼續</button></div>
+  </section>
+
+  <section data-s="choices" class="bottom pick">
+    <div class="say" aria-live="polite"><p class="name"><b class="plate">沈柏舟</b>被告</p><p>審判長，我昨天整晚沒睡，站不太穩，可以坐著回答嗎？</p></div>
+    <ol class="choices"><li><button><b>1</b><span>可以，你坐著回答。</span><small>法組§84Ⅲ</small></button></li><li><button><b>2</b><span>請先站著，問完就可以坐下。</span><small>法組§84Ⅲ</small></button></li><li><button><b>3</b><span>先休庭十分鐘，請法警帶他去休息，再請辯護人確認他的身體狀況能不能繼續。</span></button></li><li><button><b>4</b><span>請辯護人先表示意見。</span></button></li></ol>
+  </section>
+
+  <div data-s="objection" class="edge" style="--left:.7"></div>
+  <section data-s="objection" class="bottom pick objection">
+    <div class="say" role="alert"><h2>異議<span>剩 9 秒</span></h2><blockquote>辯護人：你離巷口有五十公尺，又沒戴眼鏡，對嗎？</blockquote><dl><dt>檢察官</dt><dd>誘導詰問。</dd><dt>辯護人</dt><dd>這是反詰問，我在確認他看得清不清楚。</dd></dl></div>
+    <ol class="choices"><li><button><b>1</b><span>異議有理由，請辯護人換個方式問。</span></button></li><li><button><b>2</b><span>異議駁回，證人請回答。</span></button></li></ol>
+  </section>
+
+  <aside data-s="docs" class="sheet" role="dialog" aria-label="案卷"><header><h2>案卷</h2><button>關閉</button></header><div class="body"><ol class="files"><li><button aria-current="true">起訴書（節本）</button></li><li><button>報到單</button></li><li><button>審判筆錄：證人蔡萬壽（節本）</button></li></ol>
+    <article class="paper"><h3>起訴書（節本）</h3><p>被告：沈柏舟</p><p>所犯法條：刑法第 271 條第 1 項殺人罪，兩罪。</p><p>檢察官認為，被告在 2026 年 10 月 16 日晚間，在永峻印刷廠內持鈍器毆打羅永峻、何素雲，兩人因此死亡。</p></article></div></aside>
+
+  <aside data-s="log" class="sheet" role="dialog" aria-label="紀錄"><header><h2>紀錄</h2><button>關閉</button></header><div class="body"><article class="paper"><h3>審判筆錄</h3><p>檢察官：主詰問完畢。</p><p>辯護人：你離巷口有五十公尺，又沒戴眼鏡，對嗎？</p><p>檢察官：異議！辯護人誘導詰問。</p><p><b>審判長處分：異議駁回，證人請回答。</b></p><p>證人蔡萬壽：對……眼鏡放在店裡。我看到的是衣服，沒看到臉。</p></article></div></aside>
+
+  <aside data-s="law" class="sheet" role="dialog" aria-label="法條"><header><h2>法條</h2><button>關閉</button></header><div class="body"><article class="paper"><h3>刑事訴訟法第 166 條之 2</h3><p>反詰問應就主詰問所顯現之事項及其相關事項或為辯明證人、鑑定人之陳述證明力所必要之事項行之。</p><p class="cite">行反詰問於必要時，得為誘導詰問。</p></article><p class="note">2026-05-13 公布。資料來源：全國法規資料庫。</p></div></aside>
+
+  <aside data-s="settings" class="sheet" role="dialog" aria-label="設定"><header><h2>設定</h2><button>關閉</button></header><div class="body">
+    <fieldset class="set"><legend>文字大小</legend><div class="seg"><button aria-pressed="true">標準</button><button aria-pressed="false">大</button><button aria-pressed="false">特大</button></div></fieldset>
+    <fieldset class="set"><legend>提示模式：選項旁顯示相關條號</legend><div class="seg"><button aria-pressed="false">開</button><button aria-pressed="true">關</button></div></fieldset>
+    <fieldset class="set"><legend>異議倒數</legend><div class="seg"><button aria-pressed="true">開</button><button aria-pressed="false">關</button></div></fieldset>
+    <fieldset class="set"><legend>減少動態</legend><div class="seg"><button aria-pressed="true">跟隨系統</button><button aria-pressed="false">開</button><button aria-pressed="false">關</button></div></fieldset>
+    <fieldset class="set"><legend>畫質</legend><div class="seg"><button aria-pressed="true">自動</button><button aria-pressed="false">高</button><button aria-pressed="false">中</button><button aria-pressed="false">低</button><button aria-pressed="false">最低</button></div></fieldset></div></aside>
+
+  <main data-s="review" class="page"><h1>這次的決定</h1><p class="note">法律留給法官裁量的事沒有標準答案，只列出你的選擇和依據。</p><ol class="review">
+    <li><p>先敲法槌，再宣示開庭。</p><span class="v ok">妥適</span><p>開庭是先敲槌、後宣示；閉庭相反。</p><small>法槌使用要點第一點</small></li>
+    <li><p>先不處理，直接開始。</p><span class="v flaw">有瑕疵</span><p>被告在庭時不得拘束他的身體，但可以派人看守。</p><small>刑事訴訟法第 282 條</small></li>
+    <li><p>可以，你坐著回答。</p><span class="v discretion">裁量</span><p>在庭的人陳述時原則上要起立，審判長可以許可坐著。</p><small>法院組織法第 84 條第 3 項</small></li></ol>
+    <div class="menu"><button class="go">再玩一次</button><button>回首頁</button></div><p class="note">本遊戲為教學模擬，案件純屬虛構，不是法律意見。</p></main>
+
+  <main data-s="home" class="page home"><img class="hero" src="../../public/ui/home.webp" alt="從審判長的位子看出去：法庭裡的人都站著，等你開庭。"><h1>刑事法庭模擬器</h1><p>你是審判長。開庭、訊問、處理異議，每個決定都會留下紀錄。</p><div class="menu"><button class="go">繼續：調查證據</button><button>從頭開始示範劇情</button><button>章節</button><button>參觀法庭</button><button>設定</button><button>製作名單</button></div><p class="note">本遊戲為教學模擬，案件純屬虛構，不是法律意見。</p></main>
+</div>
+<script>
+const q = new URLSearchParams(location.search), s = q.get('state') || 'line';
+document.documentElement.dataset.size = q.get('size') || 'm';
+for (const e of document.querySelectorAll('[data-s]')) e.hidden = e.dataset.s !== s && !(e.dataset.s === 'line' && e.tagName === 'SECTION' && ['docs', 'log', 'law', 'settings'].includes(s));
+if (s === 'home' || s === 'review') for (const e of document.querySelectorAll('.view,.top')) e.hidden = true;
+for (const e of document.querySelectorAll('[hidden]')) e.style.display = 'none';
+for (const e of document.querySelectorAll('.choices')) { const f = () => e.classList.toggle('more', e.scrollTop + e.clientHeight < e.scrollHeight - 12); e.addEventListener('scroll', f); f(); }
+if (q.get('bg') && s !== 'home' && s !== 'review') { const i = document.querySelector('.view img'); i.src = q.get('bg'); i.hidden = false; i.style.display = ''; }
+</script>
+</body>
+</html>
