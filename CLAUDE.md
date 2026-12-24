@@ -21,6 +21,9 @@
 - 測試用 vitest。`npm run check` 要一次跑完型別檢查、測試、內容檢查與打包。
 - 打包成純靜態檔，`base: './'`，能放在 GitHub Pages 或任何靜態空間。
 - `tools/build-models.mjs` 已經實測可用，直接執行，不要改寫。
+- 發布：每個階段更新同一個成品 https://claude.ai/artifact/D4jbZeUEkB1yAGJNmiPADi ，不要另開新的。新用到的檔案要一起上傳，上傳後核對雲端清單。
+- 成品頁面會擋外部圖片和 fetch。貼圖、模型、聲音都要放在專案裡，用相對路徑載入；圖片用 WebP。
+- 開發用頁面同時支援 `?dev=名稱` 和 `#dev-名稱`。
 
 ## 法律正確性
 
