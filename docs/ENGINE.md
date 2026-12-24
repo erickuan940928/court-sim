@@ -13,12 +13,14 @@
 
 ## G2 資料格式
 
-下面這段型別原封不動放進 `src/engine/types.ts`。後面每一章都照這個格式寫，需要新欄位時先停下來問，不要各章各加各的。
-完整範例看 `docs/samples/demo.ts`。
+下面這段型別就是 `src/engine/types.ts`。標「P4」的是 P4 新增或改過的，其他和 P3 一樣。後面每一章都照這個格式寫，需要新欄位時先停下來問，不要各章各加各的。
+完整範例看 `src/content/demo.ts`（基本）和 `src/content/j1.ts`（特殊互動、重做、會變的文件）。
 
 ```ts
 export type Verdict = 'ok' | 'flaw' | 'illegal' | 'discretion';
 export type RoleId =            // CASE.md C2；presiding 是審判長。citizen_1～6 在通常程序當旁聽人，在國民法官法庭是國民法官
+  | 'judge_warrant'             // P4：第一章的玩家，強制處分庭法官。只有第一人稱，沒有模型，不放進 cast 和 stage
+  | 'clerk_plain'               // P4：書記官的便服模型，辦公室用。姓名、職稱、名牌都和 clerk 一樣
   | 'presiding' | 'judge_a' | 'judge_b' | 'clerk' | 'interpreter' | 'bailiff'
   | 'prosecutor' | 'prosecutor_inv' | 'defender' | 'defendant' | 'daughter' | 'interp_vi'
   | 'witness_ruan' | 'witness_cai' | 'witness_gao' | 'police_jiang' | 'expert_fang' | 'expert_qiu'
@@ -26,10 +28,12 @@ export type RoleId =            // CASE.md C2；presiding 是審判長。citizen
 export type SceneId = 'court' | 'courtCitizen' | 'office' | 'detentionCourt' | 'deliberation' | 'selection' | 'briefing';
 export type SeatId =            // SCENES.md S1
   | 'presiding' | 'judgeLeft' | 'judgeRight' | 'clerk' | 'interpreter' | 'prosecutor' | 'participant' | 'companion'
-  | 'defender' | 'defendant' | 'witness' | 'specialInterpreter' | 'waiting' | 'bailiff';
+  | 'defender' | 'defendant' | 'witness' | 'specialInterpreter' | 'waiting' | 'bailiff'
+  | 'deskLeft' | 'deskRight';                       // P4：辦公室裡站在書桌對面，左右是玩家看過去的左右
 export type CamId =             // SCENES.md S7
   | 'bench' | 'judges' | 'gallery' | 'defense' | 'witness' | 'prosecutor' | 'defender' | 'defendant' | 'victim'
-  | 'clerk' | 'interpreter' | 'judgeLeft' | 'judgeRight' | 'presiding' | 'bailiff' | 'testimony' | 'audience';
+  | 'clerk' | 'interpreter' | 'judgeLeft' | 'judgeRight' | 'presiding' | 'bailiff' | 'testimony' | 'audience'
+  | 'desk' | 'deskLeft' | 'deskRight' | 'room';     // P4：前三個是辦公室，room 是羈押審查庭全景
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
 
@@ -46,16 +50,19 @@ export type StageCue =
   | { gavel: 1 | 2 | 3 };                           // 敲法槌幾下
 
 export interface Chapter {
-  id: string; title: string; order: number;
+  id: string; title: string; order: number;         // order 0 是示範，1 起是正式章節
+  brief: string;                                    // P4：一句話說明玩家是誰、要做什麼。首頁和章節選單用
   me: RoleId;                                       // 玩家扮演誰
-  start: string; date: string;                      // 第一格；日期例：'2027-05-11'
+  start: string; date: string;                      // 第一格；日期例：'2027-05-11'，要顯示時刻就寫 '2026-10-17 16:30'（P4）
   cast: Partial<Record<RoleId, SeatId>>;            // 開場時誰在哪個位子，沒寫的人不在場
+  titles?: Partial<Record<RoleId, string>>;         // P4：這一章的職稱和平常不同時才寫，例：{ police_jiang: '偵查佐' }
   audience: number;                                 // 旁聽人數，0～6；不公開的程序寫 0
   init?: Effect[];                                  // 沒玩過前面、直接從這一章開始時的預設狀態
 }
 export interface Node {
   id: string;                                       // 例：'J1.detention.030'
-  scene?: SceneId; cam?: CamId; step?: string; date?: string;   // 不寫＝沿用上一格；一章的第一格要寫 scene、cam、step
+  scene?: SceneId; cam?: CamId; step?: string; date?: string;   // 不寫＝沿用上一格；一章的第一格要寫 scene、cam、step。換 scene 的那一格要有 fade
+  light?: 'day' | 'night';                          // P4：辦公室的光線，不寫＝沿用上一格，一章開始時是 day
   who?: RoleId; voice?: true;                       // 誰在說話，不寫＝旁白；voice＝只聽到聲音，人不在場（電話、門外）
   text?: string;                                    // 沒有 text 也沒有 choices＝不停留，做完 set、stage、branch 就走
   fade?: true;                                      // 先淡出再淡入，約 0.6 秒。跳時間、換場景時用；put、remove 在全黑時完成
@@ -64,7 +71,7 @@ export interface Node {
   if?: Cond;                                        // 不成立就整格跳過（set、stage 都不做），走 next
   set?: Effect[];
   choices?: Choice[];                               // 有選項就停下來等玩家
-  widget?: Widget;                                  // 特殊互動，結果一定是 choices 裡的一個
+  widget?: Widget;                                  // 特殊互動，結果一定是 choices 裡的一個。clock、cards 的 choices 不顯示成按鈕（P4）
   branch?: { if: Cond; to: string }[];              // 離開這一格時由上往下檢查，第一個成立的就走過去；都不成立走 next
   next?: string;                                    // 沒有 choices，或有 if、branch 時必填；結局用 'END'
 }
@@ -80,24 +87,38 @@ export interface Choice {
 }
 export type Widget =
   | { kind: 'objection'; ask: { who: RoleId; text: string }; by: RoleId; ground: string; reply?: string; seconds: number; late: string }  // late＝逾時要選的 choice id
-  | { kind: 'warrant' | 'clock' | 'evidence' | 'cards' | 'vote'; data: unknown };   // P4 以後做到哪個再定 data
+  | { kind: 'warrant'; form: WarrantForm }          // P4：搜索票聲請書，一格審一項，選項照一般的方式選
+  | { kind: 'clock'; rows: ClockRow[]; done: { ok: string; late: string }; to: { right: string; late: string; over: string; under: string } }   // P4：二十四小時時間表
+  | { kind: 'cards'; cards: { id: string; text: string }[]; done: string; rules: CardRule[] }   // P4：勾選幾張卡，再依規則決定是哪個 choice
+  | { kind: 'evidence' | 'vote'; data: unknown };   // P5 以後做到哪個再定
+export interface WarrantForm {                      // P4
+  title: string; head: [string, string][];          // 標題；抬頭欄位，例：['案由', '殺人']
+  rows: { node: string; label: string; ask: string; mark: Record<string, string> }[];   // node＝審這一項的那一格；mark＝選了哪個 choice 就在表上批什麼字
+}
+export interface ClockRow { from: string; to: string; text: string; off: boolean }   // P4：off＝依法不計入。例：'2026-10-17 20:45'
+export interface CardRule { if?: Cond; has?: string[]; lacks?: string[]; to: string }   // P4：由上往下，第一條成立的就是結果。has＝勾了其中任何一張，lacks＝其中任何一張沒勾
 export interface Doc {                              // 案卷裡的文件
   id: string; title: string; ev?: string;           // ev 例：'E1'
   for: RoleId[];                                    // 依法看得到的角色
   if?: Cond;                                        // 成立才出現在案卷裡
-  body: string[];                                   // 一個元素一段
+  mark?: string;                                    // P4：文件上方的紅字註記，例：'限制閱覽：辯護人看不到'
+  body: (string | { if: Cond; text: string })[];    // 一個元素一段；有 if 的，成立才顯示（P4）
 }
 export type ErrCode = `ERR_${string}`;              // 名單見 G5
 ```
 
 **`law` 的寫法**：`法規簡稱§條` 後面接項、款，例如 `刑訴§94`、`刑訴§166-2Ⅱ`、`刑訴§95Ⅰ①`、`法組§84Ⅲ`、`國法細則§237Ⅳ`。不是條文的依據只有 `法槌使用要點一`、`憲判8`。
-原文放在 `src/rules/law-text.json`（已備妥 365 條，不要改寫，也不要整份讀進來）。它同時是允許清單：檔案裡沒有的條、項、款都不能用。
+原文放在 `src/rules/law-text.json`（已備妥 370 條，不要改寫，也不要整份讀進來）。它同時是允許清單：檔案裡沒有的條、項、款都不能用。
 結構：`laws['刑訴'].name` 是全名，`laws['刑訴'].art['166-1']` 是「項」的陣列，每一項的第 0 個是本文、第 1 個起是各款；不是條文的依據在 `notes`。畫面上用全名，例如「刑事訴訟法第 166 條之 2 第 2 項」；法條面板顯示整條原文，標出引用的那一項或那一款。
 
 **特殊互動**各自一個元件，資料放在 `widget`：
 - `objection`（`Objection`）：異議處分，附原問句、異議理由、對造意見，限時；設定裡可以關閉倒數。**P3 完成**
-- `warrant`（`WarrantForm`）：搜索票逐項准駁。`clock`（`ClockPuzzle`）：二十四小時時間軸，勾選哪些時段可以扣除。`evidence`（`EvidenceRuling`）：證據能力裁定，選結論＋理由。`cards`：從幾張卡勾選幾張。`vote`：評議表決
-- 元件只回傳選了哪個 choice，需要時再附幾個 `Effect`。記帳、存檔、跳到哪一格都由引擎做
+- `warrant`：搜索票聲請書。上面是文件，下面是這一項的選項；批過的項目用紅字寫出結果（從 `choices` 紀錄查那一格選了什麼）。**P4**
+- `clock`：二十四小時時間表，每一列是一個開關，標成「不計入」。即時顯示計入多少時間，送出鈕的字跟著變（沒有逾時／已經逾時）。**P4**
+- `cards`：勾選幾張卡，送出後依 `rules` 判定。**P4**
+- `evidence`（`EvidenceRuling`）：證據能力裁定，選結論＋理由。`vote`：評議表決。P5 以後
+- 元件只回傳選了哪個 choice，需要時再附幾個 `Effect`；`clock`、`cards` 把勾選的內容用 `log` 寫一行進紀錄。記帳、存檔、跳到哪一格都由引擎做
+- 畫面和判定的程式已備妥：`docs/samples/widgets.ts`，樣式在 `docs/samples/ui.html` 最後一段。判定的部分是純函式，放 `src/rules/`，要寫測試
 
 案卷隨時可開，只列 `for` 有玩家角色、`if` 也成立的文件。
 
@@ -111,11 +132,11 @@ detention: 'detained' | 'conditions' | 'released'
 ev.E1 … ev.E13: { admitted: true | false | null, investigated: boolean }
 notice.lesser: boolean              // 是否已告知可能變更為傷害致死
 errors: { code, node, note }[]
-choices: { node, choice, verdict }[]
+choices: { node, choice, verdict, step, date }[]   // step、date 是選的當下畫面上的步驟和日期，檢討頁分組用（P4）
 score.guilt: number                 // 有罪心證分數，CASE.md C11
 verdict: { luo: Crime, he: Crime }, sentence, reasons[]
 f.*                                 // 各章自己用的旗標，例：f.demo.sit
-view: { scene, cam, step, date, seats: { 角色: 位子 }, posture: { 角色: 'sit' | 'stand' }, mood: { 角色: 'nervous' | 'sad' } }
+view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角色: 'sit' | 'stand' }, mood: { 角色: 'nervous' | 'sad' } }
 ```
 
 `view` 由引擎依 `cast`、`stage`、`anim` 算出來，3D 只照著擺。這樣讀檔時才能直接回到同一個畫面。
@@ -123,7 +144,10 @@ view: { scene, cam, step, date, seats: { 角色: 位子 }, posture: { 角色: 's
 **存檔**放 localStorage，讀寫都包 try/catch。
 - 每進一格自動存：版本號、章、格、狀態、紀錄。設定另外存。
 - 每一章開始時多留一份「章節起點」。章節選單列出所有章：玩過的從自己當時的狀態重來；沒玩過的用 `init` 的預設狀態，並註明。
-- 版本不合、或存檔指到不存在的格，就提示重新開始，不要讓畫面壞掉。
+- **第一章每次都是全新的狀態**，`truth` 重新抽；示範（order 0）也一樣。第二章以後才用章節起點。（P3 會一直沿用第一次的 `truth`，P4 改掉）
+- 走到 `END` 時，把當時的狀態另外存一份「章節結果」。下一章的起點就是上一章的結果；沒有才用 `init`。
+- 存檔另外記看過哪些文件（`seen`），案卷用來標示新文件。
+- 版本不合、或存檔指到不存在的格，就提示重新開始，不要讓畫面壞掉。P4 起版本改成 2，P3 的示範存檔不用相容。
 
 ## G4 評議算票（寫成純函式並測試）
 
@@ -184,8 +208,8 @@ view: { scene, cam, step, date, seats: { 角色: 位子 }, posture: { 角色: 's
 
 | 代碼 | 發生後怎麼處理 |
 |---|---|
-| `ERR_CLOCK`、`ERR_LATE_NIGHT`、`ERR_NO_PREP`、`ERR_SECRET_EVIDENCE`、`ERR_DETENTION_REASON` | 第一章的錯誤由**抗告**處理：高院撤銷發回，玩家重做該步驟一次；不影響本案判決 |
-| `ERR_WARRANT_SCOPE` | 對親友住處的搜索沒有收穫，第三人提出準抗告；只在檢討頁出現 |
+| `ERR_CLOCK`、`ERR_LATE_NIGHT`、`ERR_NO_PREP`、`ERR_SECRET_EVIDENCE`、`ERR_DETENTION_REASON` | 第一章的錯誤由**抗告**處理：高院撤銷發回，玩家重做該步驟一次；再錯就由高院自己裁定。流程都寫在 `src/content/j1.ts`，引擎不用另外處理；不影響本案判決 |
+| `ERR_WARRANT_SCOPE` | 對親友住處的搜索沒有收穫，第三人提起抗告；劇本用一格交代，不影響後面 |
 | `ERR_PREJUDGE` | 辯護人質疑法官已有預斷；檢討頁說明起訴狀一本的目的；不直接改變上訴結果 |
 | `ERR_NO_HEARING`、`ERR_WRONG_GROUND` | 路線裁定被高院撤銷，改走國民法官路線 |
 | `ERR_CONFESSION`、`ERR_HEARSAY`、`ERR_EXPERT_PAPER`、`ERR_NO_OATH` | 該證據本來就不能用。被採用而且判有罪時，不論判決書有沒有勾選它，都自動再記 `ERR_INADMISSIBLE_BASIS`（它已經影響心證）；判無罪時只列瑕疵 |
@@ -211,6 +235,9 @@ view: { scene, cam, step, date, seats: { 角色: 位子 }, posture: { 角色: 's
 - 每個選項都有 `law`、`why`；`illegal` 都有 `err`，其他評價都沒有；有選項的格至少一個選項沒有 `if` 也沒有 `hidden`，避免全部被隱藏而卡住
 - `law` 的格式正確，而且 `law-text.json` 查得到那一條、那一項、那一款
 - 說話的人當時在場（`voice` 除外），而且那個鏡位在直式也看得到他的臉（SCENES S7 的表）；玩家自己說話不檢查
+- 鏡位和位子要屬於當時的場景（SCENES S3、S7）；換 `scene` 的那一格要有 `fade`（P4）
+- 特殊互動：`warrant` 找得到這一格的列，而且每個 choice 都有批的字；`clock` 的時段前後相連，`to` 指到的 choice 都存在；`cards` 的規則指到的卡和 choice 都存在，最後一條沒有條件，每個 choice 都有規則會選到（P4）
+- 案卷文件在任何一條路線都不會變成空白；隨機玩 3,000 次，每一格、每一份文件、每一行有條件的文字都至少出現過一次（P4，附的劇本已經通過）
 - 沒有簡體字；沒有 CLAUDE.md 列的禁用詞；對白每格 60 字內、選項 40 字內。`law-text.json` 是官方原文，不檢查
 - 用固定亂數種子隨機玩 300 次，每次都在 2,000 格內走到 `END`
 - 用兩組固定選擇（全對、故意違法）自動從頭跑到結局，斷言上級審結果（P7 起）
@@ -219,11 +246,14 @@ view: { scene, cam, step, date, seats: { 角色: 位子 }, posture: { 角色: 's
 
 1. **引擎是純程式**：`src/engine` 不碰 DOM、不碰 three.js。輸入是「下一格」「選了哪個」「逾時」，輸出是新的狀態和要顯示的內容。介面和 3D 只讀它的輸出，所以 3D 載不到時也能用文字玩完。
 2. **進一格的順序**：檢查 `if` → 套用 `set` → 套用 `stage`、`anim`、`cam`、`step`、`date` → 寫進紀錄 → 存檔 → 顯示文字。讀檔回到這一格時只顯示，不重做前面的步驟。
-3. **文字**：每秒約 25 字逐字出現。點一下先補完整句，再點才到下一格。減少動態時直接顯示整句，`fade` 也改成直接切換。
+3. **文字**：每秒約 25 字逐字出現。點一下先補完整句，再點才到下一格。補完時要把逐字的計時器停掉，不然文字會縮回去重打一次（P3 有這個錯）。減少動態時直接顯示整句，`fade` 也改成直接切換。
 4. **說話動作**：時間是字數 × 0.16 秒，最少 1 秒；離開這一格就停。玩家自己的台詞也照做，只是第一人稱鏡位看不到自己。
-5. **起立坐下由引擎處理，劇本只寫例外**。在法庭裡說話的人如果坐著，就先起立，法官除外；連續兩格沒輪到他說話才坐下，這樣一問一答時不會一直起立坐下。`anim` 寫了 `sit` 或 `stand` 就照 `anim`，一直到 `anim` 再改（例：審判長許可被告坐著回答）。
+5. **起立坐下由引擎處理，劇本只寫例外**。`witness`、`specialInterpreter`、`bailiff`、`deskLeft`、`deskRight` 是站位，沒有椅子，人一直站著。在法庭裡說話的人如果坐著，就先起立，法官除外；連續兩格沒輪到他說話才坐下，這樣一問一答時不會一直起立坐下。`anim` 寫了 `sit` 或 `stand` 就照 `anim`，一直到 `anim` 再改（例：審判長許可被告坐著回答）。
 6. **走路不擋劇情**。下一格要拍他、或輪到他說話時還沒走到，就直接放到定位，那一次鏡頭直接切、不緩動；其他情況改用 2.5 倍速走完。
 7. **倒數**在打開面板、切到別的分頁時暫停。逾時自動選 `late` 指的選項。
 8. **防誤觸**：選項剛出現的 0.4 秒內不接受點擊和按鍵。
 9. **淡出淡入**：`fade` 的那一格，全黑時就把人和鏡頭擺好，淡入時鏡頭不再移動。
-10. **載入**：進一章之前，先算出這一章會出現的所有人（`cast` 加上所有 `stage`），一次載好，還沒進場的先藏起來。讀檔時照 `view` 直接擺好，不重播動作。
+10. **載入**：進一章之前，先算出這一章會出現的所有人（`cast` 加上所有 `stage`）和場景，一次準備好，還沒用到的先藏起來。讀檔時照 `view` 直接擺好，不重播動作。
+11. **換場景**：在全黑時切換房間、光線、人和鏡頭。
+12. **玩家不在畫面裡時**（第一章的 `judge_warrant` 沒有模型）：玩家說話，大家看玩家的眼睛；別人說話，說話的人看玩家的眼睛。眼睛的位置在 SCENES S3。
+13. **離場**：走到門口就消失，不要再轉身（P3 會先轉回來面向法庭再消失，P4 修掉）。

@@ -30,6 +30,9 @@
    "src": "Adults/Female_Adult_09",
    "robe": true
   },
+  "clerk_plain": {
+   "src": "Adults/Female_Adult_09"
+  },
   "interpreter": {
    "src": "Professions/Business_Male_06",
    "robe": true

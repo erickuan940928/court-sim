@@ -7,7 +7,8 @@
 <!--
   版面參考。已在 360×640、640×360、1280×720，文字標準／大／特大，用法庭實際畫面當背景測過。
   <style> 整段搬到 src/ui 使用；下面的 HTML 只是示範結構，內容改由引擎提供。
-  看法：ui.html?state=choices&size=xl　state 有 home line choices objection docs log law settings review
+  看法：ui.html?state=choices&size=xl　state 有 home line choices objection docs log law settings review，P4 新增 warrant clock cards sealed
+  P4 新增的樣式集中在最後一段，前面的和 P3 一樣。
 -->
 <style>
 :root{color-scheme:dark}
@@ -76,12 +77,48 @@
 .page{position:absolute;inset:0;overflow-y:auto;background:var(--bg);padding:max(24px,env(safe-area-inset-top)) 20px 32px} .page>*{max-width:42rem;margin-inline:auto!important} .page h1{font-size:1.6em;line-height:1.3} .page>*+*{margin-top:16px!important}
 .menu{display:grid;gap:10px} .menu button{min-height:52px;padding:0 18px;border:1px solid var(--line);text-align:left} .menu .go{border-color:var(--accent)}
 .review li{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:4px} .review .v{justify-self:start;padding:0 10px;border:1px solid currentColor;border-radius:3px;font-size:.84em} .ok{color:#b9d3a6}.flaw{color:#e9c27a}.illegal{color:#f3ab96}.discretion{color:#bccbe2} .review small,.note{color:var(--soft);font-size:.84em}
+
+/* ── P4 新增 ── */
+/* 搜索票聲請書：上面是文件，下面是這一項的選項。批過的字用紅筆 */
+.bottom.form{max-height:none;top:calc(56px + env(safe-area-inset-top))} .bottom.form .say{flex:1 1 auto;max-height:none;padding:0;border-radius:9px 9px 0 0} .bottom.form .choices{flex:0 0 auto;max-height:46dvh;padding-top:10px!important}
+.slip{min-height:100%;padding:12px 14px 14px;line-height:1.5} .slip h3{margin-bottom:.4em;font-size:1.1em}
+.slip dl{display:grid;grid-template-columns:auto 1fr;gap:0 .8em;padding-bottom:8px!important;border-bottom:1px solid #191713;font-size:.88em} .slip dt{color:#5d564a}
+.slip ol{display:grid} .slip li{display:grid;grid-template-columns:auto 1fr auto;gap:0 .7em;align-items:baseline;padding:5px 6px 5px 8px;text-indent:0;border-bottom:1px solid #d8d2c4;border-left:3px solid transparent}
+.slip li b{font-weight:700} .slip li span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#5d564a} .slip li em{font-style:normal;font-weight:700;color:#a5281b}
+.slip li[aria-current]{border-left-color:#8a6a2f;background:#f3ecdc} .slip li[aria-current] span{white-space:normal;color:inherit}
+/* 二十四小時：每一列是一個開關，按下去就是「不計入」 */
+.bottom.clock,.bottom.cards{max-height:none;top:auto} .bottom.clock{top:calc(56px + env(safe-area-inset-top))}
+.sum{padding:10px 14px 8px;border-bottom:1px solid var(--line)} .calc{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .7em;font-variant-numeric:tabular-nums} .calc strong{font-size:1.15em} .calc small{color:var(--soft);font-size:.8em}
+.meter{position:relative;height:12px;margin:8px 0 22px;background:var(--raise);border-radius:3px} .meter i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:3px;transition:width .25s} .meter.late i{background:var(--warn)}
+.meter b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)} .meter b::after{content:"24 小時";position:absolute;top:100%;right:-1.6em;font-size:12px;font-weight:400;line-height:18px;white-space:nowrap;color:var(--soft)}
+.rows{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 6px!important} .rows li+li{border-top:1px solid var(--line)}
+.rows button{display:grid;grid-template-columns:1fr auto;gap:0 10px;width:100%;min-height:52px;padding:7px 8px;text-align:left;line-height:1.4} .rows time{grid-column:1;color:var(--soft);font-size:.82em;font-variant-numeric:tabular-nums} .rows span{grid-column:1} .rows em{grid-area:1/2/3/3;align-self:center;font-style:normal;font-variant-numeric:tabular-nums;text-align:right}
+.rows button:hover{background:var(--raise)} .rows [aria-pressed=true]{background:var(--raise)} .rows [aria-pressed=true] span{color:var(--soft)} .rows [aria-pressed=true] em{color:var(--accent);font-weight:600}
+.clock .foot,.cards .foot{padding-top:8px;border-top:1px solid var(--line)} .clock .foot .go,.cards .foot .go{flex:1}
+/* 勾選 */
+.bottom.cards{max-height:calc(61dvh - 8px)} .cards .say{flex:0 0 auto;max-height:28dvh}
+.picks{display:grid;gap:6px;padding:0 10px 8px!important;min-height:0;overflow-y:auto} .picks button{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;width:100%;min-height:46px;padding:7px 12px;text-align:left;line-height:1.4;background:var(--raise);border:1px solid var(--line)}
+.picks i{width:20px;height:20px;border:2px solid var(--soft);border-radius:3px;display:grid;place-items:center;font-style:normal} .picks [aria-pressed=true]{border-color:var(--accent)} .picks [aria-pressed=true] i{background:var(--accent);border-color:var(--accent)} .picks [aria-pressed=true] i::after{content:"";width:5px;height:10px;margin-top:-3px;border:solid var(--on-accent);border-width:0 2.5px 2.5px 0;rotate:45deg}
+.rows.more::after,.picks.more::after{content:"往下還有";display:block;position:sticky;bottom:-1px;padding:14px 0 6px;text-align:center;font-size:13px;color:var(--soft);background:linear-gradient(transparent,var(--bg) 55%);pointer-events:none} .picks.more::after{bottom:-8px;margin-bottom:-8px}   /* 和選項一樣，還沒捲到底時由程式加上 more */
+/* 案卷：還沒看過的文件、紅字註記 */
+.dot::after{content:"";display:inline-block;width:8px;height:8px;margin-left:4px;border-radius:50%;background:var(--warn);vertical-align:.35em} .files .new::after{content:"新";margin-left:.6em;padding:0 .4em;border:1px solid var(--warn);border-radius:3px;color:var(--warn);font-size:.78em}
+.stamp{justify-self:center;width:fit-content;margin:0 auto .8em!important;padding:2px .8em!important;border:2px solid #a5281b;color:#a5281b;font-weight:700;text-align:center;line-height:1.5}
+/* 檢討頁：同一個步驟、同一次開庭放在一起 */
+.review h2{padding:18px 0 6px;font-size:1.05em;line-height:1.4} .review h2 time{display:block;font-weight:400;font-size:.8em;color:var(--soft)}
+@media (orientation:landscape){ .bottom.clock,.bottom.form{max-height:none} }
+@media (min-width:1024px) and (min-height:640px){ .bottom.form,.bottom.clock{top:76px} .bottom.cards{max-height:calc(52dvh - 20px)} .picks{grid-template-columns:1fr 1fr} }
+@media (orientation:landscape) and (max-height:480px){
+  .bottom.pick.form{align-items:stretch} .bottom.pick.form .say{max-height:none;height:100%;border:0} .bottom.pick.form .choices{max-height:100%;align-self:end}
+  .bottom.clock,.bottom.cards{left:8px;right:8px;translate:none;width:auto;top:calc(54px + env(safe-area-inset-top));max-height:none;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 54%} .bottom.clock .rows,.bottom.cards .picks{grid-area:1/2/3/3;border-left:1px solid var(--line)} .sum{border:0;overflow-y:auto;display:flex;flex-direction:column} .sum>*{flex:none} .sum .ask{order:3;margin-top:6px} .bottom.cards .picks{padding-top:8px!important;align-content:start} .bottom.cards .say{max-height:none}
+  .bottom.cards{grid-template-columns:minmax(0,1fr) 46%;background:none;border:0;gap:8px;align-items:end} .bottom.cards .say{align-self:end} .bottom.cards .say,.bottom.cards .foot,.bottom.cards .picks{background:var(--panel);border:1px solid var(--line);border-radius:10px} .bottom.cards .picks{max-height:100%} .bottom.cards .foot{padding:8px}
+  .clock .foot{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
 <div class="game">
   <div class="view"><img alt="" hidden></div>
-  <header class="top"><div><strong>調查證據：證人蔡萬壽</strong><time datetime="2027-05-11">2027 年 5 月 11 日</time></div><button>案卷</button><button>紀錄</button><button>設定</button></header>
+  <header class="top"><div><strong>調查證據：證人蔡萬壽</strong><time datetime="2027-05-11">2027 年 5 月 11 日</time></div><button class="dot">案卷</button><button>紀錄</button><button>設定</button></header>
 
   <section data-s="line" class="bottom">
     <div class="say" aria-live="polite"><p class="name"><b class="plate">蔡萬壽</b>證人</p><p>對……眼鏡放在店裡。我看到的是衣服，沒看到臉。那天路燈又壞了一盞，我站在店門口，離巷口大概有五十公尺那麼遠。</p></div>
@@ -99,6 +136,31 @@
     <ol class="choices"><li><button><b>1</b><span>異議有理由，請辯護人換個方式問。</span></button></li><li><button><b>2</b><span>異議駁回，證人請回答。</span></button></li></ol>
   </section>
 
+ <!-- P4：搜索票聲請書。批過的顯示紅字，正在審的那一項展開 -->
+  <section data-s="warrant" class="bottom pick form">
+    <div class="say"><article class="paper slip"><h3>搜索票聲請書（節本）</h3><dl><dt>聲請人</dt><dd>澄安市政府警察局北岸分局</dd><dt>案由</dt><dd>殺人</dd><dt>受搜索人</dt><dd>沈柏舟</dd></dl>
+      <ol><li><b>住處</b><span>沈柏舟的住處。公司帳冊少了一本，案發當晚的衣物也還沒找到。</span><em>准</em></li><li><b>手機</b><span>沈柏舟手機裡的全部資料。要查他和被害人的聯絡。</span><em>准，限範圍</em></li><li aria-current="step"><b>親友</b><span>沈柏舟所有親友的住處。東西可能藏在別人家，想一次搜完。</span></li><li><b>期間</b><span>有效期間六十日。</span></li><li><b>指示</b><span>對執行人員的指示。由法官決定要不要寫。</span></li></ol></article></div>
+    <ol class="choices"><li><button><b>1</b><span>駁回，沒寫是誰家，也沒有相當理由。</span><small>刑訴§122Ⅱ、刑訴§128Ⅱ③</small></button></li><li><button><b>2</b><span>照准，親友的住處都可以搜索。</span><small>刑訴§122Ⅱ、刑訴§128Ⅱ③</small></button></li></ol>
+  </section>
+
+  <!-- P4：二十四小時時間表 -->
+  <section data-s="clock" class="bottom clock">
+    <div class="sum"><p class="ask">從拘提到聲請，哪些時段依法不計入二十四小時？</p><div class="meter late" aria-hidden="true"><i style="width:96.2%"></i><b style="left:91.7%"></b></div><p class="calc" aria-live="polite"><span>計入 <strong>25 小時 10 分</strong></span><small>全程 26 小時 10 分，扣除 60 分</small></p></div>
+    <ol class="rows"><li><button aria-pressed="false"><time>10/17　20:45～21:00</time><span>拘提之後，警方在停車場搜車</span><em>15 分</em></button></li><li><button aria-pressed="true"><time>21:00～21:25</time><span>解送到分局</span><em>不計入</em></button></li><li><button aria-pressed="false"><time>21:25～21:30</time><span>查驗身分、告知權利，他說要請律師</span><em>5 分</em></button></li><li><button aria-pressed="true"><time>21:30～22:40</time><span>等法律扶助律師到場，沒有詢問</span><em>不計入</em></button></li><li><button aria-pressed="false"><time>22:40～23:25</time><span>律師還沒到，警方就開始詢問</span><em>45 分</em></button></li><li><button aria-pressed="false"><time>10/18　00:45～10:00</time><span>留在地檢署，02:00 到 03:10 檢察官訊問</span><em>555 分</em></button></li><li><button aria-pressed="false"><time>10:00～10:40</time><span>突然暈眩，送醫</span><em>40 分</em></button></li></ol>
+    <div class="foot"><button class="ghost">法條</button><button class="go">已經逾時，駁回並釋放</button></div>
+  </section>
+
+  <!-- P4：勾選 -->
+  <section data-s="cards" class="bottom cards">
+    <div class="say"><p class="narrate">訊問之前，你要告知沈柏舟哪些事？</p></div>
+    <ol class="picks"><li><button aria-pressed="true"><i></i><span>你涉嫌殺人罪，兩罪。</span></button></li><li><button aria-pressed="true"><i></i><span>你可以保持緘默，不必違背自己的意思陳述。</span></button></li><li><button aria-pressed="false"><i></i><span>你有據實陳述的義務。</span></button></li><li><button aria-pressed="false"><i></i><span>你可以選任辯護人。符合資格的，可以請求法律扶助。</span></button></li><li><button aria-pressed="false"><i></i><span>你可以請求調查對你有利的證據。</span></button></li></ol>
+    <div class="foot"><button class="ghost">法條</button><button class="go">告知完畢</button></div>
+  </section>
+
+  <!-- P4：不給辯護人看的卷證，上面有紅字註記 -->
+  <aside data-s="sealed" class="sheet" role="dialog" aria-label="案卷"><header><h2>案卷</h2><button>關閉</button></header><div class="body"><ol class="files"><li><button>羈押聲請書（節本）</button></li><li><button>警詢筆錄：沈柏舟（節本）</button></li><li><button class="new" aria-current="true">另行分卷的卷證（節本）</button></li></ol>
+    <article class="paper"><h3>另行分卷的卷證（節本）</h3><p class="stamp">限制閱覽：被告和辯護人看不到</p><p>證人蔡萬壽，在印刷廠隔壁開五金行。</p><p>他說這兩天有人在店外徘徊，怕被報復，請求不要讓對方知道是他說的。</p></article></div></aside>
+
   <aside data-s="docs" class="sheet" role="dialog" aria-label="案卷"><header><h2>案卷</h2><button>關閉</button></header><div class="body"><ol class="files"><li><button aria-current="true">起訴書（節本）</button></li><li><button>報到單</button></li><li><button>審判筆錄：證人蔡萬壽（節本）</button></li></ol>
     <article class="paper"><h3>起訴書（節本）</h3><p>被告：沈柏舟</p><p>所犯法條：刑法第 271 條第 1 項殺人罪，兩罪。</p><p>檢察官認為，被告在 2026 年 10 月 16 日晚間，在永峻印刷廠內持鈍器毆打羅永峻、何素雲，兩人因此死亡。</p></article></div></aside>
 
@@ -113,21 +175,21 @@
     <fieldset class="set"><legend>減少動態</legend><div class="seg"><button aria-pressed="true">跟隨系統</button><button aria-pressed="false">開</button><button aria-pressed="false">關</button></div></fieldset>
     <fieldset class="set"><legend>畫質</legend><div class="seg"><button aria-pressed="true">自動</button><button aria-pressed="false">高</button><button aria-pressed="false">中</button><button aria-pressed="false">低</button><button aria-pressed="false">最低</button></div></fieldset></div></aside>
 
-  <main data-s="review" class="page"><h1>這次的決定</h1><p class="note">法律留給法官裁量的事沒有標準答案，只列出你的選擇和依據。</p><ol class="review">
+  <main data-s="review" class="page"><h1>這次的決定</h1><p class="note">法律留給法官裁量的事沒有標準答案，只列出你的選擇和依據。</p><section class="review"><h2>開庭<time>2027 年 5 月 11 日</time></h2><ol>
     <li><p>先敲法槌，再宣示開庭。</p><span class="v ok">妥適</span><p>開庭是先敲槌、後宣示；閉庭相反。</p><small>法槌使用要點第一點</small></li>
     <li><p>先不處理，直接開始。</p><span class="v flaw">有瑕疵</span><p>被告在庭時不得拘束他的身體，但可以派人看守。</p><small>刑事訴訟法第 282 條</small></li>
-    <li><p>可以，你坐著回答。</p><span class="v discretion">裁量</span><p>在庭的人陳述時原則上要起立，審判長可以許可坐著。</p><small>法院組織法第 84 條第 3 項</small></li></ol>
-    <div class="menu"><button class="go">再玩一次</button><button>回首頁</button></div><p class="note">本遊戲為教學模擬，案件純屬虛構，不是法律意見。</p></main>
+    <li><p>可以，你坐著回答。</p><span class="v discretion">裁量</span><p>在庭的人陳述時原則上要起立，審判長可以許可坐著。</p><small>法院組織法第 84 條第 3 項</small></li></ol></section>
+    <div class="menu"><button class="go">下一章：準備程序</button><button>再玩一次</button><button>回首頁</button></div><p class="note">本遊戲為教學模擬，案件純屬虛構，不是法律意見。</p></main>
 
   <main data-s="home" class="page home"><img class="hero" src="../../public/ui/home.webp" alt="從審判長的位子看出去：法庭裡的人都站著，等你開庭。"><h1>刑事法庭模擬器</h1><p>你是審判長。開庭、訊問、處理異議，每個決定都會留下紀錄。</p><div class="menu"><button class="go">繼續：調查證據</button><button>從頭開始示範劇情</button><button>章節</button><button>參觀法庭</button><button>設定</button><button>製作名單</button></div><p class="note">本遊戲為教學模擬，案件純屬虛構，不是法律意見。</p></main>
 </div>
 <script>
 const q = new URLSearchParams(location.search), s = q.get('state') || 'line';
 document.documentElement.dataset.size = q.get('size') || 'm';
-for (const e of document.querySelectorAll('[data-s]')) e.hidden = e.dataset.s !== s && !(e.dataset.s === 'line' && e.tagName === 'SECTION' && ['docs', 'log', 'law', 'settings'].includes(s));
+for (const e of document.querySelectorAll('[data-s]')) e.hidden = e.dataset.s !== s && !(e.dataset.s === 'line' && e.tagName === 'SECTION' && ['docs', 'log', 'law', 'settings', 'sealed'].includes(s));
 if (s === 'home' || s === 'review') for (const e of document.querySelectorAll('.view,.top')) e.hidden = true;
 for (const e of document.querySelectorAll('[hidden]')) e.style.display = 'none';
-for (const e of document.querySelectorAll('.choices')) { const f = () => e.classList.toggle('more', e.scrollTop + e.clientHeight < e.scrollHeight - 12); e.addEventListener('scroll', f); f(); }
+for (const e of document.querySelectorAll('.choices,.rows,.picks')) { const f = () => e.classList.toggle('more', e.scrollTop + e.clientHeight < e.scrollHeight - 12); e.addEventListener('scroll', f); f(); }
 if (q.get('bg') && s !== 'home' && s !== 'review') { const i = document.querySelector('.view img'); i.src = q.get('bg'); i.hidden = false; i.style.display = ''; }
 </script>
 </body>

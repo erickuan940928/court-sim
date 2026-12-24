@@ -1,9 +1,11 @@
-// 示範劇情，也是劇本格式的完整範例。搬到 src/content/demo.ts 使用，內容照搬，不要改字。
+// 示範劇情，也是劇本格式的基本範例。內容不要改字。
 // 對白、評價、條號都已核對；法律依據見 docs/LAW.md L7、L8。
 import type { Chapter, Doc, Node } from '../engine/types';
 
 export const chapter: Chapter = {
-  id: 'demo', title: '示範：第一次開庭', order: 0, me: 'presiding', start: 'D.open.010', date: '2027-05-11', audience: 6,
+  id: 'demo', title: '示範：第一次開庭', order: 0, me: 'presiding',
+  brief: '你是審判長，練習開庭、訊問和處理異議。大約三分鐘。',
+  start: 'D.open.010', date: '2027-05-11', audience: 6,
   cast: { clerk: 'clerk', interpreter: 'interpreter', prosecutor: 'prosecutor', daughter: 'participant', defender: 'defender', bailiff: 'bailiff' },
   init: [{ set: ['role', 'judge.presiding'] }, { set: ['route', 'ordinary'] }, { set: ['detention', 'detained'] }],
 };
