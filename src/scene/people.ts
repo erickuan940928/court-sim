@@ -276,7 +276,7 @@ export class People {
 
   private updateGaze() {
     const focus = this.speaker?.id ?? this.occupant('witness');
-    const target = focus && this.persons.get(focus)?.spot ? this.get(focus)?.face() : this.speaker ? this.eyes : undefined;
+    const target = focus && this.persons.get(focus)?.spot ? this.get(focus)?.face() : this.speaker || this.occupant('deskLeft') ? this.eyes : undefined; // 站在辦公桌前的人，沒人說話時也看著玩家
     const chief = this.occupant('presiding');
     const chair = chief ? this.get(chief)?.face() : this.eyes;
     for (const [id, p] of this.persons) p.actor.lookAt(id !== focus ? target : id === chief ? undefined : chair);
