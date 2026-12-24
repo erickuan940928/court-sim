@@ -1,4 +1,4 @@
-// 第一章三種特殊互動的畫面和判定。已放進 P3 成品，在 360×640、640×360、1280×720 和三種文字大小從頭玩過。
+// 特殊互動的畫面和判定。P4 已經做進遊戲；標「P5」的是第二章新增的部分，已放進 P4 成品，在 360×640、640×360、1280×720 和三種文字大小從頭玩過。
 // 只負責顯示和回報結果；記帳、存檔、跳到哪一格照舊由引擎做。可以拆成幾個檔，el 換成專案裡現有的函式。樣式在 ui.html 最後一段。
 // 呼叫的人要擋掉剛出現的 0.4 秒（ENGINE G8 第 8 點）；log 用 Effect 寫進紀錄；問題那一句要放進螢幕閱讀器的朗讀區。
 import type { CardRule, ClockRow, Cond, Widget, WarrantForm } from '../../src/engine/types';
@@ -16,7 +16,14 @@ export function countClock(rows: ClockRow[], off: ReadonlySet<number>, limit: nu
   return { total, cut, counted, late, result };
 }
 export const pickCards = (rules: CardRule[], on: ReadonlySet<string>, test: (c: Cond) => boolean) =>
-  rules.find(r => (!r.if || test(r.if)) && (!r.has || r.has.some(id => on.has(id))) && (!r.lacks || r.lacks.some(id => !on.has(id))))!.to;
+  rules.find(r => (!r.if || test(r.if)) && (!r.has || r.has.some(id => on.has(id))) && (!r.lacks || r.lacks.some(id => !on.has(id)))
+    && (!r.fewer || r.fewer[1].filter(id => on.has(id)).length < r.fewer[0]))!.to;   // P5：fewer＝這幾張裡勾到的不到幾張
+/** P5：選項的順序。seed 每次開始一章時重抽，存在 state.seed；0＝照劇本寫的順序。異議面板不打亂 */
+export function mix<T extends { id: string }>(list: T[], seed: number, node: string): T[] {
+  if (!seed) return list;
+  const rank = (id: string) => { let x = seed >>> 0; for (const c of node + id) x = Math.imul(x ^ c.codePointAt(0)!, 16777619) >>> 0; x = Math.imul(x ^ x >>> 15, 2246822519) >>> 0; return (x ^ x >>> 13) >>> 0; };
+  return [...list].sort((a, b) => rank(a.id) - rank(b.id));
+}
 
 // ── 畫面 ──
 type Child = HTMLElement | string | false | undefined;
@@ -29,9 +36,9 @@ const pressed = (b: HTMLElement, on: boolean) => b.setAttribute('aria-pressed', 
 /** 還沒捲到底就顯示「往下還有」。畫面換掉時不必另外清除 */
 const more = (list: HTMLElement) => { const f = () => list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 12); list.addEventListener('scroll', f); new ResizeObserver(f).observe(list); return list; };
 
-/** 聲請書。放在 .bottom.pick.form 的 .say 裡，下面照舊接 .choices。decided＝那一格最近一次選了哪個 choice */
-export function warrantPaper(form: WarrantForm, current: string, decided: (node: string) => string | undefined) {
-  const list = form.rows.map(r => {
+/** 逐項審的表。放在 .bottom.pick.form 的 .say 裡，下面照舊接 .choices。decided＝那一格最近一次選了哪個 choice；test（P5）＝判斷這一列要不要列出來 */
+export function warrantPaper(form: WarrantForm, current: string, decided: (node: string) => string | undefined, test: (c: Cond) => boolean) {
+  const list = form.rows.filter(r => !r.if || test(r.if)).map(r => {
     const done = r.node === current ? undefined : decided(r.node);
     return el('li', { 'aria-current': r.node === current && 'step' }, el('b', {}, r.label), el('span', {}, r.ask), done && el('em', {}, r.mark[done]));
   });
@@ -58,10 +65,23 @@ export function clockPanel(ask: string, w: Extract<Widget, { kind: 'clock' }>, l
     more(el('ol', { class: 'rows', 'aria-label': '點一下，標成不計入' }, ...rows.map(r => el('li', {}, r.b)))), el('div', { class: 'foot' }, law, go));
 }
 
-/** 勾選卡片。數字鍵可以勾選（toggle），Enter 送出 */
+/** 勾選卡片。數字鍵可以勾選（toggle），Enter 送出。P5：有 tags 時不畫勾選框，右邊顯示兩種標記，點一下換另一種 */
 export function cardsPanel(ask: string, w: Extract<Widget, { kind: 'cards' }>, test: (c: Cond) => boolean, law: HTMLElement | undefined, done: (choice: string, log: string) => void) {
-  const on = new Set<string>();
-  const items = w.cards.map(c => { const b = el('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { on.has(c.id) ? on.delete(c.id) : on.add(c.id); pressed(b, on.has(c.id)); } }, el('i', { 'aria-hidden': 'true' }), el('span', {}, c.text)); return b; });
-  const go = el('button', { type: 'button', class: 'go', onclick: () => done(pickCards(w.rules, on, test), on.size ? `你勾選了：${w.cards.filter(c => on.has(c.id)).map(c => c.text.replace(/。$/, '')).join('；')}。` : '你什麼都沒有勾選。') }, w.done);
-  return { panel: el('section', { class: 'bottom cards' }, el('div', { class: 'say' }, el('p', { class: 'narrate' }, ask)), more(el('ol', { class: 'picks', 'aria-label': '可以選好幾個' }, ...items.map(b => el('li', {}, b)))), el('div', { class: 'foot' }, law, go)), toggle: (i: number) => items[i]?.click() };
+  const on = new Set<string>(), tags = w.tags;
+  const items = w.cards.map(c => {
+    const tag = tags && el('em', {}, tags[0]);
+    const b = el('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { on.has(c.id) ? on.delete(c.id) : on.add(c.id); pressed(b, on.has(c.id)); if (tag) tag.textContent = tags[on.has(c.id) ? 1 : 0]; } }, !tags && el('i', { 'aria-hidden': 'true' }), el('span', {}, c.text), tag);
+    return b;
+  });
+  const said = (list: string) => tags ? `你列為「${tags[1]}」的：${list || '沒有'}。` : list ? `你勾選了：${list}。` : '你什麼都沒有勾選。';
+  const go = el('button', { type: 'button', class: 'go', onclick: () => done(pickCards(w.rules, on, test), said(w.cards.filter(c => on.has(c.id)).map(c => c.text.replace(/。$/, '')).join('；'))) }, w.done);
+  return { panel: el('section', { class: 'bottom cards' }, el('div', { class: 'say' }, el('p', { class: 'narrate' }, ask)), more(el('ol', { class: tags ? 'picks tags' : 'picks', 'aria-label': tags ? `點一下，在「${tags[0]}」和「${tags[1]}」之間切換` : '可以選好幾個' }, ...items.map(b => el('li', {}, b)))), el('div', { class: 'foot' }, law, go)), toggle: (i: number) => items[i]?.click() };
+}
+
+/** P5：案卷的文件清單。收成一行，點開才列出全部；選了一份就收起來，文件馬上看得到。current＝正在看的那一份；fresh＝還沒看過的 */
+export function fileList<T extends { title: string }>(docs: T[], current: T, fresh: T[], open: (d: T) => void) {
+  const box = el('details', { class: 'files' },
+    el('summary', { class: fresh.length ? 'new' : undefined }, `全部 ${docs.length} 份文件`),
+    el('ol', {}, ...docs.map(d => el('li', {}, el('button', { type: 'button', class: fresh.includes(d) ? 'new' : undefined, 'aria-current': String(d === current), onclick: () => { box.open = false; open(d); } }, d.title))))) as HTMLDetailsElement;
+  return box;
 }

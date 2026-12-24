@@ -5,9 +5,25 @@
    "src": "Professions/Business_Male_02",
    "robe": true
   },
+  "judge_a_plain": {
+   "src": "Professions/Business_Male_02"
+  },
   "judge_b": {
    "src": "Professions/Business_Female_03",
-   "robe": true
+   "robe": true,
+   "look": {
+    "drop": [
+     "opacity"
+    ]
+   }
+  },
+  "judge_b_plain": {
+   "src": "Professions/Business_Female_03",
+   "look": {
+    "drop": [
+     "opacity"
+    ]
+   }
   },
   "presiding": {
    "src": "Professions/Business_Male_03",
