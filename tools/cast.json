@@ -1,44 +1,212 @@
 {
-  "說明": "角色 → Rocketbox 模型對照。robe=true 會自動產生法袍；鑲邊顏色在遊戲執行時依職務設定。",
-  "avatars": {
-    "judge_a":        {"src": "Professions/Business_Male_02", "robe": true},
-    "judge_b":        {"src": "Professions/Business_Female_03", "robe": true},
-    "presiding":      {"src": "Professions/Business_Male_03", "robe": true},
-    "prosecutor":     {"src": "Adults/Female_Adult_05", "robe": true},
-    "prosecutor_inv": {"src": "Adults/Male_Adult_02", "robe": true},
-    "defender":       {"src": "Professions/Business_Female_04", "robe": true},
-    "clerk":          {"src": "Adults/Female_Adult_09", "robe": true},
-    "interpreter":    {"src": "Adults/Male_Adult_11", "robe": true},
-    "interp_vi":      {"src": "Adults/Female_Adult_02"},
-    "defendant":      {"src": "Adults/Male_Adult_09"},
-    "bailiff":        {"src": "Professions/Security_Male_01"},
-    "witness_ruan":   {"src": "Adults/Female_Adult_11"},
-    "witness_cai":    {"src": "Adults/Male_Adult_14"},
-    "witness_gao":    {"src": "Adults/Male_Adult_10"},
-    "police_jiang":   {"src": "Adults/Male_Adult_08"},
-    "expert_fang":    {"src": "Professions/Business_Female_02"},
-    "expert_qiu":     {"src": "Professions/Business_Male_04"},
-    "daughter":       {"src": "Adults/Female_Adult_03"},
-    "citizen_1":      {"src": "Adults/Female_Adult_14"},
-    "citizen_2":      {"src": "Adults/Male_Adult_13"},
-    "citizen_3":      {"src": "Adults/Male_Adult_01"},
-    "citizen_4":      {"src": "Adults/Female_Adult_07"},
-    "citizen_5":      {"src": "Adults/Female_Adult_08"},
-    "citizen_6":      {"src": "Adults/Male_Adult_20"},
-    "reserve_1":      {"src": "Adults/Female_Adult_12"},
-    "reserve_2":      {"src": "Adults/Male_Adult_05"}
+ "說明": "角色 → Rocketbox 模型對照。robe=true 會自動產生法袍；鑲邊顏色在遊戲執行時依職務設定。",
+ "avatars": {
+  "judge_a": {
+   "src": "Professions/Business_Male_02",
+   "robe": true
   },
-  "animations": {
-    "共用（自動取 m_ 與 f_ 兩版）": [
-      "sit_table_idle_neutral_01", "sit_table_idle_look_around", "sit_table_gestic_thoughtful", "sit_table_gestic_shrug_01",
-      "sit_chair_idle_neutral_01", "sit_chair_idle_look_around", "sit_chair_gestic_thoughtful", "idle_neutral_01",
-      "documents_idle", "walk_neutral", "gestic_talk_neutral_01", "gestic_talk_neutral_02",
-      "gestic_talk_relaxed_01", "gestic_talk_nervous_01", "gestic_talk_sad_01", "gestic_listen_neutral_01",
-      "gestic_listen_accept_01", "gestic_listen_deny_01", "sit_down_chair_01", "sit_stand_up_chair_01",
-      "sit_down_table_left", "sit_stand_up_table_left"
-    ],
-    "只有男版": [
-      "sit_table_idle_nervous_01", "sit_chair_idle_nervous_01"
+  "judge_b": {
+   "src": "Professions/Business_Female_03",
+   "robe": true
+  },
+  "presiding": {
+   "src": "Professions/Business_Male_03",
+   "robe": true
+  },
+  "prosecutor": {
+   "src": "Professions/Business_Female_04",
+   "robe": true,
+   "collar": true
+  },
+  "prosecutor_inv": {
+   "src": "Professions/Business_Male_01",
+   "robe": true
+  },
+  "defender": {
+   "src": "Adults/Female_Adult_05",
+   "robe": true
+  },
+  "clerk": {
+   "src": "Adults/Female_Adult_09",
+   "robe": true
+  },
+  "interpreter": {
+   "src": "Professions/Business_Male_06",
+   "robe": true
+  },
+  "interp_vi": {
+   "src": "Adults/Female_Adult_02"
+  },
+  "defendant": {
+   "src": "Adults/Male_Adult_09",
+   "look": {
+    "patch": [
+     [
+      0.435,
+      0.53,
+      0.155,
+      0.15,
+      0,
+      0.155
+     ],
+     [
+      0.535,
+      0.775,
+      0.08,
+      0.06,
+      -0.13,
+      0
+     ],
+     [
+      0.08,
+      0.725,
+      0.06,
+      0.12,
+      0.07,
+      0
+     ]
     ]
+   }
+  },
+  "bailiff": {
+   "src": "Professions/Security_Male_01",
+   "look": {
+    "hair": "keep",
+    "drop": [
+     "equipment"
+    ],
+    "tint": [
+     0.3,
+     0.4,
+     0.62
+    ],
+    "patch": [
+     [
+      0.527,
+      0.443,
+      0.064,
+      0.034,
+      0.058,
+      0
+     ],
+     [
+      0.115,
+      0.483,
+      0.078,
+      0.078,
+      0,
+      0.085
+     ],
+     [
+      0.819,
+      0.483,
+      0.078,
+      0.078,
+      0,
+      0.085
+     ]
+    ]
+   }
+  },
+  "witness_ruan": {
+   "src": "Adults/Female_Adult_11"
+  },
+  "witness_cai": {
+   "src": "Adults/Male_Adult_14",
+   "look": {
+    "hair": "keep"
+   }
+  },
+  "witness_gao": {
+   "src": "Adults/Male_Adult_10"
+  },
+  "police_jiang": {
+   "src": "Adults/Male_Adult_08"
+  },
+  "expert_fang": {
+   "src": "Professions/Business_Female_02",
+   "look": {
+    "neckEnd": 0.7
+   }
+  },
+  "expert_qiu": {
+   "src": "Professions/Business_Male_04",
+   "look": {
+    "hair": "keep"
+   }
+  },
+  "daughter": {
+   "src": "Adults/Female_Adult_15",
+   "look": {
+    "recolor": {
+     "hue": [
+      205,
+      262
+     ],
+     "sat": 0.22,
+     "to": "#5c5c66",
+     "gain": 1.0
+    },
+    "hairLow": true
+   }
+  },
+  "citizen_1": {
+   "src": "Adults/Female_Adult_14"
+  },
+  "citizen_2": {
+   "src": "Adults/Male_Adult_13",
+   "look": {
+    "hair": "keep"
+   }
+  },
+  "citizen_3": {
+   "src": "Adults/Male_Adult_01"
+  },
+  "citizen_4": {
+   "src": "Adults/Female_Adult_07"
+  },
+  "citizen_5": {
+   "src": "Adults/Female_Adult_08"
+  },
+  "citizen_6": {
+   "src": "Adults/Male_Adult_20"
+  },
+  "reserve_1": {
+   "src": "Adults/Female_Adult_12"
+  },
+  "reserve_2": {
+   "src": "Adults/Male_Adult_05",
+   "look": {
+    "hair": "keep"
+   }
   }
+ },
+ "animations": {
+  "共用（自動取 m_ 與 f_ 兩版）": [
+   "sit_table_idle_neutral_01",
+   "sit_table_idle_look_around",
+   "sit_table_gestic_thoughtful",
+   "sit_table_gestic_shrug_01",
+   "sit_chair_idle_neutral_01",
+   "sit_chair_idle_look_around",
+   "sit_chair_gestic_thoughtful",
+   "idle_neutral_01",
+   "documents_idle",
+   "walk_neutral",
+   "gestic_talk_neutral_01",
+   "gestic_talk_neutral_02",
+   "gestic_talk_relaxed_01",
+   "gestic_talk_nervous_01",
+   "gestic_talk_sad_01",
+   "gestic_listen_neutral_01",
+   "gestic_listen_accept_01",
+   "gestic_listen_deny_01",
+   "sit_down_chair_01",
+   "sit_stand_up_chair_01"
+  ],
+  "只有男版": [
+   "sit_table_idle_nervous_01",
+   "sit_chair_idle_nervous_01"
+  ]
+ }
 }
