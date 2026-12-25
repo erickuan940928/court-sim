@@ -44,8 +44,10 @@ export const SHOTS: Record<ShotId, Shot> = {
   deskLeft: { from: [0.05, 1.5, -1.62], to: 'deskLeft', fov: [36, 46], lift: true },
   deskRight: { from: [-0.05, 1.5, -1.62], to: 'deskRight', fov: [36, 46], lift: true },
 };
+/** 會議室說話的人。文字特大時對話框較高，人坐著托腮也不能被蓋到臉 */
+const MEET_RISE = Object.fromEntries((['meet1', 'meet2', 'meet3', 'meet4', 'meet5', 'meet6', 'meetJudgeA', 'meetJudgeB'] as const).map((id) => [id, 0.045]));
 /** 橫式時整個畫面往上移多少（畫面高度的比例，負的是往下），桌上的東西才不會被對話框或上方列蓋住。鏡位的座標不變 */
-export const RISE: Partial<Record<ShotId, number>> = { asked: 0.185, askedTop: -0.045 };
+export const RISE: Partial<Record<ShotId, number>> = { asked: 0.185, askedTop: -0.045, cDefendant: 0.06, ...MEET_RISE };
 /** 候選人站起來時鏡頭跟著臉抬高，號碼牌會掉到畫面下面，所以再多移一些。臉和號碼牌放不下時，保住號碼牌 */
 const STANDING = { low: 1.4, high: 1.6, more: 0.24 };
 export function riseOf(id: ShotId, face?: Vec3): number {
