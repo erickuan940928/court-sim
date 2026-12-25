@@ -7,12 +7,15 @@ import * as F from './furniture.ts';
 import { plate, sign } from './labels.ts';
 import type { Vec3 } from './layout.ts';
 import type { MaterialSet } from './materials.ts';
+import * as citizen from './rooms-citizen.ts';
 
 /** 範例檔用的家具名稱對到法庭現有的函式 */
 const k = {
   door: F.door, chair: F.chair, desk: F.desk, stand: F.podium, plate, seatPlate: sign, monitor: F.monitor, benchScreen: F.lowMonitor,
   mic: F.microphone, panel: F.panelled, shadow: F.contact,
 };
+
+export type Parts = typeof k;
 
 export interface Room {
   group: THREE.Group;
@@ -23,7 +26,7 @@ export interface Room {
   dispose: () => void;
 }
 /** 玩家不在畫面裡的場景，眼睛在哪裡 */
-export const EYES: Partial<Record<SceneId, Vec3>> = { detentionCourt: [0, 1.7, -7.88], office: [0, 1.45, -1.5] };
+export const EYES: Partial<Record<SceneId, Vec3>> = { detentionCourt: [0, 1.7, -7.88], office: [0, 1.45, -1.5], selection: [...citizen.EYES.selection], briefing: [...citizen.EYES.briefing] };
 export const DESK_LAMP: Vec3 = [0.72, 1.3, -0.35];
 
 /** 時針、分針要轉的弧度 */
@@ -56,6 +59,20 @@ export function createOffice(materials: MaterialSet): Room {
   group.add(meshes(b));
   return { group, dispose, hideJudge() {}, setClock() {} };
 }
+
+/** 國民法官路線的三個場景（P8a）。own 是審判長自己的椅子、螢幕、名牌 */
+const plain = (build: (b: Builder, p: Parts) => void, own?: (b: Builder, p: Parts) => void) => (materials: MaterialSet): Room => {
+  const { group, meshes, dispose } = assembly(materials);
+  const make = (f: (b: Builder, p: Parts) => void) => { const b = new Builder(); f(b, k); return meshes(b); };
+  const chief = own && make(own);
+  group.add(make(build), ...(chief ? [chief] : []));
+  return { group, dispose, hideJudge(hidden) { if (chief) chief.visible = !hidden; }, setClock() {} };
+};
+/** 刑事法庭以外的場景 */
+export const ROOMS: Partial<Record<SceneId, (materials: MaterialSet) => Room>> = {
+  detentionCourt: createDetentionCourt, office: createOffice,
+  selection: plain(citizen.selection), courtCitizen: plain(citizen.courtCitizen, citizen.courtCitizenChief), briefing: plain(citizen.briefing),
+};
 
 const PI = Math.PI, TOP = 0.75;
 

@@ -3,13 +3,15 @@ import * as THREE from 'three';
 import { CAST } from '../content/cast.ts';
 import { homePosture, type Posture } from '../engine/state.ts';
 import { Actor, type Mood, type Seat as SeatKind } from './actor.ts';
-import { GALLERY_SEATS, ROUTES, SEATS, type SeatId, type Vec3 } from './layout.ts';
+import { GALLERY_SEATS, ROUTES, seatOf, type SeatId, type Vec3 } from './layout.ts';
 import type { AnimId, DoorId, HeldId } from '../engine/types.ts';
 import { free, held, type Held } from './props.ts';
 import { animPrefix, disposeModel, loadAvatar, loadClip, type Quality } from './models.ts';
 
 interface Spot { at: Vec3; turn: number; kind: SeatKind; seat?: SeatId }
-const seatSpot = (seat: SeatId): Spot => ({ at: SEATS[seat].at, turn: SEATS[seat].turn, kind: seat === 'waiting' ? 'chair' : 'table', seat });
+/** 面前有沒有桌子，坐姿不一樣。沒有位子的是旁聽人 */
+export const kindOf = (seat: SeatId | undefined): SeatKind => (!seat || /^(waiting|asked|hall\d+)$/.test(seat) ? 'chair' : 'table');
+const seatSpot = (seat: SeatId): Spot => ({ at: seatOf(seat).at, turn: seatOf(seat).turn, kind: kindOf(seat), seat });
 /** 旁聽人固定坐在自己的位子 */
 export function gallerySpot(id: string): Spot | undefined {
   const s = GALLERY_SEATS[Number(/^citizen_(\d)$/.exec(id)?.[1]) - 1];
@@ -147,7 +149,7 @@ export class People {
     const p = this.persons.get(id);
     if (!p) return;
     this.put(id, seat);
-    const route = ROUTES[door][seat]?.map(([x, z]) => new THREE.Vector3(x, SEATS[seat].at[1], z));
+    const route = ROUTES[door][seat]?.map(([x, z]) => new THREE.Vector3(x, seatOf(seat).at[1], z));
     if (!route) return;
     const [first, ...points] = route as [THREE.Vector3, ...THREE.Vector3[]];
     p.actor.root.position.copy(first);
@@ -297,7 +299,7 @@ export class People {
   private updateGaze() {
     const focus = this.speaker?.id ?? this.occupant('witness');
     const target = focus && this.persons.get(focus)?.spot ? this.get(focus)?.face() : this.speaker || this.occupant('deskLeft') ? this.eyes : undefined; // 站在辦公桌前的人，沒人說話時也看著玩家
-    const chief = this.occupant('presiding');
+    const chief = this.occupant('presiding') ?? this.occupant('chief');
     const chair = chief ? this.get(chief)?.face() : this.eyes;
     for (const [id, p] of this.persons) p.actor.lookAt(id !== focus ? target : id === chief ? undefined : chair);
   }

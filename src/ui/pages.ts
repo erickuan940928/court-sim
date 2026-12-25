@@ -52,22 +52,25 @@ export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Se
     note());
 }
 
+/** 章節選單的分組：兩條路線共用的不加標題 */
+const ROUTES = [[undefined, undefined], ['ordinary', '由三位法官審理'], ['citizen', '由國民法官一起審判']] as const;
+
 export function showChapters(root: HTMLElement, nav: Nav, saves: Saves) {
   page(root, '', h('h1', {}, '章節'),
-    h('div', { class: 'menu' },
-      ...BOOK.stories.filter((s) => s.chapter.order >= 1).map(({ chapter }) => {
+    ...ROUTES.map(([route, title]) => h('section', { class: 'menu', 'aria-label': title }, title && h('h2', {}, title),
+      ...BOOK.stories.filter((s) => s.chapter.order >= 1 && s.chapter.route === route).map(({ chapter }) => {
         const b = button(chapter.title, () => nav.begin(chapter.id));
         b.append(h('small', {}, chapter.brief));
         // 第一章每次都是全新的，不必註明
-        if (chapter.order > 1) {
+        if (chapter.after) {
           const played = saves.loadStart(chapter.id).ok;
           const before = saves.before(chapter.id);
           if (!played && before && !fits(chapter, before)) b.append(h('small', {}, chapter.path!.note));
           b.append(h('small', {}, played ? '玩過了，從你當時的狀態重來。' : before ? '還沒玩過，從你上一章的結果開始。' : '還沒玩過，從預設狀態開始。'));
         }
         return b;
-      }),
-      button('回首頁', nav.home)),
+      }))),
+    h('div', { class: 'menu' }, button('回首頁', nav.home)),
     note('重玩會蓋掉目前的進度。'));
 }
 
@@ -93,7 +96,8 @@ export function showReview(root: HTMLElement, nav: Nav, game: Game) {
 
 /** 最後一章走完：判決與上級審、真相、程序檢討、再玩一次（ENGINE G6） */
 export function showEnding(root: HTMLElement, nav: Nav, game: Game) {
-  const formal = BOOK.stories.filter((s) => s.chapter.order >= 1).map((s) => s.chapter);
+  // 只列共用的章節和這次走的路線
+  const formal = BOOK.stories.map((s) => s.chapter).filter((c) => c.order >= 1 && (!c.route || c.route === game.state.route));
   page(root, 'ending', ...endingPage({
     state: game.state, ending: BOOK.story(game.chapter).ending!, test: (c) => test(c, game.state), chapters: formal,
     choiceOf: (node, choice) => BOOK.node(node).choices?.find((c) => c.id === choice), cite: lawName, day: dateText, verdictName: VERDICT,

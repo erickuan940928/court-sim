@@ -1,20 +1,22 @@
 // 鏡位表（docs/SCENES.md S7）。只算數字，不碰 three，方便測試。
 import type { CamId } from '../engine/types.ts';
+import { CAMS } from './rooms-citizen.ts';
 import { facePoint, type SeatId, type Vec3 } from './layout.ts';
 
 export type ShotId = CamId;
 
 interface Shot {
-  from: Vec3;
+  from: Readonly<Vec3>;
   /** 看向固定點，或某個座位上的臉 */
-  to: Vec3 | SeatId;
+  to: Readonly<Vec3> | SeatId;
   /** 垂直視角：橫式、直式 */
-  fov: [landscape: number, portrait: number];
+  fov: readonly [landscape: number, portrait: number];
   /** 看向點往下移，讓臉落在畫面上方 */
   lift?: true;
 }
 
 export const SHOTS: Record<ShotId, Shot> = {
+  ...CAMS, // 國民法官路線的三個場景（P8a）
   bench: { from: [0, 1.95, -9.2], to: [0, 0.95, -2.5], fov: [50, 62] },
   judges: { from: [0, 1.7, -3.2], to: [0, 1.35, -7.9], fov: [42, 60] },
   gallery: { from: [0, 2.6, 6.3], to: [0, 0.95, -6], fov: [50, 62] },

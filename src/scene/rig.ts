@@ -5,7 +5,8 @@ import { createCourt, type Court } from './court.ts';
 import { createMaterials, type MaterialSet } from './materials.ts';
 import { People } from './people.ts';
 import { exhibitTable, free, item, screens, SPOTS, sweep } from './props.ts';
-import { createDetentionCourt, createOffice, DESK_LAMP, EYES, LIGHT, type Room } from './rooms.ts';
+import { SCREENS } from './rooms-citizen.ts';
+import { DESK_LAMP, EYES, LIGHT, ROOMS, type Room } from './rooms.ts';
 import { SHOTS, type ShotId } from './shots.ts';
 import { Stage } from './stage.ts';
 
@@ -25,16 +26,15 @@ export class Rig {
   /** 桌上的東西、證物桌、牆上的螢幕 */
   private readonly things = new Map<SpotId, { id: ItemId; object: THREE.Group }>();
   private table: THREE.Group | undefined;
-  private readonly screens = screens();
+  private screens = screens();
   private picture: PictureId | undefined;
 
   constructor(host: HTMLElement, shot: ShotId, mobile: boolean, scenes: readonly SceneId[] = ['court']) {
     const stage = this.stage = new Stage(host, shot, mobile);
     this.materials = createMaterials(mobile ? 'lo' : 'hi', Math.min(8, stage.renderer.capabilities.getMaxAnisotropy()));
     const court = this.court = scenes.includes('court') ? createCourt(this.materials) : undefined;
-    if (scenes.includes('detentionCourt')) this.rooms.set('detentionCourt', createDetentionCourt(this.materials));
+    for (const id of scenes) { const make = ROOMS[id]; if (make) this.rooms.set(id, make(this.materials)); }
     if (scenes.includes('office')) {
-      this.rooms.set('office', createOffice(this.materials));
       this.deskLamp = new THREE.PointLight('#ffd6a0', 0, 0, 2);
       this.deskLamp.position.set(...DESK_LAMP);
       stage.scene.add(this.deskLamp);
@@ -42,7 +42,7 @@ export class Rig {
     const { people } = this;
     if (court) stage.scene.add(court.group);
     for (const room of this.rooms.values()) stage.scene.add(room.group);
-    stage.scene.add(people.group, this.screens.group);
+    stage.scene.add(people.group);
     this.enter(scenes[0]!, 'day', '');
     stage.faceOf = (id) => {
       const { to } = SHOTS[id];
@@ -54,13 +54,13 @@ export class Rig {
       court?.openGate(people.gate);
       this.swing();
     };
-    const [x, y, z] = SHOTS.bench.from;
     stage.onView = () => {
       // 離開法檯時，等鏡頭越過桌子才把審判長、椅子與名牌放回來
       const c = stage.camera.position;
-      const own = stage.current === 'bench' || stage.current === 'benchTop' || Math.hypot(c.x - x, c.y - y, c.z - z) < 2.6;
+      const [x, y, z] = SHOTS[this.scene === 'courtCitizen' ? 'nineBench' : 'bench'].from;
+      const own = ['bench', 'benchTop', 'nineBench'].includes(stage.current) || Math.hypot(c.x - x, c.y - y, c.z - z) < 2.6;
       court?.hidePresiding(own);
-      this.rooms.get('detentionCourt')?.hideJudge(own);
+      if (this.scene) this.rooms.get(this.scene)?.hideJudge(own);
       people.hide('presiding', own);
       const { shadows } = stage.quality;
       // 有即時陰影時不能略過畫面外的人，影子會不見
@@ -76,6 +76,12 @@ export class Rig {
       for (const [id, room] of this.rooms) room.group.visible = id === scene;
       const eyes = EYES[scene];
       this.people.eyes = eyes && new THREE.Vector3(...eyes);
+      // 每個場景的螢幕位置不同，換好以後由 lay 重新打開
+      this.screens.show();
+      free(this.screens.group);
+      this.picture = undefined;
+      this.screens = screens(SCREENS[scene as keyof typeof SCREENS]);
+      this.stage.scene.add(this.screens.group);
     }
     // 只有辦公室分日夜
     const v = LIGHT[scene === 'office' ? light : 'day'];

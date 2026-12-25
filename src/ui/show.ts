@@ -4,7 +4,7 @@ import { rolesIn, scenesIn, type Cue, type Step } from '../engine/engine.ts';
 import { SEES } from '../engine/sight.ts';
 import type { View } from '../engine/state.ts';
 import type { RoleId } from '../engine/types.ts';
-import type { Casting } from '../scene/people.ts';
+import { kindOf, type Casting } from '../scene/people.ts';
 import { isMobile } from '../scene/quality.ts';
 import { Rig } from '../scene/rig.ts';
 import type { Show, ShowMaker } from './play.ts';
@@ -14,8 +14,9 @@ const roles = (bag: object) => Object.keys(bag) as RoleId[];
 
 export const makeShow: ShowMaker = async (view, settings, first, progress) => {
   const story = BOOK.story(first.game.chapter);
-  const waits = [...Object.values(story.chapter.cast), ...story.nodes.flatMap((n) => (n.stage ?? []).map((c) => ('seat' in c ? c.seat : undefined)))].includes('waiting');
-  const cast = rolesIn(story).map((id): Casting => ({ id, kinds: id.startsWith('citizen_') ? ['chair'] : waits ? ['table', 'chair'] : ['table'] }));
+  // 每個人在這一章坐過哪些位子：面前有桌子和沒有桌子的坐姿不同，有用到的動作都要載
+  const seats = (id: RoleId) => [story.chapter.cast[id], ...story.nodes.flatMap((n) => (n.stage ?? []).flatMap((c) => (('put' in c && c.put === id) || ('enter' in c && c.enter === id) ? [c.seat] : [])))].filter((s) => s !== undefined);
+  const cast = rolesIn(story).map((id): Casting => ({ id, kinds: seats(id).length ? [...new Set(seats(id).map(kindOf))] : ['chair'] }));
   const mobile = isMobile();
   const host = document.createElement('div');
   view.prepend(host);

@@ -39,4 +39,10 @@ export const CAST: CastMember[] = [
   { id: 'citizen_6', name: '國民法官6', title: '國民法官' },
   { id: 'reserve_1', name: '備位1', title: '備位國民法官' },
   { id: 'reserve_2', name: '備位2', title: '備位國民法官' },
+  { id: 'candidate_07', name: '07 號', title: '候選國民法官' },
+  { id: 'candidate_12', name: '12 號', title: '候選國民法官' },
+  { id: 'candidate_19', name: '19 號', title: '候選國民法官' },
+  { id: 'candidate_23', name: '23 號', title: '候選國民法官' },
+  { id: 'candidate_28', name: '28 號', title: '候選國民法官' },
+  { id: 'candidate_31', name: '31 號', title: '候選國民法官' },
 ];

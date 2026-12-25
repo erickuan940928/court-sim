@@ -1,5 +1,5 @@
 // 存檔（ENGINE G3）。儲存空間由外面給，讀寫都不會丟出錯誤。
-import { drawSeed, resume, start, type Book, type Game, type Step } from './engine.ts';
+import { chapterBefore, drawSeed, resume, start, type Book, type Game, type Step } from './engine.ts';
 import type { State } from './state.ts';
 
 export const SAVE_VERSION = 2;
@@ -33,8 +33,8 @@ export class Saves {
 
   /** 開始一章，並留下章節起點。選項的順序每次重抽。示範和第一章每次都是全新的；onward 是從上一章接著玩，不沿用以前的起點 */
   begin(chapter: string, onward = false): Step {
-    const { order } = this.book.story(chapter).chapter;
-    const old = order > 1 && !onward ? this.loadStart(chapter).ok : undefined;
+    const { after } = this.book.story(chapter).chapter;
+    const old = after && !onward ? this.loadStart(chapter).ok : undefined;
     if (old) {
       old.state.seed = drawSeed(Math.random);
       return resume(this.book, old);
@@ -47,9 +47,8 @@ export class Saves {
 
   /** 上一章結束時的狀態；沒玩過就沒有 */
   before(chapter: string): State | undefined {
-    const { order } = this.book.story(chapter).chapter;
-    const id = order > 1 ? this.book.stories.find((s) => s.chapter.order === order - 1)?.chapter.id : undefined;
-    return id === undefined ? undefined : this.loadResult(id).ok?.state;
+    const last = chapterBefore(this.book, this.book.story(chapter).chapter);
+    return last && this.loadResult(last.chapter.id).ok?.state;
   }
 
   saveOptions(options: object) { this.put(OPTIONS, options); }

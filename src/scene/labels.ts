@@ -2,17 +2,17 @@
 import * as THREE from 'three';
 import type { Builder } from './builder.ts';
 
-const WOOD = ['審判長', '法官'] as const;
+const WOOD = ['審判長', '法官', '國民法官1', '國民法官2', '國民法官3', '國民法官4', '國民法官5', '國民法官6', '備位1', '備位2'] as const;
 const PLASTIC = ['書記官', '通譯', '檢察官', '辯護人', '被告', '訴訟參與人', '應訊台', '證人候席',
-  '學習法官（檢察官）席', '學習律師席', '記者席', '旁聽席'] as const;
+  '學習法官（檢察官）席', '學習律師席', '記者席', '旁聽席', '報到處'] as const;
 export type LabelText = (typeof WOOD)[number] | (typeof PLASTIC)[number];
 
 const COLS = 2;
-const ROWS = 8;
 const CELL_W = 512;
 const CELL_H = 128;
 const TEXTS: readonly LabelText[] = [...WOOD, ...PLASTIC];
-const TRANSCRIPT = TEXTS.length; // 最後一列兩格合成筆錄畫面
+const TRANSCRIPT = Math.ceil(TEXTS.length / COLS) * COLS; // 最後一列兩格合成筆錄畫面
+const ROWS = TRANSCRIPT / COLS + 1;
 const FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
 
 /** 貼圖上的範圍：左、下、寬、高（0～1） */

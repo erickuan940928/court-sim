@@ -46,9 +46,7 @@ describe('程序選單', () => {
 
 describe('只給某條路線的章節', () => {
   const end = (carry: State) => ({ ...play('J2').at(-1)!.game, state: carry });
-  it('國民法官：先說明，按鈕寫改由三位法官；三位法官：照常', () => {
-    const { path } = BOOK.story('J3').chapter;
-    expect(chapterAfter(BOOK, end(citizen()))).toMatchObject({ chapter: { id: 'J3' }, note: path!.note, go: '改由三位法官審理，進第三章' });
+  it('三位法官：一章接一章（國民法官路線在 k1.test.ts）', () => {
     const normal = chapterAfter(BOOK, end(three()))!;
     expect([normal.go, normal.note]).toEqual(['下一章：第三章　審判：證人', undefined]);
     const last = play('J4').at(-1)!;

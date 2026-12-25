@@ -32,5 +32,6 @@ export function person(id: RoleId, me = false, titles: Partial<Record<RoleId, st
   if (id === 'presiding') return { plate: title, title: '', record: title, judge };
   if (id === 'interpreter') return { plate: title, title: '庭內通譯', record: title, judge };
   if (/^(citizen|reserve)_/.test(id)) return { plate: c.name, title: '', record: c.name, judge };
+  if (id.startsWith('candidate_')) return { plate: c.name, title, record: c.name, judge }; // 只叫號碼
   return { plate: c.name, title, record: BY_TITLE.includes(id) ? title : `${title.split('，')[0]}${c.name}`, judge };
 }

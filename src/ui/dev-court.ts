@@ -8,7 +8,8 @@ import type { Casting } from '../scene/people.ts';
 import { Rig } from '../scene/rig.ts';
 import type { ShotId } from '../scene/shots.ts';
 
-const SHOT_NAME: Record<ShotId, string> = {
+/** 這一頁只有刑事法庭 */
+const SHOT_NAME: Partial<Record<ShotId, string>> = {
   bench: '審判長視角', judges: '法檯', gallery: '旁聽席全景', defense: '辯護人與被告', witness: '應訊台',
   prosecutor: '檢察官', defender: '辯護人', defendant: '被告', victim: '訴訟參與人',
   testimony: '證人與特約通譯', clerk: '書記官', interpreter: '庭內通譯', judgeLeft: '左邊的法官', judgeRight: '右邊的法官', presiding: '審判長', bailiff: '法警', audience: '旁聽人',

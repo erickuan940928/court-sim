@@ -54,12 +54,13 @@ export function randomPlays(chapter: string, times: number, carries: State[], se
   }
 }
 
+/** 三位法官路線，從 first 這一章起 */
+const ordinary = (first: string) => BOOK.stories.filter((s) => s.chapter.order >= BOOK.story(first).chapter.order && s.chapter.route !== 'citizen');
 /** 一路接著玩到結局。pick 決定每一格選哪個，回傳每一章的步驟 */
 function runOn(first: string, pick: (node: Node, open: Choice[]) => string): Step[] {
   const out: Step[] = [];
   let carry: State | undefined;
-  const { order } = BOOK.story(first).chapter;
-  for (const { chapter } of BOOK.stories.filter((s) => s.chapter.order >= order)) {
+  for (const { chapter } of ordinary(first)) {
     out.push(start(BOOK, chapter.id, { random: () => 0, ...(carry && { carry }) }));
     while (out.at(-1)!.node) {
       const { node, game } = out.at(-1)!;
@@ -124,8 +125,7 @@ export function clean(step: Step) {
 /** 從 first 隨機玩到結局 times 次。done 收集第五章走過的格與選項；carries 是前一章的結果，有給就從裡面抽 */
 export function randomEnds(first: string, times: number, seed: number, done = new Set<string>(), carries: State[] = []) {
   const random = seeded(seed);
-  const { order } = BOOK.story(first).chapter;
-  const chapters = BOOK.stories.filter((s) => s.chapter.order >= order).map((s) => s.chapter.id);
+  const chapters = ordinary(first).map((s) => s.chapter.id);
   for (let i = 0; i < times; i++) {
     let carry = carries[Math.floor(random() * carries.length)];
     for (const id of chapters) {
@@ -144,4 +144,35 @@ export function randomEnds(first: string, times: number, seed: number, done = ne
       carry = step.game.state;
     }
   }
+}
+/** 隨機玩一章 times 次，每次停下來都檢查文字和物件；每一格、每個選項都要出現過。route 有值就從第二章隨機玩到那條路線的結果接著玩 */
+export function randomChapter(id: string, times: number, seed: number, route?: State['route']) {
+  const random = seeded(seed);
+  const seen = new Set<string>();
+  const run = (chapter: string, carry: State | undefined, visit: (s: Step, pick: string | null) => void) => {
+    let step = start(BOOK, chapter, { random, ...(carry && { carry }) });
+    for (let n = 0; step.node; n++) {
+      if (n > 1000) throw new Error(`${step.node.id} 走不完`);
+      const all = moves(step.node, step.game.state);
+      const pick = all[Math.floor(random() * all.length)]!;
+      visit(step, pick);
+      step = pick === null ? next(BOOK, step.game) : choose(BOOK, step.game, pick);
+    }
+    return step;
+  };
+  const carries: State[] = [];
+  while (route && carries.length < 100) { const { state } = run('J2', undefined, () => {}).game; if (state.route === route) carries.push(state); }
+  for (let i = 0; i < times; i++) {
+    const last = run(id, carries[i % carries.length], (step, pick) => {
+      clean(step);
+      checkThings(step, step.node!, (where, what) => { throw new Error(`${where} ${what}`); });
+      for (const x of step.entered) seen.add(x);
+      if (pick !== null) seen.add(`${step.node!.id} ${pick}`);
+    });
+    if (last.game.node !== 'END') throw new Error('沒有走到 END');
+    for (const x of last.entered) seen.add(x);
+  }
+  const all = BOOK.story(id).nodes.flatMap((n) => [n.id, ...(n.choices ?? []).filter((c) => !c.hidden).map((c) => `${n.id} ${c.id}`)]);
+  const missing = all.filter((x) => !seen.has(x));
+  if (missing.length) throw new Error(`${times} 次都沒有出現過：${missing.join('、')}`);
 }

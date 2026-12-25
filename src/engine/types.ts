@@ -7,22 +7,30 @@ export type RoleId =            // CASE.md C2；presiding 是審判長。citizen
   | 'presiding' | 'judge_a' | 'judge_b' | 'clerk' | 'interpreter' | 'bailiff'
   | 'prosecutor' | 'prosecutor_inv' | 'defender' | 'defendant' | 'daughter' | 'interp_vi'
   | 'witness_ruan' | 'witness_cai' | 'witness_gao' | 'police_jiang' | 'expert_fang' | 'expert_qiu'
-  | `citizen_${number}` | 'reserve_1' | 'reserve_2';
+  | `citizen_${number}` | 'reserve_1' | 'reserve_2'
+  | 'candidate_07' | 'candidate_12' | 'candidate_19' | 'candidate_23' | 'candidate_28' | 'candidate_31';   // P8a：候選國民法官，名字顯示「07 號」，職稱「候選國民法官」
 export type SceneId = 'court' | 'courtCitizen' | 'office' | 'detentionCourt' | 'deliberation' | 'selection' | 'briefing';
 export type SeatId =            // SCENES.md S1
   | 'presiding' | 'judgeLeft' | 'judgeRight' | 'clerk' | 'interpreter' | 'prosecutor' | 'participant' | 'companion'
   | 'defender' | 'defendant' | 'witness' | 'specialInterpreter' | 'waiting' | 'bailiff'
+  // P8a：選任會場（hall1～hall15 是三排座椅）、國民法官法庭（S1 沒有的位子）、會議室。位置都在 rooms-citizen.ts
+  | 'hallJudgeA' | 'hallJudgeB' | 'hallClerk' | 'hallProsecutor' | 'hallDefender' | 'asked' | `hall${number}`
+  | `citizen${number}` | 'judgeA' | 'chief' | 'judgeB' | 'reserve1' | 'reserve2' | 'cProsecutor' | 'cParticipant' | 'cCompanion' | 'cDefender' | 'cDefendant' | 'cBailiff'
+  | `meet${number}` | 'meetJudgeA' | 'meetJudgeB'
   | 'deskLeft' | 'deskRight';                       // 辦公室裡站在書桌對面，左右是玩家看過去的左右
 export type CamId =             // SCENES.md S7
   | 'bench' | 'judges' | 'gallery' | 'defense' | 'witness' | 'prosecutor' | 'defender' | 'defendant' | 'victim'
   | 'clerk' | 'interpreter' | 'judgeLeft' | 'judgeRight' | 'presiding' | 'bailiff' | 'testimony' | 'audience'
   | 'desk' | 'deskLeft' | 'deskRight' | 'room'      // 前三個是辦公室，room 是羈押審查庭全景
-  | 'exhibit' | 'screen' | 'crowd' | 'benchTop' | 'deskTop';   // P7b：看物件用。證物、法庭螢幕、旁聽席近景、法檯桌面、書桌桌面
-export type HeldId = 'cuffs' | 'phone' | 'paper';   // P7b：戴著、拿著的東西
-export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defendant' | 'floor';   // P7b：東西放在哪裡，SCENES S11
+  | 'exhibit' | 'screen' | 'crowd' | 'benchTop' | 'deskTop'   // P7b：看物件用。證物、法庭螢幕、旁聽席近景、法檯桌面、書桌桌面
+  | 'hall' | 'hallTwo' | 'hallTen' | 'asked' | 'askedTop' | 'hallClerk' | 'hallProsecutor' | 'hallDefender' | 'hallJudgeB'    // P8a：選任會場
+  | 'nine' | 'nineLeft' | 'nineRight' | 'nineBench' | 'meeting' | 'meet2' | 'meet3' | 'meet5' | 'meetJudgeA' | 'meetJudgeB' | 'wall';   // P8a：國民法官法庭、會議室
+export type HeldId = 'cuffs' | 'phone' | 'paper' | 'oath';   // P7b：戴著、拿著的東西。oath（P8a）＝舉右手，手上沒有東西
+export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defendant' | 'floor' | 'asked';   // P7b：東西放在哪裡，SCENES S11
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
-  | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal';       // P7b：放在桌上的東西
-export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai';   // P7b：法庭螢幕上的畫面
+  | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal'
+  | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8';       // P7b：放在桌上的東西
+export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
 
@@ -46,7 +54,8 @@ export type StageCue =
   | { screen: PictureId | null };                   // P7b：法庭兩側的螢幕；null＝關掉
 
 export interface Chapter {
-  id: string; title: string; order: number;         // order 0 是示範，1 起是正式章節
+  id: string; title: string; order: number;         // order 0 是示範，1 起是正式章節。兩條路線的章節可以有一樣的 order（P8a）
+  after?: string; route?: 'ordinary' | 'citizen';   // P8a：接在哪一章後面；只屬於哪一條路線，不寫＝兩條共用。規則在 G8 第 24 點
   brief: string;                                    // 一句話說明玩家是誰、要做什麼。首頁和章節選單用
   me: RoleId;                                       // 玩家扮演誰
   start: string; date: string;                      // 第一格；日期例：'2027-05-11'，要顯示時刻就寫 '2026-10-17 16:30'

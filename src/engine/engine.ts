@@ -60,13 +60,16 @@ export function start(book: Book, id: string, o: { carry?: State; random?: () =>
 
 /** 這一章是不是給這條路線的。沒有寫 path 就是都可以 */
 export const fits = (chapter: Chapter, state: State): boolean => !chapter.path || test(chapter.path.if, state);
-/** 檢討頁的下一章。note 有值表示路線不合：先顯示說明，按鈕的字用 go（ENGINE G8 第 16 點） */
+/** 上一章：看 after，不看 order（ENGINE G8 第 24 點） */
+export const chapterBefore = (book: Book, chapter: Chapter): Story | undefined => book.stories.find((s) => s.chapter.id === chapter.after);
+/** 檢討頁的下一章。note 有值表示要改走另一條路線：先顯示說明，按鈕的字用 go（ENGINE G8 第 16、24 點） */
 export function chapterAfter(book: Book, game: Game): { chapter: Chapter; go: string; note?: string } | undefined {
-  const { order } = book.story(game.chapter).chapter;
-  const later = book.stories.map((s) => s.chapter).filter((c) => c.order > order);
-  const match = later.find((c) => fits(c, game.state));
+  const { id, after } = book.story(game.chapter).chapter;
+  const chapters = book.stories.map((s) => s.chapter);
+  const match = chapters.find((c) => c.after === id && fits(c, game.state));
   if (match) return { chapter: match, go: `下一章：${match.title}` };
-  return later[0] && { chapter: later[0], go: later[0].path!.go, note: later[0].path!.note };
+  const other = chapters.find((c) => c.id !== id && !fits(c, game.state) && (c.after === id || (after !== undefined && c.after === after)));
+  return other && { chapter: other, go: other.path!.go, note: other.path!.note };
 }
 
 /** 紀錄寫好就不會再改，只複製清單，不必每走一格都把整份紀錄複製一次 */
@@ -278,7 +281,7 @@ const LOOSE = [1, 0.15, 0.4, 0];
 
 /** 從第一章依序試玩到這一章之前，回傳結束時的狀態 */
 function playBefore(book: Book, story: Story, random: () => number, loose: number): State | undefined {
-  const before = book.stories.find((s) => s.chapter.order > 0 && s.chapter.order === story.chapter.order - 1);
+  const before = chapterBefore(book, story.chapter);
   if (!before) return undefined;
   const carry = playBefore(book, before, random, loose);
   let step = start(book, before.chapter.id, { random: () => 0, ...(carry && { carry }) });

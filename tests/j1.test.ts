@@ -149,7 +149,7 @@ describe('章節起點與結果', () => {
     for (const id of ['demo', 'J1']) expect(new Set(Array.from({ length: 60 }, () => saves.begin(id).game.state.truth)).size, id).toBe(3);
   });
   it('第二章從第一章的結果開始；重玩用自己的起點；沒玩過前面就用預設狀態', () => {
-    const second = { chapter: { ...chapter, id: 'J2', order: 2, start: 'J2.a', cast: {}, init: [{ set: ['f.fresh', true] as [string, unknown] }] }, nodes: [{ id: 'J2.a', scene: 'office' as const, cam: 'desk' as const, step: 't', text: 't', next: 'END' }], docs: [] };
+    const second = { chapter: { ...chapter, id: 'J2', order: 2, after: 'J1', start: 'J2.a', cast: {}, init: [{ set: ['f.fresh', true] as [string, unknown] }] }, nodes: [{ id: 'J2.a', scene: 'office' as const, cam: 'desk' as const, step: 't', text: 't', next: 'END' }], docs: [] };
     const book = new Book([...BOOK.stories.filter((x) => x.chapter.order < 2), second]);
     const saves = new Saves(() => b, book);
     const b = box();

@@ -4,17 +4,19 @@ import { isMobile } from '../scene/quality.ts';
 import { Rig } from '../scene/rig.ts';
 
 const CAST: [RoleId, SeatId?][] = [['defender', 'defender'], ['defendant', 'defendant'], ['witness_cai', 'witness'], ['citizen_1'], ['citizen_2'], ['citizen_3']];
-const HELD: [HeldId, string, RoleId, CamId][] = [['cuffs', '手銬', 'defendant', 'defendant'], ['phone', '手機', 'citizen_2', 'crowd'], ['paper', '紙', 'witness_cai', 'witness']];
+const HELD: [HeldId, string, RoleId, CamId][] = [['cuffs', '手銬', 'defendant', 'defendant'], ['phone', '手機', 'citizen_2', 'crowd'], ['paper', '紙', 'witness_cai', 'witness'], ['oath', '舉右手', 'defender', 'defender']];
 type Place = [scene: SceneId, at: SpotId, cam: CamId];
-const EXHIBIT: Place = ['court', 'exhibit', 'exhibit'], DESK: Place = ['office', 'desk', 'deskTop'], BENCH: Place = ['court', 'bench', 'benchTop'], SLIP: Place = ['court', 'slip', 'benchTop'];
+const EXHIBIT: Place = ['court', 'exhibit', 'exhibit'], DESK: Place = ['office', 'desk', 'deskTop'], BENCH: Place = ['court', 'bench', 'benchTop'], SLIP: Place = ['court', 'slip', 'benchTop'], ASKED: Place = ['selection', 'asked', 'askedTop'];
 const ITEMS: Record<ItemId, [string, ...Place]> = {
   wrench: ['扳手', ...EXHIBIT], coat: ['外套', ...EXHIBIT], boxes: ['三箱卷證', 'office', 'floor', 'desk'], lunch: ['便當', ...DESK],
   badIndictment: ['起訴書', ...DESK], statement: ['警詢筆錄', ...DESK], list: ['證據清單', ...DESK], ruling: ['刑事裁定', ...DESK], oath: ['空白結文', ...DESK], ballot: ['評議簿', ...DESK],
   draft: ['判決草稿', ...DESK], returned: ['退回的草稿', ...DESK], judgment: ['刑事判決', ...BENCH], appeal: ['上級法院判決', ...DESK], bail: ['具保文件', 'court', 'defender', 'defender'],
   files: ['偵查卷', ...DESK], caseFile: ['審判卷', ...DESK], noteRefuse: ['紙條：拒絕證言', ...SLIP], noteAppeal: ['紙條：上訴', ...SLIP],
+  no07: ['07 號', ...ASKED], no12: ['12 號', ...ASKED], no19: ['19 號', ...ASKED], no23: ['23 號', ...ASKED], no28: ['28 號', ...ASKED], no31: ['31 號', ...ASKED],
+  drawBox: ['抽籤箱', ...ASKED], drawn3: ['抽出三張', ...ASKED], drawn6: ['抽出六張', ...ASKED], drawn8: ['抽出八張', ...ASKED],
 };
 const PICTURES: Record<PictureId, string> = {
-  plan: '平面圖', injury: '受傷位置', cctv: '監視器', talk: '訊息：給羅永峻', hush: '訊息：給阮氏秋', threat: '訊息：高啟仁', policy: '保單', receipt: '購買紀錄', calls: '通聯', statementShen: '筆錄：沈柏舟', statementCai: '筆錄：蔡萬壽',
+  plan: '平面圖', injury: '受傷位置', cctv: '監視器', talk: '訊息：給羅永峻', hush: '訊息：給阮氏秋', threat: '訊息：高啟仁', policy: '保單', receipt: '購買紀錄', calls: '通聯', statementShen: '筆錄：沈柏舟', statementCai: '筆錄：蔡萬壽', schedule: '審理計畫',
 };
 
 /** 回傳離開這一頁時要呼叫的清理函式 */
@@ -35,7 +37,7 @@ export function showProps(root: HTMLElement): () => void {
   const status = root.querySelector<HTMLElement>('.stats')!;
   let rig: Rig;
   try {
-    rig = new Rig(root.querySelector<HTMLElement>('.view')!, 'defense', isMobile(), ['court', 'office']);
+    rig = new Rig(root.querySelector<HTMLElement>('.view')!, 'defense', isMobile(), ['court', 'office', 'selection']);
   } catch (e) {
     console.error(e);
     status.textContent = '這台裝置無法建立 3D 畫面（WebGL2）。';

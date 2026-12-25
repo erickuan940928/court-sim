@@ -1,8 +1,9 @@
 // 劇本檢查（ENGINE G7）。純函式，由 tests/ 測試；tools/check-content.ts 會呼叫。
 import { choose, docBody, fits, moves, next, seeded, start, visibleChoices, visibleDocs, walkTo, type Book, type Step, type Story } from '../src/engine/engine.ts';
-import { LOOKS, PLACES, SEES } from '../src/engine/sight.ts';
+import { LOOKS, PLACES, SCREEN_CAMS, SEES } from '../src/engine/sight.ts';
+import { person } from '../src/content/people.ts';
 import { fill, homePosture, test, type State } from '../src/engine/state.ts';
-import type { DoorId, Effect, Node, RoleId, SceneId, SeatId } from '../src/engine/types.ts';
+import type { Chapter, DoorId, Effect, Node, RoleId, SceneId, SeatId } from '../src/engine/types.ts';
 import { lawProblem, type LawText } from '../src/rules/law.ts';
 import { board, run } from '../src/rules/verdict.ts';
 import { ROUTES } from '../src/scene/layout.ts';
@@ -16,6 +17,8 @@ const MAX_PLAYS = 3000;
 const SEEK_AT = 900;
 const SEEK_PLAYS = 2000;
 const MAX_STEPS = 2000;
+/** 依設定不會出現的段落：12 號最後一定會讓他回去（CASE C9），所以沒有「留下」的紀錄 */
+const NEVER = new Set(['k1.asked#3']);
 
 /** codes：ENGINE G5 列出的錯誤代碼；most：最多隨機玩幾次 */
 export function checkStory(book: Book, law: LawText, codes: ReadonlySet<string>, most = MAX_PLAYS): Problem[] {
@@ -28,8 +31,14 @@ export function checkStory(book: Book, law: LawText, codes: ReadonlySet<string>,
     }
   }
   for (const s of book.stories) {
-    for (const n of s.nodes) out.push(...checkNode(n, law, codes, s.chapter.me));
+    for (const n of s.nodes) out.push(...checkNode(n, law, codes, s.chapter));
     out.push(...checkText(s.chapter.id, [s.chapter.title, s.chapter.brief, s.chapter.path?.note ?? '', s.chapter.path?.go ?? '', ...Object.values(s.chapter.titles ?? {})].join('\n')));
+    const { after, order, route } = s.chapter;
+    const before = book.stories.find((x) => x.chapter.id === after)?.chapter;
+    if (after && !before) out.push({ where: s.chapter.id, what: `after 指到不存在的章：${after}` });
+    if (before && (before.order >= order || (before.route && before.route !== route))) out.push({ where: s.chapter.id, what: `不能接在 ${after} 後面` });
+    if (route && !s.chapter.path) out.push({ where: s.chapter.id, what: '只屬於一條路線的章要寫 path' });
+    if (route === 'citizen') for (const n of s.nodes) out.push(...checkNames(n));
     if (Boolean(s.chapter.ending) !== Boolean(s.ending)) out.push({ where: s.chapter.id, what: '最後一章要同時有 ending: true 和結局頁的文字' });
     if (s.ending) {
       const { truth, match, close } = s.ending;
@@ -42,13 +51,20 @@ export function checkStory(book: Book, law: LawText, codes: ReadonlySet<string>,
   out.push(...links);
   // 連結有錯時玩不起來，先修好再說
   if (!links.length) {
-    const ends = new Map<number, State[]>(); // 每一章結束時的狀態，下一章從這裡接
+    const ends = new Map<string, State[]>(); // 每一章結束時的狀態，下一章從這裡接
     for (const s of book.stories) out.push(...playMany(book, s, most, ends));
   }
   return out;
 }
 
-function checkNode(n: Node, law: LawText, codes: ReadonlySet<string>, me: RoleId): Problem[] {
+/** 國民法官和候選人只用代號，不能出現姓名（ENGINE G7，P8a） */
+function checkNames(n: Node): Problem[] {
+  const words = [n.text, ...(n.choices ?? []).flatMap((c) => [c.text, c.why])];
+  if (/^(citizen|reserve|candidate)_/.test(n.who ?? '')) words.push(person(n.who!).plate);
+  return words.some((t) => t && /我叫|我姓|名叫|[號]，?[\u4e00-\u9fff]{1,3}(先生|小姐|女士)/.test(t)) ? [{ where: n.id, what: '國民法官和候選人不能出現姓名' }] : [];
+}
+
+function checkNode(n: Node, law: LawText, codes: ReadonlySet<string>, { me, start: first }: Chapter): Problem[] {
   const out: Problem[] = [];
   const bad = (what: string, where = n.id) => out.push({ where, what });
   const text = (t: string | undefined, max: number, where: string) => {
@@ -85,7 +101,7 @@ function checkNode(n: Node, law: LawText, codes: ReadonlySet<string>, me: RoleId
     if (c.err && !codes.has(c.err)) bad(`ENGINE G5 沒有這個代碼：${c.err}`, where);
   }
   for (const c of n.stage ?? []) {
-    if (('clear' in c || 'audience' in c) && !n.fade) bad('clear、audience 只能用在有 fade 的格');
+    if (('clear' in c || 'audience' in c) && !n.fade && n.id !== first) bad('clear、audience 只能用在有 fade 的格');
     if ('audience' in c && !(Number.isInteger(c.audience) && c.audience >= 0 && c.audience <= 6)) bad(`旁聽人數要是 0～6：${c.audience}`);
   }
   const w = n.widget;
@@ -232,21 +248,21 @@ function checkFilled(step: Step, s: Story, report: (where: string, what: string)
 }
 
 /** 隨機玩很多次：都要走得到 END，每一格都要出現過，每一份文件、每一行有條件的文字也是；說話的人要在場、看得到臉 */
-function playMany(book: Book, s: Story, most: number, ends: Map<number, State[]>): Problem[] {
+function playMany(book: Book, s: Story, most: number, ends: Map<string, State[]>): Problem[] {
   const random = seeded(20261224);
   const found = new Map<string, Problem>();
   const seen = new Set<string>();
   const want = new Map<string, string>(s.nodes.map((n) => [n.id, n.id]));
   for (const d of s.docs) {
     want.set(d.id, `文件 ${d.id}`);
-    d.body.forEach((t, i) => { if (typeof t !== 'string') want.set(`${d.id}#${i}`, `文件 ${d.id} 第 ${i + 1} 段`); });
+    d.body.forEach((t, i) => { if (typeof t !== 'string' && !NEVER.has(`${d.id}#${i}`)) want.set(`${d.id}#${i}`, `文件 ${d.id} 第 ${i + 1} 段`); });
     if (Array.isArray(d.mark)) d.mark.forEach((_, i) => want.set(`${d.id}!${i}`, `文件 ${d.id} 第 ${i + 1} 個註記`));
   }
   const report = (where: string, what: string) => found.set(`${where}${what}`, { where, what });
   // 有前一章的，一半從前一章的結果接著玩，一半從預設狀態開始
-  const before = s.chapter.order > 1 ? ends.get(s.chapter.order - 1) ?? [] : [];
+  const before = ends.get(s.chapter.after ?? '') ?? [];
   const mine: State[] = [];
-  ends.set(s.chapter.order, mine);
+  ends.set(s.chapter.id, mine);
   let plays = 0;
   for (; plays < PLAYS || (plays < most && [...want.keys()].some((k) => !seen.has(k))); plays++) {
     if (plays === SEEK_AT) for (const n of s.nodes) {
@@ -328,8 +344,8 @@ export function checkThings(step: Step, node: Node, report: (where: string, what
   for (const who of Object.keys(held) as RoleId[]) if (!(who in view.posture)) report(node.id, `拿著 ${held[who]} 的 ${who} 不在場`);
   const spots = (SPOTS as Partial<Record<SceneId, object>>)[scene] ?? {};
   for (const at of Object.keys(items)) if (!(at in spots)) report(node.id, `${scene} 沒有可以放東西的 ${at}`);
-  if (screen && scene !== 'court' && scene !== 'detentionCourt') report(node.id, `${scene} 沒有螢幕`);
-  if (cam === 'screen' && !screen) report(node.id, '鏡位 screen 拍到關著的螢幕');
+  if (screen && (scene === 'office' || scene === 'deliberation')) report(node.id, `${scene} 沒有螢幕`);
+  if (SCREEN_CAMS.includes(cam) && !screen) report(node.id, `鏡位 ${cam} 拍到關著的螢幕`);
   const need = LOOKS[cam];
   if (need?.length && !need.some((at) => items[at])) report(node.id, `鏡位 ${cam} 拍不到東西`);
   if (cam === 'crowd' && !Object.keys(view.posture).some((id) => id.startsWith('citizen_'))) report(node.id, '鏡位 crowd 拍不到旁聽人');

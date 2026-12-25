@@ -1,5 +1,6 @@
 // 刑事法庭的座標（docs/SCENES.md S1）。單位公尺，Y 向上；法檯在 −Z，檢察官在 +X，辯護人與被告在 −X。
-import type { DoorId } from '../engine/types.ts';
+import type { DoorId, SeatId } from '../engine/types.ts';
+import { BENCH, HALL, MEETING, OUTER } from './rooms-citizen.ts';
 
 export type Vec3 = [number, number, number];
 
@@ -30,6 +31,7 @@ const TO_RIGHT = Math.PI / 2; // 面向 +X
 const SIT = 1.3;
 const STAND = 1.6;
 
+/** 刑事法庭、羈押審查庭、辦公室的位子；國民法官路線的在 rooms-citizen.ts */
 export const SEATS = {
   presiding: { at: [0, 0.4, -7.88], turn: TO_GALLERY, face: SIT },
   judgeLeft: { at: [-1.7, 0.4, -7.88], turn: TO_GALLERY, face: SIT },
@@ -51,7 +53,13 @@ export const SEATS = {
 } satisfies Record<string, Seat>;
 /** 旁聽長椅上有人坐的位置 [x, z] */
 export const GALLERY_SEATS: [number, number][] = [[-2.1, 2.4], [-3.4, 2.4], [2.3, 2.4], [-2.7, 3.5], [1.8, 3.5], [3.5, 3.5]];
-export type SeatId = keyof typeof SEATS;
+export type { SeatId };
+const ALL: Record<string, Seat> = { ...SEATS, ...BENCH, ...OUTER, ...HALL, ...MEETING };
+export function seatOf(id: SeatId): Seat {
+  const s = ALL[id];
+  if (!s) throw new Error(`沒有這個位子：${id}`);
+  return s;
+}
 
 /** 走位路線（S1）：從門到位子經過的點 [x, z]。離場走相反方向；沒有的路線就直接出現或消失 */
 export const ROUTES: Record<DoorId, Partial<Record<SeatId, [number, number][]>>> = {
@@ -76,6 +84,6 @@ export const DESKS = {
 export const PODIUM = { at: [0, -3.4] as [number, number], width: 0.9, depth: 0.4, height: 1.04 };
 
 export function facePoint(id: SeatId): Vec3 {
-  const { at, face } = SEATS[id];
+  const { at, face } = seatOf(id);
   return [at[0], at[1] + face, at[2]];
 }

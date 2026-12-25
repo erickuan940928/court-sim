@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import type { HeldId, ItemId, PictureId, SpotId } from '../engine/types.ts';
 
-type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch'>;
+type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | `drawn${number}` | `no${number}`>;
 
 const PI = Math.PI, V = THREE.Vector3;
 const mat = (color: string, roughness = 0.7, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
@@ -102,18 +102,35 @@ function boxes() {
   for (let i = 0; i < 3; i++) { const y = 0.175 + i * 0.27, t = [0, 0.05, -0.04][i], b = new THREE.Group(); b.position.y = y; b.rotation.y = t; g.add(b); part(b, box(0.5, 0.22, 0.36), M.board, 0, 0.11, 0); part(b, box(0.52, 0.045, 0.38), M.board, 0, 0.237, 0); part(b, box(0.07, 0.002, 0.384), M.tape, -0.1, 0.2605, 0); for (const s of [0, 1]) part(b, new THREE.PlaneGeometry(0.22, 0.1), label(i + 1), 0, 0.11, s ? -0.1815 : 0.1815, 0, s ? PI : 0); if (i === 2) part(b, new THREE.PlaneGeometry(0.22, 0.1), label(3), 0.09, 0.2608, 0.08, -PI / 2); }
   return g;
 }
+/** 候選人的號碼牌，立在桌上 */
+function code(n: string) {
+  const g = new THREE.Group(), face = new THREE.MeshStandardMaterial({ roughness: 0.8, map: canvas(440, 260, c => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, 440, 260); c.fillStyle = '#2f3d57'; c.fillRect(0, 0, 440, 54); text(c, '候選國民法官', 220, 29, 34, '#fff', { weight: 700, align: 'center' }); text(c, n, 220, 164, 170, '#1d1c1a', { weight: 700, align: 'center' }); }) });
+  for (const s of [1, -1]) part(g, new THREE.PlaneGeometry(0.22, 0.13), face, 0, 0.062, s * 0.022, s > 0 ? -0.3 : 0.3, s > 0 ? 0 : PI, 0).rotation.order = 'YXZ'; return g;
+}
+/** 透明抽籤箱，裡面是號碼卡 */
+function drawBox() {
+  const g = new THREE.Group(), glass = M.bag; for (const [w, h, d, x, y, z] of [[0.3, 0.004, 0.22, 0, 0.004, 0], [0.004, 0.22, 0.22, -0.15, 0.114, 0], [0.004, 0.22, 0.22, 0.15, 0.114, 0], [0.3, 0.22, 0.004, 0, 0.114, -0.11], [0.3, 0.22, 0.004, 0, 0.114, 0.11]] as const) part(g, box(w, h, d), glass, x, y, z);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) part(g, box(0.008, 0.224, 0.008), M.seam, x * 0.15, 0.112, z * 0.11); for (const [w, d, x, z] of [[0.31, 0.05, 0, -0.088], [0.31, 0.05, 0, 0.088], [0.09, 0.13, -0.108, 0], [0.09, 0.13, 0.108, 0]]) part(g, box(w, 0.006, d), M.seam, x, 0.226, z);
+  let seed = 11; const random = () => (seed = seed * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 26; i++) part(g, box(0.075, 0.0016, 0.05), i % 4 ? M.paper : M.tape, (random() - 0.5) * 0.2, 0.012 + i * 0.0035, (random() - 0.5) * 0.14, (random() - 0.5) * 0.5, random() * PI, (random() - 0.5) * 0.4); return g;
+}
+/** 抽出來的卡，照順序排在桌上 */
+const DRAWN = ['08', '14', '02', '26', '17', '05', '20', '11'];
+function drawn(count: number) {
+  const g = new THREE.Group(); DRAWN.slice(0, count).forEach((n, i) => { const spare = i > 5, face = new THREE.MeshStandardMaterial({ roughness: 0.8, map: canvas(300, 360, c => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, 300, 360); c.fillStyle = spare ? '#8a7a55' : '#2f3d57'; c.fillRect(0, 0, 300, 92); text(c, spare ? `備位 ${i - 5}` : `第 ${i + 1} 位`, 150, 48, 56, '#fff', { weight: 700, align: 'center' }); text(c, n, 150, 230, 170, '#1d1c1a', { weight: 700, align: 'center' }); }) }); part(g, new THREE.PlaneGeometry(0.115, 0.138), face, (i % 4 - 1.5) * 0.128, 0.003, i < 4 ? -0.078 : 0.078, -PI / 2, 0, [0.03, -0.02, 0.015, -0.035, 0.02, 0.03, -0.015, 0.01][i]); }); return g;
+}
 /** 提示證物時推到應訊台前面的小桌，高 0.8 */
 export function exhibitTable() {
   const g = new THREE.Group(); part(g, box(0.86, 0.03, 0.56), M.cart, 0, 0.785, 0); part(g, box(0.8, 0.004, 0.5), M.cloth, 0, 0.802, 0); part(g, box(0.8, 0.02, 0.5), M.cart, 0, 0.28, 0);
   for (const x of [-1, 1]) for (const z of [-1, 1]) { part(g, box(0.03, 0.72, 0.03), M.cart, x * 0.4, 0.42, z * 0.25); part(g, new THREE.CylinderGeometry(0.035, 0.035, 0.025, 12), M.black, x * 0.4, 0.035, z * 0.25, 0, 0, PI / 2); } return g;
 }
-export const item = (id: ItemId): THREE.Group => id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : doc(id);
+export const item = (id: ItemId): THREE.Group => id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
 
 /** 每個場景裡，東西放在哪裡：位置、轉向。boxes 直接放地上，不放桌子 */
-export const SPOTS: Record<'court' | 'detentionCourt' | 'office', Partial<Record<SpotId, { at: [number, number, number]; turn: number }>>> = {
+export const SPOTS: Record<'court' | 'detentionCourt' | 'office' | 'selection' | 'courtCitizen' | 'briefing', Partial<Record<SpotId, { at: [number, number, number]; turn: number }>>> = {
   court: { exhibit: { at: [0, 0.804, -4.5], turn: 0 }, bench: { at: [-0.16, 1.15, -7.42], turn: PI }, slip: { at: [0.045, 1.15, -7.44], turn: PI }, defender: { at: [-3.2, 0.75, -4.02], turn: -PI / 2 }, defendant: { at: [-3.2, 0.75, -2.85], turn: -PI / 2 } },
   detentionCourt: { defender: { at: [-3.2, 0.75, -4.02], turn: -PI / 2 } },
   office: { desk: { at: [-0.25, 0.75, -0.68], turn: PI }, floor: { at: [-0.78, 0, 1.75], turn: PI } },
+  selection: { asked: { at: [0, 0.75, -1.4], turn: PI } }, courtCitizen: {}, briefing: {},
 };
 
 // ── 手上、身上的東西 ──
@@ -132,6 +149,7 @@ export function held(id: HeldId): Held {
         links.forEach((l, i) => { l.position.lerpVectors(a, b, (i + 0.5) / links.length); l.position.y -= 0.007 * Math.sin(PI * (i + 0.5) / links.length); l.quaternion.setFromUnitVectors(z, i % 2 ? up : dir.clone().cross(up).normalize()); });
       } };
   }
+  if (id === 'oath') { const hands = { R: [-0.27, 2.05, 0.08] as [number, number, number] }; return { object, hands: { sit: hands, chair: hands, stand: hands }, place() {} }; }   // 舉右手向上伸直
   if (id === 'phone') {
     part(object, box(0.074, 0.152, 0.008), M.black); part(object, box(0.026, 0.026, 0.003), M.black, 0.019, 0.055, 0.0055); part(object, new THREE.CylinderGeometry(0.0065, 0.0065, 0.004, 14), M.chrome, 0.019, 0.055, 0.007, PI / 2); part(object, new THREE.CylinderGeometry(0.0025, 0.0025, 0.003, 8), new THREE.MeshBasicMaterial({ color: '#ff5a48' }), -0.02, 0.06, 0.005, PI / 2);
     part(object, new THREE.PlaneGeometry(0.068, 0.144), new THREE.MeshBasicMaterial({ color: '#9fb6c9' }), 0, 0, -0.0045, 0, PI);
@@ -198,11 +216,12 @@ const PICTURES: Record<PictureId, (c: Pen) => void> = {
   talk: message('沈柏舟', '羅永峻', '2026/10/16　16:08', ['今天晚上一定要講清楚，', '不然大家都不好過']), hush: message('沈柏舟', '阮氏秋', '2026/10/17　09:12', ['警察問你就說', '你沒聽到我們吵架']), threat: message('高啟仁', '羅永峻', '2026/10/15　21:20', ['十六號再不還，別怪我']),
   policy: table('合夥人互保保單', [['投保', '2026 年 7 月'], ['保額', '1,500 萬元'], ['受益人', '公司'], ['提議人', '羅永峻']]), receipt: table('五金行購買紀錄', [['日期', '2026/10/14　15:12'], ['買受人', '公司統一編號'], ['品項', '棉質手套　一打'], ['', '塑膠帆布、麻繩']]),
   calls: c => { page(c, '10 月 16 日晚上'); const x = (m: number) => 80 + m * 9.6; c.lineWidth = 4; c.strokeStyle = '#8b8577'; c.beginPath(); c.moveTo(70, 470); c.lineTo(954, 470); c.stroke(); for (const [m, t] of [[0, '21:45'], [30, '22:15'], [60, '22:45'], [85, '23:10']] as const) { bar(c, x(m) - 2, 460, 4, 20, INK); text(c, t, x(m), 512, 36, '#6d675b', { align: 'center' }); } c.fillStyle = '#5b7f9e'; c.fillRect(x(10), 160, x(27) - x(10), 58); text(c, '被告和太太通話　21:55～22:12', x(27) + 20, 190, 38, INK, { weight: 700 }); c.fillStyle = '#b3372c'; c.beginPath(); c.arc(x(17), 290, 20, 0, PI * 2); c.fill(); text(c, '高啟仁的機車經過後巷　22:02', x(17) + 40, 290, 38, INK, { weight: 700 }); c.fillStyle = '#c08a2e'; c.beginPath(); c.arc(x(65), 390, 20, 0, PI * 2); c.fill(); text(c, '高啟仁打給羅永峻，沒人接　22:50', x(65) - 40, 390, 38, INK, { weight: 700, align: 'right' }); },
+  schedule: table('審理計畫', [['6/8（二）', '開審陳述、書證物證'], ['6/9（三）', '證人'], ['6/10（四）', '鑑定人、訊問被告'], ['6/11（五）', '辯論、評議']]),
   statementShen: statement('沈柏舟', '我跟他吵起來，後來我有動手。'), statementCai: statement('蔡萬壽', '指認被告沈柏舟。'),
 };
-/** 兩側牆上的螢幕各貼一片。畫面 1.6 × 0.9 */
-export function screens() {
-  const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ toneMapped: false }); for (const s of [-1, 1]) part(g, new THREE.PlaneGeometry(1.6, 0.9), m, s * 5.39, 2.1, -4.1, 0, -s * PI / 2); g.visible = false;
+/** 牆上的螢幕前面各貼一片。畫面 1.6 × 0.9。places 是這個場景的螢幕：位置、轉向；法庭和羈押審查庭用預設，P8 的場景用 rooms-citizen.ts 的 SCREENS */
+export function screens(places: readonly (readonly [number, number, number, number])[] = [[-5.39, 2.1, -4.1, PI / 2], [5.39, 2.1, -4.1, -PI / 2]]) {
+  const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ toneMapped: false }); for (const [x, y, z, turn] of places) part(g, new THREE.PlaneGeometry(1.6, 0.9), m, x, y, z, 0, turn); g.visible = false;
   return { group: g, show(id?: PictureId) { m.map?.dispose(); m.map = id ? canvas(1024, 576, PICTURES[id]) : null; m.needsUpdate = true; g.visible = !!id; } };
 }
 /** 拿走的時候釋放。共用的材質（M）留著 */

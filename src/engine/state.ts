@@ -78,7 +78,7 @@ export function apply(effects: Effect[] | undefined, state: State, log: (text: s
 
 export const JUDGES: readonly RoleId[] = ['presiding', 'judge_a', 'judge_b', 'judge_a_plain', 'judge_b_plain', 'judge_warrant'];
 /** 這些位子沒有椅子，只能站著 */
-export const STANDING_SEATS: readonly SeatId[] = ['witness', 'specialInterpreter', 'bailiff', 'deskLeft', 'deskRight'];
+export const STANDING_SEATS: readonly SeatId[] = ['witness', 'specialInterpreter', 'bailiff', 'cBailiff', 'deskLeft', 'deskRight'];
 export const homePosture = (seat: SeatId | undefined): Posture => (seat && STANDING_SEATS.includes(seat) ? 'stand' : 'sit');
 export const isPosture = (a: AnimId): a is Posture => a === 'sit' || a === 'stand';
 export const isMood = (a: AnimId): a is Mood | 'calm' => a === 'nervous' || a === 'sad' || a === 'calm';

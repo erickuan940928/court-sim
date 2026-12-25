@@ -8,19 +8,35 @@ export const SEES: Record<CamId, readonly SeatId[]> = {
   victim: ['participant'], clerk: ['clerk'], interpreter: ['interpreter'], judgeLeft: ['judgeLeft'], judgeRight: ['judgeRight'],
   presiding: ['presiding'], bailiff: ['bailiff'], audience: [],
   exhibit: [], screen: [], crowd: [], benchTop: [], deskTop: [],
+  hall: [], hallTwo: ['hall2'], hallTen: ['hall10'], asked: ['asked'], askedTop: [], hallClerk: ['hallClerk'], hallProsecutor: ['hallProsecutor'], hallDefender: ['hallDefender'], hallJudgeB: ['hallJudgeB'],
+  nine: [], nineLeft: ['citizen1', 'citizen3', 'citizen5'], nineRight: ['citizen2', 'citizen4', 'citizen6'], nineBench: [],
+  meeting: [], meet2: ['meet2'], meet3: ['meet3'], meet5: ['meet5'], meetJudgeA: ['meetJudgeA'], meetJudgeB: ['meetJudgeB'], wall: [],
   room: [], desk: ['deskLeft', 'deskRight'], deskLeft: ['deskLeft'], deskRight: ['deskRight'],
 };
 
 /** 看物件用的鏡位，不拍說話的人（P7b）；後面是一定要有東西的位置，任一個就可以 */
-export const LOOKS: Partial<Record<CamId, readonly SpotId[]>> = { exhibit: ['exhibit'], benchTop: ['bench', 'slip'], deskTop: ['desk'], screen: [], crowd: [] };
+export const LOOKS: Partial<Record<CamId, readonly SpotId[]>> = { exhibit: ['exhibit'], benchTop: ['bench', 'slip'], deskTop: ['desk'], screen: [], crowd: [], askedTop: ['asked'], wall: [] };
+/** 拍螢幕的鏡位，螢幕一定要開著 */
+export const SCREEN_CAMS: readonly CamId[] = ['screen', 'wall'];
 
 const OFFICE: readonly CamId[] = ['desk', 'deskLeft', 'deskRight', 'deskTop'];
+// 國民法官路線（P8a）。位置在 src/scene/rooms-citizen.ts
+const HALL: readonly CamId[] = ['hall', 'hallTwo', 'hallTen', 'asked', 'askedTop', 'hallClerk', 'hallProsecutor', 'hallDefender', 'hallJudgeB'];
+const NINE: readonly CamId[] = ['nine', 'nineLeft', 'nineRight', 'nineBench'];
+const MEET: readonly CamId[] = ['meeting', 'meet2', 'meet3', 'meet5', 'meetJudgeA', 'meetJudgeB', 'wall'];
+const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 /** 每個場景有哪些鏡位和位子。還沒做的場景不列 */
 export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: readonly SeatId[] }>> = {
   court: {
-    cams: (Object.keys(SEES) as CamId[]).filter((c) => c !== 'room' && !OFFICE.includes(c)),
+    cams: (Object.keys(SEES) as CamId[]).filter((c) => ![...OFFICE, ...HALL, ...NINE, ...MEET, 'room'].includes(c)),
     seats: ['presiding', 'judgeLeft', 'judgeRight', 'clerk', 'interpreter', 'prosecutor', 'participant', 'companion', 'defender', 'defendant', 'witness', 'specialInterpreter', 'waiting', 'bailiff'],
   },
   detentionCourt: { cams: ['room', 'screen', 'bench', 'defense', 'prosecutor', 'defender', 'defendant', 'clerk', 'bailiff'], seats: ['clerk', 'prosecutor', 'defender', 'defendant', 'bailiff'] },
   office: { cams: OFFICE, seats: ['deskLeft', 'deskRight'] },
+  selection: { cams: HALL, seats: ['hallJudgeA', 'hallJudgeB', 'hallClerk', 'hallProsecutor', 'hallDefender', 'asked', ...count(15).map((i): SeatId => `hall${i}`)] },
+  courtCitizen: {
+    cams: [...NINE, 'clerk', 'interpreter', 'witness', 'testimony'],
+    seats: ['chief', 'judgeA', 'judgeB', ...count(6).map((i): SeatId => `citizen${i}`), 'reserve1', 'reserve2', 'cProsecutor', 'cParticipant', 'cCompanion', 'cDefender', 'cDefendant', 'cBailiff', 'clerk', 'interpreter', 'witness', 'specialInterpreter'],
+  },
+  briefing: { cams: MEET, seats: [...count(8).map((i): SeatId => `meet${i}`), 'meetJudgeA', 'meetJudgeB'] },
 };
