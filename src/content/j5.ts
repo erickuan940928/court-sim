@@ -84,7 +84,7 @@ const free: WarrantForm = {
 export const nodes: Node[] = [
   // ── 評議：誰先說、先談什麼 ──
   { id: 'J5.open.010', fade: true, scene: 'office', cam: 'desk', light: 'day', step: '評議', stage: judges, set: [{ set: ['role', 'judge.presiding'] }, ...run('open')], next: 'J5.open.011' },
-  { id: 'J5.open.011', cam: 'desk', date: '{f.j5.talk} 14:00', law: ['法組§101', '法組§103'], text: '審理結束的隔天，三位法官在你的辦公室評議。書記官放下評議簿，把門帶上。', next: 'J5.open.020' },
+  { id: 'J5.open.011', cam: 'deskTop', stage: [{ lay: 'ballot', at: 'desk' }], date: '{f.j5.talk} 14:00', law: ['法組§101', '法組§103'], text: '審理結束的隔天，三位法官在你的辦公室評議。書記官放下評議簿，把門帶上。', next: 'J5.open.020' },
   { id: 'J5.open.020', cam: 'deskLeft', who: 'judge_a_plain', law: ['法組§106Ⅰ'], text: '今天說的每一句話，在判決確定以前，都不能離開這個房間。', next: 'J5.open.030' },
   { id: 'J5.open.030', cam: 'desk', law: ['法組§102', '法組§104'], text: '兩位都看著你。誰先說？',
     choices: [
@@ -186,12 +186,12 @@ export const nodes: Node[] = [
   { id: 'J5.again.010', cam: 'desk', set: run('reopen'), who: 'presiding', law: ['刑訴§291'], text: '請書記官通知大家。原定宣判的那一天，改成開庭。', next: 'J5.again.020' },
   { id: 'J5.again.020', fade: true, scene: 'court', cam: 'gallery', step: '再開辯論', date: '{f.j5.again} 09:30', stage: [...court, { gavel: 1 }], law: ['刑訴§291'], text: '本來是宣判的日子。你敲下法槌，宣示再開辯論。旁聽席一陣低語。', next: 'J5.again.030' },
   { id: 'J5.again.030', cam: 'defense', who: 'presiding', law: ['刑訴§293'], text: '距離上次開庭已經超過十四天，先更新審判程序。以前的筆錄，提示給雙方。', next: 'J5.again.040' },
-  { id: 'J5.again.040', if: has('miss.counsel'), cam: 'defender', who: 'defender', law: ['刑訴§284'], text: '現場勘察報告，今天才有機會表示意見。後門的鎖壞了兩個星期，誰都進得去。', next: 'J5.again.050' },
-  { id: 'J5.again.050', if: has('miss.calls'), cam: 'prosecutor', who: 'presiding', law: ['刑訴§165Ⅰ'], text: '調查通聯紀錄。要旨是：案發當晚十點零二分，高啟仁的機車經過後巷。', next: 'J5.again.055' },
+  { id: 'J5.again.040', if: has('miss.counsel'), cam: 'screen', stage: [{ screen: 'plan' }], who: 'defender', law: ['刑訴§284'], text: '現場勘察報告，今天才有機會表示意見。後門的鎖壞了兩個星期，誰都進得去。', next: 'J5.again.050' },
+  { id: 'J5.again.050', if: has('miss.calls'), cam: 'screen', stage: [{ screen: 'calls' }], who: 'presiding', law: ['刑訴§165Ⅰ'], text: '調查通聯紀錄。要旨是：案發當晚十點零二分，高啟仁的機車經過後巷。', next: 'J5.again.055' },
   { id: 'J5.again.055', if: has('miss.calls'), cam: 'defender', who: 'defender', text: '那個時候，被告還在車上和太太講電話。', next: 'J5.again.060' },
   { id: 'J5.again.060', if: { not: { flag: 'notice.lesser' } }, cam: 'defendant', set: [set('told', true)], who: 'presiding', law: ['刑訴§95Ⅰ①'], text: '本案也可能構成傷害致死罪。請被告和雙方一併辯論。', next: 'J5.again.065' },
   { id: 'J5.again.065', if: { not: { flag: 'notice.lesser' } }, cam: 'defender', who: 'defender', text: '被告沒有動手。不管是哪一個罪名，都不成立。', next: 'J5.again.070' },
-  { id: 'J5.again.070', cam: 'defendant', set: run('cure'), who: 'presiding', law: ['刑訴§290'], text: '辯論終結以前，被告還有沒有最後要說的話？', next: 'J5.again.075' },
+  { id: 'J5.again.070', cam: 'defendant', stage: [{ screen: null }], set: run('cure'), who: 'presiding', law: ['刑訴§290'], text: '辯論終結以前，被告還有沒有最後要說的話？', next: 'J5.again.075' },
   { id: 'J5.again.075', if: has('miss.final'), cam: 'defendant', who: 'defendant', anim: { defendant: 'sad' }, text: '上次我來不及說。我沒有救他們，轉身就走。這件事，我對不起羅小姐。', next: 'J5.again.080' },
   { id: 'J5.again.080', if: no('miss.final'), cam: 'defendant', who: 'defendant', text: '該說的，我都說了。我沒有殺人。', next: 'J5.again.090' },
   { id: 'J5.again.090', cam: 'bench', who: 'presiding', anim: { defendant: 'calm' }, law: ['刑訴§311'], text: '辯論終結。本案改在{f.j5.dayText}宣判。閉庭。', next: 'J5.again.100' },
@@ -252,7 +252,7 @@ export const nodes: Node[] = [
   { id: 'J5.sum.040', if: is('sum', 'years'), cam: 'desk', board: 'total', law: ['刑法§51⑤', '法組§105Ⅲ'], text: '{f.j5.say.total}', next: 'J5.write.010' },
 
   // ── 寫判決（有罪） ──
-  { id: 'J5.write.010', fade: true, scene: 'office', cam: 'desk', light: 'night', step: '寫判決', date: '{f.j5.write} 21:30', stage: [{ clear: true }], set: run('paper'), law: ['刑訴§308', '刑訴§310'], text: '離宣判還有一個星期。辦公室只剩下你，桌上是判決書的草稿。', next: 'J5.write.020' },
+  { id: 'J5.write.010', fade: true, scene: 'office', cam: 'deskTop', light: 'night', step: '寫判決', date: '{f.j5.write} 21:30', stage: [{ clear: true }, { lay: 'draft', at: 'desk' }], set: run('paper'), law: ['刑訴§308', '刑訴§310'], text: '離宣判還有一個星期。辦公室只剩下你，桌上是判決書的草稿。', next: 'J5.write.020' },
   { id: 'J5.write.020', if: has('minor'), cam: 'desk', law: ['法組§103', '法組§105Ⅰ'], text: '評議的結果，和你投的不完全一樣。判決書要怎麼寫？', next: 'J5.write.100',
     choices: [
       { id: 'most', text: '照評議的結果寫，把多數意見的理由寫完整。', verdict: 'ok', law: ['法組§105Ⅰ'],
@@ -262,8 +262,8 @@ export const nodes: Node[] = [
       { id: 'mine', text: '照自己的意見寫。', verdict: 'illegal', err: 'ERR_DELIB_MAJORITY', law: ['法組§105Ⅰ'],
         why: '評議用過半數決定。審判長的票和其他人一樣，只有一票。', next: 'J5.write.030' },
     ] },
-  { id: 'J5.write.030', cam: 'desk', law: ['刑訴§51Ⅱ'], text: '隔天，草稿回到你桌上。莊惟中在旁邊寫：「評議不是這樣決定的，我不能簽名。」', next: 'J5.write.035' },
-  { id: 'J5.write.035', cam: 'desk', text: '你把那一段刪掉，照評議的結果重寫。', next: 'J5.write.100' },
+  { id: 'J5.write.030', cam: 'deskTop', stage: [{ lay: 'returned', at: 'desk' }], law: ['刑訴§51Ⅱ'], text: '隔天，草稿回到你桌上。莊惟中在旁邊寫：「評議不是這樣決定的，我不能簽名。」', next: 'J5.write.035' },
+  { id: 'J5.write.035', cam: 'deskTop', stage: [{ lay: 'draft', at: 'desk' }], text: '你把那一段刪掉，照評議的結果重寫。', next: 'J5.write.100' },
   { id: 'J5.write.100', cam: 'desk', law: ['刑訴§155Ⅱ', '刑訴§310①'], text: '認定他有罪，要寫出是靠哪些證據。你勾選哪幾項？',
     widget: { kind: 'cards', done: '寫進判決', cards: [
       { id: 'car', text: '巷口監視器的錄影' }, { id: 'coat', text: '外套和袖口的血跡' }, { id: 'ledger', text: '帳冊影本和他傳的訊息' }, { id: 'body', text: '解剖鑑定，法醫師的說明' },
@@ -347,10 +347,10 @@ export const nodes: Node[] = [
       { id: 'punish', text: '寫出量刑的理由。', verdict: 'flaw', law: ['刑法§57⑩', '刑訴§156Ⅳ'],
         why: '否認和緘默都是被告的權利。拿來加重他的刑，等於處罰他為自己辯護。', set: [set('scale', 'punish')], next: 'J5.write.400' },
     ] },
-  { id: 'J5.write.400', cam: 'desk', law: ['刑訴§51Ⅱ'], text: '凌晨一點，你寫完最後一行。明天請兩位看過，三個人一起簽名。', next: 'J5.say.010' },
+  { id: 'J5.write.400', cam: 'deskTop', law: ['刑訴§51Ⅱ'], text: '凌晨一點，你寫完最後一行。明天請兩位看過，三個人一起簽名。', next: 'J5.say.010' },
 
   // ── 寫判決（無罪） ──
-  { id: 'J5.free.001', fade: true, scene: 'office', cam: 'desk', light: 'night', step: '寫判決', date: '{f.j5.write} 21:30', stage: [{ clear: true }], set: run('paper'), law: ['刑訴§301Ⅰ', '刑訴§308'], text: '離宣判還有一個星期。辦公室只剩下你，桌上是判決書的草稿。', next: 'J5.free.005' },
+  { id: 'J5.free.001', fade: true, scene: 'office', cam: 'deskTop', light: 'night', step: '寫判決', date: '{f.j5.write} 21:30', stage: [{ clear: true }, { lay: 'draft', at: 'desk' }], set: run('paper'), law: ['刑訴§301Ⅰ', '刑訴§308'], text: '離宣判還有一個星期。辦公室只剩下你，桌上是判決書的草稿。', next: 'J5.free.005' },
   { id: 'J5.free.005', if: has('minor'), cam: 'desk', law: ['法組§105Ⅰ'], text: '你投的是有罪。可是判決是合議庭的決定，理由要照多數意見寫。', next: 'J5.free.010' },
   { id: 'J5.free.010', cam: 'desk', law: ['刑訴§154Ⅱ', '刑訴§301Ⅰ'], text: '判無罪的理由，要怎麼寫？', widget: { kind: 'warrant', form: free },
     choices: [
@@ -375,7 +375,7 @@ export const nodes: Node[] = [
 
   // ── 宣判 ──
   { id: 'J5.say.010', fade: true, scene: 'court', cam: 'gallery', light: 'day', step: '宣判', date: '{f.j5.day} 10:00', stage: [...court, { all: 'stand' }], law: ['法組§84Ⅳ'], text: '宣判的日子。「起立！」法庭裡的人都站了起來。記者的筆，已經停在紙上。', next: 'J5.say.020' },
-  { id: 'J5.say.020', cam: 'clerk', text: '書記官把判決書放在你面前，三個人都簽了名。你要怎麼宣示？',
+  { id: 'J5.say.020', cam: 'benchTop', stage: [{ lay: 'judgment', at: 'bench' }], text: '書記官把判決書放在你面前，三個人都簽了名。你要怎麼宣示？',
     choices: [
       { id: 'full', text: '朗讀主文，說明意思，再說理由的重點。', verdict: 'ok', law: ['刑訴§225Ⅰ'],
         why: '宣示判決要朗讀主文，說明它的意義，並告訴大家理由的重點。', set: [set('how', 'full')], next: 'J5.say.030' },
@@ -417,23 +417,23 @@ export const nodes: Node[] = [
       { id: 'skip', text: '有律師在，不用特別說明。', verdict: 'flaw', law: ['刑訴§314Ⅰ'],
         why: '可以上訴的判決，宣示時要一併告知上訴期間和提出上訴狀的法院，有沒有律師都一樣。', next: 'J5.say.082' },
     ] },
-  { id: 'J5.say.082', cam: 'judgeRight', text: '葉沛琪把一張紙條推過來：「二十日，向本院提出。」你照著補充說明。', next: 'J5.say.090' },
+  { id: 'J5.say.082', cam: 'benchTop', stage: [{ lay: 'noteAppeal', at: 'slip' }], text: '葉沛琪把一張紙條推過來：「二十日，向本院提出。」你照著補充說明。', next: 'J5.say.090' },
   { id: 'J5.say.090', if: is('heavy', 'death'), cam: 'defender', who: 'presiding', law: ['刑訴§344Ⅴ', '刑訴§344Ⅵ'], text: '本案宣告死刑。不必等被告上訴，本院會依職權送高等法院審判。', next: 'J5.say.100' },
-  { id: 'J5.say.100', cam: 'bench', step: '閉庭', who: 'presiding', stage: [{ all: 'sit' }, { gavel: 1 }], law: ['法槌使用要點一'], text: '宣判完畢，閉庭。', next: 'J5.say.110' },
+  { id: 'J5.say.100', cam: 'bench', step: '閉庭', who: 'presiding', stage: [{ all: 'sit' }, { gavel: 1 }, { lay: null, at: 'slip' }], law: ['法槌使用要點一'], text: '宣判完畢，閉庭。', next: 'J5.say.110' },
   { id: 'J5.say.110', if: has('guilty'), cam: 'bench', stage: [{ exit: 'bailiff', door: 'custody' }, { exit: 'defendant', door: 'custody' }], text: '沈柏舟跟著法警走進在押通道。門關上以前，他沒有回頭。', next: 'J5.say.112' },
   { id: 'J5.say.112', if: both(no('guilty'), is('custody', 'free')), cam: 'defendant', law: ['刑訴§316'], text: '法警往後退了一步，沒有再碰他。沈柏舟坐在位子上，不知道該不該站起來。', next: 'J5.say.114' },
-  { id: 'J5.say.114', if: both(no('guilty'), is('custody', 'bail')), cam: 'defendant', law: ['刑訴§316'], text: '書記官拿來具保的文件。沈柏舟簽了名，今天晚上可以回家。', next: 'J5.up.010' },
+  { id: 'J5.say.114', if: both(no('guilty'), is('custody', 'bail')), cam: 'defendant', stage: [{ lay: 'bail', at: 'defendant' }], law: ['刑訴§316'], text: '書記官拿來具保的文件。沈柏舟簽了名，今天晚上可以回家。', next: 'J5.up.010' },
 
   // ── 上級審 ──
-  { id: 'J5.up.010', fade: true, scene: 'office', cam: 'desk', step: '高等法院', date: '2027-12-17 15:00', stage: [{ clear: true }, { put: 'clerk_plain', seat: 'deskLeft' }], set: run('appeal'), text: '半年後的下午，書記官拿著一份判決書走進來。', next: 'J5.up.020' },
+  { id: 'J5.up.010', fade: true, scene: 'office', cam: 'deskLeft', step: '高等法院', date: '2027-12-17 15:00', stage: [{ clear: true }, { put: 'clerk_plain', seat: 'deskLeft' }, { hold: 'paper', who: 'clerk_plain' }], set: run('appeal'), text: '半年後的下午，書記官拿著一份判決書走進來。', next: 'J5.up.020' },
   { id: 'J5.up.020', if: both(has('guilty'), { not: is('heavy', 'death') }), cam: 'deskLeft', who: 'clerk_plain', law: ['刑訴§361Ⅰ', '刑訴§366'], text: '審判長，沈柏舟上訴的那一件，高等法院判了。', next: 'J5.up.022' },
   { id: 'J5.up.022', if: is('heavy', 'death'), cam: 'deskLeft', who: 'clerk_plain', law: ['刑訴§344Ⅴ', '刑訴§361Ⅰ'], text: '審判長，依職權送上去的那一件死刑案，高等法院判了。', next: 'J5.up.024' },
   { id: 'J5.up.024', if: no('guilty'), cam: 'deskLeft', who: 'clerk_plain', law: ['刑訴§344Ⅰ', '刑訴§361Ⅰ'], text: '審判長，沈柏舟那一件，檢察官上訴了。高等法院今天判了。', next: 'J5.up.030' },
-  { id: 'J5.up.030', cam: 'desk', law: ['刑訴§368', '刑訴§369Ⅰ'], text: '{f.j5.up.result}', next: 'J5.up.040' },
-  { id: 'J5.up.040', cam: 'desk', text: '理由寫著：{f.j5.up.why}', next: 'J5.up.050' },
-  { id: 'J5.up.050', if: has('up.death'), fade: true, cam: 'desk', step: '最高法院', date: '2028-06-16 15:00', law: ['刑訴§389Ⅰ', '憲判8'], text: '又過了半年。最高法院開庭辯論以後，駁回上訴，判決確定。', next: 'J5.up.055' },
+  { id: 'J5.up.030', cam: 'deskTop', stage: [{ hold: null, who: 'clerk_plain' }, { lay: 'appeal', at: 'desk' }], law: ['刑訴§368', '刑訴§369Ⅰ'], text: '{f.j5.up.result}', next: 'J5.up.040' },
+  { id: 'J5.up.040', cam: 'deskTop', text: '理由寫著：{f.j5.up.why}', next: 'J5.up.050' },
+  { id: 'J5.up.050', if: has('up.death'), fade: true, cam: 'deskTop', stage: [{ lay: 'appeal', at: 'desk' }], step: '最高法院', date: '2028-06-16 15:00', law: ['刑訴§389Ⅰ', '憲判8'], text: '又過了半年。最高法院開庭辯論以後，駁回上訴，判決確定。', next: 'J5.up.055' },
   { id: 'J5.up.055', if: has('up.death'), cam: 'desk', law: ['刑訴§460', '刑訴§461'], text: '案件送到法務部。沈柏舟在看守所，等待執行。你記得他走進在押通道的背影。', next: 'J5.up.090' },
-  { id: 'J5.up.090', cam: 'desk', stage: [{ remove: 'clerk_plain' }], fade: true, text: '你合上卷宗。那天晚上在印刷廠裡發生的事，只有在場的人知道。', next: 'END' },
+  { id: 'J5.up.090', cam: 'deskTop', stage: [{ remove: 'clerk_plain' }, { lay: 'caseFile', at: 'desk' }], fade: true, text: '你合上卷宗。那天晚上在印刷廠裡發生的事，只有在場的人知道。', next: 'END' },
 ];
 
 const ALL: RoleId[] = ['presiding', 'judge_a', 'judge_b'];

@@ -59,8 +59,8 @@ export const nodes: Node[] = [
   // ── J2-1 收案 ──
   { id: 'J2.open.010', scene: 'office', cam: 'desk', light: 'day', step: '收案', date: '2027-02-01 10:00', set: [{ set: ['role', 'judge.presiding'] }],
     text: '星期一早上，臺灣澄安地方法院。印刷廠命案起訴了，分到你這一庭。你是審判長。', next: 'J2.open.020' },
-  { id: 'J2.open.020', cam: 'deskLeft', who: 'clerk_plain', law: ['刑法§271Ⅰ'], text: '審判長，這是起訴書。被告沈柏舟，殺人罪兩罪，人還在押。', next: 'J2.open.030' },
-  { id: 'J2.open.030', who: 'clerk_plain', text: '地檢署把偵查卷證也一起送來了。三大箱，就放在外面。', next: 'J2.open.040' },
+  { id: 'J2.open.020', cam: 'deskLeft', stage: [{ hold: 'paper', who: 'clerk_plain' }], who: 'clerk_plain', law: ['刑法§271Ⅰ'], text: '審判長，這是起訴書。被告沈柏舟，殺人罪兩罪，人還在押。', next: 'J2.open.030' },
+  { id: 'J2.open.030', stage: [{ hold: null, who: 'clerk_plain' }], who: 'clerk_plain', text: '地檢署把偵查卷證也一起送來了。三大箱，就放在外面。', next: 'J2.open.040' },
   { id: 'J2.open.040', cam: 'desk', law: ['國法§5Ⅰ', '國法§43Ⅰ'], text: '這類案件，原則上由國民法官一起審判。三箱卷證，你要怎麼處理？',
     choices: [
       { id: 'return', text: '不看，請檢察官領回去。', verdict: 'ok', law: ['國法§43Ⅰ', '國法細則§83'],
@@ -72,13 +72,13 @@ export const nodes: Node[] = [
     ] },
   { id: 'J2.open.050', cam: 'deskLeft', who: 'clerk_plain', text: '好，我請地檢署今天就來搬回去。', next: 'J2.open.080' },
   { id: 'J2.open.060', cam: 'deskLeft', who: 'clerk_plain', text: '那先鎖進檔案室。不過辯護人知道卷在我們這裡，應該會有意見。', next: 'J2.open.080' },
-  { id: 'J2.open.070', text: '你打開第一箱。最上面的警詢筆錄寫著：「後來我有動手。」', next: 'J2.open.075' },
-  { id: 'J2.open.075', cam: 'deskLeft', who: 'clerk_plain', text: '審判長，這種案子我們不能看卷……辯護人知道了，會說您已經有成見。', next: 'J2.open.080' },
+  { id: 'J2.open.070', cam: 'deskTop', stage: [{ lay: 'statement', at: 'desk' }], text: '你打開第一箱。最上面的警詢筆錄寫著：「後來我有動手。」', next: 'J2.open.075' },
+  { id: 'J2.open.075', cam: 'deskLeft', stage: [{ lay: null, at: 'desk' }], who: 'clerk_plain', text: '審判長，這種案子我們不能看卷……辯護人知道了，會說您已經有成見。', next: 'J2.open.080' },
   { id: 'J2.open.080', cam: 'deskLeft', who: 'clerk_plain', text: '還有，被告在押。要不要繼續羈押，也是您決定嗎？', next: 'J2.open.090' },
   { id: 'J2.open.090', cam: 'desk', who: 'presiding', law: ['國法§44Ⅰ'], text: '不是。第一次開庭審判之前，由沒有參與審理的法官決定。', next: 'J2.indict.010' },
 
   // ── J2-2 起訴書 ──
-  { id: 'J2.indict.010', step: '起訴書', text: '你讀起訴書。最後一段寫著：「被告素行不良，曾與人鬥毆。」',
+  { id: 'J2.indict.010', cam: 'deskTop', stage: [{ lay: 'badIndictment', at: 'desk' }], step: '起訴書', text: '你讀起訴書。最後一段寫著：「被告素行不良，曾與人鬥毆。」',
     choices: [
       { id: 'fix', text: '請檢察官說明，並把這句話刪掉。', verdict: 'ok', law: ['國法§43Ⅳ', '國法細則§85Ⅱ③'],
         why: '起訴書不能寫會讓法院產生預斷的內容。以前的素行，不能說明這次是不是他做的。', next: 'J2.indict.020' },
@@ -87,7 +87,7 @@ export const nodes: Node[] = [
       { id: 'dismiss', text: '起訴違反規定，直接判決不受理。', verdict: 'flaw', law: ['國法細則§85Ⅰ', '刑訴§273Ⅵ'],
         why: '可以改正的缺失，先請檢察官補正。為了一句話就不受理，處理得太重了。', set: [set('harsh', true)], next: 'J2.indict.100' },
     ] },
-  { id: 'J2.indict.020', fade: true, cam: 'deskLeft', date: '2027-02-03 10:00', set: [set('fixed', true)], who: 'clerk_plain', text: '檢察官送來更正後的起訴書，那句話已經刪掉了。', next: 'J2.indict.100' },
+  { id: 'J2.indict.020', fade: true, cam: 'deskLeft', stage: [{ hold: 'paper', who: 'clerk_plain' }], date: '2027-02-03 10:00', set: [set('fixed', true)], who: 'clerk_plain', text: '檢察官送來更正後的起訴書，那句話已經刪掉了。', next: 'J2.indict.100' },
   { id: 'J2.indict.030', cam: 'deskLeft', who: 'clerk_plain', text: '好，那起訴書就照這樣送達給被告和辯護人。', next: 'J2.indict.100' },
   { id: 'J2.indict.100', fade: true, cam: 'desk', date: '2027-02-03 14:00', stage: judgeRoom, text: '合議庭的三位法官第一次碰面討論這件案子：你、莊惟中，還有葉沛琪。', next: 'J2.indict.105' },
   { id: 'J2.indict.105', if: has('harsh'), cam: 'deskLeft', who: 'judge_a_plain', set: [set('fixed', true)], text: '不受理太重了。這可以補正，請檢察官把那句話刪掉就好。', next: 'J2.indict.110' },
@@ -219,9 +219,9 @@ export const nodes: Node[] = [
   { id: 'J2.route.450', if: is('ground', 'media'), law: ['國法§6Ⅰ①'], text: '只寫新聞報導很多，沒有說明憑什麼事實認為難期公正。', next: 'J2.route.600' },
   // 兩條路線
   { id: 'J2.route.600', cam: 'deskLeft', set: [{ set: ['route', 'citizen'] }], who: 'clerk_plain', law: ['國法§5Ⅰ', '國法§43Ⅰ'], text: '確定由國民法官一起審判。開庭之前，我們還是看不到卷證。', next: 'J2.route.610' },
-  { id: 'J2.route.610', cam: 'desk', set: [set('list', true)], law: ['國法§52Ⅰ①', '國法§54Ⅰ③'], text: '你手上只有起訴書，和雙方聲請調查的證據清單。', next: 'J2.ev.005' },
+  { id: 'J2.route.610', cam: 'deskTop', stage: [{ lay: 'list', at: 'desk' }], set: [set('list', true)], law: ['國法§52Ⅰ①', '國法§54Ⅰ③'], text: '你手上只有起訴書，和雙方聲請調查的證據清單。', next: 'J2.ev.005' },
   { id: 'J2.route.700', cam: 'deskLeft', set: [{ set: ['route', 'ordinary'] }], who: 'clerk_plain', law: ['國法細則§7'], text: '確定由三位法官審理。案號改了，檢察官也依規定把卷證送來了。', next: 'J2.route.710' },
-  { id: 'J2.route.710', cam: 'desk', set: [set('list', true)], text: '三箱卷證搬進辦公室。這一次，你可以打開看了。', next: 'J2.ev.005' },
+  { id: 'J2.route.710', cam: 'desk', stage: [{ lay: 'boxes', at: 'floor' }], set: [set('list', true)], text: '三箱卷證搬進辦公室。這一次，你可以打開看了。', next: 'J2.ev.005' },
 
   // ── J2-6 證據能力：第二次準備程序 ──
   { id: 'J2.ev.005', if: no('closed'), fade: true, scene: 'court', cam: 'gallery', step: '證據能力', date: '2027-04-20 09:30', stage: court(6, seated), law: ['國法§62Ⅰ', '刑訴§273Ⅰ④'],
@@ -231,8 +231,8 @@ export const nodes: Node[] = [
   { id: 'J2.ev.010', if: no('join'), cam: 'victim', set: [set('join', true)], law: ['刑訴§455-40Ⅱ'], text: '羅以恩補上理由，重新聲請參與訴訟。你徵詢意見之後，這次准許了。', next: 'J2.ev.020' },
   { id: 'J2.ev.020', cam: 'defender', who: 'defender', law: ['國法§54Ⅰ②', '刑訴§273Ⅰ④'], text: '辯方爭執三項：警詢筆錄、車上扣到的外套、蔡萬壽的警詢筆錄。', next: 'J2.ev.030' },
   { id: 'J2.ev.030', cam: 'bench', who: 'presiding', stage: [{ enter: 'police_jiang', door: 'public', seat: 'witness' }], law: ['國法§62Ⅳ'], text: '先處理警詢筆錄。請當時詢問的偵查佐江子睿入庭。', next: 'J2.ev.040' },
-  { id: 'J2.ev.040', cam: 'witness', law: ['刑訴§187Ⅰ', '刑訴§189Ⅰ'], text: '江子睿朗讀結文、簽名具結，站在應訊台前。', next: 'J2.ev.050' },
-  { id: 'J2.ev.050', cam: 'witness', who: 'presiding', text: '那天晚上十點四十分，你們開始詢問。律師到了嗎？', next: 'J2.ev.060' },
+  { id: 'J2.ev.040', cam: 'witness', stage: [{ hold: 'paper', who: 'police_jiang' }], law: ['刑訴§187Ⅰ', '刑訴§189Ⅰ'], text: '江子睿朗讀結文、簽名具結，站在應訊台前。', next: 'J2.ev.050' },
+  { id: 'J2.ev.050', cam: 'witness', stage: [{ hold: null, who: 'police_jiang' }], who: 'presiding', text: '那天晚上十點四十分，你們開始詢問。律師到了嗎？', next: 'J2.ev.060' },
   { id: 'J2.ev.060', cam: 'witness', who: 'police_jiang', text: '還沒有。法律扶助的律師還在路上。', next: 'J2.ev.070' },
   { id: 'J2.ev.070', cam: 'defender', who: 'defender', law: ['刑訴§95Ⅰ③', '刑訴§100-3Ⅰ①'], text: '他九點半就說要請律師。你們有沒有問他，同不同意在夜間接受詢問？', next: 'J2.ev.080' },
   { id: 'J2.ev.080', cam: 'witness', who: 'police_jiang', anim: { police_jiang: 'nervous' }, text: '……沒有問。他也沒有說不要。', next: 'J2.ev.090' },
@@ -248,7 +248,7 @@ export const nodes: Node[] = [
   { id: 'J2.ev.180', cam: 'bench', stage: [{ exit: 'police_jiang', door: 'public' }], text: '江子睿作證完，離開法庭。你宣布休庭，三位法官回去討論。', next: 'J2.rule.010' },
 
   // ── 逐項裁定：回到辦公室 ──
-  { id: 'J2.rule.010', fade: true, scene: 'office', cam: 'desk', step: '證據裁定', date: '2027-04-20 11:00', stage: judgeRoom, text: '桌上攤著證據清單。三個人一項一項討論，下午就要宣示。', next: 'J2.rule.020' },
+  { id: 'J2.rule.010', fade: true, scene: 'office', cam: 'deskTop', step: '證據裁定', date: '2027-04-20 11:00', stage: [...judgeRoom, { lay: 'list', at: 'desk' }], text: '桌上攤著證據清單。三個人一項一項討論，下午就要宣示。', next: 'J2.rule.020' },
   { id: 'J2.rule.020', cam: 'deskLeft', who: 'judge_a_plain', text: '先看證據是怎麼來的，再看案子有多重。順序不能反過來。', next: 'J2.rule.110' },
   { id: 'J2.rule.110', cam: 'desk', law: ['刑訴§158-2Ⅰ', '刑訴§158-2Ⅱ', '刑訴§158-4'], text: '第一項：沈柏舟的警詢筆錄。', widget: { kind: 'warrant', form: list },
     choices: [
@@ -345,7 +345,7 @@ export const nodes: Node[] = [
       { id: 'skip', text: '雙方都不爭執，審判時就不用再調查了。', verdict: 'flaw', law: ['刑訴§155Ⅱ'],
         why: '不爭執，只表示可以當證據。沒有在法庭上合法調查過，還是不能拿來判斷。', set: admit(true, 'E1', 'E3', 'E6', 'E8', 'E11', 'E12'), next: 'J2.rule.220' },
     ] },
-  { id: 'J2.rule.220', cam: 'desk', set: [set('ruled', true)], text: '每一項都寫上結論和理由，三位法官都簽了名。', next: 'J2.fin.005' },
+  { id: 'J2.rule.220', cam: 'deskTop', stage: [{ lay: 'ruling', at: 'desk' }], set: [set('ruled', true)], text: '每一項都寫上結論和理由，三位法官都簽了名。', next: 'J2.fin.005' },
 
   // ── 宣示裁定 ──
   { id: 'J2.fin.005', if: no('closed'), fade: true, scene: 'court', cam: 'judges', step: '宣示裁定', date: '2027-04-20 14:00', stage: court(6, seated), law: ['國法§62Ⅷ', '刑訴§404Ⅰ'],

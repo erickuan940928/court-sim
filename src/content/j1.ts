@@ -218,7 +218,7 @@ export const nodes: Node[] = [
 
   // ── J1-6 訊問 ──
   { id: 'J1.hear.001', if: { eq: ['f.j1.prep', 'hour'] }, fade: true, cam: 'defense', text: '一小時後。溫若瑾看完卷，也和沈柏舟談過了。', next: 'J1.hear.002' },
-  { id: 'J1.hear.002', if: { eq: ['f.j1.prep', 'ten'] }, fade: true, cam: 'defense', text: '十分鐘後。溫若瑾的手還停在卷宗的前幾頁。', next: 'J1.hear.010' },
+  { id: 'J1.hear.002', if: { eq: ['f.j1.prep', 'ten'] }, fade: true, cam: 'defense', stage: [{ lay: 'files', at: 'defender' }], text: '十分鐘後。溫若瑾的手還停在卷宗的前幾頁。', next: 'J1.hear.010' },
   { id: 'J1.hear.010', cam: 'defendant', step: '訊問', law: ['刑訴§95Ⅰ'], text: '訊問之前，你要告知沈柏舟哪些事？',
     widget: { kind: 'cards', done: '告知完畢',
       cards: [

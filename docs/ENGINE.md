@@ -34,7 +34,13 @@ export type SeatId =            // SCENES.md S1
 export type CamId =             // SCENES.md S7
   | 'bench' | 'judges' | 'gallery' | 'defense' | 'witness' | 'prosecutor' | 'defender' | 'defendant' | 'victim'
   | 'clerk' | 'interpreter' | 'judgeLeft' | 'judgeRight' | 'presiding' | 'bailiff' | 'testimony' | 'audience'
-  | 'desk' | 'deskLeft' | 'deskRight' | 'room';     // 前三個是辦公室，room 是羈押審查庭全景
+  | 'desk' | 'deskLeft' | 'deskRight' | 'room'      // 前三個是辦公室，room 是羈押審查庭全景
+  | 'exhibit' | 'screen' | 'crowd' | 'benchTop' | 'deskTop';   // P7b：看物件用。證物、法庭螢幕、旁聽席近景、法檯桌面、書桌桌面
+export type HeldId = 'cuffs' | 'phone' | 'paper';   // P7b：戴著、拿著的東西
+export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defendant' | 'floor';   // P7b：東西放在哪裡，SCENES S11
+export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
+  | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal';       // P7b：放在桌上的東西
+export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
 
@@ -52,7 +58,10 @@ export type StageCue =
   | { all: 'stand' | 'sit' }                        // 全體起立、坐下；法官不動
   | { clear: true }                                 // P5：請所有人離場，旁聽人也是。換場時放在最前面，後面再 put 這一場的人
   | { audience: number }                            // P5：旁聽人數改成 0～6。clear 和 audience 只能用在有 fade 的格
-  | { gavel: 1 | 2 | 3 };                           // 敲法槌幾下
+  | { gavel: 1 | 2 | 3 }                            // 敲法槌幾下
+  | { hold: HeldId | null; who: RoleId }            // P7b：戴上、拿起；null＝解開、收起來
+  | { lay: ItemId | null; at: SpotId }              // P7b：放到桌上；null＝拿走。同一個地方一次只放一樣，新的蓋掉舊的
+  | { screen: PictureId | null };                   // P7b：法庭兩側的螢幕；null＝關掉
 
 export interface Chapter {
   id: string; title: string; order: number;         // order 0 是示範，1 起是正式章節
@@ -152,7 +161,8 @@ score.guilt: number                 // 有罪心證分數，CASE.md C11
 verdict: { luo, he }                // P7：'murder' 殺人 | 'injury' 傷害致死 | 'none' 無罪。評議之前沒有這個欄位
 sentence: { luo, he, total }        // P7：'death' | 'life' | 年數；無罪的那一罪沒有，total 是應執行的刑
 f.*                                 // 各章自己用的旗標，例：f.demo.sit、f.j2.fixed
-view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角色: 'sit' | 'stand' }, mood: { 角色: 'nervous' | 'sad' } }
+view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角色: 'sit' | 'stand' }, mood: { 角色: 'nervous' | 'sad' },
+        held: { 角色: HeldId }, items: { 位置: ItemId }, screen?: PictureId }          // 這一行是 P7b。舊存檔沒有，讀檔時補成 {}、{}、沒有
 ```
 
 `view` 由引擎依 `cast`、`stage`、`anim` 算出來，3D 只照著擺。這樣讀檔時才能直接回到同一個畫面。
@@ -255,7 +265,7 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 - 每一格都走得到；`start`、`next`、`to`、`late` 指到的都存在；每一格都走得到 `END`。可以有迴圈（例如重做一次），但不能有出不去的迴圈
 - 每個選項都有 `law`、`why`；`illegal` 都有 `err`，其他評價都沒有；不論怎麼玩，停在有選項的格時，至少看得到一個選項（P6 改成在隨機玩的時候檢查，因為程序選單的每個選項都有 `if`）
 - `law` 的格式正確，而且 `law-text.json` 查得到那一條、那一項、那一款
-- 說話的人當時在場（`voice` 除外），而且那個鏡位在直式也看得到他的臉（SCENES S7 的表）；玩家自己說話不檢查
+- 說話的人當時在場（`voice` 除外），而且那個鏡位在直式也看得到他的臉（SCENES S7 的表）；玩家自己說話不檢查，五個看物件的鏡位也不檢查（P7b）
 - 鏡位和位子要屬於當時的場景（SCENES S3、S7）；換 `scene` 的那一格要有 `fade`；`clear`、`audience` 只能出現在有 `fade` 的格（P5）
 - 特殊互動：`warrant` 找得到這一格的列，每個 choice 都有批的字，那一列的 `if` 和那一格的 `if` 一樣（P5）；`clock` 的時段前後相連，`to` 指到的 choice 都存在；`cards` 的規則指到的卡和 choice 都存在，最後一條沒有條件，每個 choice 都有規則會選到，`fewer` 的數字不超過它列的卡數，`tags` 剛好兩個（P5）
 - 案卷文件在任何一條路線都不會變成空白；隨機玩 3,000 次，每一格、每一份文件、每一行有條件的文字、每一個有條件的註記都至少出現過一次（附的劇本已經通過）
@@ -265,6 +275,9 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 - 選項打亂：同一個 `seed`、同一格，每次順序都一樣；用 2,000 個 `seed` 試，三個選項排在第一位的機會都在 28%～39%（P5）
 - 沒有簡體字；沒有 CLAUDE.md 列的禁用詞；對白每格 60 字內、選項 40 字內。`law-text.json` 是官方原文，不檢查
 - 用固定亂數種子隨機玩 300 次，每次都在 2,000 格內走到 `END`
+- 物件（P7b）：`hold` 的人在這一格做完 `stage` 之後要在場；`lay` 的位置在這個場景要有（SCENES S11）；`screen` 只能用在有螢幕的 `court`、`detentionCourt`。`cam` 是 `screen` 時一定有畫面；是 `exhibit`、`deskTop`、`benchTop` 時，對應的位置一定有東西；是 `crowd` 時旁聽人數大於 0。隨機玩的時候每一格都檢查
+- 物件的對照（P7b）：畫面上的文字寫「戴著手銬」「手銬碰到桌面」時被告要戴著，寫「解開手銬」的旁白或審判長的命令，那一格做完就不能戴著；每一格「朗讀結文」的人手上要有 `paper`
+- 以後每一章的劇本都照這個原則寫（P7b）：文字說現場有什麼東西，那一格就要用 `hold`、`lay`、`screen` 讓它出現，並且換到看得到的鏡位；沒有現成的物件，就在 `props.ts` 加一個
 - 第五章（P7）：顯示出來的文字、文件、表格抬頭裡不能留下 `{`、`undefined`；換好之後每格一樣 60 字內。日期換好之後格式要對。`board` 和 `vote` 都有三列，算完票的表決板剛好有一列標出過半數（`death` 除外）。結束時 `verdict.luo`、`verdict.he` 一定有值；有罪的那一罪一定有刑度，無罪的一定沒有；`changed` 成立時，不是再開辯論補了告知，就是記了 `ERR_CHARGE_NO_NOTICE`
 - 第五章隨機玩要從第二章開始一路玩下來 3,000 次，再加 600 次直接從第五章開始；和固定路線合起來，每一格、每個選項都要出現過（變更罪名那幾格很少碰到，次數不夠就換一個亂數種子或多玩幾次）；`J5.sum.030` 的年數不用全部選到
 - 用兩組固定選擇（全對、故意違法）自動從第一章跑到結局，斷言上級審結果（P7，寫在 PHASES P7）
@@ -293,3 +306,9 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 20. **把狀態寫進文字**（P7，`{路徑}`）：進一格時，把 `text`、`date` 裡的 `{f.j5.say.luo}` 換成狀態裡那個路徑的值，沒有值就換成空字串；案卷的 `body` 和表格的抬頭 `head` 在顯示時才換。紀錄、逐字顯示、螢幕閱讀器、說話動作的長度都用換好的文字。讀檔回到這一格時一樣要換。
 21. **表決板**（P7，`vote`、`board`）：資料用 `verdict.ts` 的 `board(state, id)`，畫面用 `widgets.ts` 的 `ballot`，放在 `.say` 裡、文字的上面。`vote` 的對話框加上 class `vote`，選項不打亂、不顯示數字和條號，數字鍵照樣能用；`board` 的加上 class `tally`。票數一列一列淡入，減少動態時直接顯示。
 22. **示範的位置**（P7）：首頁在「參觀法庭」旁邊加一顆「練習：第一次開庭」，章節選單不再列示範。
+23. **物件**（P7b，`hold`、`lay`、`screen`）：
+    - 都記在 `view` 的 `held`、`items`、`screen`，照 `stage` 的先後順序改，讀檔就能直接擺好。
+    - 一個人離場、被 `remove`，或又被 `enter`、`put`，他手上的東西就沒了；所以進門就要戴著手銬時，`hold` 寫在 `enter` 後面。`clear` 和 `audience` 也一樣。
+    - **有 `fade` 的格，先把 `items` 清空、`screen` 關掉，再做這一格的 `stage`。** 手上的東西不受影響。
+    - 對沒有拿東西的人寫 `hold: null`、對空的位置寫 `lay: null`，都當作沒事。
+    - 3D 比對前後兩個 `view` 的差別來增減物件，不要看指令。有 `fade` 時在全黑時換好；沒有時跟著鏡頭馬上換。

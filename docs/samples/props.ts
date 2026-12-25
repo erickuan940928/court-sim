@@ -1,0 +1,210 @@
+// 物件：手上和身上的東西、桌上的東西、螢幕上的畫面。已經放進 P7 成品，用實際角色在橫式和直式看過。
+// 名稱、位置、鏡位的說明在 docs/SCENES.md S11。尺寸單位是公尺。
+import * as THREE from 'three';
+
+export type HeldId = 'cuffs' | 'phone' | 'paper';
+export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defendant' | 'floor';
+export type DocId = 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned' | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal';
+export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | DocId;
+export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai';
+
+const PI = Math.PI, V = THREE.Vector3;
+const mat = (color: string, roughness = 0.7, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+const M = {
+  cuff: mat('#8f979f', 0.28, 0.9), steel: mat('#aeb4ba', 0.32, 0.85), chrome: mat('#c3c8cd', 0.24, 0.9), black: mat('#17181a', 0.45), paper: mat('#f3f0e8', 0.85), board: mat('#b98f5c', 0.9), tape: mat('#d8c49a', 0.6),
+  cart: mat('#7d838a', 0.45, 0.6), cloth: mat('#e8e9ea', 0.95), navy: mat('#2f3d57', 0.7), pink: mat('#d3a097', 0.8), coat: mat('#ffffff', 0.94, 0, { vertexColors: true }), rib: mat('#1d222c', 0.95), flag: mat('#e7c23a', 0.6), red: mat('#b3372c', 0.7),
+  seam: mat('#c9d3d8', 0.4), bag: new THREE.MeshStandardMaterial({ color: '#f4f8fa', roughness: 0.12, transparent: true, opacity: 0.2, depthWrite: false }),
+};
+const part = (g: THREE.Object3D, geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geometry, material); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
+const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
+
+// ── 畫在紙上、螢幕上的字 ──
+const SERIF = '"Noto Serif TC","Songti TC",serif', SANS = '"Noto Sans TC","PingFang TC",sans-serif';
+type Pen = CanvasRenderingContext2D;
+function canvas(w: number, h: number, draw: (c: Pen) => void) {
+  const e = document.createElement('canvas'); e.width = w; e.height = h; draw(e.getContext('2d')!);
+  const t = new THREE.CanvasTexture(e); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const text = (c: Pen, s: string, x: number, y: number, size: number, color = '#1d1c1a', o: { font?: string; weight?: number; align?: CanvasTextAlign } = {}) => { c.font = `${o.weight ?? 500} ${size}px ${o.font ?? SANS}`; c.fillStyle = color; c.textAlign = o.align ?? 'left'; c.textBaseline = 'middle'; c.fillText(s, x, y); };
+const bar = (c: Pen, x: number, y: number, w: number, h = 7, color = '#c9c4b8') => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+
+// ── 文件 ──
+const DOCS: Record<DocId, { title: string; kind: 'sheet' | 'cover' | 'note'; color?: 'navy' | 'pink'; lines?: number; draw?: (c: Pen) => void }> = {
+  badIndictment: { title: '起訴書', kind: 'sheet', lines: 8, draw: c => mark(c, 500, ['被告素行不良，', '曾與人鬥毆。']) }, statement: { title: '警詢筆錄', kind: 'sheet', lines: 4, draw: c => mark(c, 350, ['後來我有動手。']) },
+  list: { title: '證據清單', kind: 'sheet', lines: 0, draw: c => { for (let i = 0; i < 8; i++) { c.strokeStyle = '#8b8577'; c.lineWidth = 2; c.strokeRect(48, 150 + i * 62, 428, 62); bar(c, 64, 176 + i * 62, 60, 10, '#7a7466'); bar(c, 150, 176 + i * 62, 170 + i * 53 % 130, 10); } } },
+  ruling: { title: '刑事裁定', kind: 'sheet', draw: signed }, judgment: { title: '刑事判決', kind: 'sheet', draw: signed }, appeal: { title: '刑事判決', kind: 'sheet', draw: c => text(c, '上級法院', 262, 140, 40, '#4a463e', { font: SERIF, align: 'center' }) },
+  oath: { title: '證人結文', kind: 'sheet', lines: 6, draw: c => { text(c, '證人簽名', 56, 520, 44, '#1d1c1a', { font: SERIF }); c.strokeStyle = '#b3372c'; c.lineWidth = 4; c.strokeRect(250, 470, 220, 100); } },   // 簽名欄空白，只用在忘了具結的時候
+  ballot: { title: '評議簿', kind: 'cover', color: 'navy' }, files: { title: '偵查卷', kind: 'cover', color: 'pink' }, caseFile: { title: '審判卷', kind: 'cover', color: 'pink' }, draft: { title: '判決草稿', kind: 'sheet' },
+  returned: { title: '判決草稿', kind: 'sheet', draw: c => { c.fillStyle = '#f3f0e8'; c.fillRect(30, 268, 464, 150); c.save(); c.translate(262, 316); c.rotate(-0.07); ['評議不是這樣決定的，', '我不能簽名。'].forEach((l, i) => text(c, l, 0, i * 58, 43, '#b3372c', { font: SERIF, align: 'center' })); c.restore(); } },
+  bail: { title: '具保文件', kind: 'sheet', lines: 7, draw: c => { text(c, '簽名', 60, 600, 40, '#1d1c1a', { font: SERIF }); sign(c, 170, 600, 1); } },
+  noteRefuse: { title: '要告知他／可以拒絕證言', kind: 'note' }, noteAppeal: { title: '二十日，／向本院提出', kind: 'note' },
+};
+/** 用螢光筆標出來的句子 */
+function mark(c: Pen, y: number, lines: string[]) { c.fillStyle = '#f3dfa3'; c.fillRect(36, y - 40, 452, lines.length * 62 + 18); lines.forEach((l, i) => text(c, l, 56, y + i * 62, 50, '#1d1c1a', { font: SERIF, weight: 700 })); }
+function signed(c: Pen) { for (let i = 0; i < 3; i++) { text(c, i ? '法官' : '審判長', 190, 560 + i * 56, 34, '#1d1c1a', { font: SERIF }); sign(c, 330, 560 + i * 56, i); } }
+function sign(c: Pen, x: number, y: number, k: number) { c.strokeStyle = '#20365f'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y + 6); for (let i = 1; i < 9; i++) c.quadraticCurveTo(x + i * 14 - 8, y + Math.sin(i * 2.3 + k) * 22, x + i * 14, y + Math.cos(i * 1.7 + k * 2) * 12); c.stroke(); }
+function doc(id: DocId) {
+  const g = new THREE.Group(), d = DOCS[id], paper = '#f3f0e8';
+  if (d.kind === 'note') {
+    const face = canvas(560, 300, c => { c.fillStyle = '#fbf7ea'; c.fillRect(0, 0, 560, 300); d.title.split('／').forEach((l, i) => text(c, l, 280, 106 + i * 92, 72, '#20365f', { font: SERIF, align: 'center' })); });
+    part(g, new THREE.PlaneGeometry(0.19, 0.102), new THREE.MeshStandardMaterial({ map: face, roughness: 0.85 }), 0, 0.002, 0, -PI / 2, 0, 0.1); return g;
+  }
+  const cover = d.kind === 'cover', h = cover ? 0.028 : 0.008, face = canvas(524, 742, c => {
+    c.fillStyle = cover ? (d.color === 'navy' ? '#2f3d57' : '#d3a097') : paper; c.fillRect(0, 0, 524, 742);
+    if (cover) { c.fillStyle = paper; c.fillRect(112, 120, 300, 300); text(c, d.title, 262, 270, 80, '#1d1c1a', { font: SERIF, weight: 700, align: 'center' }); return; }
+    text(c, d.title, 262, 84, 66, '#1d1c1a', { font: SERIF, weight: 700, align: 'center' }); for (let i = 0; i < (d.lines ?? 9); i++) bar(c, 56, 176 + i * 38, 412 - (i % 4 === 3 ? 150 : 0)); d.draw?.(c);
+  });
+  const top = new THREE.MeshStandardMaterial({ map: face, roughness: 0.85 }), side = cover ? M[d.color!] : M.paper; if (!cover) for (const i of [2, 1]) part(g, box(0.21, 0.003, 0.297), M.paper, i * 0.002, 0.0015, -i * 0.001, 0, i * 0.02);
+  const m = new THREE.Mesh(box(0.21, h, 0.297), [side, side, top, side, side, side]); m.position.y = h / 2 + (cover ? 0 : 0.003); g.add(m); return g;
+}
+/** 便當 */
+function lunch() { const g = new THREE.Group(); part(g, box(0.2, 0.045, 0.15), M.board, 0, 0.0225, 0); part(g, box(0.205, 0.012, 0.155), M.paper, 0, 0.05, 0); part(g, box(0.012, 0.004, 0.158), M.red, -0.05, 0.0562, 0); for (const x of [0.03, 0.042]) part(g, box(0.006, 0.006, 0.19), M.tape, x, 0.0592, 0, 0, 0.35); return g; }
+
+// ── 證物 ──
+const tag = (g: THREE.Object3D, id: string, name: string, x: number, y: number, z: number) => part(g, new THREE.PlaneGeometry(0.17, 0.075), new THREE.MeshStandardMaterial({ roughness: 0.8, map: canvas(440, 194, c => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, 440, 194); c.fillStyle = '#b3372c'; c.fillRect(0, 0, 440, 50); text(c, '證物', 220, 27, 36, '#fff', { weight: 700, align: 'center' }); text(c, `${id}　${name}`, 220, 124, 62, '#1d1c1a', { weight: 700, align: 'center' }); }) }), x, y, z, -PI / 2);
+/** 活動扳手，裝在透明證物袋裡。長 0.3 */
+function wrench() {
+  const g = new THREE.Group(), w = new THREE.Group(), cut = (s: THREE.Shape, depth: number, bevel = 0.0025) => { const e = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 14 }); e.translate(0, 0, -depth / 2); e.rotateX(-PI / 2); return e; };
+  const handle = new THREE.Shape(); handle.moveTo(-0.15, -0.012); handle.quadraticCurveTo(-0.163, 0, -0.15, 0.012); handle.lineTo(0.06, 0.0095); handle.lineTo(0.075, 0.02); handle.lineTo(0.09, 0.024); handle.lineTo(0.09, -0.024); handle.lineTo(0.072, -0.016); handle.lineTo(0.06, -0.0095); handle.closePath();
+  const hole = new THREE.Path(); hole.absellipse(-0.143, 0, 0.0062, 0.0062, 0, PI * 2); handle.holes.push(hole);
+  const head = new THREE.Shape(); head.moveTo(0.078, -0.03); head.quadraticCurveTo(0.1, -0.041, 0.122, -0.03); head.lineTo(0.124, -0.006); head.lineTo(0.112, -0.003); head.lineTo(0.112, 0.012); head.lineTo(0.15, 0.012); head.quadraticCurveTo(0.156, 0.03, 0.134, 0.038); head.quadraticCurveTo(0.1, 0.046, 0.078, 0.027); head.closePath();
+  const jaw = new THREE.Shape(); jaw.moveTo(0.114, -0.026); jaw.lineTo(0.147, -0.024); jaw.quadraticCurveTo(0.153, -0.016, 0.15, -0.006); jaw.lineTo(0.114, -0.006); jaw.closePath();
+  part(w, cut(handle, 0.009), M.steel); part(w, cut(head, 0.013, 0.003), M.steel); part(w, cut(jaw, 0.01), M.chrome);
+  const groove = new THREE.Shape(); groove.moveTo(-0.118, -0.004); groove.lineTo(0.04, -0.003); groove.lineTo(0.04, 0.003); groove.lineTo(-0.118, 0.004); groove.closePath(); part(w, cut(groove, 0.0125, 0.0006), M.cart);
+  part(w, new THREE.CylinderGeometry(0.0075, 0.0075, 0.017, 16), M.chrome, 0.101, 0, -0.0135 + 0.03, PI / 2); for (let i = 0; i < 5; i++) part(w, new THREE.TorusGeometry(0.0076, 0.0009, 5, 14), M.cart, 0.101, 0, 0.0095 + i * 0.0035);
+  w.position.set(0.005, 0.012, -0.012); w.rotation.y = 0.2; g.add(w);
+  part(g, box(0.42, 0.002, 0.25), M.bag, 0, 0.001, 0); part(g, box(0.42, 0.001, 0.25), M.bag, 0, 0.026, 0); part(g, box(0.42, 0.004, 0.018), M.red, 0, 0.024, -0.125); for (const x of [-1, 1]) part(g, box(0.006, 0.002, 0.25), M.seam, x * 0.207, 0.027, 0); part(g, box(0.42, 0.002, 0.006), M.seam, 0, 0.027, 0.122);
+  tag(g, 'E3', '扳手', 0.105, 0.0275, 0.074); return g;
+}
+/** 深色外套，摺好攤在白紙上，領子在遠的那一邊。他的右袖在畫面左邊，摺過來放在最上面，袖口圈起來 */
+function coat() {
+  const g = new THREE.Group(), c = new THREE.Group(), D = 0.42, nx = 110, nz = 110, clamp = (t: number) => Math.max(0, Math.min(1, t)), smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const seg = (x: number, z: number, ax: number, az: number, bx: number, bz: number) => { const t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)); return [Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)), t] as const; };
+  const half = (z: number) => { const v = z / D + 0.5; return 0.1 + 0.105 * smooth(-0.05, 0.2, v) - 0.03 * smooth(0.965, 1.01, v) ** 2 + 0.003 * Math.sin(v * 19); };   // 肩窄、下襬寬
+  const sleeves = [[0.185, -0.12, -0.06, 0.08, 0.05, 0.02], [-0.185, -0.12, 0.05, 0.135, 0.053, 0.03]] as const;   // 起點、終點、粗細、多高；後面那條是右袖
+  const p: number[] = [], color: number[] = [], index: number[] = [];
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) {
+    const z = (j / nz - 0.5) * D, w = half(z), x = (i / nx * 2 - 1) * w, edge = Math.min(w - Math.abs(x), D / 2 - z, z + D / 2);
+    let h = 0.034 * Math.sqrt(smooth(0, 0.045, edge)) + 0.0014 * Math.sin(x * 40 + z * 19) * smooth(0, 0.04, edge), tone = 1;
+    if (Math.abs(x) < 0.0035 && edge > 0.004) { h += 0.002; tone = 2.6; }   // 拉鍊
+    for (const [ax, az, bx, bz, r, lift] of sleeves) { const [d, t] = seg(x, z, ax, az, bx, bz), k = r * (1 - 0.24 * t); if (d < k) { h = Math.max(h, 0.03 + lift * smooth(0, 0.25, t) + 0.02 * Math.sqrt(1 - (d / k) ** 2) + 0.0018 * Math.sin(t * 40 + d * 60)); tone = t > 0.93 ? 0.62 : 0.72 + 0.36 * (1 - (d / k) ** 4); } else tone *= 0.55 + 0.45 * smooth(0, 0.022, d - k); }
+    p.push(x, h, z); const k = 0.055 * tone; color.push(k * 0.82, k * 0.98, k * 1.35); if (i < nx && j < nz) { const q = i * (nz + 1) + j; index.push(q, q + 1, q + nz + 2, q, q + nz + 2, q + nz + 1); }
+  }
+  const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); e.setAttribute('color', new THREE.Float32BufferAttribute(color, 3)); e.setIndex(index); e.computeVertexNormals();
+  part(g, box(0.62, 0.002, 0.47), M.paper, 0, 0.001, 0.015); c.position.x = 0.06; g.add(c); part(c, e, M.coat, 0, 0.003, 0);
+  part(c, new THREE.TorusGeometry(0.052, 0.018, 8, 26, PI * 1.5), M.rib, 0, 0.034, -0.148, -PI / 2, 0, -PI * 0.25).scale.set(1.12, 0.82, 0.9);   // 領子
+  part(c, new THREE.TorusGeometry(0.036, 0.0024, 6, 32), M.red, 0.046, 0.089, 0.132, -PI / 2);   // 圈出袖口
+  const flag = part(c, new THREE.ConeGeometry(0.017, 0.045, 4), M.flag, 0.115, 0.06, 0.135); flag.rotation.y = PI / 4;
+  tag(g, 'E4', '外套', -0.222, 0.004, 0.19); return g;
+}
+/** 三箱偵查卷證，疊在推車上 */
+function boxes() {
+  const g = new THREE.Group(); part(g, box(0.62, 0.03, 0.46), M.cart, 0, 0.16, 0); for (const x of [-1, 1]) for (const z of [-1, 1]) part(g, new THREE.CylinderGeometry(0.05, 0.05, 0.03, 14), M.black, x * 0.25, 0.05, z * 0.18, 0, 0, PI / 2);
+  const label = (i: number) => new THREE.MeshStandardMaterial({ roughness: 0.8, map: canvas(440, 200, c => { c.fillStyle = '#f3f0e8'; c.fillRect(0, 0, 440, 200); text(c, `偵查卷證　${i}／3`, 220, 104, 56, '#1d1c1a', { weight: 700, align: 'center' }); }) });
+  for (let i = 0; i < 3; i++) { const y = 0.175 + i * 0.27, t = [0, 0.05, -0.04][i], b = new THREE.Group(); b.position.y = y; b.rotation.y = t; g.add(b); part(b, box(0.5, 0.22, 0.36), M.board, 0, 0.11, 0); part(b, box(0.52, 0.045, 0.38), M.board, 0, 0.237, 0); part(b, box(0.07, 0.002, 0.384), M.tape, -0.1, 0.2605, 0); for (const s of [0, 1]) part(b, new THREE.PlaneGeometry(0.22, 0.1), label(i + 1), 0, 0.11, s ? -0.1815 : 0.1815, 0, s ? PI : 0); if (i === 2) part(b, new THREE.PlaneGeometry(0.22, 0.1), label(3), 0.09, 0.2608, 0.08, -PI / 2); }
+  return g;
+}
+/** 提示證物時推到應訊台前面的小桌，高 0.8 */
+export function exhibitTable() {
+  const g = new THREE.Group(); part(g, box(0.86, 0.03, 0.56), M.cart, 0, 0.785, 0); part(g, box(0.8, 0.004, 0.5), M.cloth, 0, 0.802, 0); part(g, box(0.8, 0.02, 0.5), M.cart, 0, 0.28, 0);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) { part(g, box(0.03, 0.72, 0.03), M.cart, x * 0.4, 0.42, z * 0.25); part(g, new THREE.CylinderGeometry(0.035, 0.035, 0.025, 12), M.black, x * 0.4, 0.035, z * 0.25, 0, 0, PI / 2); } return g;
+}
+export const item = (id: ItemId): THREE.Group => id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : doc(id);
+
+/** 每個場景裡，東西放在哪裡：位置、轉向。boxes 直接放地上，不放桌子 */
+export const SPOTS: Record<'court' | 'detentionCourt' | 'office', Partial<Record<SpotId, { at: [number, number, number]; turn: number }>>> = {
+  court: { exhibit: { at: [0, 0.804, -4.5], turn: 0 }, bench: { at: [-0.16, 1.15, -7.42], turn: PI }, slip: { at: [0.045, 1.15, -7.44], turn: PI }, defender: { at: [-3.2, 0.75, -4.02], turn: -PI / 2 }, defendant: { at: [-3.2, 0.75, -2.85], turn: -PI / 2 } },
+  detentionCourt: { defender: { at: [-3.2, 0.75, -4.02], turn: -PI / 2 } },
+  office: { desk: { at: [-0.25, 0.75, -0.68], turn: PI }, floor: { at: [-0.78, 0, 1.75], turn: PI } },
+};
+
+// ── 手上、身上的東西 ──
+export interface Held { object: THREE.Group; hands: { sit: Reach; chair: Reach; stand: Reach }; place(wrists: { L: THREE.Vector3; R: THREE.Vector3 }, palms: { L: THREE.Vector3; R: THREE.Vector3 }, root: THREE.Object3D): void }
+/** 手腕要到的位置，用人物自己的座標：x 正的是他的左邊，z 正的是他的前面。沒寫的那隻手照原本的動作 */
+type Reach = { L?: [number, number, number]; R?: [number, number, number] };
+export function held(id: HeldId): Held {
+  const object = new THREE.Group(), mid = new V();
+  if (id === 'cuffs') {
+    const rings = [0, 1].map(() => { const r = new THREE.Group(); part(r, new THREE.TorusGeometry(0.036, 0.0052, 8, 28), M.cuff).scale.set(1, 0.88, 1.9); part(r, box(0.024, 0.032, 0.02), M.cuff, 0.039, 0, 0); object.add(r); return r; });
+    const links = [0, 1, 2, 3, 4].map(() => { const l = part(object, new THREE.TorusGeometry(0.0105, 0.0026, 6, 12), M.cuff); return l; }), up = new V(0, 1, 0), z = new V(0, 0, 1);
+    return { object, hands: { sit: { L: [0.088, 0.835, 0.38], R: [-0.088, 0.835, 0.38] }, chair: { L: [0.088, 0.64, 0.3], R: [-0.088, 0.64, 0.3] }, stand: { L: [0.09, 0.95, 0.24], R: [-0.09, 0.95, 0.24] } },
+      place(wrists, palms) {
+        (['L', 'R'] as const).forEach((s, i) => { const axis = palms[s].clone().sub(wrists[s]).normalize(), other = wrists[s === 'L' ? 'R' : 'L'], x = other.clone().sub(wrists[s]); x.addScaledVector(axis, -x.dot(axis)).normalize(); const y = axis.clone().cross(x); rings[i].quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, axis)); rings[i].position.copy(wrists[s]).addScaledVector(axis, 0.004); });
+        const a = wrists.L.clone().lerp(wrists.R, 0.26), b = wrists.R.clone().lerp(wrists.L, 0.26), dir = b.clone().sub(a).normalize();
+        links.forEach((l, i) => { l.position.lerpVectors(a, b, (i + 0.5) / links.length); l.position.y -= 0.007 * Math.sin(PI * (i + 0.5) / links.length); l.quaternion.setFromUnitVectors(z, i % 2 ? up : dir.clone().cross(up).normalize()); });
+      } };
+  }
+  if (id === 'phone') {
+    part(object, box(0.074, 0.152, 0.008), M.black); part(object, box(0.026, 0.026, 0.003), M.black, 0.019, 0.055, 0.0055); part(object, new THREE.CylinderGeometry(0.0065, 0.0065, 0.004, 14), M.chrome, 0.019, 0.055, 0.007, PI / 2); part(object, new THREE.CylinderGeometry(0.0025, 0.0025, 0.003, 8), new THREE.MeshBasicMaterial({ color: '#ff5a48' }), -0.02, 0.06, 0.005, PI / 2);
+    part(object, new THREE.PlaneGeometry(0.068, 0.144), new THREE.MeshBasicMaterial({ color: '#9fb6c9' }), 0, 0, -0.0045, 0, PI);
+    const hands = { R: [-0.1, 1.17, 0.36] as [number, number, number] };
+    return { object, hands: { sit: hands, chair: hands, stand: { R: [-0.1, 1.42, 0.36] } }, place(_, palms, root) { object.position.copy(palms.R); object.position.y += 0.03; object.quaternion.copy(root.quaternion); object.translateX(0.02); object.translateZ(0.034); object.rotateX(-0.08); } };
+  }
+  const face = canvas(420, 594, c => { c.fillStyle = '#f6f3ec'; c.fillRect(0, 0, 420, 594); for (let i = 0; i < 11; i++) bar(c, 46, 120 + i * 36, 328 - (i % 4 === 3 ? 120 : 0)); bar(c, 130, 56, 160, 20, '#4a463e'); });
+  part(object, box(0.21, 0.297, 0.0015), M.paper); part(object, new THREE.PlaneGeometry(0.21, 0.297), new THREE.MeshStandardMaterial({ map: face, roughness: 0.85 }), 0, 0, -0.0012, 0, PI);
+  return { object, hands: { sit: { L: [0.115, 0.86, 0.33], R: [-0.115, 0.86, 0.33] }, chair: { L: [0.115, 0.86, 0.33], R: [-0.115, 0.86, 0.33] }, stand: { L: [0.115, 1.17, 0.29], R: [-0.115, 1.17, 0.29] } },
+    place(_, palms, root) { mid.addVectors(palms.L, palms.R).multiplyScalar(0.5); object.quaternion.copy(root.quaternion); object.position.copy(mid); object.rotateX(0.62); object.translateY(0.075); object.translateZ(-0.012); } };
+}
+
+/** 把手臂帶到指定的位置。每一格畫面在動作更新之後呼叫；上臂、前臂要放進 Actor 每格還原的骨頭名單，和脖子、下巴一樣 */
+export class Arms {
+  private bones: Record<'L' | 'R', { upper: THREE.Object3D; fore: THREE.Object3D; hand: THREE.Object3D; finger: THREE.Object3D }>;
+  private weight = { L: 0, R: 0 };
+  constructor(private root: THREE.Object3D) { const get = (n: string) => root.getObjectByName('Bip01_' + n)!, side = (s: string) => ({ upper: get(s + '_UpperArm'), fore: get(s + '_Forearm'), hand: get(s + '_Hand'), finger: get(s + '_Finger2') }); this.bones = { L: side('L'), R: side('R') }; }
+  get layers() { return (['L', 'R'] as const).flatMap(s => [this.bones[s].upper, this.bones[s].fore]); }
+  /** seconds 給 0＝馬上到位（讀檔、換場） */
+  update(reach: Reach | undefined, seconds: number) {
+    for (const s of ['L', 'R'] as const) {
+      const to = reach?.[s], goal = to ? 1 : 0; this.weight[s] = seconds ? this.weight[s] + (goal - this.weight[s]) * Math.min(1, seconds * 7) : goal; if (this.weight[s] < 0.01) continue;
+      if (to) this.last[s].set(...to); const { upper, fore, hand } = this.bones[s], keep = [upper.quaternion.clone(), fore.quaternion.clone()]; this.root.updateWorldMatrix(true, true);
+      const S = upper.getWorldPosition(new V()), E = fore.getWorldPosition(new V()), W = hand.getWorldPosition(new V()), T = this.root.localToWorld(this.last[s].clone()), a = S.distanceTo(E), b = E.distanceTo(W);
+      const line = T.clone().sub(S), d = Math.min(line.length(), a + b - 0.005); line.normalize(); T.copy(S).addScaledVector(line, d);
+      const out = new V(s === 'L' ? 0.55 : -0.55, -1, -0.25).applyQuaternion(this.root.quaternion); out.addScaledVector(line, -out.dot(line)).normalize(); const cos = Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))), elbow = S.clone().addScaledVector(line, a * cos).addScaledVector(out, a * Math.sqrt(1 - cos * cos));
+      turn(upper, E.sub(S), elbow.clone().sub(S)); const e = fore.getWorldPosition(new V()); turn(fore, hand.getWorldPosition(new V()).sub(e), T.sub(e));
+      upper.quaternion.copy(keep[0].slerp(upper.quaternion, this.weight[s])); fore.quaternion.copy(keep[1].slerp(fore.quaternion, this.weight[s]));
+    }
+    this.root.updateWorldMatrix(true, true);
+  }
+  private last = { L: new V(), R: new V() };
+  points() { const at = (o: THREE.Object3D) => o.getWorldPosition(new V()), { L, R } = this.bones; return { wrists: { L: at(L.hand), R: at(R.hand) }, palms: { L: at(L.hand).lerp(at(L.finger), 0.85), R: at(R.hand).lerp(at(R.finger), 0.85) } }; }
+}
+function turn(bone: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3) { const q = new THREE.Quaternion().setFromUnitVectors(from.normalize(), to.normalize()), p = bone.parent!.getWorldQuaternion(new THREE.Quaternion()); bone.quaternion.premultiply(p.clone().invert().multiply(q).multiply(p)); bone.updateWorldMatrix(false, true); }
+
+// ── 法庭兩側的螢幕 ──
+const INK = '#1d1c1a';
+const page = (c: Pen, title: string) => { c.fillStyle = '#f3f0e8'; c.fillRect(0, 0, 1024, 576); c.fillStyle = '#2f3d57'; c.fillRect(0, 0, 1024, 92); text(c, title, 44, 48, 46, '#fff', { weight: 700 }); };
+const message = (from: string, to: string, when: string, lines: string[]) => (c: Pen) => { page(c, `訊息　${from} → ${to}`); text(c, when, 512, 150, 38, '#6d675b', { align: 'center' }); c.fillStyle = '#d5e3d2'; c.beginPath(); c.roundRect(120, 196, 784, 90 + lines.length * 78, 34); c.fill(); lines.forEach((l, i) => text(c, l, 172, 282 + i * 78, 56, INK)); };
+const table = (title: string, list: [string, string][]) => (c: Pen) => { page(c, title); list.forEach(([k, v], i) => { const y = 160 + i * 104; text(c, k, 60, y, 44, '#6d675b'); text(c, v, 330, y, 52, INK, { weight: 700 }); bar(c, 44, y + 50, 936, 2); }); };
+const statement = (who: string, line: string) => (c: Pen) => { page(c, '警詢筆錄（節本）'); text(c, `受詢問人：${who}`, 60, 154, 46, INK, { weight: 700 }); for (let i = 0; i < 6; i++) if (i !== 2 && i !== 3) bar(c, 60, 226 + i * 56, 900 - (i % 2) * 240, 14); c.fillStyle = '#f3dfa3'; c.fillRect(44, 316, 936, 92); text(c, line, 60, 363, 50, INK, { weight: 700 }); };
+function alley(c: Pen, x: number, out: boolean, time: string) {
+  c.save(); c.beginPath(); c.rect(x, 0, 504, 576); c.clip(); c.fillStyle = '#1b222b'; c.fillRect(x, 0, 504, 576);
+  c.fillStyle = '#2a333e'; c.beginPath(); c.moveTo(x, 40); c.lineTo(x + 190, 190); c.lineTo(x + 190, 330); c.lineTo(x, 520); c.fill(); c.fillStyle = '#242c36'; c.beginPath(); c.moveTo(x + 504, 20); c.lineTo(x + 330, 180); c.lineTo(x + 330, 330); c.lineTo(x + 504, 500); c.fill();
+  c.fillStyle = '#39434e'; c.beginPath(); c.moveTo(x + 190, 330); c.lineTo(x + 330, 330); c.lineTo(x + 540, 576); c.lineTo(x - 40, 576); c.fill(); for (const [a, b, w, h] of [[24, 150, 58, 150], [106, 214, 40, 96], [420, 150, 52, 120]]) { c.fillStyle = '#141a21'; c.fillRect(x + a, b, w, h); }
+  const lamp = c.createRadialGradient(x + 214, 150, 4, x + 214, 150, 190); lamp.addColorStop(0, '#f2e6b8cc'); lamp.addColorStop(1, '#f2e6b800'); c.fillStyle = lamp; c.fillRect(x, 0, 504, 576);
+  c.fillStyle = '#0d1116'; c.beginPath(); c.roundRect(x + 152, 330, 212, 118, 22); c.fill(); c.beginPath(); c.moveTo(x + 178, 336); c.lineTo(x + 204, 268); c.lineTo(x + 312, 268); c.lineTo(x + 338, 336); c.fill(); c.fillStyle = '#26313c'; c.beginPath(); c.moveTo(x + 194, 330); c.lineTo(x + 214, 280); c.lineTo(x + 302, 280); c.lineTo(x + 322, 330); c.fill(); c.fillStyle = '#0d1116'; for (const a of [168, 312]) c.fillRect(x + a, 436, 36, 34);
+  for (const a of [180, 336]) { const r = out ? 40 : 86, q = c.createRadialGradient(x + a, 374, 2, x + a, 374, r); q.addColorStop(0, out ? '#ff5a48' : '#fffbe6'); q.addColorStop(0.25, out ? '#d8372a99' : '#fff3bfaa'); q.addColorStop(1, '#00000000'); c.fillStyle = q; c.fillRect(x + a - r, 374 - r, r * 2, r * 2); }
+  c.fillStyle = '#000000aa'; c.fillRect(x, 0, 504, 74); text(c, time, x + 24, 38, 50, '#fff', { weight: 700 }); text(c, out ? '離開' : '進入', x + 480, 38, 42, '#e8cf8a', { align: 'right', weight: 700 }); c.fillStyle = '#ffffff08'; for (let y = 0; y < 576; y += 6) c.fillRect(x, y, 504, 2); c.restore();
+}
+const PICTURES: Record<PictureId, (c: Pen) => void> = {
+  cctv: c => { c.fillStyle = '#000'; c.fillRect(0, 0, 1024, 576); alley(c, 0, false, '21:52'); alley(c, 520, true, '22:41'); text(c, '巷口監視器　2026/10/16', 512, 545, 34, '#fff', { align: 'center' }); },
+  plan: c => {
+    page(c, '現場勘察報告：印刷廠'); c.strokeStyle = INK; c.lineWidth = 9; c.strokeRect(230, 150, 560, 250); c.fillStyle = '#f3f0e8'; c.fillRect(300, 390, 110, 20); c.fillRect(620, 140, 90, 20); c.lineWidth = 4;
+    for (const [x, y, w, h] of [[270, 185, 150, 70], [460, 185, 110, 70], [270, 290, 150, 70]]) { c.strokeStyle = '#8b8577'; c.strokeRect(x, y, w, h); text(c, '機台', x + w / 2, y + h / 2, 32, '#6d675b', { align: 'center' }); } c.fillStyle = '#d9d3c4'; c.fillRect(690, 290, 70, 70); text(c, '保險箱', 612, 326, 34, INK, { align: 'center' });
+    text(c, '正門　沒有破壞', 355, 446, 38, INK, { align: 'center', weight: 700 }); text(c, '後門　鎖壞了', 850, 126, 38, '#b3372c', { align: 'center', weight: 700 }); c.strokeStyle = '#b3372c'; c.lineWidth = 5; c.beginPath(); c.arc(665, 150, 38, 0, PI * 2); c.stroke(); text(c, '後巷', 120, 126, 34, '#6d675b', { align: 'center' });
+  },
+  injury: c => {
+    page(c, '解剖鑑定報告：受傷的位置'); const man = (x: number, name: string, where: string, marks: [number, number][]) => { c.strokeStyle = '#8b8577'; c.fillStyle = '#e4ded0'; c.lineWidth = 4; c.beginPath(); c.arc(x, 172, 40, 0, PI * 2); c.fill(); c.stroke(); c.beginPath(); c.roundRect(x - 56, 222, 112, 164, 30); c.fill(); c.stroke(); for (const s of [-1, 1]) { c.beginPath(); c.roundRect(s > 0 ? x + 66 : x - 96, 232, 30, 146, 14); c.fill(); c.stroke(); } for (const [a, b] of marks) { c.strokeStyle = '#b3372c'; c.lineWidth = 6; c.beginPath(); c.arc(x + a, b, 17, 0, PI * 2); c.stroke(); } text(c, name, x, 430, 44, INK, { align: 'center', weight: 700 }); text(c, where, x, 486, 36, '#6d675b', { align: 'center' }); };
+    man(290, '羅永峻', '頭部三處、左前臂', [[-18, 154], [14, 148], [2, 186], [81, 330]]); man(740, '何素雲', '頭部一處', [[8, 154]]);
+  },
+  talk: message('沈柏舟', '羅永峻', '2026/10/16　16:08', ['今天晚上一定要講清楚，', '不然大家都不好過']), hush: message('沈柏舟', '阮氏秋', '2026/10/17　09:12', ['警察問你就說', '你沒聽到我們吵架']), threat: message('高啟仁', '羅永峻', '2026/10/15　21:20', ['十六號再不還，別怪我']),
+  policy: table('合夥人互保保單', [['投保', '2026 年 7 月'], ['保額', '1,500 萬元'], ['受益人', '公司'], ['提議人', '羅永峻']]), receipt: table('五金行購買紀錄', [['日期', '2026/10/14　15:12'], ['買受人', '公司統一編號'], ['品項', '棉質手套　一打'], ['', '塑膠帆布、麻繩']]),
+  calls: c => { page(c, '10 月 16 日晚上'); const x = (m: number) => 80 + m * 9.6; c.lineWidth = 4; c.strokeStyle = '#8b8577'; c.beginPath(); c.moveTo(70, 470); c.lineTo(954, 470); c.stroke(); for (const [m, t] of [[0, '21:45'], [30, '22:15'], [60, '22:45'], [85, '23:10']] as const) { bar(c, x(m) - 2, 460, 4, 20, INK); text(c, t, x(m), 512, 36, '#6d675b', { align: 'center' }); } c.fillStyle = '#5b7f9e'; c.fillRect(x(10), 160, x(27) - x(10), 58); text(c, '被告和太太通話　21:55～22:12', x(27) + 20, 190, 38, INK, { weight: 700 }); c.fillStyle = '#b3372c'; c.beginPath(); c.arc(x(17), 290, 20, 0, PI * 2); c.fill(); text(c, '高啟仁的機車經過後巷　22:02', x(17) + 40, 290, 38, INK, { weight: 700 }); c.fillStyle = '#c08a2e'; c.beginPath(); c.arc(x(65), 390, 20, 0, PI * 2); c.fill(); text(c, '高啟仁打給羅永峻，沒人接　22:50', x(65) - 40, 390, 38, INK, { weight: 700, align: 'right' }); },
+  statementShen: statement('沈柏舟', '我跟他吵起來，後來我有動手。'), statementCai: statement('蔡萬壽', '指認被告沈柏舟。'),
+};
+/** 兩側牆上的螢幕各貼一片。畫面 1.6 × 0.9 */
+export function screens() {
+  const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ toneMapped: false }); for (const s of [-1, 1]) part(g, new THREE.PlaneGeometry(1.6, 0.9), m, s * 5.39, 2.1, -4.1, 0, -s * PI / 2); g.visible = false;
+  return { group: g, show(id?: PictureId) { m.map?.dispose(); m.map = id ? canvas(1024, 576, PICTURES[id]) : null; m.needsUpdate = true; g.visible = !!id; } };
+}
+/** 拿走的時候釋放。共用的材質（M）留著 */
+export function free(o: THREE.Object3D) { const keep = new Set<THREE.Material>(Object.values(M)); o.removeFromParent(); o.traverse(n => { if (n instanceof THREE.Mesh) { n.geometry.dispose(); for (const m of [n.material].flat()) if (!keep.has(m)) { m.map?.dispose(); m.dispose(); } } }); }

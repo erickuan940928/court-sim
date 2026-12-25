@@ -30,7 +30,7 @@ export const nodes: Node[] = [
   { id: 'D.open.055', stage: [{ gavel: 1 }], text: '你說完才敲下法槌。書記官抬頭看了你一眼。', next: 'D.open.060' },
 
   { id: 'D.open.060', cam: 'defendant', step: '確認被告到庭', law: ['刑訴§281Ⅰ', '刑訴§282'],
-    stage: [{ enter: 'defendant', door: 'custody', seat: 'defendant' }],
+    stage: [{ enter: 'defendant', door: 'custody', seat: 'defendant' }, { hold: 'cuffs', who: 'defendant' }],
     text: '被告沈柏舟從在押通道進來，在辯護人旁邊坐下。他手上還戴著手銬。',
     choices: [
       { id: 'uncuff', text: '請解開手銬，由法警在旁看守。', verdict: 'ok', law: ['刑訴§282'],
@@ -38,10 +38,10 @@ export const nodes: Node[] = [
       { id: 'ignore', text: '先不處理，直接往下進行。', verdict: 'flaw', law: ['刑訴§282'],
         why: '被告在庭時不得拘束他的身體。審判長要主動處理，不必等辯護人提醒。', next: 'D.open.080' },
     ] },
-  { id: 'D.open.070', text: '法警石志堅解開手銬，退到被告後面站著。', next: 'D.case.010' },
+  { id: 'D.open.070', stage: [{ hold: null, who: 'defendant' }], text: '法警石志堅解開手銬，退到被告後面站著。', next: 'D.case.010' },
   { id: 'D.open.080', cam: 'defender', who: 'defender', law: ['刑訴§282'],
     text: '審判長，被告在庭不應該戴手銬，請先解除。', next: 'D.open.085' },
-  { id: 'D.open.085', cam: 'bench', who: 'presiding', text: '請法警解開手銬，在旁邊看守就好。', next: 'D.case.010' },
+  { id: 'D.open.085', cam: 'defense', stage: [{ hold: null, who: 'defendant' }], who: 'presiding', text: '請法警解開手銬，在旁邊看守就好。', next: 'D.case.010' },
 
   // ── 案由與人別 ──
   { id: 'D.case.010', cam: 'clerk', step: '朗讀案由', who: 'clerk', law: ['刑訴§285'],
@@ -68,9 +68,9 @@ export const nodes: Node[] = [
     text: '第一位證人已經問完。下一位是蔡萬壽，他在印刷廠隔壁開五金行，現在庭外等候。', next: 'D.ev.030' },
   { id: 'D.ev.030', cam: 'bench', step: '調查證據：證人蔡萬壽', who: 'presiding',
     stage: [{ enter: 'witness_cai', door: 'public', seat: 'witness' }], text: '請證人蔡萬壽入庭。', next: 'D.ev.040' },
-  { id: 'D.ev.040', cam: 'witness', law: ['刑訴§187Ⅰ', '刑訴§189Ⅰ', '刑訴§189Ⅱ', '刑訴§189Ⅲ'],
+  { id: 'D.ev.040', cam: 'witness', stage: [{ hold: 'paper', who: 'witness_cai' }], law: ['刑訴§187Ⅰ', '刑訴§189Ⅰ', '刑訴§189Ⅱ', '刑訴§189Ⅲ'],
     text: '你確認他的身分，告知具結的義務和偽證的處罰。他朗讀結文，簽了名。', next: 'D.ev.050' },
-  { id: 'D.ev.050', cam: 'prosecutor', who: 'prosecutor', law: ['刑訴§166Ⅱ①'],
+  { id: 'D.ev.050', cam: 'prosecutor', stage: [{ hold: null, who: 'witness_cai' }], who: 'prosecutor', law: ['刑訴§166Ⅱ①'],
     text: '去年 10 月 16 日晚上，你看到什麼？', next: 'D.ev.060' },
   { id: 'D.ev.060', cam: 'witness', who: 'witness_cai',
     text: '十點四十分左右，有個穿深色外套的男人快步走出來，上車就開走了。', next: 'D.ev.070' },
