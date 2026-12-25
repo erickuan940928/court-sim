@@ -2,15 +2,16 @@
 import { person } from '../content/people.ts';
 import { BOOK } from '../content/story.ts';
 import { choose, next, unread, visibleChoices, type Game, type Step } from '../engine/engine.ts';
-import { test } from '../engine/state.ts';
+import { fill, test } from '../engine/state.ts';
 import type { Choice, Node as StoryNode } from '../engine/types.ts';
 import { CUSTODY_HOURS } from '../rules/law-constants.ts';
 import { mix } from '../rules/mix.ts';
+import { board } from '../rules/verdict.ts';
 import { button, dateText, h } from './dom.ts';
 import { countdown, objectionText } from './objection.ts';
 import type { Settings } from './options.ts';
 import { docsBody, lawBody, logBody, openSheet, settingsBody, type Sheet } from './sheets.ts';
-import { cardsPanel, clockPanel, warrantPaper } from './widgets.ts';
+import { ballot, cardsPanel, clockPanel, warrantPaper } from './widgets.ts';
 
 /** 3D 這一邊要做的事。做不到時就只剩文字 */
 export interface Show {
@@ -115,7 +116,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
 
     const held = document.activeElement === document.body || bottom.contains(document.activeElement);
     const usable = visibleChoices(node, state);
-    const choices = node.widget?.kind === 'objection' ? usable : mix(usable, state.seed, node.id); // 異議的按鈕位置固定
+    const choices = node.widget?.kind === 'objection' || node.widget?.kind === 'vote' ? usable : mix(usable, state.seed, node.id); // 異議、表決的按鈕位置固定
     const stops: (() => void)[] = [];
     stop = () => { for (const s of stops.splice(0)) s(); };
     advance = undefined;
@@ -156,7 +157,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       }));
     } else if (node.widget?.kind === 'warrant') {
       const { form } = node.widget;
-      const paper = warrantPaper(form, node.id, (id) => state.choices.filter((c) => c.node === id).at(-1)?.choice, (c) => test(c, state));
+      const paper = warrantPaper(form, node.id, (id) => state.choices.filter((c) => c.node === id).at(-1)?.choice, (c) => test(c, state), (t) => fill(t, state));
       live.textContent = node.text ?? '';
       fresh = h('section', { class: 'bottom pick form' }, h('div', { class: 'say', tabindex: '0', 'aria-label': form.title }, paper, law && h('p', { class: 'slip-law' }, law)), list);
       bottom.replaceWith(fresh);
@@ -188,15 +189,18 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       const shown = h('span');
       const rest = h('span', { class: 'rest' }, text.join(''));
       const who = node.who && person(node.who, node.who === me, titles);
+      const id = node.widget?.kind === 'vote' ? node.widget.of : node.board;
+      const votes = id && board(state, id);
       const say = h('div', { class: 'say' },
+        votes && ballot(votes),
         who && h('p', { class: 'name' }, h('b', { class: `plate${who.judge ? ' judge' : ''}` }, who.plate), who.title, node.native && '（經通譯）', node.voice && '（只聽得到聲音）'),
         node.native && h('p', { class: 'native', lang: 'vi', 'aria-hidden': 'true' }, node.native),
         h('p', { class: !who && 'narrate', 'aria-hidden': 'true' }, shown, rest));
-      live.textContent = `${who ? `${who.plate}：` : ''}${node.text ?? ''}`;
+      live.textContent = `${votes ? `${votes.title}。${votes.rows.map((r) => `${r.name}：${r.text}`).join('；')}。` : ''}${who ? `${who.plate}：` : ''}${node.text ?? ''}`;
       const forward = button('繼續', () => advance?.(), 'go');
       const foot = h('div', { class: 'foot' }, law, node.choices ? undefined : forward);
       list.hidden = true;
-      fresh = h('section', { class: `bottom${node.choices ? ' pick' : ''}` }, say, node.choices ? list : foot);
+      fresh = h('section', { class: `bottom${node.choices ? ' pick' : ''}${node.widget?.kind === 'vote' ? ' vote' : ''}${node.board ? ' tally' : ''}` }, say, node.choices ? list : foot);
       if (node.choices && law) say.append(h('p', { class: 'side' }, law));
       bottom.replaceWith(fresh);
       bottom = fresh;

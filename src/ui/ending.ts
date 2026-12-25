@@ -1,0 +1,61 @@
+// 結局頁（來自 docs/samples/widgets.ts，規則在 ENGINE G6）。放在整頁的 <main class="page ending"> 裡
+import type { State } from '../engine/state.ts';
+import type { Choice, Cond, Ending } from '../engine/types.ts';
+import { epilogue, live } from '../rules/verdict.ts';
+import { h } from './dom.ts';
+
+export interface EndingInput {
+  state: State;
+  ending: Ending;
+  test: (c: Cond) => boolean;
+  /** 正式章節，照順序 */
+  chapters: { id: string; title: string }[];
+  choiceOf: (node: string, choice: string) => Choice | undefined;
+  cite: (law: string) => string;
+  day: (date: string) => string;
+  verdictName: Record<string, string>;
+  /** 「再玩一次」的按鈕 */
+  menu: HTMLElement;
+}
+
+export function endingPage({ state, ending, test, chapters, choiceOf, cite, day, verdictName, menu }: EndingInput): HTMLElement[] {
+  const story = epilogue(state);
+  const alive = live(state);
+  const tag = (laws: string[]) => laws.length > 0 && h('small', {}, laws.map(cite).join('、'));
+  const courts = h('ol', { class: 'courts' }, ...story.courts.map((c) => h('li', {},
+    h('h3', {}, c.court, h('time', { datetime: c.date }, day(c.date))), h('p', {}, c.result), Boolean(c.why) && h('p', { class: 'why' }, c.why), tag(c.law))));
+
+  // 真相按了才放進畫面，之前連隱藏的文字都沒有
+  const truth = ending.truth[state.truth];
+  const show = h('button', { type: 'button', class: 'go', onclick: () => {
+    const night = h('div', { class: 'night', tabindex: '-1' }, h('h3', {}, truth.title), ...truth.body.map((t) => h('p', {}, t)),
+      h('p', { class: 'match' }, ending.match.find((m) => test(m.if))!.text), h('p', { class: 'close' }, ending.close));
+    show.replaceWith(night);
+    night.focus({ preventScroll: true });
+  } }, '看那天晚上發生了什麼事');
+
+  const review = chapters.map(({ id, title }) => {
+    const mine = state.choices.filter((c) => c.node.startsWith(`${id}.`));
+    if (!mine.length) return h('p', { class: 'note' }, `${title}：這次沒有玩，用的是預設狀態。`);
+    const of = (v: string) => mine.filter((c) => c.verdict === v);
+    const own = of('discretion');
+    const row = (c: State['choices'][number]) => {
+      const x = choiceOf(c.node, c.choice);
+      return x && h('li', {}, h('p', { class: 'where' }, `${c.step}　${day(c.date)}`), h('p', {}, x.text), Boolean(c.note) && h('p', { class: 'picked' }, c.note!),
+        h('span', { class: `v ${c.verdict}` }, verdictName[c.verdict]!), h('p', {}, x.why),
+        Boolean(x.err) && !alive.some((e) => e.node === c.node && e.code === x.err) && h('p', { class: 'fixed' }, '後來再開辯論，已經補正。'), tag(x.law));
+    };
+    const wrong = mine.filter((c) => c.verdict === 'illegal' || c.verdict === 'flaw');
+    const count = [of('illegal').length > 0 && `違法 ${of('illegal').length}`, of('flaw').length > 0 && `有瑕疵 ${of('flaw').length}`].filter(Boolean).join('、') || '沒有問題';
+    return h('details', { class: 'review' }, h('summary', {}, h('b', {}, title), h('span', {}, count)),
+      wrong.length > 0 && h('ol', {}, ...wrong.map(row)),
+      h('p', { class: 'note' }, `妥適 ${of('ok').length} 件。${own.length ? `留給你裁量的 ${own.length} 件，沒有標準答案：` : ''}`),
+      own.length > 0 && h('ul', { class: 'own' }, ...own.map((c) => h('li', {}, `${c.step}：${choiceOf(c.node, c.choice)?.text ?? ''}`))));
+  });
+
+  return [h('h1', {}, '判決之後'),
+    h('section', { 'aria-label': '判決與上級審' }, courts, ...story.notes.map((n) => h('p', { class: 'note' }, n)), story.law.length > 0 && h('p', { class: 'note' }, story.law.map(cite).join('、'))),
+    h('section', { class: 'truth' }, h('h2', {}, '真相'), show),
+    h('section', {}, h('h2', {}, '程序檢討'), ...review),
+    h('section', {}, h('h2', {}, '再玩一次'), menu)];
+}

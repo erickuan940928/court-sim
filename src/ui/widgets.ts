@@ -2,6 +2,7 @@
 import type { Cond, WarrantForm, Widget } from '../engine/types.ts';
 import { pickCards } from '../rules/cards.ts';
 import { countClock, hm, minutes } from '../rules/clock.ts';
+import type { Board } from '../rules/verdict.ts';
 import { button, h } from './dom.ts';
 
 type Done = (choice: string, log: string) => void;
@@ -14,15 +15,15 @@ const more = (list: HTMLElement) => {
   return list;
 };
 
-/** 逐項審的表：搜索票聲請書、證據清單。decided＝那一格最近一次選了哪個 choice；test＝這一列要不要列出來 */
-export function warrantPaper(form: WarrantForm, current: string, decided: (node: string) => string | undefined, test: (c: Cond) => boolean) {
+/** 逐項審的表：搜索票聲請書、證據清單。decided＝那一格最近一次選了哪個 choice；test＝這一列要不要列出來；fill＝把抬頭欄的 {路徑} 換成狀態裡的值 */
+export function warrantPaper(form: WarrantForm, current: string, decided: (node: string) => string | undefined, test: (c: Cond) => boolean, fill: (text: string) => string) {
   const list = form.rows.filter((r) => !r.if || test(r.if)).map((r) => {
     const done = r.node === current ? undefined : decided(r.node);
     return h('li', { 'aria-current': r.node === current && 'step' }, h('b', {}, r.label), h('span', {}, r.ask), done !== undefined && h('em', {}, r.mark[done]));
   });
   requestAnimationFrame(() => list.find((li) => li.hasAttribute('aria-current'))?.scrollIntoView({ block: 'nearest' }));
   return h('article', { class: 'paper slip' }, h('h3', {}, form.title),
-    h('dl', {}, ...form.head.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])), h('ol', {}, ...list));
+    h('dl', {}, ...form.head.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, fill(v))])), h('ol', {}, ...list));
 }
 
 /** 二十四小時時間表。law＝「法條」按鈕；done 收到結果和要寫進紀錄的一行 */
@@ -90,6 +91,10 @@ export function cardsPanel(ask: string, w: Extract<Widget, { kind: 'cards' }>, t
     panel: h('section', { class: 'bottom cards' }, h('div', { class: 'say' }, h('p', { class: 'narrate' }, ask)), list, h('div', { class: 'foot' }, law, go)),
   };
 }
+
+/** 表決板：放在 .say 裡、文字的上面。資料用 verdict.ts 的 board */
+export const ballot = (b: Board) => h('ol', { class: b.rows.some((r) => r.sum) ? 'ballot counted' : 'ballot', 'aria-label': b.title },
+  ...b.rows.map((r) => h('li', { class: r.hit ? 'hit' : r.also && 'also' }, h('b', { class: 'plate judge' }, r.name), h('span', {}, r.text), Boolean(r.sum) && h('em', {}, r.sum!))));
 
 /** 案卷的文件清單。收成一行，點開才列出全部；選了一份就收起來。current＝正在看的那一份；fresh＝還沒看過的 */
 export function fileList<T extends { title: string }>(docs: T[], current: T, fresh: T[], open: (d: T) => void): HTMLElement {

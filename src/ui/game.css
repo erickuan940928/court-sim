@@ -140,3 +140,23 @@ html:not(.hints) .choices small{display:none}
 @media (prefers-reduced-motion:reduce){ .veil{transition:none} } .calm .veil{transition:none}
 .say .ghost{padding:0 14px}
 .objection .choices{align-items:stretch} .objection .choices button{height:100%}
+
+/* ── P7 新增 ── */
+/* 表決板：法官的木質名牌、意見、累計的票數。過半數的那一列標出來 */
+.game .ballot{display:grid;gap:4px;margin-bottom:8px} .ballot li{display:grid;grid-template-columns:4.6em 1fr auto;gap:0 .7em;align-items:center;padding:3px 8px 3px 3px;border:1px solid transparent;border-radius:5px;line-height:1.45}
+.ballot .plate{text-align:center;padding:1px 4px} .ballot em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--soft)} .ballot .hit{border-color:var(--accent);background:var(--raise)} .ballot .hit span,.ballot .hit em{font-weight:600} .ballot .hit em{color:var(--accent)}
+.ballot .hit~li:not(.also){opacity:.62}   /* 過半數以後，不同意見的票不用再算 */
+.bottom.tally{max-height:calc(74dvh - 8px)} @media (orientation:landscape) and (max-height:480px){ .bottom.tally{max-height:calc(82dvh - 8px)} }
+@media (prefers-reduced-motion:no-preference){ .ballot.counted em{animation:tally .3s both} .ballot.counted li:nth-child(2) em{animation-delay:.35s} .ballot.counted li:nth-child(3) em{animation-delay:.7s} @keyframes tally{from{opacity:0}} }
+/* 表決的選項很短，排成好幾欄 */
+.bottom.vote{max-height:calc(74dvh - 8px)} .bottom.vote .say{max-height:none;flex:0 0 auto} .pick.vote .say>.ballot{grid-column:1/-1} .pick.vote .say>.narrate{grid-row:2} .pick.vote .say>.side{grid-row:2}
+.bottom.vote .choices{grid-template-columns:repeat(auto-fit,minmax(4.4em,1fr));gap:6px} .bottom.vote .choices button{display:block;min-height:46px;padding:6px 2px;text-align:center;white-space:nowrap} .vote .choices b,.vote .choices small{display:none}
+@media (orientation:landscape) and (max-height:480px){ .bottom.pick.vote{grid-template-columns:minmax(0,1fr) 47%} .bottom.pick.vote .say{max-height:100%} .bottom.pick.vote .choices{grid-template-columns:repeat(auto-fit,minmax(4.4em,1fr))} .bottom.pick.vote .choices button{min-height:44px} }
+.choices.more::after,.picks.more::after{grid-column:1/-1}   /* 排成好幾欄時，「往下還有」要佔滿一整列 */
+/* 結局頁 */
+.ending section{display:grid;gap:12px} .ending>section+section{margin-top:36px!important} .ending h2{font-size:1.25em;line-height:1.35;margin:0} .ending h3{font-size:1.05em;line-height:1.4;margin:0}
+.courts{display:grid} .courts li{position:relative;display:grid;gap:4px;padding:0 0 20px 24px;border-left:2px solid var(--line)} .courts li:last-child{border-color:transparent;padding-bottom:4px} .courts li::before{content:"";position:absolute;left:-7px;top:.42em;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.courts h3 time{display:block;font-weight:400;font-size:.8em;color:var(--soft)} .courts .why{color:var(--soft)} .courts small{color:var(--soft);font-size:.84em}
+.truth .go{min-height:52px;padding:0 18px;justify-self:start} .night{display:grid;gap:10px;padding:18px 16px;background:#fcfbf8;color:#191713;font-family:var(--doc);line-height:1.8} .night[hidden]{display:none} .night h3{font-size:1.2em} .night .match{padding-top:10px;border-top:1px solid #d8d2c4} .night .close{color:#5d564a}
+.ending details.review{border:1px solid var(--line);border-radius:6px} .ending summary{display:flex;flex-wrap:wrap;gap:0 1em;justify-content:space-between;align-items:center;min-height:52px;padding:6px 14px;cursor:pointer} .ending summary b{font-weight:600} .ending summary span{color:var(--soft);font-size:.88em} .ending details>*:not(summary){margin:0 14px!important} .ending details>:last-child{margin-bottom:14px!important}
+.ending .where{color:var(--soft);font-size:.84em} .ending .fixed{color:#b9d3a6;font-size:.92em} .ending .own{padding:0;list-style:none;font-size:.92em} .ending .own li{padding:6px 0;border:0}

@@ -4,7 +4,7 @@ import { BOOK } from './content/story.ts';
 import { resume, walkTo, type Game, type Step } from './engine/engine.ts';
 import { Saves } from './engine/save.ts';
 import { Settings } from './ui/options.ts';
-import { showChapters, showCredits, showHome, showReview, type Nav } from './ui/pages.ts';
+import { showChapters, showCredits, showEnding, showHome, showReview, type Nav } from './ui/pages.ts';
 import { play } from './ui/play.ts';
 import { devPage, sameNode } from './ui/route.ts';
 
@@ -25,10 +25,15 @@ const nav: Nav = {
   chapters: () => screen(() => showChapters(app, nav, saves)),
   credits: () => screen(() => showCredits(app, nav)),
   resume: (game) => run(resume(BOOK, game)),
-  begin: (chapter, onward) => run(saves.begin(chapter, onward)),
+  begin: (chapter, onward) => {
+    // 練習不蓋掉正式章節的進度
+    const old = saves.load().ok;
+    const keep = BOOK.story(chapter).chapter.order > 0 || !old || BOOK.story(old.chapter).chapter.order === 0;
+    run(saves.begin(chapter, onward), keep);
+  },
 };
 function run(first: Step, keep = true) {
-  const review = (game: Game) => screen(() => showReview(app, nav, game));
+  const review = (game: Game) => screen(() => (BOOK.story(game.chapter).ending ? showEnding : showReview)(app, nav, game));
   if (!first.node) review(first.game);
   else screen(() => play(app, { first, settings, makeShow: async (...a) => (await import('./ui/show.ts')).makeShow(...a), onStep: (g) => !keep || saves.save(g), onEnd: (g) => { if (keep) saves.saveResult(g); review(g); }, onHome: nav.home }));
 }
