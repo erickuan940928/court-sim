@@ -31,19 +31,22 @@ const note = (text = DISCLAIMER) => h('p', { class: 'note' }, text);
 
 export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Settings) {
   const saved: Loaded = saves.load();
-  const first = BOOK.stories.find((s) => s.chapter.order >= 1)!.chapter;
+  const first = BOOK.stories.find((s) => s.chapter.order >= 1 && !s.chapter.line)!.chapter;
+  const inquiry = BOOK.stories.find((s) => s.chapter.order >= 1 && s.chapter.line === 'prosecutor')!.chapter;
   const practice = BOOK.stories.find((s) => s.chapter.order === 0)!.chapter;
   const old = saved.ok;
   const title = old && BOOK.story(old.chapter).chapter.title;
   const over = old?.node === 'END';
+  const role = (text: string, brief: string, id: string, cls?: string) => { const b = button(text, () => nav.begin(id), cls); b.classList.add('role'); b.append(h('small', {}, brief)); return b; };
   const game = page(root, 'home',
     h('img', { class: 'hero', src: `${import.meta.env.BASE_URL}ui/home.webp`, alt: '從審判長的位子看出去：法庭裡的人都站著，等你開庭。' }),
     h('h1', {}, '刑事法庭模擬器'),
-    h('p', {}, '你是法官。從搜索票開始，走完一件殺人案，每個決定都會留下紀錄。'),
+    h('p', {}, '同一件殺人案，選一個人，從他的位子走一遍。每個決定都會留下紀錄。'),
     !old && saved.problem === 'broken' && h('p', { class: 'note', role: 'alert' }, '之前的存檔和現在的版本不合，請重新開始。'),
     h('div', { class: 'menu two' },
       old && button(over ? (BOOK.story(old.chapter).ending ? '看結局' : `看檢討：${title}`) : `繼續：${title}`, () => nav.resume(old), 'go'),
-      button(`${old ? '從頭開始' : '開始'}：${first.title}`, () => nav.begin(first.id), old ? undefined : 'go'),
+      role(`${old ? '從頭開始' : '開始'}：當法官`, '審搜索票、開庭、評議、寫判決。可以玩到結局。', first.id, old ? undefined : 'go'),
+      role(`${old ? '從頭開始' : '開始'}：當檢察官`, '到現場、指揮偵辦、決定要不要起訴。目前可以玩第一章。', inquiry.id),
       button('章節', nav.chapters),
       button('參觀法庭', () => { location.hash = 'dev-court'; }),
       button('練習：第一次開庭', () => nav.begin(practice.id)),
@@ -52,13 +55,13 @@ export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Se
     note());
 }
 
-/** 章節選單的分組：兩條路線共用的不加標題 */
-const ROUTES = [[undefined, undefined], ['ordinary', '由三位法官審理'], ['citizen', '由國民法官一起審判']] as const;
+/** 章節選單的分組：角色、路線、標題 */
+const ROUTES = [[undefined, undefined, '法官'], [undefined, 'ordinary', '法官：由三位法官審理'], [undefined, 'citizen', '法官：由國民法官一起審判'], ['prosecutor', undefined, '檢察官']] as const;
 
 export function showChapters(root: HTMLElement, nav: Nav, saves: Saves) {
   page(root, '', h('h1', {}, '章節'),
-    ...ROUTES.map(([route, title]) => h('section', { class: 'menu', 'aria-label': title }, title && h('h2', {}, title),
-      ...BOOK.stories.filter((s) => s.chapter.order >= 1 && s.chapter.route === route).map(({ chapter }) => {
+    ...ROUTES.map(([line, route, title]) => h('section', { class: 'menu', 'aria-label': title }, h('h2', {}, title),
+      ...BOOK.stories.filter((s) => s.chapter.order >= 1 && s.chapter.line === line && s.chapter.route === route).map(({ chapter }) => {
         const b = button(chapter.title, () => nav.begin(chapter.id));
         b.append(h('small', {}, chapter.brief));
         // 第一章每次都是全新的，不必註明
@@ -97,7 +100,7 @@ export function showReview(root: HTMLElement, nav: Nav, game: Game) {
 /** 最後一章走完：判決與上級審、真相、程序檢討、再玩一次（ENGINE G6） */
 export function showEnding(root: HTMLElement, nav: Nav, game: Game) {
   // 只列共用的章節和這次走的路線
-  const formal = BOOK.stories.map((s) => s.chapter).filter((c) => c.order >= 1 && (!c.route || c.route === game.state.route));
+  const formal = BOOK.stories.map((s) => s.chapter).filter((c) => c.order >= 1 && c.line === BOOK.story(game.chapter).chapter.line && (!c.route || c.route === game.state.route));
   page(root, 'ending', ...endingPage({
     state: game.state, ending: BOOK.story(game.chapter).ending!, test: (c) => test(c, game.state), chapters: formal,
     choiceOf: (node, choice) => BOOK.node(node).choices?.find((c) => c.id === choice), cite: lawName, day: dateText, verdictName: VERDICT,

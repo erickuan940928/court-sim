@@ -1,5 +1,6 @@
 // 刑事法庭的座標（docs/SCENES.md S1）。單位公尺，Y 向上；法檯在 −Z，檢察官在 +X，辯護人與被告在 −X。
 import type { DoorId, SeatId } from '../engine/types.ts';
+import { PLANT } from './rooms-inv.ts';
 import { BENCH, HALL, MEETING, OUTER, PATHS } from './rooms-citizen.ts';
 
 export type Vec3 = [number, number, number];
@@ -54,7 +55,7 @@ export const SEATS = {
 /** 旁聽長椅上有人坐的位置 [x, z] */
 export const GALLERY_SEATS: [number, number][] = [[-2.1, 2.4], [-3.4, 2.4], [2.3, 2.4], [-2.7, 3.5], [1.8, 3.5], [3.5, 3.5]];
 export type { SeatId };
-const ALL: Record<string, Seat> = { ...SEATS, ...BENCH, ...OUTER, ...HALL, ...MEETING };
+const ALL: Record<string, Seat> = { ...SEATS, ...BENCH, ...OUTER, ...HALL, ...MEETING, ...PLANT };
 export function seatOf(id: SeatId): Seat {
   const s = ALL[id];
   if (!s) throw new Error(`沒有這個位子：${id}`);

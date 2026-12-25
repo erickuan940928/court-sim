@@ -1,10 +1,11 @@
 // 物件：手上和身上的東西、桌上的東西、螢幕上的畫面。已經放進 P7 成品，用實際角色在橫式和直式看過。
 // 名稱、位置、鏡位的說明在 docs/SCENES.md S11。尺寸單位是公尺。
 // 整份來自 docs/samples/props.ts，造型、尺寸、字、位置都不要改；只多了最後的 sweep。
+import { WORK } from './rooms-inv.ts';
 import * as THREE from 'three';
 import type { HeldId, ItemId, PictureId, SpotId } from '../engine/types.ts';
 
-type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | 'lunches' | 'webPost' | 'slips' | `drawn${number}` | `no${number}`>;
+type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | 'lunches' | 'webPost' | 'slips' | 'shoe' | 'hushPhone' | 'callPhone' | `drawn${number}` | `no${number}`>;
 
 const PI = Math.PI, V = THREE.Vector3;
 const mat = (color: string, roughness = 0.7, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
@@ -35,6 +36,9 @@ const DOCS: Record<DocId, { title: string; kind: 'sheet' | 'cover' | 'note'; col
   ballot: { title: '評議簿', kind: 'cover', color: 'navy' }, files: { title: '偵查卷', kind: 'cover', color: 'pink' }, caseFile: { title: '審判卷', kind: 'cover', color: 'pink' }, draft: { title: '判決草稿', kind: 'sheet' },
   returned: { title: '判決草稿', kind: 'sheet', draw: c => { c.fillStyle = '#f3f0e8'; c.fillRect(30, 268, 464, 150); c.save(); c.translate(262, 316); c.rotate(-0.07); ['評議不是這樣決定的，', '我不能簽名。'].forEach((l, i) => text(c, l, 0, i * 58, 43, '#b3372c', { font: SERIF, align: 'center' })); c.restore(); } },
   bail: { title: '具保文件', kind: 'sheet', lines: 7, draw: c => { text(c, '簽名', 60, 600, 40, '#1d1c1a', { font: SERIF }); sign(c, 170, 600, 1); } },
+  searchPaper: { title: '搜索票', kind: 'sheet', lines: 7, draw: c => { text(c, '法官', 250, 600, 40, '#1d1c1a', { font: SERIF }); sign(c, 350, 600, 2); } },
+  arrestPaper: { title: '拘票', kind: 'sheet', lines: 0, draw: c => { ['案由：殺人', '理由：有逃亡的事實'].forEach((l, i) => text(c, l, 56, 210 + i * 70, 44, '#1d1c1a', { font: SERIF })); for (let i = 0; i < 4; i++) bar(c, 56, 350 + i * 40, 412 - i * 50); text(c, '檢察官', 190, 610, 40, '#1d1c1a', { font: SERIF }); sign(c, 340, 610, 1); } },
+  scenePaper: { title: '勘察報告', kind: 'sheet', lines: 3, draw: c => { for (const [x, y] of [[56, 320], [272, 320], [56, 500], [272, 500]] as const) { c.fillStyle = '#b9b4a8'; c.fillRect(x, y, 196, 150); c.fillStyle = '#8f8a7e'; c.fillRect(x + 14, y + 70, 168, 66); } } },
   noteRefuse: { title: '要告知他／可以拒絕證言', kind: 'note' }, noteAppeal: { title: '二十日，／向本院提出', kind: 'note' },
 };
 /** 用螢光筆標出來的句子 */
@@ -70,6 +74,32 @@ function webPost() {
     ['【爆料】印刷廠', '命案的兇手，', '以前就打過人'].forEach((l, i) => text(c, l, 28, 186 + i * 62, 46, '#1d1c1a', { weight: 700 })); for (let i = 0; i < 6; i++) bar(c, 28, 380 + i * 40, i === 5 ? 180 : 334, 12); text(c, '讚 312　留言 87', 28, 690, 28, '#6d675b');
   });
   part(g, box(w, 0.009, h), M.black, 0, 0.0045, 0); part(g, new THREE.PlaneGeometry(w - 0.008, h - 0.008), new THREE.MeshBasicMaterial({ map: face }), 0, 0.0096, 0, -PI / 2); return g;
+}
+/** 一支平放的手機，畫面由 draw 畫 */
+function handset(draw: (c: Pen) => void) {
+  const g = new THREE.Group(), w = 0.13, h = 0.25; part(g, box(w, 0.009, h), M.black, 0, 0.0045, 0);
+  part(g, new THREE.PlaneGeometry(w - 0.008, h - 0.008), new THREE.MeshBasicMaterial({ map: canvas(390, 750, draw) }), 0, 0.0096, 0, -PI / 2); return g;
+}
+/** 阮氏秋的手機：沈柏舟早上傳來的訊息（P10a） */
+const hushPhone = () => handset(c => {
+  c.fillStyle = '#e9edf0'; c.fillRect(0, 0, 390, 750); c.fillStyle = '#3d5a4c'; c.fillRect(0, 0, 390, 92); text(c, '沈柏舟', 28, 50, 42, '#fff', { weight: 700 }); text(c, '10 月 17 日　09:12', 195, 150, 28, '#5d6468', { align: 'center' });
+  c.fillStyle = '#fff'; c.beginPath(); c.roundRect(22, 190, 346, 270, 22); c.fill(); ['警察問你', '就說你沒聽到', '我們吵架'].forEach((l, i) => text(c, l, 46, 246 + i * 78, 50, '#1d1c1a', { weight: 700 }));
+});
+/** 檢察官自己的手機，有人打來（P10a） */
+const callPhone = () => handset(c => {
+  c.fillStyle = '#17212c'; c.fillRect(0, 0, 390, 750); text(c, '江子睿', 195, 230, 74, '#fff', { weight: 700, align: 'center' }); text(c, '北岸分局', 195, 310, 38, '#b9c6d2', { align: 'center' });
+  for (const [x, color] of [[110, '#b3372c'], [280, '#3c8a56']] as const) { c.fillStyle = color; c.beginPath(); c.arc(x, 590, 54, 0, PI * 2); c.fill(); }
+});
+/** 後巷的鞋印照片，旁邊有比例尺（P10a） */
+function shoe() {
+  const g = new THREE.Group(), face = canvas(720, 520, c => {
+    c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, 720, 520); c.fillStyle = '#8d8a80'; c.fillRect(24, 24, 672, 400); let seed = 5; const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 700; i++) { c.fillStyle = random() > 0.5 ? 'rgba(60,58,52,.16)' : 'rgba(210,206,196,.16)'; c.fillRect(24 + random() * 664, 24 + random() * 392, 8, 6); }
+    c.save(); c.translate(350, 215); c.rotate(-0.12); c.fillStyle = 'rgba(52,48,42,.5)'; c.beginPath(); c.ellipse(-70, 0, 125, 66, 0, 0, PI * 2); c.fill(); c.beginPath(); c.ellipse(150, 6, 62, 50, 0, 0, PI * 2); c.fill();
+    c.strokeStyle = 'rgba(150,146,136,.75)'; c.lineWidth = 9; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(-165 + i * 36, -46); c.lineTo(-150 + i * 36, 46); c.stroke(); } c.restore();
+    for (let i = 0; i < 10; i++) { c.fillStyle = i % 2 ? '#fff' : '#1d1c1a'; c.fillRect(110 + i * 50, 372, 50, 26); } text(c, '後巷　鞋印　無法比對', 360, 474, 44, '#1d1c1a', { weight: 700, align: 'center' });
+  });
+  part(g, box(0.3, 0.002, 0.217), M.paper, 0, 0.001, 0); part(g, new THREE.PlaneGeometry(0.3, 0.217), new THREE.MeshStandardMaterial({ map: face, roughness: 0.7 }), 0, 0.0025, 0, -PI / 2); return g;
 }
 function lunch() { const g = new THREE.Group(); part(g, box(0.2, 0.045, 0.15), M.board, 0, 0.0225, 0); part(g, box(0.205, 0.012, 0.155), M.paper, 0, 0.05, 0); part(g, box(0.012, 0.004, 0.158), M.red, -0.05, 0.0562, 0); for (const x of [0.03, 0.042]) part(g, box(0.006, 0.006, 0.19), M.tape, x, 0.0592, 0, 0, 0.35); return g; }
 
@@ -138,14 +168,14 @@ export function exhibitTable() {
   const g = new THREE.Group(); part(g, box(0.86, 0.03, 0.56), M.cart, 0, 0.785, 0); part(g, box(0.8, 0.004, 0.5), M.cloth, 0, 0.802, 0); part(g, box(0.8, 0.02, 0.5), M.cart, 0, 0.28, 0);
   for (const x of [-1, 1]) for (const z of [-1, 1]) { part(g, box(0.03, 0.72, 0.03), M.cart, x * 0.4, 0.42, z * 0.25); part(g, new THREE.CylinderGeometry(0.035, 0.035, 0.025, 12), M.black, x * 0.4, 0.035, z * 0.25, 0, 0, PI / 2); } return g;
 }
-export const item = (id: ItemId): THREE.Group => id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'lunches' ? lunches() : id === 'webPost' ? webPost() : id === 'slips' ? slips() : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
+export const item = (id: ItemId): THREE.Group => id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'lunches' ? lunches() : id === 'webPost' ? webPost() : id === 'slips' ? slips() : id === 'shoe' ? shoe() : id === 'hushPhone' ? hushPhone() : id === 'callPhone' ? callPhone() : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
 
 /** 每個場景裡，東西放在哪裡：位置、轉向。boxes 直接放地上，不放桌子 */
-export const SPOTS: Record<'court' | 'detentionCourt' | 'office' | 'selection' | 'courtCitizen' | 'briefing', Partial<Record<SpotId, { at: [number, number, number]; turn: number }>>> = {
+export const SPOTS: Record<'court' | 'detentionCourt' | 'office' | 'selection' | 'courtCitizen' | 'briefing' | 'plant', Partial<Record<SpotId, { at: [number, number, number]; turn: number }>>> = {
   court: { exhibit: { at: [0, 0.804, -4.5], turn: 0 }, bench: { at: [-0.16, 1.15, -7.42], turn: PI }, slip: { at: [0.045, 1.15, -7.44], turn: PI }, defender: { at: [-3.2, 0.75, -4.02], turn: -PI / 2 }, defendant: { at: [-3.2, 0.75, -2.85], turn: -PI / 2 } },
   detentionCourt: { defender: { at: [-3.2, 0.75, -4.02], turn: -PI / 2 } },
   office: { desk: { at: [-0.25, 0.75, -0.68], turn: PI }, floor: { at: [-0.78, 0, 1.75], turn: PI } },
-  selection: { asked: { at: [0, 0.75, -1.4], turn: PI } }, courtCitizen: { defendant: { at: [-4.0, 0.75, -2.85], turn: -PI / 2 }, exhibit: { at: [0, 0.804, -4.5], turn: 0 }, bench: { at: [-0.16, 1.15, -8.02], turn: PI }, slip: { at: [0.045, 1.15, -8.04], turn: PI } }, briefing: { table: { at: [0, 0.75, -1.25], turn: PI } },
+  selection: { asked: { at: [0, 0.75, -1.4], turn: PI } }, courtCitizen: { defendant: { at: [-4.0, 0.75, -2.85], turn: -PI / 2 }, exhibit: { at: [0, 0.804, -4.5], turn: 0 }, bench: { at: [-0.16, 1.15, -8.02], turn: PI }, slip: { at: [0.045, 1.15, -8.04], turn: PI } }, briefing: { table: { at: [0, 0.75, -1.25], turn: PI } }, plant: { work: { at: [...WORK], turn: PI } },
 };
 
 // ── 手上、身上的東西 ──

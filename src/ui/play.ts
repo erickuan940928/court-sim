@@ -105,7 +105,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
     }
     if (!step.node) { o.onEnd(step.game); return; }
     sound.enter(step.game.state.view.scene);
-    sound.play(noises(before, step));
+    sound.play(noises(before, step, settings.calm));
     try {
       show?.perform(step);
     } catch (e) {

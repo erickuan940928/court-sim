@@ -78,7 +78,7 @@ export function apply(effects: Effect[] | undefined, state: State, log: (text: s
 
 export const JUDGES: readonly RoleId[] = ['presiding', 'judge_a', 'judge_b', 'judge_a_plain', 'judge_b_plain', 'judge_warrant'];
 /** 這些位子沒有椅子，只能站著 */
-export const STANDING_SEATS: readonly SeatId[] = ['witness', 'specialInterpreter', 'bailiff', 'cBailiff', 'deskLeft', 'deskRight'];
+export const STANDING_SEATS: readonly SeatId[] = ['witness', 'specialInterpreter', 'bailiff', 'cBailiff', 'deskLeft', 'deskRight', 'plantLeft', 'plantRight'];
 /** 法檯上的國民法官和備位，說話、舉手都坐著，和法官一樣（ENGINE G8 第 5 點） */
 const isJuror = (seat: SeatId | undefined) => /^(citizen|reserve)\d$/.test(seat ?? '');
 /** 說話時不用起立的人 */

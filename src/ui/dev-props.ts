@@ -6,6 +6,7 @@ import { Rig } from '../scene/rig.ts';
 const CAST: [RoleId, SeatId?][] = [['defender', 'defender'], ['defendant', 'defendant'], ['witness_cai', 'witness'], ['citizen_1'], ['citizen_2'], ['citizen_3']];
 const HELD: [HeldId, string, RoleId, CamId][] = [['cuffs', '手銬', 'defendant', 'defendant'], ['phone', '手機', 'citizen_2', 'crowd'], ['paper', '紙', 'witness_cai', 'witness'], ['oath', '舉右手', 'defender', 'defender']];
 type Place = [scene: SceneId, at: SpotId, cam: CamId];
+const WORK: Place = ['plant', 'work', 'plantTop'];
 const EXHIBIT: Place = ['court', 'exhibit', 'exhibit'], DESK: Place = ['office', 'desk', 'deskTop'], BENCH: Place = ['court', 'bench', 'benchTop'], SLIP: Place = ['court', 'slip', 'benchTop'], ASKED: Place = ['selection', 'asked', 'askedTop'], TABLE: Place = ['briefing', 'table', 'tableTop'];
 const ITEMS: Record<ItemId, [string, ...Place]> = {
   wrench: ['扳手', ...EXHIBIT], coat: ['外套', ...EXHIBIT], boxes: ['三箱卷證', 'office', 'floor', 'desk'], lunch: ['便當', ...DESK],
@@ -15,6 +16,7 @@ const ITEMS: Record<ItemId, [string, ...Place]> = {
   no07: ['07 號', ...ASKED], no12: ['12 號', ...ASKED], no19: ['19 號', ...ASKED], no23: ['23 號', ...ASKED], no28: ['28 號', ...ASKED], no31: ['31 號', ...ASKED],
   drawBox: ['抽籤箱', ...ASKED], drawn3: ['抽出三張', ...ASKED], drawn6: ['抽出六張', ...ASKED], drawn8: ['抽出八張', ...ASKED],
   lunches: ['三個便當', ...TABLE], webPost: ['手機上的貼文', ...TABLE], slips: ['不記名的紙條', ...TABLE],
+  shoe: ['鞋印照片', ...WORK], hushPhone: ['手機訊息', ...WORK], callPhone: ['來電', ...DESK], searchPaper: ['搜索票', ...DESK], arrestPaper: ['拘票', ...DESK], scenePaper: ['勘察報告', ...DESK],
 };
 const PICTURES: Record<PictureId, string> = {
   plan: '平面圖', injury: '受傷位置', cctv: '監視器', talk: '訊息：給羅永峻', hush: '訊息：給阮氏秋', threat: '訊息：高啟仁', policy: '保單', receipt: '購買紀錄', calls: '通聯', statementShen: '筆錄：沈柏舟', statementCai: '筆錄：蔡萬壽', schedule: '審理計畫', openP: '檢方開審陳述', openD: '辯方開審陳述', issues: '爭點', flow: '評議的順序', terms: '殺人罪可以判多重',
@@ -38,7 +40,7 @@ export function showProps(root: HTMLElement): () => void {
   const status = root.querySelector<HTMLElement>('.stats')!;
   let rig: Rig;
   try {
-    rig = new Rig(root.querySelector<HTMLElement>('.view')!, 'defense', isMobile(), ['court', 'office', 'selection', 'briefing']);
+    rig = new Rig(root.querySelector<HTMLElement>('.view')!, 'defense', isMobile(), ['court', 'office', 'selection', 'briefing', 'plant']);
   } catch (e) {
     console.error(e);
     status.textContent = '這台裝置無法建立 3D 畫面（WebGL2）。';

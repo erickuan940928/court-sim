@@ -1,0 +1,71 @@
+// 檢察官線的場景：印刷廠現場（P10a）。用法和 rooms-citizen.ts 一樣：b 是零件收集器，k 是家具函式。座標、鏡位的說明在 docs/SCENES.md S3。
+// 玩家站在 (0, 0, −2.6) 往 +Z 看，來的人站在前面，面向玩家。遺體不出現，只有屏風。
+import type { Builder } from './builder.ts';
+import type { Parts } from './rooms.ts';
+const PI = Math.PI;
+type Place = { at: [number, number, number]; turn: number; face: number };
+
+export const PLANT: Record<string, Place> = {
+  plantLeft: { at: [0.46, 0, 0.2], turn: PI, face: 1.6 }, plantRight: { at: [-0.46, 0, 0.2], turn: PI, face: 1.6 },
+};
+export const PLANT_EYES = [0, 1.5, -2.6] as const;
+/** 工作檯上放東西的地方 */
+export const WORK = [-2.35, 0.86, -0.75] as const;
+const LOCK = { x: 2.75, z: 5.48 }, SAFE = { x: -3.72, z: 2.6 };
+
+export function plant(b: Builder, k: Parts) {
+  const left = -4.2, right = 4.2, back = -3.6, front = 5.6, h = 3.8, w = right - left, d = front - back, cz = (front + back) / 2;
+  b.plane('concrete', w, d, 0, 0, cz, { x: -PI / 2 }); b.plane('ceiling', w, d, 0, h, cz, { x: PI / 2 });
+  b.plane('wall', w, h, 0, h / 2, back); b.plane('wall', w, h, 0, h / 2, front, { y: PI }); b.plane('wall', d, h, left, h / 2, cz, { y: PI / 2 }); b.plane('wall', d, h, right, h / 2, cz, { y: -PI / 2 });
+  // 牆的下半截漆成綠色
+  b.box('green', w, 1.15, 0.02, 0, 0.575, front - 0.01); b.box('green', w, 1.15, 0.02, 0, 0.575, back + 0.01); for (const s of [-1, 1]) b.box('green', 0.02, 1.15, d, s * (right - 0.01), 0.575, cz);
+  // 屋樑和吊燈
+  for (const z of [-1.6, 1, 3.6]) { b.box('metal', w, 0.14, 0.12, 0, h - 0.12, z); for (const x of [-2, 2]) { b.box('lamp', 1.5, 0.05, 0.16, x, 2.95, z); b.box('metal', 1.56, 0.06, 0.22, x, 2.99, z); for (const s of [-1, 1]) b.box('black', 0.01, 0.62, 0.01, x + s * 0.6, 3.32, z); } }
+  // 高窗
+  for (const x of [-2.6, -0.6]) b.at(x, 2.55, front - 0.02, PI, () => { b.box('sky', 1.5, 0.7, 0.01, 0, 0, 0); for (const y of [-0.37, 0.37]) b.box('metal', 1.58, 0.05, 0.06, 0, y, 0.02); for (const t of [-0.77, 0, 0.77]) b.box('metal', 0.05, 0.78, 0.06, t, 0, 0.02); });
+  // 後門：鎖鬆脫，歪掛在門板上
+  b.at(LOCK.x, 0, front - 0.03, PI, () => {
+    b.box('steel', 0.94, 2.08, 0.05, 0, 1.04, 0.02); for (const s of [-1, 1]) b.box('metal', 0.06, 2.16, 0.09, s * 0.5, 1.08, 0.02); b.box('metal', 1.06, 0.06, 0.09, 0, 2.13, 0.02);
+    b.cylinder('black', 0.03, 0.012, 0.36, 1.1, 0.048, { x: PI / 2 }); b.box('metal', 0.075, 0.2, 0.02, 0.345, 1.0, 0.062, { z: 0.42 }); b.cylinder('metal', 0.022, 0.05, 0.31, 0.93, 0.085, { x: PI / 2, z: 0.3 }); b.cylinder('black', 0.006, 0.008, 0.385, 1.07, 0.074, { x: PI / 2 });
+    b.box('yellow', 0.12, 0.16, 0.004, 0.02, 1.16, 0.05); b.box('black', 0.02, 0.09, 0.006, 0.02, 1.16, 0.052);   // 1 號標示
+  });
+  // 印刷機：機座、滾筒、墨斗、收紙檯
+  b.at(2.3, 0, 2.2, -PI / 2, () => {
+    b.box('press', 2.9, 1.05, 1.15, 0, 0.55, 0); b.box('black', 2.96, 0.08, 1.2, 0, 0.04, 0); k.shadow(b, 2.9, 1.15);
+    for (const x of [-0.95, 0, 0.95]) { b.box('press', 0.72, 0.62, 1.0, x, 1.38, 0); b.cylinder('metal', 0.13, 0.94, x - 0.12, 1.77, 0, { x: PI / 2 }); b.cylinder('black', 0.09, 0.94, x + 0.13, 1.76, 0, { x: PI / 2 }); b.box('metal', 0.6, 0.34, 0.012, x, 1.36, 0.51); }
+    b.box('black', 0.42, 0.28, 0.03, 1.18, 1.0, 0.6); for (let i = 0; i < 4; i++) b.cylinder(i === 1 ? 'red' : 'yellow', 0.018, 0.02, 1.05 + i * 0.09, 1.03, 0.625, { x: PI / 2 });
+    b.box('metal', 0.7, 0.05, 0.9, -1.78, 0.62, 0); b.box('paper', 0.6, 0.2, 0.8, -1.78, 0.745, 0); for (const s of [-1, 1]) b.box('metal', 0.04, 0.6, 0.04, -2.06, 0.3, s * 0.4);
+  });
+  // 紙堆
+  for (const [x, z, n] of [[-1.7, 4.7, 4], [-0.7, 4.8, 3]] as const) b.at(x, 0, z, 0.03, () => { for (const s of [-1, 0, 1]) b.box('oak', 0.86, 0.09, 0.09, 0, 0.05, s * 0.28); b.box('oak', 0.86, 0.02, 0.7, 0, 0.11, 0); for (let i = 0; i < n; i++) b.box('paper', 0.78, 0.19, 0.6, (i % 2) * 0.012, 0.22 + i * 0.2, 0); k.shadow(b, 0.86, 0.7); });
+  // 屏風，把最裡面圍起來
+  for (const [x, z, t] of [[0.55, 3.35, 0.12], [1.32, 3.32, -0.16], [-0.2, 3.5, -0.2]] as const) b.at(x, 0, z, PI + t, () => { b.box('plastic', 0.72, 1.5, 0.012, 0, 1.0, 0); for (const s of [-1, 1]) { b.box('metal', 0.025, 1.8, 0.025, s * 0.37, 0.9, 0); b.box('metal', 0.03, 0.03, 0.44, s * 0.37, 0.02, 0); } for (const y of [0.24, 1.77]) b.box('metal', 0.74, 0.025, 0.025, 0, y, 0); });
+  // 工作檯和工具板
+  b.at(WORK[0], 0, WORK[2], 0, () => {
+    b.box('oak', 1.5, 0.05, 0.8, 0, 0.835, 0); for (const x of [-1, 1]) for (const z of [-1, 1]) b.box('metal', 0.05, 0.81, 0.05, x * 0.69, 0.405, z * 0.34); b.box('metal', 1.4, 0.03, 0.7, 0, 0.28, 0); k.shadow(b, 1.5, 0.8);
+    for (const [x, c] of [[-0.45, 'blue'], [-0.2, 'pink'], [0.1, 'black']] as const) b.cylinder(c, 0.09, 0.2, x, 0.395, 0.1);
+  });
+  b.at(left + 0.02, 1.62, WORK[2] + 0.1, PI / 2, () => { b.box('walnut', 1.5, 0.8, 0.025, 0, 0, 0); for (let i = 0; i < 6; i++) { b.box('metal', 0.026, 0.2 + (i % 3) * 0.05, 0.014, -0.55 + i * 0.2, 0.06, 0.03); b.box(i % 2 ? 'red' : 'black', 0.04, 0.12, 0.026, -0.55 + i * 0.2, -0.1, 0.034); } });
+  // 辦公角落：保險箱開著、現金還在；架上的帳冊空了一格
+  b.at(SAFE.x, 0, SAFE.z, PI / 2, () => {
+    b.box('walnut', 1.5, 0.45, 0.62, 0.1, 0.225, 0); k.shadow(b, 1.5, 0.62);
+    b.at(-0.22, 0.45, 0, 0, () => {
+      const W = 0.6, H = 0.62, D = 0.52, t = 0.05; b.box('steel', W, t, D, 0, t / 2, 0); b.box('steel', W, t, D, 0, H - t / 2, 0); for (const s of [-1, 1]) b.box('steel', t, H, D, s * (W / 2 - t / 2), H / 2, 0); b.box('steel', W, H, t, 0, H / 2, -D / 2 + t / 2); b.box('metal', W - 0.1, 0.015, D - 0.08, 0, 0.31, 0);
+      b.at(-W / 2, 0, D / 2, -1.95, () => { b.box('steel', W, H, 0.06, W / 2, H / 2, 0); b.cylinder('metal', 0.05, 0.03, W * 0.55, H * 0.55, -0.04, { x: PI / 2 }); b.box('metal', 0.16, 0.022, 0.022, W * 0.55, H * 0.36, -0.05); });
+      for (let i = 0; i < 6; i++) b.at(-0.15 + (i % 3) * 0.15, 0.335 + Math.floor(i / 3) * 0.034, 0.08, 0.04 * (i % 3 - 1), () => { b.box('cash', 0.13, 0.03, 0.19, 0, 0, 0); b.box('paper', 0.134, 0.032, 0.03, 0, 0, 0); });
+      for (let i = 0; i < 3; i++) b.box('paper', 0.21, 0.02, 0.3, 0, 0.065 + i * 0.022, 0.03);
+    });
+    b.at(0.52, 0.45, -0.05, 0, () => {
+      for (const s of [-1, 1]) b.box('walnut', 0.02, 0.4, 0.34, s * 0.29, 0.2, 0); b.box('walnut', 0.6, 0.02, 0.34, 0, 0.4, 0);
+      for (let i = 0; i < 8; i++) if (i !== 4) { b.box('leather', 0.056, 0.31, 0.24, -0.24 + i * 0.066, 0.165, 0.02); b.box('paper', 0.04, 0.09, 0.004, -0.24 + i * 0.066, 0.2, 0.142); }
+    });
+    b.box('yellow', 0.09, 0.13, 0.004, 0.14, 0.53, 0.24, { x: -0.25 }); for (const s of [-1, 1]) b.box('black', 0.014, 0.07, 0.006, 0.14 + s * 0.016, 0.53, 0.244, { x: -0.25 });   // 2 號標示
+  });
+}
+export const PLANT_CAMS = {
+  plant: { from: [0, 1.72, -3.3], to: [0, 1.12, 1.6], fov: [54, 66] },
+  plantLeft: { from: [0.08, 1.55, -1.75], to: 'plantLeft', fov: [36, 46], lift: true }, plantRight: { from: [-0.08, 1.55, -1.75], to: 'plantRight', fov: [36, 46], lift: true },
+  plantDoor: { from: [2.35, 1.55, 3.95], to: [LOCK.x - 0.14, 1.12, LOCK.z], fov: [38, 60], lift: true },
+  plantSafe: { from: [-1.75, 1.5, 2.55], to: [SAFE.x + 0.1, 0.8, SAFE.z - 0.04], fov: [36, 58], lift: true },
+  plantTop: { from: [WORK[0], 1.7, WORK[2] - 0.62], to: [WORK[0], WORK[1], WORK[2] - 0.02], fov: [34, 46], lift: true },
+} as const;

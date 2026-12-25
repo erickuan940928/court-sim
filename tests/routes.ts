@@ -57,7 +57,7 @@ export function randomPlays(chapter: string, times: number, carries: State[], se
 }
 
 /** 一條路線從 first 這一章起，到結局 */
-const chain = (first: string, other: 'citizen' | 'ordinary') => BOOK.stories.filter((s) => s.chapter.order >= BOOK.story(first).chapter.order && s.chapter.route !== other);
+const chain = (first: string, other: 'citizen' | 'ordinary') => BOOK.stories.filter((s) => s.chapter.order >= BOOK.story(first).chapter.order && s.chapter.route !== other && !s.chapter.line);
 /** 三位法官路線 */
 const ordinary = (first: string) => chain(first, 'citizen');
 /** 一路接著玩到結局。pick 決定每一格選哪個，回傳每一章的步驟 */

@@ -13,11 +13,12 @@ export const SEES: Record<CamId, readonly SeatId[]> = {
   meeting: [], meet1: ['meet1'], meet2: ['meet2'], meet3: ['meet3'], meet4: ['meet4'], meet5: ['meet5'], meetJudgeA: ['meetJudgeA'], meetJudgeB: ['meetJudgeB'], wall: [], meet6: ['meet6'], tableTop: [],
   judgeA: ['judgeA'], judgeB: ['judgeB'], citizen1: ['citizen1'], citizen2: ['citizen2'], citizen3: ['citizen3'], citizen4: ['citizen4'], citizen5: ['citizen5'], citizen6: ['citizen6'],
   cProsecutor: ['cProsecutor'], cDefender: ['cDefender'], cDefendant: ['cDefendant'], cDefense: ['cDefender', 'cDefendant'], cVictim: ['cParticipant'], cScreen: [], cCrowd: [], cBenchTop: [],
+  plant: [], plantLeft: ['plantLeft'], plantRight: ['plantRight'], plantDoor: [], plantSafe: [], plantTop: [],
   room: [], desk: ['deskLeft', 'deskRight'], deskLeft: ['deskLeft'], deskRight: ['deskRight'],
 };
 
 /** 看物件用的鏡位，不拍說話的人（P7b）；後面是一定要有東西的位置，任一個就可以 */
-export const LOOKS: Partial<Record<CamId, readonly SpotId[]>> = { exhibit: ['exhibit'], benchTop: ['bench', 'slip'], deskTop: ['desk'], screen: [], crowd: [], askedTop: ['asked'], wall: [], cScreen: [], cCrowd: [], cBenchTop: ['bench', 'slip'], tableTop: ['table'] };
+export const LOOKS: Partial<Record<CamId, readonly SpotId[]>> = { exhibit: ['exhibit'], benchTop: ['bench', 'slip'], deskTop: ['desk'], screen: [], crowd: [], askedTop: ['asked'], wall: [], cScreen: [], cCrowd: [], cBenchTop: ['bench', 'slip'], tableTop: ['table'], plantDoor: [], plantSafe: [], plantTop: ['work'] };
 /** 拍螢幕的鏡位，螢幕一定要開著 */
 export const SCREEN_CAMS: readonly CamId[] = ['screen', 'wall', 'cScreen'];
 
@@ -27,11 +28,13 @@ const HALL: readonly CamId[] = ['hall', 'hallTwo', 'hallTen', 'asked', 'askedTop
 const NINE: readonly CamId[] = ['nine', 'nineLeft', 'nineRight', 'nineBench', 'judgeA', 'judgeB', 'citizen1', 'citizen2', 'citizen3', 'citizen4', 'citizen5', 'citizen6',
   'cProsecutor', 'cDefender', 'cDefendant', 'cDefense', 'cVictim', 'cScreen', 'cCrowd', 'cBenchTop'];
 const MEET: readonly CamId[] = ['meeting', 'meet1', 'meet2', 'meet3', 'meet4', 'meet5', 'meetJudgeA', 'meetJudgeB', 'wall', 'meet6', 'tableTop'];
+/** 檢察官線的印刷廠（P10a）。位置在 src/scene/rooms-inv.ts */
+const PLANT: readonly CamId[] = ['plant', 'plantLeft', 'plantRight', 'plantDoor', 'plantSafe', 'plantTop'];
 const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 /** 每個場景有哪些鏡位和位子。還沒做的場景不列 */
 export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: readonly SeatId[] }>> = {
   court: {
-    cams: (Object.keys(SEES) as CamId[]).filter((c) => ![...OFFICE, ...HALL, ...NINE, ...MEET, 'room'].includes(c)),
+    cams: (Object.keys(SEES) as CamId[]).filter((c) => ![...OFFICE, ...HALL, ...NINE, ...MEET, ...PLANT, 'room'].includes(c)),
     seats: ['presiding', 'judgeLeft', 'judgeRight', 'clerk', 'interpreter', 'prosecutor', 'participant', 'companion', 'defender', 'defendant', 'witness', 'specialInterpreter', 'waiting', 'bailiff'],
   },
   detentionCourt: { cams: ['room', 'screen', 'bench', 'defense', 'prosecutor', 'defender', 'defendant', 'clerk', 'bailiff'], seats: ['clerk', 'prosecutor', 'defender', 'defendant', 'bailiff'] },
@@ -41,5 +44,6 @@ export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: re
     cams: [...NINE, 'clerk', 'interpreter', 'witness', 'testimony', 'exhibit'],
     seats: ['chief', 'judgeA', 'judgeB', ...count(6).map((i): SeatId => `citizen${i}`), 'reserve1', 'reserve2', 'cProsecutor', 'cParticipant', 'cCompanion', 'cDefender', 'cDefendant', 'cBailiff', 'clerk', 'interpreter', 'witness', 'specialInterpreter', ...count(6).map((i): SeatId => `guest${i}`)],
   },
+  plant: { cams: PLANT, seats: ['plantLeft', 'plantRight'] },
   briefing: { cams: MEET, seats: [...count(8).map((i): SeatId => `meet${i}`), 'meetJudgeA', 'meetJudgeB'] },
 };

@@ -136,7 +136,7 @@ html:not(.hints) .choices small{display:none}
 .toast{position:absolute;left:8px;right:8px;top:calc(60px + env(safe-area-inset-top));width:fit-content;margin:0 auto!important;padding:6px 14px!important;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--soft);pointer-events:none}
 .menu button small{display:block;color:var(--soft);font-size:.8em} .menu .go small{color:inherit}
 .page a{color:var(--accent);display:inline-flex;align-items:center;min-height:44px} .page pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8em}
-@media (orientation:landscape) and (max-height:480px){ .menu.two{grid-template-columns:1fr 1fr} .menu.two .go{grid-column:1/-1} .page.home>*+*{margin-top:10px!important} }
+@media (orientation:landscape) and (max-height:480px){ .menu.two{grid-template-columns:1fr 1fr} .menu.two .go,.menu.two .role{grid-column:1/-1} .page.home>*+*{margin-top:10px!important} }
 @media (prefers-reduced-motion:reduce){ .veil{transition:none} } .calm .veil{transition:none}
 .say .ghost{padding:0 14px}
 .objection .choices{align-items:stretch} .objection .choices button{height:100%}

@@ -33,6 +33,10 @@ describe('聲音', () => {
       expect(has(out, 'steps')).toBe(step.cues.some((c) => 'enter' in c || 'exit' in c));
     }
   });
+  it('減少動態時不變黑，槌聲不用多等', () => {
+    const x = all.find((y) => y.step.fade && has(y.out, 'gavel'))!;
+    expect(noises(x.before, x.step, true).find((n) => n.id === 'gavel')!.at).toBeCloseTo(0.4);
+  });
   it('換場時桌上本來就有的東西不出聲', () => { for (const { step, out } of all) if (step.fade) for (const id of ['paper', 'put', 'cuffs'] as const) expect(has(out, id)).toBe(false); });
   it('每一種聲音都用得到，沒有東西發生就安靜', () => {
     for (const id of ['gavel', 'chairs', 'steps', 'open', 'close', 'paper', 'put'] as const) expect(all.some((x) => has(x.out, id)), id).toBe(true);

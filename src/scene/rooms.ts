@@ -8,6 +8,7 @@ import { plate, sign } from './labels.ts';
 import type { Vec3 } from './layout.ts';
 import type { MaterialSet } from './materials.ts';
 import * as citizen from './rooms-citizen.ts';
+import * as inv from './rooms-inv.ts';
 
 /** 範例檔用的家具名稱對到法庭現有的函式 */
 const k = {
@@ -28,7 +29,7 @@ export interface Room {
   dispose: () => void;
 }
 /** 玩家不在畫面裡的場景，眼睛在哪裡 */
-export const EYES: Partial<Record<SceneId, Vec3>> = { detentionCourt: [0, 1.7, -7.88], office: [0, 1.45, -1.5], selection: [...citizen.EYES.selection], briefing: [...citizen.EYES.briefing] };
+export const EYES: Partial<Record<SceneId, Vec3>> = { detentionCourt: [0, 1.7, -7.88], office: [0, 1.45, -1.5], selection: [...citizen.EYES.selection], briefing: [...citizen.EYES.briefing], plant: [...inv.PLANT_EYES] };
 export const DESK_LAMP: Vec3 = [0.72, 1.3, -0.35];
 
 /** 時針、分針要轉的弧度 */
@@ -75,7 +76,7 @@ const plain = (build: (b: Builder, p: Parts) => void, own?: (b: Builder, p: Part
 /** 刑事法庭以外的場景 */
 export const ROOMS: Partial<Record<SceneId, (materials: MaterialSet) => Room>> = {
   detentionCourt: createDetentionCourt, office: createOffice,
-  selection: plain(citizen.selection), courtCitizen: plain(citizen.courtCitizen, citizen.courtCitizenChief, { build: citizen.courtCitizenGavel, at: citizen.GAVEL_AT }), briefing: plain(citizen.briefing),
+  selection: plain(citizen.selection), courtCitizen: plain(citizen.courtCitizen, citizen.courtCitizenChief, { build: citizen.courtCitizenGavel, at: citizen.GAVEL_AT }), briefing: plain(citizen.briefing), plant: plain(inv.plant),
 };
 
 const PI = Math.PI, TOP = 0.75;
