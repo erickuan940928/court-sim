@@ -41,10 +41,14 @@ interface Person {
   trip: Trip | undefined;
   /** 等一下要換姿勢的時間 */
   due: number | undefined;
+  /** 最低畫質時，旁聽人換姿勢的動作做到這個時間才停 */
+  awake: number;
 }
 export interface Casting { id: string; kinds: SeatKind[] }
 
 const GALLERY_STEP = 0.1; // 旁聽人每秒更新 10 次
+/** 起立、坐下的動作最多要幾秒 */
+const CHANGE = 3;
 const GAZE_STEP = 0.25;
 const RUSH = 2.5;
 /** 兩個人一起走時錯開的秒數 */
@@ -95,7 +99,7 @@ export class People {
           return clip;
         });
         root.visible = false;
-        this.persons.set(id, { id, actor, hidden: false, lag: Math.random() * GALLERY_STEP, spot: undefined, posture: 'sit', feeling: 'neutral', trip: undefined, due: undefined });
+        this.persons.set(id, { id, actor, hidden: false, lag: Math.random() * GALLERY_STEP, spot: undefined, posture: 'sit', feeling: 'neutral', trip: undefined, due: undefined, awake: 0 });
         this.group.add(root);
         ok++;
       } catch (e) {
@@ -209,7 +213,7 @@ export class People {
       p.lag += dt;
       const slow = !p.spot.seat;
       if (!slow || p.lag >= GALLERY_STEP) {
-        if (!slow || !freezeGallery || p.actor.standing) p.actor.update(p.lag * (trip?.rush ? RUSH : 1));
+        if (!slow || !freezeGallery || p.actor.standing || this.now < p.awake) p.actor.update(p.lag * (trip?.rush ? RUSH : 1));
         p.lag = 0;
       }
       const { x, z } = p.actor.root.position;
@@ -272,7 +276,7 @@ export class People {
     p.trip = undefined;
     this.adopt(p);
   }
-  private adopt(p: Person) { void (p.posture === 'sit' ? p.actor.sit(p.spot!.kind) : p.actor.stand()); }
+  private adopt(p: Person) { p.awake = this.now + CHANGE; void (p.posture === 'sit' ? p.actor.sit(p.spot!.kind) : p.actor.stand()); }
 
   private updateGaze() {
     const focus = this.speaker?.id ?? this.occupant('witness');

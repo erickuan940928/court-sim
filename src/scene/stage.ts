@@ -9,6 +9,11 @@ const MOVE_MS = 600;
 /** 材質第一次顯示要編譯，這段時間不列入量測 */
 const WARM_UP_MS = 1500;
 
+/** 手機橫放：選項在右半邊，把畫面往左移五分之一，中央的人才不會被蓋住（SCENES S7） */
+const sideways = matchMedia('(orientation: landscape) and (max-height: 480px)');
+const ASIDE = 0.2;
+const ASIDE_MS = 300;
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 export interface Stats { fps: number; calls: number; triangles: number; level: Level; auto: boolean }
@@ -38,6 +43,9 @@ export class Stage {
   private chasing = false;
   private pose: Pose;
   private move: { from: Pose; start: number } | null = null;
+  /** 要不要讓出右半邊；shift 是現在移了多少，0～ASIDE */
+  private aside = false;
+  private shift = 0;
   private level: Level;
   private auto = true;
   private measuring = false;
@@ -84,6 +92,12 @@ export class Stage {
 
   get quality() { return settings(this.level, this.mobile); }
 
+  /** 這一格有沒有選項。cut：直接切換 */
+  makeRoom(on: boolean, cut = false) {
+    this.aside = on;
+    if (cut) this.slide(Infinity);
+  }
+
   /** cut：不緩動，直接切過去 */
   goTo(shot: ShotId, cut = false) {
     this.shot = shot;
@@ -119,6 +133,12 @@ export class Stage {
 
   private get portrait() { return this.camera.aspect < 1; }
 
+  private slide(ms: number) {
+    const target = this.aside && sideways.matches ? ASIDE : 0;
+    const most = this.calm() ? ASIDE : (ASIDE * ms) / ASIDE_MS;
+    this.shift += Math.max(-most, Math.min(most, target - this.shift));
+  }
+
   private snap() {
     this.move = null;
     this.pose = shotPose(this.shot, this.portrait, this.face);
@@ -130,6 +150,7 @@ export class Stage {
     this.camera.aspect = w / h;
     this.renderer.setSize(w, h, false);
     this.snap();
+    this.slide(Infinity);
     this.draw();
   }
 
@@ -151,6 +172,9 @@ export class Stage {
     this.camera.position.set(...from);
     this.camera.lookAt(...to);
     this.camera.fov = fov;
+    const { clientWidth: w, clientHeight: h } = this.host;
+    if (this.shift && w && h) this.camera.setViewOffset(w, h, w * this.shift, 0, w, h);
+    else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
     this.onView();
@@ -166,6 +190,7 @@ export class Stage {
       if (t >= 1) this.snap();
       else this.pose = blendPose(this.move.from, target, t);
     }
+    this.slide(dt * 1000);
     this.onFrame(dt);
     this.follow(dt);
     this.draw();

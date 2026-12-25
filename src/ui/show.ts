@@ -87,6 +87,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
       rig.enter(v.scene, v.light, v.date);
       arrange(v);
       stage.goTo(v.cam, true);
+      stage.makeRoom(Boolean(step.node?.choices), true);
       speak(step);
     },
     perform(step) {
@@ -98,6 +99,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
           arrange(v, new Set(step.cues.flatMap((c) => ('enter' in c ? [c.enter] : 'exit' in c ? [c.exit] : []))));
           act(step.cues, true);
           stage.goTo(v.cam, true);
+          stage.makeRoom(Boolean(step.node?.choices), true);
           speak(step);
         };
         people.hush();
@@ -114,6 +116,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
       for (const id of roles(v.posture)) people.pose(id, v.posture[id]!, together ? delay + Math.random() * 0.4 : 0);
       for (const id of roles(v.posture)) people.mood(id, v.mood[id] ?? 'neutral');
       if (cut || stage.current !== v.cam) stage.goTo(v.cam, cut);
+      stage.makeRoom(Boolean(step.node?.choices), cut);
       speak(step);
     },
     dispose() {
