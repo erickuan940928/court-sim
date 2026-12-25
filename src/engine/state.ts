@@ -1,6 +1,6 @@
 // 遊戲狀態（ENGINE G3）：讀寫路徑、條件、效果。純函式，不碰畫面。
 import { run, type Crime, type Pen, type Victim } from '../rules/verdict.ts';
-import type { AnimId, CamId, Cond, Effect, ErrCode, RoleId, SceneId, SeatId, Verdict } from './types.ts';
+import type { AnimId, CamId, Cond, Effect, ErrCode, HeldId, ItemId, PictureId, RoleId, SceneId, SeatId, SpotId, Verdict } from './types.ts';
 
 export type Posture = 'sit' | 'stand';
 export type Mood = 'nervous' | 'sad';
@@ -11,6 +11,10 @@ export interface View {
   seats: Partial<Record<RoleId, SeatId>>;
   posture: Partial<Record<RoleId, Posture>>;
   mood: Partial<Record<RoleId, Mood>>;
+  /** 手上、身上的東西；桌上的東西；法庭螢幕的畫面（ENGINE G8 第 23 點） */
+  held: Partial<Record<RoleId, HeldId>>;
+  items: Partial<Record<SpotId, ItemId>>;
+  screen?: PictureId;
 }
 export interface State {
   role: string | null; route: 'ordinary' | 'citizen' | null; truth: 'A' | 'B' | 'C'; detention: string | null;
@@ -85,7 +89,7 @@ export function freshState(truth: State['truth']): State {
   for (let i = 1; i <= 13; i++) ev[`E${i}`] = { admitted: null, investigated: false };
   return {
     role: null, route: null, truth, seed: 0, detention: null, ev, notice: { lesser: false }, errors: [], choices: [], score: { guilt: 0 }, f: {},
-    view: { scene: 'court', cam: 'gallery', step: '', date: '', light: 'day', seats: {}, posture: {}, mood: {} },
+    view: { scene: 'court', cam: 'gallery', step: '', date: '', light: 'day', seats: {}, posture: {}, mood: {}, held: {}, items: {} },
     stance: { fixed: {}, quiet: {} },
   };
 }

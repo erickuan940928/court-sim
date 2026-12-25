@@ -1,9 +1,10 @@
 // 整組 3D：舞台、場景、人物接在一起。開發頁和遊戲共用。一次只顯示一個場景。
 import * as THREE from 'three';
-import type { SceneId } from '../engine/types.ts';
+import type { ItemId, PictureId, SceneId, SpotId } from '../engine/types.ts';
 import { createCourt, type Court } from './court.ts';
 import { createMaterials, type MaterialSet } from './materials.ts';
 import { People } from './people.ts';
+import { exhibitTable, free, item, screens, SPOTS, sweep } from './props.ts';
 import { createDetentionCourt, createOffice, DESK_LAMP, EYES, LIGHT, type Room } from './rooms.ts';
 import { SHOTS, type ShotId } from './shots.ts';
 import { Stage } from './stage.ts';
@@ -21,6 +22,11 @@ export class Rig {
   private scene: SceneId | undefined;
   private time = 0;
   private strikes: number[] = [];
+  /** 桌上的東西、證物桌、牆上的螢幕 */
+  private readonly things = new Map<SpotId, { id: ItemId; object: THREE.Group }>();
+  private table: THREE.Group | undefined;
+  private readonly screens = screens();
+  private picture: PictureId | undefined;
 
   constructor(host: HTMLElement, shot: ShotId, mobile: boolean, scenes: readonly SceneId[] = ['court']) {
     const stage = this.stage = new Stage(host, shot, mobile);
@@ -36,7 +42,7 @@ export class Rig {
     const { people } = this;
     if (court) stage.scene.add(court.group);
     for (const room of this.rooms.values()) stage.scene.add(room.group);
-    stage.scene.add(people.group);
+    stage.scene.add(people.group, this.screens.group);
     this.enter(scenes[0]!, 'day', '');
     stage.faceOf = (id) => {
       const { to } = SHOTS[id];
@@ -52,7 +58,7 @@ export class Rig {
     stage.onView = () => {
       // 離開法檯時，等鏡頭越過桌子才把審判長、椅子與名牌放回來
       const c = stage.camera.position;
-      const own = stage.current === 'bench' || Math.hypot(c.x - x, c.y - y, c.z - z) < 2.6;
+      const own = stage.current === 'bench' || stage.current === 'benchTop' || Math.hypot(c.x - x, c.y - y, c.z - z) < 2.6;
       court?.hidePresiding(own);
       this.rooms.get('detentionCourt')?.hideJudge(own);
       people.hide('presiding', own);
@@ -81,6 +87,30 @@ export class Rig {
     this.rooms.get(scene)?.setClock(date);
   }
 
+  /** 桌上的東西和螢幕，和現在的比對，只換有變的。先 enter 換好場景 */
+  lay(items: Partial<Record<SpotId, ItemId>>, picture?: PictureId) {
+    const spots = SPOTS[this.scene as keyof typeof SPOTS] ?? {};
+    for (const [at, old] of this.things) if (items[at] !== old.id || !spots[at]) { free(old.object); this.things.delete(at); }
+    for (const at of Object.keys(items) as SpotId[]) {
+      const spot = spots[at], id = items[at];
+      if (!spot || !id || this.things.has(at)) continue;
+      const object = item(id);
+      const [x, y, z] = spot.at;
+      object.position.set(x, id === 'boxes' ? 0 : y, z); // 卷證箱自己有推車，放地上
+      object.rotation.y = spot.turn;
+      this.things.set(at, { id, object });
+      this.stage.scene.add(object);
+    }
+    const exhibit = this.things.get('exhibit');
+    if (exhibit && exhibit.id !== 'boxes' && !this.table) {
+      this.table = exhibitTable();
+      this.table.position.set(0, 0, -4.5);
+      this.stage.scene.add(this.table);
+    }
+    if (this.table) this.table.visible = exhibit !== undefined && exhibit.id !== 'boxes';
+    if (picture !== this.picture) this.screens.show(this.picture = picture);
+  }
+
   /** 敲幾下。回傳敲完要幾秒 */
   gavel(times: number): number {
     if (!this.court) return 0;
@@ -95,6 +125,11 @@ export class Rig {
 
   dispose() {
     this.people.dispose();
+    for (const { object } of this.things.values()) free(object);
+    if (this.table) free(this.table);
+    this.screens.show();
+    free(this.screens.group);
+    sweep();
     this.court?.dispose();
     for (const room of this.rooms.values()) room.dispose();
     this.materials.dispose();

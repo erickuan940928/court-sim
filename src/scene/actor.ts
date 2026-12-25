@@ -1,6 +1,7 @@
 // 人物控制：動作切換、起立坐下、說話、眨眼、轉頭、走路。
 // 來自 docs/samples/actor.ts（已用 18 名角色實測）。標「注意」的地方不要改。
 import * as THREE from 'three';
+import { Arms, type Held } from './props.ts';
 
 const DEG = Math.PI / 180, UP = new THREE.Vector3(0, 1, 0);
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -10,6 +11,7 @@ export type Mood = 'neutral' | 'nervous' | 'sad';
 export type Seat = 'table' | 'chair';      // table：面前有桌子；chair：長椅、候席
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';   // 劇本 anim 欄的代號
 
+type Vec3 = [number, number, number];
 interface Layer { bone: THREE.Object3D; q: THREE.Quaternion; p: THREE.Vector3 }
 interface Step { at: number; run: () => void; done: () => void }
 
@@ -21,6 +23,7 @@ export class Actor {
   private pose: 'sit' | 'stand' | 'walk' = 'stand'; private seat: Seat = 'table'; private feeling: Mood = 'neutral';
   private queue: Step | undefined; private walk: { points: THREE.Vector3[]; turn: number | undefined; done: () => void } | undefined;
   private t = 0; private talkUntil = 0; private mouth = 0; private yaw = 0; private order = 0;
+  private readonly arms: Arms; private thing: Held | undefined; private armsUntil = 0; private readonly reach: { L?: Vec3; R?: Vec3 } = {};
   private blinkAt = 1 + Math.random() * 4; private fidgetAt = 0;
 
   /** root：載入的模型，放在座位或站位；clip：用檔名（不含 m_、f_）取得動作 */
@@ -29,7 +32,9 @@ export class Actor {
     root.traverse(o => { if (((o as THREE.Mesh).material as THREE.Material | undefined)?.name === 'robe_skirt') this.skirt = o; });
     const layer = (name: string): Layer => { const bone = root.getObjectByName('Bip01_' + name); if (!bone) throw new Error('模型缺少骨頭 ' + name); return { bone, q: bone.quaternion.clone(), p: bone.position.clone() }; };
     this.jaw = layer('MJaw'); this.neck = layer('Neck'); this.head = layer('Head'); this.lids = [layer('LEyeBlinkTop'), layer('REyeBlinkTop')];
-    this.layers = [this.jaw, this.neck, this.head, ...this.lids];
+    this.arms = new Arms(root);
+    // 注意：手臂也要每格還原，不然動作沒更新的時候會越轉越歪
+    this.layers = [this.jaw, this.neck, this.head, ...this.lids, ...this.arms.layers.map(bone => ({ bone, q: bone.quaternion.clone(), p: bone.position.clone() }))];
   }
 
   get standing() { return this.pose !== 'sit'; }
@@ -64,6 +69,8 @@ export class Actor {
   }
   mood(feeling: Mood) { this.feeling = feeling; if (this.pose === 'sit' && !this.queue) this.play(this.rest(), 0.6); }
   lookAt(target?: THREE.Vector3) { this.target = target; }
+  /** 拿起、戴上東西；沒給就是放下。東西的模型由外面加進場景 */
+  hold(thing?: Held) { this.thing = thing; this.armsUntil = this.t + 3; }
   /** 執行劇本 anim 欄的代號 */
   perform(id: AnimId): Promise<void> {
     if (id === 'sit') return this.sit();
@@ -93,6 +100,7 @@ export class Actor {
     for (const l of this.layers) { l.bone.quaternion.copy(l.q); l.bone.position.copy(l.p); }
     this.mixer.update(dt);
     for (const l of this.layers) { l.q.copy(l.bone.quaternion); l.p.copy(l.bone.position); }
+    this.carry(dt);
 
     const open = talking ? 0.25 + 0.75 * Math.abs(Math.sin(this.t * 8.5)) * (0.65 + 0.35 * Math.sin(this.t * 2.7)) : 0;
     this.mouth += (open - this.mouth) * Math.min(1, dt * 20); this.jaw.bone.rotateZ(this.mouth * 8 * DEG);   // 注意：正值張嘴，負值會閉過頭
@@ -101,6 +109,17 @@ export class Actor {
     let want = 0;
     if (this.target && !this.walk) { const d = this.target.clone().sub(this.root.position); want = THREE.MathUtils.clamp(wrap(Math.atan2(d.x, d.z) - this.root.rotation.y), -40 * DEG, 40 * DEG); }
     this.yaw += (want - this.yaw) * (1 - Math.exp(-4 * dt)); turn(this.neck.bone, this.yaw * 0.35); turn(this.head.bone, this.yaw * 0.65);
+  }
+  /** 把手帶到東西該在的地方，再擺東西。dt 是 0（換場、讀檔）就直接到位 */
+  private carry(dt: number) {
+    if (!this.thing && this.t > this.armsUntil) return;
+    const want = this.thing?.hands[this.pose !== 'sit' ? 'stand' : this.seat === 'chair' ? 'chair' : 'sit'], k = dt ? Math.min(1, dt * 7) : 1;
+    for (const s of ['L', 'R'] as const) {                          // 坐下、起立時手慢慢移過去，不會跳一下
+      const to = want?.[s], now = this.reach[s]; if (!to) { delete this.reach[s]; continue; }
+      this.reach[s] = now ? [0, 1, 2].map(i => now[i]! + (to[i]! - now[i]!) * k) as Vec3 : [...to];
+    }
+    this.arms.update(this.thing && this.reach, dt);
+    if (this.thing) { const { wrists, palms } = this.arms.points(); this.thing.place(wrists, palms, this.root); }
   }
   dispose() { this.clear(); this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); this.root.removeFromParent(); }
 

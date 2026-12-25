@@ -147,9 +147,12 @@ describe('檔案', () => {
   it('型別和文件相同，附的劇本沒有改過', () => {
     const file = (p: string) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
     const sha = (p: string) => createHash('sha256').update(file(p)).digest('hex');
-    expect(sha('src/content/demo.ts')).toBe('7d375a06dcf7eb16527b32a63d1cfbf10473b768cb2d88cfc78fcff99cebbde2');
-    expect(sha('src/content/j2.ts')).toBe('4bba2049d4a0e916c7f2ec9faf66ce4c434a2d95208bea1ed869e89f106c9e3d');
-    expect(sha('src/content/j1.ts')).toBe('c560e7236255dcb3b193ca8d542f710662d5de1d7c695d8e4ef9c965f4ca79fc');
+    expect(sha('src/content/demo.ts')).toBe('b6758ac361bc9058b938bd76f2cf2cda88403898d7704f2df0846a57c91b0f9e');
+    expect(sha('src/content/j2.ts')).toBe('11f118fd68f2edebd517ee6081bfd569386d7da1a28d7b4cb907552208fc095e');
+    expect(sha('src/content/j1.ts')).toBe('65284c102a1cf53160300451465976fb8dee29267d93a6cef7c08df886e43038');
+    expect(sha('src/content/j3.ts')).toBe('24f997e69add84615feb77dc5a98c1817ccce8605cc7d107be463de8c1338109');
+    expect(sha('src/content/j4.ts')).toBe('f8d3bab8269f216deebbc2c14c8fc63796e17171e11ce476b703982cb8d05858');
+    expect(sha('src/content/j5.ts')).toBe('22c62033dbd0e78c7958c11f656b054ada56ed9d02460e944b9e41ae9a7f59f5');
     expect(file('src/engine/types.ts')).toContain(/```ts\n([\s\S]*?)```/.exec(file('docs/ENGINE.md'))![1]!);
   });
   it('姓名與職稱', () => {

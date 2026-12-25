@@ -13,6 +13,7 @@ const SHOT_NAME: Record<ShotId, string> = {
   prosecutor: '檢察官', defender: '辯護人', defendant: '被告', victim: '訴訟參與人',
   testimony: '證人與特約通譯', clerk: '書記官', interpreter: '庭內通譯', judgeLeft: '左邊的法官', judgeRight: '右邊的法官', presiding: '審判長', bailiff: '法警', audience: '旁聽人',
   room: '審查庭全景', desk: '辦公桌', deskLeft: '桌前左邊', deskRight: '桌前右邊',
+  exhibit: '證物桌', screen: '牆上的螢幕', crowd: '旁聽席近景', benchTop: '法檯桌面', deskTop: '書桌桌面',
 };
 const COURT_SHOTS = PLACES.court!.cams;
 

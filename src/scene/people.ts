@@ -4,7 +4,8 @@ import { CAST } from '../content/cast.ts';
 import { homePosture, type Posture } from '../engine/state.ts';
 import { Actor, type Mood, type Seat as SeatKind } from './actor.ts';
 import { GALLERY_SEATS, ROUTES, SEATS, type SeatId, type Vec3 } from './layout.ts';
-import type { AnimId, DoorId } from '../engine/types.ts';
+import type { AnimId, DoorId, HeldId } from '../engine/types.ts';
+import { free, held, type Held } from './props.ts';
 import { animPrefix, disposeModel, loadAvatar, loadClip, type Quality } from './models.ts';
 
 interface Spot { at: Vec3; turn: number; kind: SeatKind; seat?: SeatId }
@@ -43,6 +44,10 @@ interface Person {
   due: number | undefined;
   /** 最低畫質時，旁聽人換姿勢的動作做到這個時間才停 */
   awake: number;
+  /** 手上的東西 */
+  thing: { id: HeldId; held: Held } | undefined;
+  /** 旁聽人拿起或收起東西後，到這個時間以前每格都更新 */
+  brisk: number;
 }
 export interface Casting { id: string; kinds: SeatKind[] }
 
@@ -99,7 +104,7 @@ export class People {
           return clip;
         });
         root.visible = false;
-        this.persons.set(id, { id, actor, hidden: false, lag: Math.random() * GALLERY_STEP, spot: undefined, posture: 'sit', feeling: 'neutral', trip: undefined, due: undefined, awake: 0 });
+        this.persons.set(id, { id, actor, hidden: false, lag: Math.random() * GALLERY_STEP, spot: undefined, posture: 'sit', feeling: 'neutral', trip: undefined, due: undefined, awake: 0, thing: undefined, brisk: 0 });
         this.group.add(root);
         ok++;
       } catch (e) {
@@ -183,6 +188,16 @@ export class People {
     const p = this.persons.get(id);
     if (p && p.feeling !== feeling) { p.feeling = feeling; p.actor.mood(feeling); }
   }
+  /** 戴上、拿起；沒給就是解開、收起來。已經拿著同一樣就不動 */
+  hold(id: string, what?: HeldId) {
+    const p = this.persons.get(id);
+    if (!p || p.thing?.id === what) return;
+    if (p.thing) free(p.thing.held.object);
+    p.thing = what && { id: what, held: held(what) };
+    if (p.thing) this.group.add(p.thing.held.object);
+    p.actor.hold(p.thing?.held);
+    p.awake = p.brisk = this.now + CHANGE;
+  }
   perform(id: string, anim: AnimId) { void this.get(id)?.perform(anim); }
 
   /** 說話；其他人看向說話的人，說話的人看審判長（審判長看應訊台）。沒有這個人時，當成玩家在說話 */
@@ -211,9 +226,9 @@ export class People {
       }
       if (p.due !== undefined && this.now >= p.due) { p.due = undefined; this.adopt(p); }
       p.lag += dt;
-      const slow = !p.spot.seat;
+      const slow = !p.spot.seat && this.now >= p.brisk;
       if (!slow || p.lag >= GALLERY_STEP) {
-        if (!slow || !freezeGallery || p.actor.standing || this.now < p.awake) p.actor.update(p.lag * (trip?.rush ? RUSH : 1));
+        if (p.spot.seat || !freezeGallery || p.actor.standing || this.now < p.awake) p.actor.update(p.lag * (trip?.rush ? RUSH : 1));
         p.lag = 0;
       }
       const { x, z } = p.actor.root.position;
@@ -231,6 +246,7 @@ export class People {
       const { x, y, z } = root.position;
       const shown = p.spot !== undefined && !p.hidden && (!p.trip || p.trip.begun);
       root.visible = shown && (!camera || frustum.intersectsSphere(sphere.set(center.set(x, y + 0.9, z), 1.1)));
+      if (p.thing) p.thing.held.object.visible = root.visible;
       if (shown && softShadows && p.actor.standing) this.shadows.setMatrixAt(n++, matrix.makeTranslation(x, y + 0.008, z));
     }
     this.shadows.count = n;
@@ -239,7 +255,7 @@ export class People {
 
   dispose() {
     this.closed = true;
-    for (const p of this.persons.values()) { p.actor.dispose(); disposeModel(p.actor.root); }
+    for (const p of this.persons.values()) { if (p.thing) free(p.thing.held.object); p.actor.dispose(); disposeModel(p.actor.root); }
     this.persons.clear();
     const material = this.shadows.material as THREE.MeshBasicMaterial;
     material.map?.dispose();

@@ -61,6 +61,11 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
       people.mood(id, v.mood[id] ?? 'neutral');
     }
   }
+  /** 手上、桌上、螢幕上的東西，和現在的比對。要在人就位之前做，換場時手才會直接到位 */
+  function furnish(v: View) {
+    for (const { id } of cast as { id: RoleId }[]) people.hold(id, v.held[id]);
+    rig.lay(v.items, v.screen);
+  }
   function speak({ node }: Step) {
     if (node?.who && node.text && !node.voice) people.talk(node.who, Math.max(1000, [...node.text].length * 160));
     else people.hush();
@@ -85,6 +90,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
     restore(step) {
       const v = step.game.state.view;
       rig.enter(v.scene, v.light, v.date);
+      furnish(v);
       arrange(v);
       stage.goTo(v.cam, true);
       stage.makeRoom(Boolean(step.node?.choices), true);
@@ -96,6 +102,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
       if (step.fade) {
         const run = () => {
           rig.enter(v.scene, v.light, v.date);
+          furnish(v);
           arrange(v, new Set(step.cues.flatMap((c) => ('enter' in c ? [c.enter] : 'exit' in c ? [c.exit] : []))));
           act(step.cues, true);
           stage.goTo(v.cam, true);
@@ -111,6 +118,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
       rig.enter(v.scene, v.light, v.date);
       // 上一格還在走的人：要拍他或輪到他說話，就直接到定位，鏡頭也直接切
       const cut = people.hurry((id, seat) => id === step.node?.who || (seat !== undefined && SEES[v.cam].includes(seat)));
+      furnish(v);
       const delay = act(step.cues, false);
       const together = step.cues.some((c) => 'all' in c);
       for (const id of roles(v.posture)) people.pose(id, v.posture[id]!, together ? delay + Math.random() * 0.4 : 0);

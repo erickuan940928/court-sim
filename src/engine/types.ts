@@ -16,7 +16,13 @@ export type SeatId =            // SCENES.md S1
 export type CamId =             // SCENES.md S7
   | 'bench' | 'judges' | 'gallery' | 'defense' | 'witness' | 'prosecutor' | 'defender' | 'defendant' | 'victim'
   | 'clerk' | 'interpreter' | 'judgeLeft' | 'judgeRight' | 'presiding' | 'bailiff' | 'testimony' | 'audience'
-  | 'desk' | 'deskLeft' | 'deskRight' | 'room';     // 前三個是辦公室，room 是羈押審查庭全景
+  | 'desk' | 'deskLeft' | 'deskRight' | 'room'      // 前三個是辦公室，room 是羈押審查庭全景
+  | 'exhibit' | 'screen' | 'crowd' | 'benchTop' | 'deskTop';   // P7b：看物件用。證物、法庭螢幕、旁聽席近景、法檯桌面、書桌桌面
+export type HeldId = 'cuffs' | 'phone' | 'paper';   // P7b：戴著、拿著的東西
+export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defendant' | 'floor';   // P7b：東西放在哪裡，SCENES S11
+export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
+  | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal';       // P7b：放在桌上的東西
+export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
 
@@ -34,7 +40,10 @@ export type StageCue =
   | { all: 'stand' | 'sit' }                        // 全體起立、坐下；法官不動
   | { clear: true }                                 // P5：請所有人離場，旁聽人也是。換場時放在最前面，後面再 put 這一場的人
   | { audience: number }                            // P5：旁聽人數改成 0～6。clear 和 audience 只能用在有 fade 的格
-  | { gavel: 1 | 2 | 3 };                           // 敲法槌幾下
+  | { gavel: 1 | 2 | 3 }                            // 敲法槌幾下
+  | { hold: HeldId | null; who: RoleId }            // P7b：戴上、拿起；null＝解開、收起來
+  | { lay: ItemId | null; at: SpotId }              // P7b：放到桌上；null＝拿走。同一個地方一次只放一樣，新的蓋掉舊的
+  | { screen: PictureId | null };                   // P7b：法庭兩側的螢幕；null＝關掉
 
 export interface Chapter {
   id: string; title: string; order: number;         // order 0 是示範，1 起是正式章節

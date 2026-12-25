@@ -50,7 +50,8 @@ export function start(book: Book, id: string, o: { carry?: State; random?: () =>
   if (!o.carry) apply(chapter.init, state, say);
   if (!fits(chapter, state)) apply(chapter.path!.set, state, say);
   const { view } = state;
-  Object.assign(view, { date: chapter.date, light: 'day', seats: { ...chapter.cast }, posture: {}, mood: {} });
+  Object.assign(view, { date: chapter.date, light: 'day', seats: { ...chapter.cast }, posture: {}, mood: {}, held: {}, items: {} });
+  delete view.screen;
   state.stance = { fixed: {}, quiet: {} };
   for (const role of Object.keys(chapter.cast) as RoleId[]) view.posture[role] = homePosture(chapter.cast[role]);
   for (let i = 1; i <= chapter.audience; i++) view.posture[`citizen_${i}`] = 'sit';
@@ -189,11 +190,15 @@ function enter(book: Book, game: Game, first: string): Step {
   throw new Error(`${first} 之後一直停不下來`);
 }
 
-/** 套用 stage、anim、cam、step、date */
+/** 套用 stage、anim、cam、step、date。東西只記在 view，不放進 cues：3D 比對前後兩個 view 來增減 */
 function direct(node: Node, state: State, cues: Cue[]) {
   const { view, stance } = state;
-  const forget = (role: RoleId) => { for (const bag of [view.seats, view.posture, view.mood, stance.fixed, stance.quiet]) delete bag[role]; };
+  const forget = (role: RoleId) => { for (const bag of [view.seats, view.posture, view.mood, view.held, stance.fixed, stance.quiet]) delete bag[role]; };
+  if (node.fade) { view.items = {}; delete view.screen; } // 換場、跳時間，桌面先收乾淨
   for (const cue of node.stage ?? []) {
+    if ('hold' in cue) { if (cue.hold) view.held[cue.who] = cue.hold; else delete view.held[cue.who]; continue; }
+    if ('lay' in cue) { if (cue.lay) view.items[cue.at] = cue.lay; else delete view.items[cue.at]; continue; }
+    if ('screen' in cue) { if (cue.screen) view.screen = cue.screen; else delete view.screen; continue; }
     if ('clear' in cue) {
       for (const role of Object.keys(view.posture) as RoleId[]) forget(role);
       cues.length = 0; // 這一步之前還沒演的走位也不用演了

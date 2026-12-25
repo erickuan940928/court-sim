@@ -1,16 +1,20 @@
 // 劇本檢查（ENGINE G7）。純函式，由 tests/ 測試；tools/check-content.ts 會呼叫。
-import { choose, docBody, fits, moves, next, seeded, start, visibleChoices, visibleDocs, type Book, type Step, type Story } from '../src/engine/engine.ts';
-import { PLACES, SEES } from '../src/engine/sight.ts';
+import { choose, docBody, fits, moves, next, seeded, start, visibleChoices, visibleDocs, walkTo, type Book, type Step, type Story } from '../src/engine/engine.ts';
+import { LOOKS, PLACES, SEES } from '../src/engine/sight.ts';
 import { fill, homePosture, test, type State } from '../src/engine/state.ts';
 import type { DoorId, Effect, Node, RoleId, SceneId, SeatId } from '../src/engine/types.ts';
 import { lawProblem, type LawText } from '../src/rules/law.ts';
 import { board, run } from '../src/rules/verdict.ts';
 import { ROUTES } from '../src/scene/layout.ts';
+import { SPOTS } from '../src/scene/props.ts';
 import { checkText, CHOICE_MAX, NODE_MAX, textLength, type Problem } from './content-rules.ts';
 
 /** 至少玩幾次；還有東西沒出現過就繼續，最多到 MAX_PLAYS */
 const PLAYS = 300;
 const MAX_PLAYS = 3000;
+/** 玩這麼多次還沒出現的格，改用找路走過去，不靠運氣 */
+const SEEK_AT = 900;
+const SEEK_PLAYS = 2000;
 const MAX_STEPS = 2000;
 
 /** codes：ENGINE G5 列出的錯誤代碼；most：最多隨機玩幾次 */
@@ -245,6 +249,14 @@ function playMany(book: Book, s: Story, most: number, ends: Map<number, State[]>
   ends.set(s.chapter.order, mine);
   let plays = 0;
   for (; plays < PLAYS || (plays < most && [...want.keys()].some((k) => !seen.has(k))); plays++) {
+    if (plays === SEEK_AT) for (const n of s.nodes) {
+      if (seen.has(n.id)) continue;
+      let step: Step | undefined;
+      try { step = walkTo(book, n.id, SEEK_PLAYS); } catch { /* 劇本有錯，隨機玩時會回報 */ }
+      if (!step) continue;
+      for (const id of step.entered) seen.add(id);
+      if (step.node) { checkSight(step, step.node, s, report); checkFilled(step, s, report); checkThings(step, step.node, report); }
+    }
     let last = s.chapter.start;
     try {
       let scene: SceneId | undefined;
@@ -258,6 +270,7 @@ function playMany(book: Book, s: Story, most: number, ends: Map<number, State[]>
         if (n >= MAX_STEPS) { report(last, `走了 ${MAX_STEPS} 格還沒結束`); break; }
         checkSight(step, step.node, s, report);
         checkFilled(step, s, report);
+        checkThings(step, step.node, report);
         if (step.node.choices && !visibleChoices(step.node, step.game.state).length) report(step.node.id, '看不到任何選項');
         for (const id of step.entered) {
           const n = book.node(id);
@@ -297,7 +310,7 @@ function checkSight(step: Step, node: Node, s: Story, report: (where: string, wh
     else if (node.anim![role] === 'sit' && homePosture(view.seats[role]) === 'stand') report(node.id, `${role} 的位子沒有椅子，不能坐`);
   }
   const { who } = node;
-  if (!who || node.voice || who === s.chapter.me) return;
+  if (!who || node.voice || who === s.chapter.me || LOOKS[view.cam]) return;
   if (who.startsWith('citizen_') && !view.seats[who]) {
     if (!(who in view.posture)) report(node.id, `${who} 不在場`);
     else if (view.cam !== 'audience') report(node.id, `鏡位 ${view.cam} 看不到旁聽人`);
@@ -306,4 +319,26 @@ function checkSight(step: Step, node: Node, s: Story, report: (where: string, wh
   const seat = view.seats[who];
   if (!seat) report(node.id, `說話的 ${who} 不在場`);
   else if (!SEES[view.cam].includes(seat)) report(node.id, `鏡位 ${view.cam} 看不到說話的 ${who}`);
+}
+
+/** 物件（ENGINE G7，P7b）：東西要有人拿、有地方放；文字寫到的東西畫面上要有 */
+export function checkThings(step: Step, node: Node, report: (where: string, what: string) => void) {
+  const { view } = step.game.state;
+  const { held, items, screen, cam, scene } = view;
+  for (const who of Object.keys(held) as RoleId[]) if (!(who in view.posture)) report(node.id, `拿著 ${held[who]} 的 ${who} 不在場`);
+  const spots = (SPOTS as Partial<Record<SceneId, object>>)[scene] ?? {};
+  for (const at of Object.keys(items)) if (!(at in spots)) report(node.id, `${scene} 沒有可以放東西的 ${at}`);
+  if (screen && scene !== 'court' && scene !== 'detentionCourt') report(node.id, `${scene} 沒有螢幕`);
+  if (cam === 'screen' && !screen) report(node.id, '鏡位 screen 拍到關著的螢幕');
+  const need = LOOKS[cam];
+  if (need?.length && !need.some((at) => items[at])) report(node.id, `鏡位 ${cam} 拍不到東西`);
+  if (cam === 'crowd' && !Object.keys(view.posture).some((id) => id.startsWith('citizen_'))) report(node.id, '鏡位 crowd 拍不到旁聽人');
+  const text = node.text ?? '';
+  if (/戴著手銬|手銬碰到桌面/.test(text) && held.defendant !== 'cuffs') report(node.id, '文字說戴著手銬，被告手上沒有');
+  // 走過去不停的格沒有文字，只要看停下來的這一格
+  if (/解開手銬/.test(text) && (!node.who || node.who === 'presiding') && held.defendant === 'cuffs') report(node.id, '文字說解開手銬，被告還戴著');
+  if (/朗讀[^，。]*結文/.test(text)) {
+    const reader = (Object.keys(view.seats) as RoleId[]).find((id) => view.seats[id] === 'witness');
+    if (!reader || held[reader] !== 'paper') report(node.id, '朗讀結文的人手上沒有紙');
+  }
 }

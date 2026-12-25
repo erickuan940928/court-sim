@@ -81,6 +81,10 @@ export class Saves {
     const { chapter, node, state, log, docs, seen } = v.game;
     if (typeof chapter !== 'string' || typeof node !== 'string' || !Array.isArray(log) || !Array.isArray(docs) || !Array.isArray(seen) || !bag(state)) return { problem: 'broken' };
     if (!bag(state.view) || !bag(state.view.seats) || !bag(state.view.posture) || !bag(state.view.mood) || !bag(state.stance) || !Array.isArray(state.choices)) return { problem: 'broken' };
+    // P7 以前的存檔沒有物件
+    state.view.held ??= {};
+    state.view.items ??= {};
+    if (!bag(state.view.held) || !bag(state.view.items)) return { problem: 'broken' };
     const story = this.book.stories.find((s) => s.chapter.id === chapter);
     if (!story || (node !== 'END' && !story.nodes.some((n) => n.id === node))) return { problem: 'broken' };
     const known = (c: unknown) => bag(c) && typeof c.node === 'string' && this.book.storyOf(c.node)?.nodes.find((n) => n.id === c.node)?.choices?.some((x) => x.id === c.choice);

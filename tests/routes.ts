@@ -3,6 +3,7 @@ import { BOOK } from '../src/content/story.ts';
 import { choose, docBody, moves, next, seeded, start, visibleChoices, visibleDocs, type Step } from '../src/engine/engine.ts';
 import { fill, test, type State } from '../src/engine/state.ts';
 import type { Choice, Node, Verdict } from '../src/engine/types.ts';
+import { checkThings } from '../tools/story-rules.ts';
 import { board, epilogue, type Board } from '../src/rules/verdict.ts';
 
 /** picks 的代號省略章名，值可以是依序的好幾個 */
@@ -131,6 +132,7 @@ export function randomEnds(first: string, times: number, seed: number, done = ne
       let step = start(BOOK, id, { random, ...(carry && { carry }) });
       for (let n = 0; ; n++) {
         if (n > 1000) throw new Error(`${step.node?.id} 走不完`);
+        if (step.node) checkThings(step, step.node, (where, what) => { throw new Error(`${where} ${what}`); });
         if (id === 'J5') { clean(step); for (const x of step.entered) done.add(x); }
         if (!step.node) break;
         if (step.node.choices && !visibleChoices(step.node, step.game.state).length) throw new Error(`${step.node.id} 看不到選項`);
