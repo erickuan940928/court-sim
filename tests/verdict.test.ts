@@ -1,6 +1,6 @@
 // 評議、量刑、上級審的測試（ENGINE G4、G5，CASE C11）。隨 verdict.ts 一起提供，已全部跑過；不要為了讓測試過而改數字。
 import { describe, expect, it } from 'vitest';
-import { appeal, board, convict, crimeOf, deathNo, deathOk, epilogue, guiltOf, mainText, penOf, range, run, views, within, type Ballot, type Crime, type Facts, type Pen } from '../src/rules/verdict';
+import { appeal, board, convict, crimeOf, deathNo, deathOk, epilogue, guiltOf, mainText, nine, penOf, range, run, views, within, type Ballot, type Crime, type Facts, type Pen } from '../src/rules/verdict';
 import type { Effect } from '../src/engine/types';
 
 const J = <T,>(n: number, of: T): Ballot<T>[] => Array.from({ length: n }, () => ({ judge: true, of }));    // 法官
@@ -106,5 +106,40 @@ describe('上級審（ENGINE G5）', () => {
     const R = { route: 'citizen' };
     expect(M(['CITIZEN_SHORTAGE'], [], R).slice(0, 2)).toEqual(['remand', 'court']); expect(M(['NO_COUNSEL'], [], R)[0]).toBe('remand'); expect(N(['BALANCING'], R).slice(0, 2)).toEqual(['remand', 'balancing']);
     expect(M(['SELECTION'], [], R)[1]).toBe('selection'); expect(M(['PREJUDICE'], [], R)[1]).toBe('sway'); expect(M([], ['E4'], R)[0]).toBe('dismiss');
+  });
+});
+
+describe('九個人的評議（P9，CASE C10、C11、C16）', () => {
+  /** 國民法官路線，兩個罪名都投同一種；off＝沒有調查過的證據 */
+  const nineFacts = (off: string[] = [], crime: Crime = 'murder', more: Parameters<typeof facts>[1] & { k3?: object } = {}) => {
+    const s = facts(off, { ...more, route: 'citizen' }); s.f.k3 = { five: 'reserve', third: 'stay', ...more.k3 }; s.score.guilt = guiltOf(s);
+    s.f.j5.my.luo = crime; put(s, run['crime.luo'](s)); s.f.j5.my.he = crime; put(s, run['crime.he'](s)); return s;
+  };
+  const pen = (s: Facts, p: Pen) => { s.f.j5.my.penLuo = p; put(s, run['pen.luo'](s)); s.f.j5.my.penHe = p; put(s, run['pen.he'](s)); return s.sentence!.luo; };
+  it('7 分：有罪已經過門檻，玩家投什麼都一樣', () => { for (const c of ['murder', 'injury', 'none'] as Crime[]) expect(nineFacts([], c).verdict).toEqual({ luo: 'murder', he: 'murder' }); });
+  it('6 分：由玩家決定', () => { for (const c of ['murder', 'injury', 'none'] as Crime[]) expect(nineFacts(['E10'], c).verdict!.luo).toBe(c); });
+  it('外套排除：玩家投有罪，還是無罪', () => expect(nineFacts(['E4']).verdict!.luo).toBe('none'));
+  it('審判長先說結論，1 號和 6 號的門檻減 1', () => {
+    const count = (errors: Facts['errors']) => nine(nineFacts(['E4', 'E10'], 'none', { errors }), 'luo').filter(v => v.of === 'murder').map(v => v.name);
+    expect(count([])).toEqual([]); expect(count([{ code: 'ERR_DELIB_PRESSURE', node: 'K5.open.020' }])).toEqual(['1 號', '6 號']);
+  });
+  it('殺人罪的刑度', () => { expect(pen(nineFacts(), 'life')).toBe('life'); for (const y of [10, 12, 15]) expect(pen(nineFacts(), y)).toBe(15); });
+  it('應執行刑落在 24～28 年', () => {
+    for (let y = 15; y <= 30; y++) { const s = nineFacts(); pen(s, 15); s.f.j5.my.total = y; put(s, run.total(s)); expect(s.sentence!.total).toBeGreaterThanOrEqual(24); expect(s.sentence!.total).toBeLessThanOrEqual(28); }
+  });
+  it('死刑剛好六票；說明不完整就沒有通過', () => {
+    const go = (reasons: string, off: string[] = []) => { const s = nineFacts(off); s.f.j5.reasons = reasons; put(s, run.death(s)); return pen(s, 'death'); };
+    expect(go('full')).toBe('death'); expect(go('short')).toBe('life'); expect(go('full', ['E10'])).toBe('life'); expect(go('full', ['E13'])).toBe('life');
+  });
+  it('表決板：意見相同的合成一列，票數加起來是九票', () => {
+    expect(board(nineFacts(), 'luo').rows).toEqual([{ name: '殺人', text: '1～6 號、葉沛琪、莊惟中、你', sum: '9 票', hit: true }]);
+    const s = nineFacts(); pen(s, 14); const rows = board(s, 'penLuo').rows;
+    expect(rows.filter(r => r.hit).map(r => r.name)).toEqual(['十五年']); expect(rows.at(-1)!.sum).toBe('9 票'); expect(rows.length).toBeLessThanOrEqual(5);
+  });
+  it('備位的人補上來，換成他的意見', () => {
+    const three = (third: string) => { const s = nineFacts([], 'murder', { k3: { third } }); pen(s, 15); return nine(s, 'penLuo')[2].of; }; expect(three('stay')).toBe(12); expect(three('out')).toBe(13);
+  });
+  it('選任的錯誤已經補救，就不影響上訴', () => {
+    const s = judged('murder', 15, 24, ['SELECTION'], [], { route: 'citizen' }); expect(appeal(s).how).toBe('remand'); s.f.k1 = { used: 'some' }; expect(appeal(s).how).toBe('dismiss');
   });
 });

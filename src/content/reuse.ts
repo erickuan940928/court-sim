@@ -16,6 +16,7 @@ export function reuse(from: Node[], first: string, last: string, to: string, pat
   return from.slice(a, b + 1).map(n => {
     const id = rename(n.id);
     return { ...n, id, ...(n.cam && { cam: CAMS[n.cam] ?? n.cam }), ...(n.next && { next: rename(n.next) }), ...(n.stage && { stage: n.stage.map(cue) }),
+      ...(n.widget?.kind === 'warrant' && { widget: { ...n.widget, form: { ...n.widget.form, rows: n.widget.form.rows.map(r => ({ ...r, node: rename(r.node) })) } } }),
       ...(n.choices && { choices: n.choices.map(c => ({ ...c, next: rename(c.next) })) }), ...(n.branch && { branch: n.branch.map(x => ({ ...x, to: rename(x.to) })) }), ...patch[id] };
   });
 }

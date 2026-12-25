@@ -45,13 +45,13 @@ export type CamId =             // SCENES.md S7
   | 'hall' | 'hallTwo' | 'hallTen' | 'asked' | 'askedTop' | 'hallClerk' | 'hallProsecutor' | 'hallDefender' | 'hallJudgeB'    // P8a：選任會場
   | 'nine' | 'nineLeft' | 'nineRight' | 'nineBench' | 'meeting' | 'meet2' | 'meet3' | 'meet5' | 'meetJudgeA' | 'meetJudgeB' | 'wall'   // P8a：國民法官法庭、會議室
   | 'judgeA' | 'judgeB' | 'citizen1' | 'citizen2' | 'citizen3' | 'citizen4' | 'citizen5' | 'citizen6' | 'cProsecutor' | 'cDefender' | 'cDefendant' | 'cDefense' | 'cVictim'
-  | 'cScreen' | 'cCrowd' | 'cBenchTop' | 'meet6' | 'tableTop';   // P8b：國民法官法庭的近景和看物件的鏡位、會議室的 6 號和桌面
+  | 'cScreen' | 'cCrowd' | 'cBenchTop' | 'meet1' | 'meet4' | 'meet6' | 'tableTop';   // P8b：國民法官法庭的近景和看物件的鏡位、會議室的 6 號和桌面
 export type HeldId = 'cuffs' | 'phone' | 'paper' | 'oath';   // P7b：戴著、拿著的東西。oath（P8a）＝舉右手，手上沒有東西
 export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defendant' | 'floor' | 'asked' | 'table';   // P7b：東西放在哪裡，SCENES S11
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
   | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal'
-  | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8' | 'lunches' | 'webPost';       // P7b：放在桌上的東西
-export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule' | 'openP' | 'openD' | 'issues';   // P7b：法庭螢幕上的畫面
+  | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8' | 'lunches' | 'webPost' | 'slips';       // P7b：放在桌上的東西
+export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule' | 'openP' | 'openD' | 'issues' | 'flow' | 'terms';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
 
@@ -231,7 +231,7 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 | 8 | 有罪，外套已經權衡排除，也沒有上面的錯誤 | 第二審是覆審，重新評價證據後認為不足，撤銷，改判無罪 | `thin` |
 | 9 | 其他 | 駁回上訴。有過 `flaw` 或 `illegal` 是 `flaw`，完全沒有是 `clean` | `flaw`、`clean` |
 
-**國民法官路線**（P9 用，函式已經寫好）
+**國民法官路線**（P9。`ERR_SELECTION` 而 `f.k1.used` 是 `'some'` 時不算，因為已經補救）
 1. 屬國法 §92Ⅱ 所列 → 二審撤銷，**應發回**原審：`ERR_CITIZEN_SHORTAGE`、`ERR_NO_COUNSEL`（國法 §92Ⅱ②，即刑訴 §379 ①②⑥⑦⑬）；判無罪而有 `ERR_BALANCING`（國法 §92Ⅱ④）；`ERR_SELECTION`（國法 §92Ⅱ⑤，遊戲設定）
 2. 其他違法 → 二審撤銷，自為判決：上表第 1～4、6、7 項的錯誤，加上 `ERR_PREJUDICE`、`ERR_EXCLUDED_MENTION`
 3. 事實認定雖有爭議但未明顯違背經驗法則、論理法則 → 二審不得只因看法不同就撤銷（國法 §92Ⅰ 但書），駁回上訴。所以上表第 8 項不適用
@@ -261,8 +261,8 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 | `ERR_SELECTION` | 國法 §89 沒有排除 §15 的情形，得作為上訴理由；遊戲設定為二審撤銷、發回 |
 | `ERR_PREJUDICE`、`ERR_EXCLUDED_MENTION` | 國民法官可能受不當影響，二審撤銷，自為判決 |
 | `ERR_CITIZEN_SHORTAGE` | 法院組織不合法（§379①），二審撤銷，應發回 |
-| `ERR_DEATH_*` | `INTENT` 故意的種類寫錯或沒寫；`GRAVITY` 沒說明情節最嚴重。`UNANIMOUS`、`NO_EXPERT`、`COUNSEL` 在三人合議時不會發生（條件不足，兩位陪席法官就不會同意），P9 才用 |
-| `ERR_DELIB_*` | `ORDER` 發言順序、`MAJORITY` 不照多數意見寫判決，`PRESSURE` 是 P9 的。評議秘密，不影響上訴；只在檢討說明 |
+| `ERR_DEATH_*` | `INTENT` 故意的種類寫錯或沒寫；`GRAVITY` 沒說明情節最嚴重。`UNANIMOUS`、`NO_EXPERT`、`COUNSEL` 兩條路線都不會發生（條件不足，兩位陪席法官就不會同意） |
+| `ERR_DELIB_*` | `ORDER` 發言順序、`MAJORITY` 不照多數意見寫判決，`PRESSURE` 審判長先說結論（P9）。評議秘密，不影響上訴；只在檢討說明 |
 
 ## G6 結局頁
 
@@ -291,6 +291,7 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 - 國民法官路線（P8a）：`K1` 從第二章結果是國民法官路線的狀態、和直接從章節選單進來，各隨機玩 2,000 次，每一格、每個選項都要出現過。位子和鏡位要屬於當時的場景（`rooms-citizen.ts`）。畫面上的文字不能出現候選人的姓名
 - 國民法官路線（P8b）：`K2`、`K3` 從前一章的各種結果、和直接從章節選單進來，各隨機玩 2,000 次，每一格、每個選項都要出現過。`cam` 是 `cScreen` 時一定有畫面，是 `cBenchTop`、`tableTop` 時對應的位置一定有東西。`K3` 結束時 `f.k3.five`、`f.k3.third` 一定有值。沿用的格（`reuse.ts`）換過編號之後不能和別章重複，也不能還指到 `J3.`、`J4.`
 - 國民法官路線（P8c）：`K4` 同樣各隨機玩 2,000 次；結束時 `f.k4.delib`、`f.j4.asked`、`pen`、`argued`、`sargued` 一定有值。`f.j4.final` 可能沒有，那時一定有 `ERR_NO_FINAL_STATEMENT`
+- 國民法官路線（P9）：`K5` 從第二章一路玩下來 3,000 次，再加 600 次直接從第七章開始；和固定路線合起來，每一格、每個選項都要出現過（`K5.sum.030` 的年數不用全部選到）。第五章（P7）的檢查 `K5` 也要做，只有「表決板都有三列」不一樣：九個人的表決板是一到五列，全部的票加起來要是 9。`K5` 的格不能還指到 `J5.`
 - 物件的對照（P7b）：畫面上的文字寫「戴著手銬」「手銬碰到桌面」時被告要戴著，寫「解開手銬」的旁白或審判長的命令，那一格做完就不能戴著；每一格「朗讀結文」的人手上要有 `paper`
 - 以後每一章的劇本都照這個原則寫（P7b）：文字說現場有什麼東西，那一格就要用 `hold`、`lay`、`screen` 讓它出現，並且換到看得到的鏡位；沒有現成的物件，就在 `props.ts` 加一個
 - 第五章（P7）：顯示出來的文字、文件、表格抬頭裡不能留下 `{`、`undefined`；換好之後每格一樣 60 字內。日期換好之後格式要對。`board` 和 `vote` 都有三列，算完票的表決板剛好有一列標出過半數（`death` 除外）。結束時 `verdict.luo`、`verdict.he` 一定有值；有罪的那一罪一定有刑度，無罪的一定沒有；`changed` 成立時，不是再開辯論補了告知，就是記了 `ERR_CHARGE_NO_NOTICE`
@@ -332,5 +333,7 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
     - 檢討頁的「下一章」：先找 `after` 是這一章、而且沒有 `path` 或 `path.if` 成立的。沒有的話，找**另一條路線**的章：`path.if` 不成立，而且 `after` 是這一章，或 `after` 和這一章的 `after` 相同（不是自己）。先顯示它的 `path.note`，按鈕用 `path.go`。所以選任章玩完，會提議改走第三章「審判：證人」，而且是從第二章的結果開始，不帶選任章的紀錄。都沒有才顯示「後面的章節還在製作」。
     - 章節選單分三組：沒有 `route` 的不加標題；`ordinary` 的標題「由三位法官審理」；`citizen` 的標題「由國民法官一起審判」。
     - 結局頁的程序檢討只列共用的章節和這次走的那條路線。
-25. **沿用另一條路線的劇本**（P8b，`src/content/reuse.ts`、`people.ts`）：`reuse()` 在載入時把 `j3.ts` 的一段節點換成新的編號、位子、鏡位，文字和旗標不變。產生出來的就是一般的節點，引擎不用知道。`people.ts` 是每一場的人。這兩個檔案沒有 `chapter`，不要當成一章載入。
+25. **沿用另一條路線的劇本**（P8b，`src/content/reuse.ts`、`people.ts`）：`reuse()` 在載入時把 `j3.ts` 的一段節點換成新的編號、位子、鏡位，文字和旗標不變。產生出來的就是一般的節點，引擎不用知道。`people.ts` 是每一場的人。`reuse.ts`、`people.ts` 沒有 `chapter`，不要當成一章載入。`k5.ts` 用同樣的方法沿用 `j5.ts`（P9）。
 26. **人物要換的位子**（P8b）：遞補之後 `reserve_1` 坐 `citizen5`、`reserve_2` 坐 `citizen3`。名字和職稱照人物表顯示（備位1、備位2），不要改成位子的號碼。
+27. **九個人的表決板**（P9）：`route` 是 `citizen` 時，`board(state, id)` 把意見相同的人合成一列，`name` 是意見（殺人、十五年），`text` 是投的人（`1～6 號、葉沛琪`），`sum` 是累計的票數，`hit` 是通過的那一列。欄位和三個人的一樣，`widgets.ts` 的 `ballot` 不用改；左邊的格子要放得下「無期徒刑」「二十八年」，右邊的字多時可以換行。
+28. **上級審的函式**（P9）：`epilogue`、`appeal`、`board`、`run` 全部從 `src/rules/verdict.ts` 匯入，專案裡不要另外留一份。
