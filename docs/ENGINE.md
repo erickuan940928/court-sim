@@ -13,8 +13,8 @@
 
 ## G2 資料格式
 
-下面這段型別就是 `src/engine/types.ts`。標「P5」的是 P5 新增的，其他和 P4 完成時一樣。後面每一章都照這個格式寫，需要新欄位時先停下來問，不要各章各加各的。
-完整範例看 `src/content/demo.ts`（基本）、`src/content/j1.ts`（特殊互動、重做、會變的文件）和 `src/content/j2.ts`（兩條路線、證據裁定）。
+下面這段型別就是 `src/engine/types.ts`。標「P6」的是 P6 新增的，其他和 P5 完成時一樣。後面每一章都照這個格式寫，需要新欄位時先停下來問，不要各章各加各的。
+完整範例看 `src/content/demo.ts`（基本）、`src/content/j1.ts`（特殊互動、重做、會變的文件）、`src/content/j2.ts`（兩條路線、證據裁定）和 `src/content/j3.ts`、`j4.ts`（程序選單、詰問、母語傳譯）。
 
 ```ts
 export type Verdict = 'ok' | 'flaw' | 'illegal' | 'discretion';
@@ -61,13 +61,15 @@ export interface Chapter {
   titles?: Partial<Record<RoleId, string>>;         // 這一章的職稱和平常不同時才寫，例：{ police_jiang: '偵查佐' }
   audience: number;                                 // 旁聽人數，0～6；不公開的程序寫 0
   init?: Effect[];                                  // 沒玩過前面、直接從這一章開始時的預設狀態
+  path?: { if: Cond; note: string; go: string; set: Effect[] };   // P6：這一章只給某一條路線。if 不成立時，note＝給玩家看的說明，go＝按鈕的字，set＝硬要進來時先套用的狀態。規則在 G8 第 16 點
 }
 export interface Node {
   id: string;                                       // 例：'J1.detention.030'
   scene?: SceneId; cam?: CamId; step?: string; date?: string;   // 不寫＝沿用上一格；一章的第一格要寫 scene、cam、step。換 scene 的那一格要有 fade
   light?: 'day' | 'night';                          // 辦公室的光線，不寫＝沿用上一格，一章開始時是 day
   who?: RoleId; voice?: true;                       // 誰在說話，不寫＝旁白；voice＝只聽到聲音，人不在場（電話、門外）
-  text?: string;                                    // 沒有 text 也沒有 choices＝不停留，做完 set、stage、branch 就走
+  text?: string;                                    // 沒有 text 也沒有 choices＝不停留，做完 set、stage、anim、date、branch 就走
+  native?: string;                                  // P6：說話的人用的母語原句，顯示在 text 上面。text 是通譯傳譯的國語
   fade?: true;                                      // 先淡出再淡入，約 0.6 秒。跳時間、換場景時用；put、remove 在全黑時完成
   stage?: StageCue[]; anim?: Partial<Record<RoleId, AnimId>>;
   law?: string[];                                   // 寫法見下面，顯示在「法條」按鈕
@@ -111,7 +113,7 @@ export type ErrCode = `ERR_${string}`;              // 名單見 G5
 ```
 
 **`law` 的寫法**：`法規簡稱§條` 後面接項、款，例如 `刑訴§94`、`刑訴§166-2Ⅱ`、`刑訴§95Ⅰ①`、`法組§84Ⅲ`、`國法細則§237Ⅳ`。不是條文的依據只有 `法槌使用要點一`、`憲判8`。
-原文放在 `src/rules/law-text.json`（已備妥 381 條，不要改寫，也不要整份讀進來）。它同時是允許清單：檔案裡沒有的條、項、款都不能用。
+原文放在 `src/rules/law-text.json`（已備妥 385 條，不要改寫，也不要整份讀進來）。它同時是允許清單：檔案裡沒有的條、項、款都不能用。
 結構：`laws['刑訴'].name` 是全名，`laws['刑訴'].art['166-1']` 是「項」的陣列，每一項的第 0 個是本文、第 1 個起是各款；不是條文的依據在 `notes`。畫面上用全名，例如「刑事訴訟法第 166 條之 2 第 2 項」；法條面板顯示整條原文，標出引用的那一項或那一款。
 
 **特殊互動**各自一個元件，資料放在 `widget`：
@@ -236,13 +238,15 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 ## G7 內容檢查（`npm test` 要跑）
 
 - 每一格都走得到；`start`、`next`、`to`、`late` 指到的都存在；每一格都走得到 `END`。可以有迴圈（例如重做一次），但不能有出不去的迴圈
-- 每個選項都有 `law`、`why`；`illegal` 都有 `err`，其他評價都沒有；有選項的格至少一個選項沒有 `if` 也沒有 `hidden`，避免全部被隱藏而卡住
+- 每個選項都有 `law`、`why`；`illegal` 都有 `err`，其他評價都沒有；不論怎麼玩，停在有選項的格時，至少看得到一個選項（P6 改成在隨機玩的時候檢查，因為程序選單的每個選項都有 `if`）
 - `law` 的格式正確，而且 `law-text.json` 查得到那一條、那一項、那一款
 - 說話的人當時在場（`voice` 除外），而且那個鏡位在直式也看得到他的臉（SCENES S7 的表）；玩家自己說話不檢查
 - 鏡位和位子要屬於當時的場景（SCENES S3、S7）；換 `scene` 的那一格要有 `fade`；`clear`、`audience` 只能出現在有 `fade` 的格（P5）
 - 特殊互動：`warrant` 找得到這一格的列，每個 choice 都有批的字，那一列的 `if` 和那一格的 `if` 一樣（P5）；`clock` 的時段前後相連，`to` 指到的 choice 都存在；`cards` 的規則指到的卡和 choice 都存在，最後一條沒有條件，每個 choice 都有規則會選到，`fewer` 的數字不超過它列的卡數，`tags` 剛好兩個（P5）
 - 案卷文件在任何一條路線都不會變成空白；隨機玩 3,000 次，每一格、每一份文件、每一行有條件的文字、每一個有條件的註記都至少出現過一次（附的劇本已經通過）
 - 第二章不論怎麼選，結束時 `route` 一定有值，E1～E13 的 `admitted` 都是 true 或 false，羅以恩已經是訴訟參與人（P5）
+- 第三、四章（P6）：`path.if` 不成立的狀態進得去，而且進去之後 `route` 是 ordinary；第三章結束時 `f.j3.next` 一定有值；第四章結束時 `f.j4.sentence` 一定有值，訊問被告、科刑資料、兩次辯論都做過；沒有證據能力的證據 `investigated` 一定是 false，准許的證據除了 E12 一定是 true
+- 有 `native` 的格一定有 `who`；`enter`、`exit` 用的門和位子，SCENES S1 的走位表要有（P6）
 - 選項打亂：同一個 `seed`、同一格，每次順序都一樣；用 2,000 個 `seed` 試，三個選項排在第一位的機會都在 28%～39%（P5）
 - 沒有簡體字；沒有 CLAUDE.md 列的禁用詞；對白每格 60 字內、選項 40 字內。`law-text.json` 是官方原文，不檢查
 - 用固定亂數種子隨機玩 300 次，每次都在 2,000 格內走到 `END`
@@ -261,7 +265,10 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 9. **淡出淡入**：`fade` 的那一格，全黑時就把人和鏡頭擺好，淡入時鏡頭不再移動。
 10. **載入**：進一章之前，先算出這一章會出現的所有人（`cast` 加上所有 `stage`）和場景，一次準備好，還沒用到的先藏起來。讀檔時照 `view` 直接擺好，不重播動作。
 11. **換場景**：在全黑時切換房間、光線、人和鏡頭。
-12. **玩家不在畫面裡時**（第一章的 `judge_warrant` 沒有模型）：玩家說話，大家看玩家的眼睛；別人說話，說話的人看玩家的眼睛。眼睛的位置在 SCENES S3。
+12. **玩家不在畫面裡時**（第一章的 `judge_warrant` 沒有模型）：玩家說話，大家看玩家的眼睛；別人說話，說話的人看玩家的眼睛。在辦公室裡沒有人說話時，站在桌前的人也看玩家（P5 加的）。眼睛的位置在 SCENES S3。
 13. **離場**：走到門口就消失，不要再轉身。
 14. **選項順序**（P5）：劇本習慣把最妥當的寫在第一個，照著顯示等於把答案告訴玩家。顯示前用 `widgets.ts` 的 `mix(options, state.seed, node.id)` 打亂，數字鍵也照打亂後的順序。`seed` 存在狀態裡，重新整理後順序不變；是 0 就照劇本的順序，測試可以用。`objection` 不打亂。勾選卡片的順序照劇本。
 15. **清場**（P5）：`clear` 讓所有人（包括旁聽人）離場，`audience` 只改旁聽人數，都照 `stage` 裡的先後順序執行。第 10 點算這一章的人時，`audience` 帶來的 `citizen_1`～`citizen_6` 也要算進去。
+16. **只給某條路線的章節**（P6，`path`）：檢討頁的「下一章」＝後面的章節裡，第一個沒有 `path`、或 `path.if` 對這次的結果成立的。都沒有，就拿最近的下一章：先顯示它的 `path.note`，按鈕的字用 `path.go`。開始一章的時候，如果 `path.if` 不成立，先套用 `path.set`，再存成章節起點；從章節選單進去也一樣，沒玩過的章在 `brief` 下面多顯示一行 `path.note`。
+17. **母語原句**（P6，`native`）：顯示在國語傳譯的上面，標上 `lang="vi"`，一次顯示完，不逐字出現；職稱後面加「（經通譯）」。說話動作的時間還是照 `text` 的字數算。紀錄和螢幕閱讀器只用 `text`。
+18. **程序選單**（P6）就是一般有選項的格，做完一步再回到同一格，引擎不用另外處理。同一格會在 `choices` 紀錄裡出現好幾次，檢討頁照順序全部列出來。同一步「時機對」和「時機不對」的選項文字一樣，**不要在畫面上做任何區別**，也不要顯示「還有幾步沒做」。

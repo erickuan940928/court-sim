@@ -7,6 +7,7 @@
 //   recolor: {hue:[a,b], sat, to, gain}   指定色相範圍的布料改色
 //   patch: [[x, y, w, h, dx, dy], ...]    用旁邊的布料蓋掉一塊區域（0～1 座標）
 //   drop: ["equipment"]     整個部件不要
+//   skin: [[x, y], ...]     淺色頭髮和膚色分不開時，描出臉、耳朵、脖子的範圍（貼圖座標 0～100），範圍外都當頭髮（P6）
 import sharp from 'sharp';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const lum = (r, g, b) => (0.3 * r + 0.59 * g + 0.11 * b) / 255;
@@ -16,7 +17,16 @@ export async function restyle(im, part, look = {}) {
   const { data: d, info } = await im.ensureAlpha().raw().toBuffer({ resolveWithObject: true }), w = info.width, h = info.height, at = (x, y) => (clamp(Math.round(y), 0, h - 1) * w + clamp(Math.round(x), 0, w - 1)) * 4;
   const put = (i, c, k) => { for (let q = 0; q < 3; q++) d[i + q] = clamp(Math.round(d[i + q] * (1 - k) + c[q] * k), 0, 255); };
   if (part === 'opacity' && look.hair !== 'keep') for (let i = 0; i < d.length; i += 4) put(i, dark(lum(d[i], d[i + 1], d[i + 2])), 1);
-  if (part === 'head') {
+  if (part === 'head' && look.skin) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#000"/><polygon fill="#fff" points="${look.skin.map(([x, y]) => `${x * w / 100},${y * h / 100}`).join(' ')}"/></svg>`;
+    const mask = await sharp(Buffer.from(svg)).blur(w * 0.003).extractChannel(0).raw().toBuffer(), neckEnd = look.neckEnd ?? 0.88;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const u = x / w, v = y / h, i = (y * w + x) * 4, e = Math.hypot(u - 0.263, v - 0.932), l = lum(d[i], d[i + 1], d[i + 2]);
+      if (e < 0.021) { put(i, [l * 105 + 6, l * 66 + 3, l * 42 + 2], (1 - smooth(0.0165, 0.0205, e)) * (1 - smooth(0.80, 0.95, l))); continue; }
+      if ((v > 0.60 && u < 0.13) || (v > 0.84 && u < 0.20) || e < 0.069) continue;
+      put(i, dark(l), v < 0.56 ? 1 - mask[y * w + x] / 255 : v < neckEnd && v < 0.57 + 0.60 * (0.5 - Math.abs(u - 0.5)) ? 0 : 1);
+    }
+  } else if (part === 'head') {
     let s = 0, n = 0; for (let y = 0.19; y < 0.24; y += 0.004) for (let x = 0.43; x < 0.57; x += 0.004) { const i = at(x * w, y * h); s += lum(d[i], d[i + 1], d[i + 2]); n++; } const skin = s / n, neckEnd = look.neckEnd ?? 0.88, neck = (u, v) => v < neckEnd && v < 0.57 + 0.60 * (0.5 - Math.abs(u - 0.5));
     const ell = (u, v, cx, cy, rx, ry) => Math.hypot((u - cx) / rx, (v - cy) / ry);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

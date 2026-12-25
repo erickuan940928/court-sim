@@ -7,8 +7,8 @@
 <!--
   版面參考。已在 360×640、640×360、1280×720，文字標準／大／特大，用法庭實際畫面當背景測過。
   <style> 整段搬到 src/ui 使用；下面的 HTML 只是示範結構，內容改由引擎提供。
-  看法：ui.html?state=choices&size=xl　state 有 home line choices objection docs log law settings review warrant clock cards sealed，P5 新增 ask evidence sort files
-  P5 新增的樣式集中在最後一段，前面的和 P4 一樣。
+  看法：ui.html?state=choices&size=xl　state 有 home line choices objection docs log law settings review warrant clock cards sealed，P5 新增 ask evidence sort files，P6 新增 native menu route
+  P6 新增的樣式集中在最後一段，前面的和 P5 一樣。
 -->
 <style>
 :root{color-scheme:dark}
@@ -127,6 +127,10 @@ details.files{display:block} details.files summary{display:flex;align-items:cent
 .paper h3{text-wrap:balance}   /* 標題太長要換行時，兩行一樣長 */
 /* 檢討頁：當時勾選的內容 */
 .review .picked{color:var(--soft);font-size:.92em}
+
+/* ── P6 新增 ── */
+/* 母語原句：放在國語傳譯的上面，字小一點、淡一點；一次顯示，不逐字出現 */
+.say .native{margin-bottom:3px!important;color:var(--soft);font-size:.86em;line-height:1.4}
 </style>
 </head>
 <body>
@@ -172,6 +176,16 @@ details.files{display:block} details.files summary{display:flex;align-items:cent
   </section>
 
   <!-- P5：旁白後面接選項，「法條」在旁白右邊 -->
+  <section data-s="native" class="bottom">
+    <div class="say" aria-live="polite"><p class="name"><b class="plate">阮氏秋</b>證人（經通譯）</p><p class="native" lang="vi">Hơn 9 giờ, anh ấy nhắn: cảnh sát hỏi thì nói là không nghe thấy cãi nhau.</p><p>九點多，他傳訊息說，警察問的話，就說沒聽到他們吵架。</p></div>
+    <div class="foot"><button class="ghost">法條</button><button class="go">繼續</button></div>
+  </section>
+
+  <section data-s="menu" class="bottom pick">
+    <div class="say" aria-live="polite"><p class="narrate">書記官看著你。接下來要進行哪一步？</p></div>
+    <ol class="choices"><li><button><b>1</b><span>告知被告所犯的罪名和他的權利。</span><small>刑訴§287</small></button></li><li><button><b>2</b><span>請書記官朗讀案由。</span><small>刑訴§285</small></button></li><li><button><b>3</b><span>開始調查證據，請第一位證人入庭。</span><small>刑訴§288Ⅰ</small></button></li><li><button><b>4</b><span>請檢察官陳述起訴的要旨。</span><small>刑訴§286</small></button></li><li><button><b>5</b><span>訊問被告的姓名、年齡這些人別資料。</span><small>刑訴§285</small></button></li></ol>
+  </section>
+
   <section data-s="ask" class="bottom pick">
     <div class="say"><p class="narrate">這類案件，原則上由國民法官一起審判。三箱卷證，你要怎麼處理？</p><p class="side"><button class="ghost">法條</button></p></div>
     <ol class="choices"><li><button><b>1</b><span>先收下來鎖好，暫時不看。</span></button></li><li><button><b>2</b><span>不看，請檢察官領回去。</span></button></li><li><button><b>3</b><span>先翻一下，比較快進入狀況。</span></button></li></ol>
@@ -219,16 +233,20 @@ details.files{display:block} details.files summary{display:flex;align-items:cent
     <li><p>可以，你坐著回答。</p><span class="v discretion">裁量</span><p>在庭的人陳述時原則上要起立，審判長可以許可坐著。</p><small>法院組織法第 84 條第 3 項</small></li></ol></section>
     <div class="menu"><button class="go">下一章：準備程序</button><button>再玩一次</button><button>回首頁</button></div><p class="note">本遊戲為教學模擬，案件純屬虛構，不是法律意見。</p></main>
 
+  <main data-s="route" class="page"><h1>這次的決定</h1><p class="note">法律留給法官裁量的事沒有標準答案，只列出你的選擇和依據。</p><section class="review"><h2>審理計畫<time>2027 年 4 月 20 日　14:00</time></h2><ol>
+    <li><p>三件不爭執，三件是爭點。</p><p class="picked">你列為「爭點」的：打死兩個人的是不是沈柏舟；如果是他，有沒有殺人的犯意和預謀；如果有罪，該判什麼刑。</p><span class="v ok">妥適</span><p>不爭執的事可以很快帶過，審判的時間留給真正的爭點。</p><small>國民法官法第 47 條第 2 項第 3 款</small></li></ol></section>
+    <p class="note">你在第二章決定由國民法官一起審判，那條路線還在製作。想先往下玩，可以改用三位法官審理的版本，你在第二章的其他決定都會保留。</p><div class="menu"><button class="go">改由三位法官審理，進第三章</button><button>再玩一次</button><button>回首頁</button></div><p class="note">本遊戲為教學模擬，案件純屬虛構，不是法律意見。</p></main>
+
   <main data-s="home" class="page home"><img class="hero" src="../../public/ui/home.webp" alt="從審判長的位子看出去：法庭裡的人都站著，等你開庭。"><h1>刑事法庭模擬器</h1><p>你是審判長。開庭、訊問、處理異議，每個決定都會留下紀錄。</p><div class="menu"><button class="go">繼續：調查證據</button><button>從頭開始示範劇情</button><button>章節</button><button>參觀法庭</button><button>設定</button><button>製作名單</button></div><p class="note">本遊戲為教學模擬，案件純屬虛構，不是法律意見。</p></main>
 </div>
 <script>
 const q = new URLSearchParams(location.search), s = q.get('state') || 'line';
 document.documentElement.dataset.size = q.get('size') || 'm';
 for (const e of document.querySelectorAll('[data-s]')) e.hidden = e.dataset.s !== s && !(e.dataset.s === 'line' && e.tagName === 'SECTION' && ['docs', 'log', 'law', 'settings', 'sealed', 'files'].includes(s));
-if (s === 'home' || s === 'review') for (const e of document.querySelectorAll('.view,.top')) e.hidden = true;
+if (['home', 'review', 'route'].includes(s)) for (const e of document.querySelectorAll('.view,.top')) e.hidden = true;
 for (const e of document.querySelectorAll('[hidden]')) e.style.display = 'none';
 for (const e of document.querySelectorAll('.choices,.rows,.picks')) { const f = () => e.classList.toggle('more', e.scrollTop + e.clientHeight < e.scrollHeight - 12); e.addEventListener('scroll', f); f(); }
-if (q.get('bg') && s !== 'home' && s !== 'review') { const i = document.querySelector('.view img'); i.src = q.get('bg'); i.hidden = false; i.style.display = ''; }
+if (q.get('bg') && !['home', 'review', 'route'].includes(s)) { const i = document.querySelector('.view img'); i.src = q.get('bg'); i.hidden = false; i.style.display = ''; }
 </script>
 </body>
 </html>
