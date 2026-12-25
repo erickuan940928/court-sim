@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { applyLight, sunLight } from './light.ts';
 import type { Vec3 } from './layout.ts';
-import { blendPose, shotPose, type Pose, type ShotId } from './shots.ts';
+import { RISE, blendPose, shotPose, type Pose, type ShotId } from './shots.ts';
 import { levelsFor, SAMPLE_MS, settings, stepDown, type Level } from './quality.ts';
 
 const MOVE_MS = 600;
@@ -46,6 +46,8 @@ export class Stage {
   /** 要不要讓出右半邊；shift 是現在移了多少，0～ASIDE */
   private aside = false;
   private shift = 0;
+  /** 現在往上移了多少，見 RISE */
+  private rise = 0;
   private level: Level;
   private auto = true;
   private measuring = false;
@@ -103,6 +105,7 @@ export class Stage {
     this.shot = shot;
     this.face = this.faceOf(shot);
     this.chasing = false;
+    if (cut) this.slide(Infinity);
     if (cut || this.calm()) this.snap();
     else this.move = { from: this.pose, start: performance.now() };
   }
@@ -134,6 +137,9 @@ export class Stage {
   private get portrait() { return this.camera.aspect < 1; }
 
   private slide(ms: number) {
+    const up = this.portrait ? 0 : RISE[this.shot] ?? 0;
+    const step = this.calm() ? 1 : (0.185 * ms) / ASIDE_MS;
+    this.rise += Math.max(-step, Math.min(step, up - this.rise));
     const target = this.aside && sideways.matches ? ASIDE : 0;
     const most = this.calm() ? ASIDE : (ASIDE * ms) / ASIDE_MS;
     this.shift += Math.max(-most, Math.min(most, target - this.shift));
@@ -173,7 +179,7 @@ export class Stage {
     this.camera.lookAt(...to);
     this.camera.fov = fov;
     const { clientWidth: w, clientHeight: h } = this.host;
-    if (this.shift && w && h) this.camera.setViewOffset(w, h, w * this.shift, 0, w, h);
+    if ((this.shift || this.rise) && w && h) this.camera.setViewOffset(w, h, w * this.shift, h * this.rise, w, h);
     else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();

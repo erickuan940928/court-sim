@@ -44,6 +44,8 @@ export const SHOTS: Record<ShotId, Shot> = {
   deskLeft: { from: [0.05, 1.5, -1.62], to: 'deskLeft', fov: [36, 46], lift: true },
   deskRight: { from: [-0.05, 1.5, -1.62], to: 'deskRight', fov: [36, 46], lift: true },
 };
+/** 橫式時整個畫面往上移多少（畫面高度的比例），桌上的號碼牌才不會被對話框蓋住。鏡位的座標不變 */
+export const RISE: Partial<Record<ShotId, number>> = { asked: 0.185 };
 export const SHOT_IDS = Object.keys(SHOTS) as ShotId[];
 
 export interface Pose { from: Vec3; to: Vec3; fov: number }
