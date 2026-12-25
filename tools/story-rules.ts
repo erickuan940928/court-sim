@@ -19,6 +19,8 @@ const SEEK_PLAYS = 2000;
 const MAX_STEPS = 2000;
 /** 依設定不會出現的段落：12 號最後一定會讓他回去（CASE C9），所以沒有「留下」的紀錄 */
 const NEVER = new Set(['k1.asked#3']);
+/** 第六章沿用 j4 的辯論筆錄，但檢察官引用警詢筆錄那一段第四章已經有了，不會再發生（CASE C9） */
+const NEVER_IN: Record<string, string[]> = { K4: ['j4.argue#4'] };
 
 /** codes：ENGINE G5 列出的錯誤代碼；most：最多隨機玩幾次 */
 export function checkStory(book: Book, law: LawText, codes: ReadonlySet<string>, most = MAX_PLAYS): Problem[] {
@@ -255,7 +257,7 @@ function playMany(book: Book, s: Story, most: number, ends: Map<string, State[]>
   const want = new Map<string, string>(s.nodes.map((n) => [n.id, n.id]));
   for (const d of s.docs) {
     want.set(d.id, `文件 ${d.id}`);
-    d.body.forEach((t, i) => { if (typeof t !== 'string' && !NEVER.has(`${d.id}#${i}`)) want.set(`${d.id}#${i}`, `文件 ${d.id} 第 ${i + 1} 段`); });
+    d.body.forEach((t, i) => { if (typeof t !== 'string' && !NEVER.has(`${d.id}#${i}`) && !NEVER_IN[s.chapter.id]?.includes(`${d.id}#${i}`)) want.set(`${d.id}#${i}`, `文件 ${d.id} 第 ${i + 1} 段`); });
     if (Array.isArray(d.mark)) d.mark.forEach((_, i) => want.set(`${d.id}!${i}`, `文件 ${d.id} 第 ${i + 1} 個註記`));
   }
   const report = (where: string, what: string) => found.set(`${where}${what}`, { where, what });

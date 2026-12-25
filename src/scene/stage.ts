@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { applyLight, sunLight } from './light.ts';
 import type { Vec3 } from './layout.ts';
-import { RISE, blendPose, shotPose, type Pose, type ShotId } from './shots.ts';
+import { blendPose, riseOf, shotPose, type Pose, type ShotId } from './shots.ts';
 import { levelsFor, SAMPLE_MS, settings, stepDown, type Level } from './quality.ts';
 
 const MOVE_MS = 600;
@@ -46,7 +46,7 @@ export class Stage {
   /** 要不要讓出右半邊；shift 是現在移了多少，0～ASIDE */
   private aside = false;
   private shift = 0;
-  /** 現在往上移了多少，見 RISE */
+  /** 現在往上移了多少，見 riseOf */
   private rise = 0;
   private level: Level;
   private auto = true;
@@ -137,7 +137,7 @@ export class Stage {
   private get portrait() { return this.camera.aspect < 1; }
 
   private slide(ms: number) {
-    const up = this.portrait ? 0 : RISE[this.shot] ?? 0;
+    const up = this.portrait ? 0 : riseOf(this.shot, this.face);
     const step = this.calm() ? 1 : (0.185 * ms) / ASIDE_MS;
     this.rise += Math.max(-step, Math.min(step, up - this.rise));
     const target = this.aside && sideways.matches ? ASIDE : 0;

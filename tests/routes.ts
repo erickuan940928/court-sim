@@ -186,3 +186,10 @@ export function randomChapter(id: string, times: number, seed: number, before: s
   const extra = absent.filter((x) => seen.has(x));
   if (extra.length) throw new Error(`以為到不了，其實到了：${extra.join('、')}`);
 }
+/** 第六章結束時一定有的值（ENGINE G7，P8c） */
+export function endK4(s: State) {
+  const j4 = s.f.j4 as Record<string, unknown>;
+  if ((s.f.k4 as Record<string, unknown>).delib === undefined) throw new Error('沒有 f.k4.delib');
+  for (const k of ['asked', 'pen', 'argued', 'sargued']) if (j4[k] === undefined) throw new Error(`沒有 f.j4.${k}`);
+  if (j4.final === undefined && !s.errors.some((e) => e.code === 'ERR_NO_FINAL_STATEMENT')) throw new Error('沒問最後陳述，也沒有記錯誤');
+}

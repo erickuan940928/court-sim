@@ -63,7 +63,10 @@ export function courtCitizen(b: Builder, k: Parts) {
 function bench(b: Builder, k: Parts, w: number) { b.box('oak', w, 0.04, 0.42, 0, 0.45, 0); b.box('oak', w, 0.34, 0.03, 0, 0.72, -0.23, { x: -0.12 }); for (let i = 0; i < 5; i++) { const x = (i / 4 - 0.5) * (w - 0.16); b.box('walnut', 0.045, 0.43, 0.38, x, 0.215, 0); b.box('walnut', 0.045, 0.5, 0.035, x, 0.66, -0.2, { x: -0.12 }); } k.shadow(b, w, 0.42); }
 /** 審判長自己的椅子、螢幕、名牌，另外成一組：nineBench 鏡位要藏起來 */
 export function courtCitizenChief(b: Builder, k: Parts) { b.at(0, 0.4, -8.6, 0, () => { k.chair(b, true); k.benchScreen(b, 0.36, 0.525, TOP, -0.35); k.plate(b, '審判長', 0, TOP, 0.845);
-  b.cylinder('walnut', 0.055, 0.022, -0.42, TOP + 0.011, 0.78); b.cylinder('walnut', 0.024, 0.085, -0.42, TOP + 0.048, 0.78, { z: PI / 2 }); b.cylinder('oak', 0.0075, 0.2, -0.42, TOP + 0.048, 0.68, { x: PI / 2 }); }); }   // P8b：法槌
+  b.cylinder('walnut', 0.055, 0.022, -0.42, TOP + 0.011, 0.78); }); }   // P8b：法槌的槌座
+/** 法槌自己一組才能抬起來（P8c）。形狀、位置和範本一樣，原點改在握柄尾端 */
+export const GAVEL_AT = [-0.42, 0.4 + TOP + 0.048, -8.6 + 0.58] as const;
+export function courtCitizenGavel(b: Builder) { b.cylinder('walnut', 0.024, 0.085, 0, 0, 0.2, { z: PI / 2 }); b.cylinder('oak', 0.0075, 0.2, 0, 0, 0.1, { x: PI / 2 }); }
 
 // ── 選任會場。玩家坐在 (0, 0, −4.2) 往 +Z 看，候選人面向玩家 ──
 const ROWS = [1.1, 2.35, 3.6], COLS = [2.4, 1.2, 0, -1.2, -2.4];

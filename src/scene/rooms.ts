@@ -23,6 +23,8 @@ export interface Room {
   hideJudge: (hidden: boolean) => void;
   /** 掛鐘照日期裡的時刻走；沒寫時刻就指 9:30 */
   setClock: (date: string) => void;
+  /** 法槌抬多高，0～1。桌上有法槌的場景才有 */
+  liftGavel?: (k: number) => void;
   dispose: () => void;
 }
 /** 玩家不在畫面裡的場景，眼睛在哪裡 */
@@ -61,17 +63,19 @@ export function createOffice(materials: MaterialSet): Room {
 }
 
 /** 國民法官路線的三個場景（P8a）。own 是審判長自己的椅子、螢幕、名牌 */
-const plain = (build: (b: Builder, p: Parts) => void, own?: (b: Builder, p: Parts) => void) => (materials: MaterialSet): Room => {
+const plain = (build: (b: Builder, p: Parts) => void, own?: (b: Builder, p: Parts) => void, gavel?: { build: (b: Builder) => void; at: Readonly<Vec3> }) => (materials: MaterialSet): Room => {
   const { group, meshes, dispose } = assembly(materials);
   const make = (f: (b: Builder, p: Parts) => void) => { const b = new Builder(); f(b, k); return meshes(b); };
   const chief = own && make(own);
   group.add(make(build), ...(chief ? [chief] : []));
-  return { group, dispose, hideJudge(hidden) { if (chief) chief.visible = !hidden; }, setClock() {} };
+  const hammer = chief && gavel && make(gavel.build);
+  if (hammer) { hammer.position.set(...gavel.at); chief.add(hammer); }
+  return { group, dispose, hideJudge(hidden) { if (chief) chief.visible = !hidden; }, setClock() {}, ...(hammer && { liftGavel(k: number) { hammer.rotation.x = -0.7 * k; } }) };
 };
 /** 刑事法庭以外的場景 */
 export const ROOMS: Partial<Record<SceneId, (materials: MaterialSet) => Room>> = {
   detentionCourt: createDetentionCourt, office: createOffice,
-  selection: plain(citizen.selection), courtCitizen: plain(citizen.courtCitizen, citizen.courtCitizenChief), briefing: plain(citizen.briefing),
+  selection: plain(citizen.selection), courtCitizen: plain(citizen.courtCitizen, citizen.courtCitizenChief, { build: citizen.courtCitizenGavel, at: citizen.GAVEL_AT }), briefing: plain(citizen.briefing),
 };
 
 const PI = Math.PI, TOP = 0.75;

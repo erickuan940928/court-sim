@@ -119,14 +119,16 @@ export class Rig {
 
   /** 敲幾下。回傳敲完要幾秒 */
   gavel(times: number): number {
-    if (!this.court) return 0;
+    if (!this.court && ![...this.rooms.values()].some((r) => r.liftGavel)) return 0;
     for (let i = 0; i < times; i++) this.strikes.push(this.time + i * STRIKE_GAP);
     return times * STRIKE_GAP;
   }
   private swing() {
     this.strikes = this.strikes.filter((t) => this.time < t + STRIKE);
     const t = this.strikes.length ? (this.time - this.strikes[0]!) / STRIKE : -1;
-    this.court?.liftGavel(t < 0 ? 0 : t < 0.65 ? Math.sin((t / 0.65) * (Math.PI / 2)) : 1 - ((t - 0.65) / 0.35) ** 2);
+    const k = t < 0 ? 0 : t < 0.65 ? Math.sin((t / 0.65) * (Math.PI / 2)) : 1 - ((t - 0.65) / 0.35) ** 2;
+    this.court?.liftGavel(k);
+    for (const room of this.rooms.values()) room.liftGavel?.(k);
   }
 
   dispose() {

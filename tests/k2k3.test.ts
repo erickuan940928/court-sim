@@ -71,10 +71,10 @@ describe('兩章共用', () => {
     expect(phone).toContain('phone');
     expect(phone.at(-1)).toBeUndefined();
   });
-  it('沿用的格沒有指回 J3，全部的編號不重複', () => {
+  it('沿用的格沒有指回 J3、J4，全部的編號不重複', () => {
     const ids = BOOK.stories.flatMap((s) => s.nodes.map((n) => n.id));
     expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ['K2', 'K3']) for (const n of BOOK.story(id).nodes) {
+    for (const id of ['K2', 'K3', 'K4']) for (const n of BOOK.story(id).nodes) {
       expect(n.id.startsWith(`${id}.`), n.id).toBe(true);
       expect(JSON.stringify([n.next, n.choices?.map((c) => c.next), n.branch]), n.id).not.toMatch(/"J\d\./);
     }
@@ -87,5 +87,5 @@ describe('兩章共用', () => {
       expect(resume(BOOK, saves.load().ok!).game.state.view).toEqual(step.game.state.view);
     }
   });
-  it('直接進來都是國民法官路線', () => { for (const id of ['K2', 'K3']) expect(start(BOOK, id).game.state.route).toBe('citizen'); });
+  it('直接進來都是國民法官路線', () => { for (const id of ['K2', 'K3', 'K4']) expect(start(BOOK, id).game.state.route).toBe('citizen'); });
 });
