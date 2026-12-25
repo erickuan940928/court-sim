@@ -10,7 +10,7 @@ export type RoleId =            // CASE.md C2；presiding 是審判長。citizen
   | 'witness_ruan' | 'witness_cai' | 'witness_gao' | 'police_jiang' | 'expert_fang' | 'expert_qiu'
   | `citizen_${number}` | 'reserve_1' | 'reserve_2'
   | 'candidate_07' | 'candidate_12' | 'candidate_19' | 'candidate_23' | 'candidate_28' | 'candidate_31';   // P8a：候選國民法官，名字顯示「07 號」，職稱「候選國民法官」
-export type SceneId = 'court' | 'courtCitizen' | 'office' | 'detentionCourt' | 'deliberation' | 'selection' | 'briefing' | 'plant' | 'inquiry';
+export type SceneId = 'court' | 'courtCitizen' | 'office' | 'detentionCourt' | 'deliberation' | 'selection' | 'briefing' | 'plant' | 'inquiry' | 'inquiryWitness';
 export type SeatId =            // SCENES.md S1
   | 'presiding' | 'judgeLeft' | 'judgeRight' | 'clerk' | 'interpreter' | 'prosecutor' | 'participant' | 'companion'
   | 'defender' | 'defendant' | 'witness' | 'specialInterpreter' | 'waiting' | 'bailiff'
@@ -36,7 +36,7 @@ export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defen
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
   | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal'
   | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8' | 'lunches' | 'webPost' | 'slips'
-  | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper';       // P7b：放在桌上的東西
+  | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper';       // P7b：放在桌上的東西
 export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule' | 'openP' | 'openD' | 'issues' | 'flow' | 'terms';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';

@@ -28,7 +28,7 @@ export type RoleId =            // CASE.md C2；presiding 是審判長。citizen
   | 'witness_ruan' | 'witness_cai' | 'witness_gao' | 'police_jiang' | 'expert_fang' | 'expert_qiu'
   | `citizen_${number}` | 'reserve_1' | 'reserve_2'
   | 'candidate_07' | 'candidate_12' | 'candidate_19' | 'candidate_23' | 'candidate_28' | 'candidate_31';   // P8a：候選國民法官，名字顯示「07 號」，職稱「候選國民法官」
-export type SceneId = 'court' | 'courtCitizen' | 'office' | 'detentionCourt' | 'deliberation' | 'selection' | 'briefing' | 'plant' | 'inquiry';
+export type SceneId = 'court' | 'courtCitizen' | 'office' | 'detentionCourt' | 'deliberation' | 'selection' | 'briefing' | 'plant' | 'inquiry' | 'inquiryWitness';
 export type SeatId =            // SCENES.md S1
   | 'presiding' | 'judgeLeft' | 'judgeRight' | 'clerk' | 'interpreter' | 'prosecutor' | 'participant' | 'companion'
   | 'defender' | 'defendant' | 'witness' | 'specialInterpreter' | 'waiting' | 'bailiff'
@@ -54,7 +54,7 @@ export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defen
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
   | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal'
   | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8' | 'lunches' | 'webPost' | 'slips'
-  | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper';       // P7b：放在桌上的東西
+  | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper';       // P7b：放在桌上的東西
 export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule' | 'openP' | 'openD' | 'issues' | 'flow' | 'terms';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
@@ -268,6 +268,7 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 | `ERR_CITIZEN_SHORTAGE` | 法院組織不合法（§379①），二審撤銷，應發回 |
 | `ERR_RIGHTS` | 檢察官線（P10a）。要警方趁律師還沒到先問。這一章只列在檢討，後面的章節再決定警詢筆錄怎麼處理 |
 | `ERR_HIDE_EVIDENCE` | 檢察官線（P10b）。想把有問題的警詢筆錄抽掉。只列在檢討 |
+| `ERR_LEAK` | 檢察官線（P10c）。把偵查中的內容告訴記者。只列在檢討 |
 | `ERR_COERCION` | 檢察官線（P10b）。疲勞訊問、用釋放換取開口。只列在檢討 |
 | `ERR_FALSE_RECORD` | 檢察官線（P10a）。要警方把沒有同意的搜索寫成同意 |
 | `ERR_DEATH_*` | `INTENT` 故意的種類寫錯或沒寫；`GRAVITY` 沒說明情節最嚴重。`UNANIMOUS`、`NO_EXPERT`、`COUNSEL` 兩條路線都不會發生（條件不足，兩位陪席法官就不會同意） |

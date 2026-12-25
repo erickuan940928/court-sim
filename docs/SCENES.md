@@ -87,7 +87,7 @@
 **印刷廠**（`plant`，P10a，檢察官線）：`src/scene/rooms-inv.ts`。玩家站在 (0, 0, −2.6) 往 +Z 看，來的人站 `plantLeft`、`plantRight`。遺體不出現，最裡面用屏風圍起來。鏡位：`plant` 全景、`plantLeft`、`plantRight`；看東西的 `plantDoor`（後門的壞鎖）、`plantSafe`（開著的保險箱、少一格的帳冊架）、`plantTop`（工作檯，東西放在 `work`）。檢察官的辦公室沿用 `office`。
 物件：`shoe` 鞋印照片、`hushPhone` 阮氏秋手機上的訊息、`callPhone` 江子睿來電、`searchPaper` 搜索票、`arrestPaper` 拘票、`scenePaper` 勘察報告。
 
-**偵查庭**（`inquiry`，P10b，檢察官線）：同一個檔案的 `inquiry`。玩家坐檢察官的位子，被告 `inqDefendant` 和辯護人 `inqDefender` 並排坐在對面，書記官 `inqClerk` 在旁邊，法警 `inqBailiff` 站在門邊；牆上的攝影機亮紅燈，沒有旁聽席。鏡位：`inquiry` 全景、`inqDefendant`、`inqDefender`、`inqClerk`。物件 `detainPaper` 羈押聲請書放在辦公桌上。羈押審查庭多了 `presiding` 的位子和鏡位，坐值班法官 `judge_duty`。
+**偵查庭**（`inquiry`，P10b，檢察官線）：同一個檔案的 `inquiry`。玩家坐檢察官的位子，被告 `inqDefendant` 和辯護人 `inqDefender` 並排坐在對面，書記官 `inqClerk` 在旁邊，法警 `inqBailiff` 站在門邊；牆上的攝影機亮紅燈，沒有旁聽席。鏡位：`inquiry` 全景、`inqDefendant`、`inqDefender`、`inqClerk`。物件 `detainPaper` 羈押聲請書放在辦公桌上。羈押審查庭多了 `presiding` 的位子和鏡位，坐值班法官 `judge_duty`。訊問證人時用 `inquiryWitness`（P10c）：同一個房間，對面只有一個人，坐 `inqDefendant` 的位子，名牌換成「證人」。物件：`pressPhone` 記者來電、`policyPaper` 保險單、`chargePaper` 起訴書、`dropPaper` 不起訴處分書。橫式的 `deskLeft`、`deskRight` 往上移一些，「特大」字時人物手上的紙才看得到。
 
 光線分日夜（`light`），數值在 `rooms.ts` 的 `LIGHT`：夜裡環境光變暗、窗外變黑、檯燈亮起來。其他場景都用 `day` 那一組。
 玩家眼睛的位置（ENGINE G8 第 12 點）：審查庭 (0, 1.7, −7.88)，辦公室 (0, 1.45, −1.5)；選任會場和會議室在 `rooms-citizen.ts` 的 `EYES`（P8a，這兩個場景也沒有審判長的人物）。

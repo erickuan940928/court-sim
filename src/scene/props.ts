@@ -5,7 +5,7 @@ import { WORK } from './rooms-inv.ts';
 import * as THREE from 'three';
 import type { HeldId, ItemId, PictureId, SpotId } from '../engine/types.ts';
 
-type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | 'lunches' | 'webPost' | 'slips' | 'shoe' | 'hushPhone' | 'callPhone' | `drawn${number}` | `no${number}`>;
+type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | 'lunches' | 'webPost' | 'slips' | 'shoe' | 'hushPhone' | 'callPhone' | 'pressPhone' | `drawn${number}` | `no${number}`>;
 
 const PI = Math.PI, V = THREE.Vector3;
 const mat = (color: string, roughness = 0.7, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
@@ -39,6 +39,9 @@ const DOCS: Record<DocId, { title: string; kind: 'sheet' | 'cover' | 'note'; col
   searchPaper: { title: '搜索票', kind: 'sheet', lines: 7, draw: c => { text(c, '法官', 250, 600, 40, '#1d1c1a', { font: SERIF }); sign(c, 350, 600, 2); } },
   arrestPaper: { title: '拘票', kind: 'sheet', lines: 0, draw: c => { ['案由：殺人', '理由：有逃亡的事實'].forEach((l, i) => text(c, l, 56, 210 + i * 70, 44, '#1d1c1a', { font: SERIF })); for (let i = 0; i < 4; i++) bar(c, 56, 350 + i * 40, 412 - i * 50); text(c, '檢察官', 190, 610, 40, '#1d1c1a', { font: SERIF }); sign(c, 340, 610, 1); } },
   detainPaper: { title: '羈押聲請書', kind: 'sheet', lines: 7, draw: c => { text(c, '檢察官', 190, 610, 40, '#1d1c1a', { font: SERIF }); sign(c, 340, 610, 1); } },
+  policyPaper: { title: '保險單', kind: 'sheet', lines: 0, draw: c => { ['投保日　2026 年 7 月', '提議人　羅永峻', '受益人　永峻印刷廠', '保險金額　1,500 萬元'].forEach((l, i) => text(c, l, 48, 210 + i * 76, 40, '#1d1c1a', { font: SERIF })); for (let i = 0; i < 4; i++) bar(c, 48, 530 + i * 38, 412 - i * 40); } },
+  chargePaper: { title: '起訴書', kind: 'sheet', lines: 0, draw: c => { ['被告　沈柏舟', '所犯法條　殺人罪，兩罪'].forEach((l, i) => text(c, l, 48, 200 + i * 70, 38, '#1d1c1a', { font: SERIF })); for (let i = 0; i < 6; i++) bar(c, 48, 340 + i * 38, 412 - (i % 3 === 2 ? 150 : 0)); text(c, '檢察官', 190, 640, 40, '#1d1c1a', { font: SERIF }); sign(c, 340, 640, 1); } },
+  dropPaper: { title: '不起訴處分書', kind: 'sheet', lines: 0, draw: c => { ['被告　沈柏舟', '犯罪嫌疑不足，不起訴'].forEach((l, i) => text(c, l, 48, 200 + i * 70, 38, '#1d1c1a', { font: SERIF })); for (let i = 0; i < 6; i++) bar(c, 48, 340 + i * 38, 412 - (i % 3 === 2 ? 150 : 0)); text(c, '檢察官', 190, 640, 40, '#1d1c1a', { font: SERIF }); sign(c, 340, 640, 1); } },
   scenePaper: { title: '勘察報告', kind: 'sheet', lines: 3, draw: c => { for (const [x, y] of [[56, 320], [272, 320], [56, 500], [272, 500]] as const) { c.fillStyle = '#b9b4a8'; c.fillRect(x, y, 196, 150); c.fillStyle = '#8f8a7e'; c.fillRect(x + 14, y + 70, 168, 66); } } },
   noteRefuse: { title: '要告知他／可以拒絕證言', kind: 'note' }, noteAppeal: { title: '二十日，／向本院提出', kind: 'note' },
 };
@@ -87,8 +90,8 @@ const hushPhone = () => handset(c => {
   c.fillStyle = '#fff'; c.beginPath(); c.roundRect(22, 190, 346, 270, 22); c.fill(); ['警察問你', '就說你沒聽到', '我們吵架'].forEach((l, i) => text(c, l, 46, 246 + i * 78, 50, '#1d1c1a', { weight: 700 }));
 });
 /** 檢察官自己的手機，有人打來（P10a） */
-const callPhone = () => handset(c => {
-  c.fillStyle = '#17212c'; c.fillRect(0, 0, 390, 750); text(c, '江子睿', 195, 230, 74, '#fff', { weight: 700, align: 'center' }); text(c, '北岸分局', 195, 310, 38, '#b9c6d2', { align: 'center' });
+const callPhone = (name = '江子睿', from = '北岸分局') => handset(c => {
+  c.fillStyle = '#17212c'; c.fillRect(0, 0, 390, 750); text(c, name, 195, 230, 74, '#fff', { weight: 700, align: 'center' }); text(c, from, 195, 310, 38, '#b9c6d2', { align: 'center' });
   for (const [x, color] of [[110, '#b3372c'], [280, '#3c8a56']] as const) { c.fillStyle = color; c.beginPath(); c.arc(x, 590, 54, 0, PI * 2); c.fill(); }
 });
 /** 後巷的鞋印照片，旁邊有比例尺（P10a） */
@@ -169,7 +172,7 @@ export function exhibitTable() {
   const g = new THREE.Group(); part(g, box(0.86, 0.03, 0.56), M.cart, 0, 0.785, 0); part(g, box(0.8, 0.004, 0.5), M.cloth, 0, 0.802, 0); part(g, box(0.8, 0.02, 0.5), M.cart, 0, 0.28, 0);
   for (const x of [-1, 1]) for (const z of [-1, 1]) { part(g, box(0.03, 0.72, 0.03), M.cart, x * 0.4, 0.42, z * 0.25); part(g, new THREE.CylinderGeometry(0.035, 0.035, 0.025, 12), M.black, x * 0.4, 0.035, z * 0.25, 0, 0, PI / 2); } return g;
 }
-export const item = (id: ItemId): THREE.Group => id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'lunches' ? lunches() : id === 'webPost' ? webPost() : id === 'slips' ? slips() : id === 'shoe' ? shoe() : id === 'hushPhone' ? hushPhone() : id === 'callPhone' ? callPhone() : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
+export const item = (id: ItemId): THREE.Group => id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'lunches' ? lunches() : id === 'webPost' ? webPost() : id === 'slips' ? slips() : id === 'shoe' ? shoe() : id === 'hushPhone' ? hushPhone() : id === 'callPhone' ? callPhone() : id === 'pressPhone' ? callPhone('報社記者', '澄安新聞') : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
 
 /** 每個場景裡，東西放在哪裡：位置、轉向。boxes 直接放地上，不放桌子 */
 export const SPOTS: Record<'court' | 'detentionCourt' | 'office' | 'selection' | 'courtCitizen' | 'briefing' | 'plant', Partial<Record<SpotId, { at: [number, number, number]; turn: number }>>> = {

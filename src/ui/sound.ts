@@ -7,7 +7,7 @@ const VOLUME: Record<Loudness, number> = { on: 0.8, low: 0.3, off: 0 };
 /** 房間：回音幾秒、回音多大、空調聲多大 */
 const ROOM: Record<SceneId, { tail: number; wet: number; air: number }> = {
   court: { tail: 1.1, wet: 0.28, air: 0.022 }, courtCitizen: { tail: 1.2, wet: 0.3, air: 0.022 }, selection: { tail: 1.0, wet: 0.26, air: 0.02 },
-  deliberation: { tail: 0.45, wet: 0.15, air: 0.016 }, inquiry: { tail: 0.4, wet: 0.14, air: 0.014 }, plant: { tail: 1.4, wet: 0.3, air: 0.012 }, detentionCourt: { tail: 0.6, wet: 0.2, air: 0.018 }, briefing: { tail: 0.45, wet: 0.15, air: 0.016 }, office: { tail: 0.3, wet: 0.1, air: 0.01 },
+  deliberation: { tail: 0.45, wet: 0.15, air: 0.016 }, inquiry: { tail: 0.4, wet: 0.14, air: 0.014 }, inquiryWitness: { tail: 0.4, wet: 0.14, air: 0.014 }, plant: { tail: 1.4, wet: 0.3, air: 0.012 }, detentionCourt: { tail: 0.6, wet: 0.2, air: 0.018 }, briefing: { tail: 0.45, wet: 0.15, air: 0.016 }, office: { tail: 0.3, wet: 0.1, air: 0.01 },
 };
 const random = (a: number, b: number) => a + Math.random() * (b - a);
 

@@ -380,7 +380,7 @@ export function checkThings(step: Step, node: Node, report: (where: string, what
   // 走過去不停的格沒有文字，只要看停下來的這一格
   if (/解開手銬/.test(text) && (!node.who || node.who === 'presiding') && held.defendant === 'cuffs') report(node.id, '文字說解開手銬，被告還戴著');
   if (/朗讀[^，。]*結文/.test(text)) {
-    const reader = (Object.keys(view.seats) as RoleId[]).find((id) => view.seats[id] === 'witness');
+    const reader = (Object.keys(view.seats) as RoleId[]).find((id) => view.seats[id] === (view.scene === 'inquiryWitness' ? 'inqDefendant' : 'witness'));
     if (!reader || held[reader] !== 'paper') report(node.id, '朗讀結文的人手上沒有紙');
   }
 }

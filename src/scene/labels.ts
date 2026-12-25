@@ -4,7 +4,7 @@ import type { Builder } from './builder.ts';
 
 const WOOD = ['審判長', '法官', '國民法官1', '國民法官2', '國民法官3', '國民法官4', '國民法官5', '國民法官6', '備位1', '備位2'] as const;
 const PLASTIC = ['書記官', '通譯', '檢察官', '辯護人', '被告', '訴訟參與人', '應訊台', '證人候席',
-  '學習法官（檢察官）席', '學習律師席', '記者席', '旁聽席', '報到處'] as const;
+  '學習法官（檢察官）席', '學習律師席', '記者席', '旁聽席', '報到處', '證人'] as const;
 export type LabelText = (typeof WOOD)[number] | (typeof PLASTIC)[number];
 
 const COLS = 2;

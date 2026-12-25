@@ -47,6 +47,7 @@ export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: re
     seats: ['chief', 'judgeA', 'judgeB', ...count(6).map((i): SeatId => `citizen${i}`), 'reserve1', 'reserve2', 'cProsecutor', 'cParticipant', 'cCompanion', 'cDefender', 'cDefendant', 'cBailiff', 'clerk', 'interpreter', 'witness', 'specialInterpreter', ...count(6).map((i): SeatId => `guest${i}`)],
   },
   plant: { cams: PLANT, seats: ['plantLeft', 'plantRight'] },
+  inquiryWitness: { cams: ['inquiry', 'inqDefendant', 'inqClerk'], seats: ['inqClerk', 'inqDefendant', 'inqBailiff'] },
   inquiry: { cams: INQUIRY, seats: ['inqClerk', 'inqDefendant', 'inqDefender', 'inqBailiff'] },
   briefing: { cams: MEET, seats: [...count(8).map((i): SeatId => `meet${i}`), 'meetJudgeA', 'meetJudgeB'] },
 };

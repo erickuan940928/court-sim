@@ -76,7 +76,10 @@ export const INQUIRY: Record<string, Place> = {
   inqClerk: { at: [1.55, 0.2, -2.75], turn: 0, face: 1.3 }, inqDefendant: { at: [-0.5, 0, 1.15], turn: PI, face: 1.3 }, inqDefender: { at: [0.62, 0, 1.15], turn: PI, face: 1.3 }, inqBailiff: { at: [-2.05, 0, 1.5], turn: PI, face: 1.6 },
 };
 export const INQUIRY_EYES = [0, 1.55, -2.75] as const;
-export function inquiry(b: Builder, k: Parts) {
+/** 訊問證人時同一個房間：對面只有一個人，名牌換成「證人」（P10c） */
+export const inquiryWitness = (b: Builder, k: Parts) => room(b, k, true);
+export const inquiry = (b: Builder, k: Parts) => room(b, k, false);
+function room(b: Builder, k: Parts, witness: boolean) {
   const left = -3, right = 3, back = -3.6, front = 2.9, h = 2.9, w = right - left, d = front - back, cz = (front + back) / 2;
   b.plane('floor', w, d, 0, 0, cz, { x: -PI / 2 }); b.plane('ceiling', w, d, 0, h, cz, { x: PI / 2 });
   b.plane('wall', w, h, 0, h / 2, back); b.plane('wall', w, h, 0, h / 2, front, { y: PI }); b.plane('wall', d, h, left, h / 2, cz, { y: PI / 2 }); b.plane('wall', d, h, right, h / 2, cz, { y: -PI / 2 });
@@ -91,7 +94,7 @@ export function inquiry(b: Builder, k: Parts) {
   b.at(0.6, 0.2, -2.1, 0, () => { k.desk(b, 3.5, 0.7); k.plate(b, '檢察官', -0.6, TOP, 0.26); k.plate(b, '書記官', 0.95, TOP, 0.26); k.monitor(b, 1.42, 0.02, TOP, -0.35); });
   b.at(1.55, 0.2, -2.75, 0, () => k.chair(b, false)); b.at(0, 0.2, -2.75, 0, () => k.chair(b, true));
   // 對面的桌子
-  b.at(0.06, 0, 0.5, PI, () => { k.desk(b, 2.3, 0.6); k.plate(b, '被告', 0.56, TOP, 0.18); k.plate(b, '辯護人', -0.56, TOP, 0.18); k.mic(b, 0.24, 0.1); k.mic(b, -0.86, 0.1); });
+  b.at(0.06, 0, 0.5, PI, () => { k.desk(b, 2.3, 0.6); k.plate(b, witness ? '證人' : '被告', 0.56, TOP, 0.18); k.mic(b, 0.24, 0.1); if (!witness) { k.plate(b, '辯護人', -0.56, TOP, 0.18); k.mic(b, -0.86, 0.1); } });
   for (const p of [INQUIRY.inqDefendant!, INQUIRY.inqDefender!]) b.at(p.at[0], 0, p.at[2], p.turn, () => k.chair(b, false));
 }
 export const INQUIRY_CAMS = {
