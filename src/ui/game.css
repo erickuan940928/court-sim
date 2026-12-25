@@ -119,6 +119,7 @@ details.files{display:block} details.files summary{display:flex;align-items:cent
 /* ── P6 新增 ── */
 /* 母語原句：放在國語傳譯的上面，字小一點、淡一點；一次顯示，不逐字出現 */
 .say .native{margin-bottom:3px!important;color:var(--soft);font-size:.86em;line-height:1.4}
+.say .native{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}   /* 中文字型會把越南文的聲調符號排到字外面 */
 
 /* ── 以下是程式另外加的 ── */
 .docs{display:grid;gap:12px}
