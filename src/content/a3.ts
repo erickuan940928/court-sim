@@ -7,7 +7,7 @@
 //   file   'all' | 'drop'                查不清楚的地方有沒有附卷          money  'full' | 'half' | 'omit'    保單怎麼寫
 //   psych  'do' | 'no'                   有沒有做精神鑑定                  press  'none' | 'tell' | 'sure'    怎麼回答記者
 //   kin    'honest' | 'promise' | 'cold' 怎麼回答羅以恩                    times  'table' | 'omit'            對不上的時間有沒有寫出來
-//   decide 'charge' | 'drop'             起訴或不起訴
+//   decide 'charge' | 'drop'             起訴或不起訴                      ordered 不起訴之後，高檢署命令起訴（order 是你的反應）
 import type { Chapter, Cond, Doc, Effect, Node, RoleId, StageCue } from '../engine/types';
 
 export const chapter: Chapter = {
@@ -49,21 +49,22 @@ export const nodes: Node[] = [
   { id: 'A3.line.060', fade: true, scene: 'inquiryWitness', cam: 'inqDefendant', step: '訊問證人', date: '2026-11-04 14:00', stage: [...witness('witness_cai'), { hold: 'paper', who: 'witness_cai' }], law: ['刑訴§186Ⅰ', '刑訴§158-3', '刑訴§159-1Ⅱ'], text: '一星期後，蔡萬壽來到偵查庭。他朗讀結文，簽了名。', next: 'A3.line.070' },
   { id: 'A3.line.070', cam: 'inqDefendant', stage: [{ hold: null, who: 'witness_cai' }], who: 'witness_cai', text: '十點出頭，隔壁有人在吵架。十點四十分左右，有個穿深色外套的男人走出來。',
     branch: [{ if: is('line', 'redo'), to: 'A3.line.090' }], next: 'A3.line.080' },
-  { id: 'A3.line.080', if: no(is('line', 'redo')), cam: 'inqDefendant', who: 'witness_cai', text: '就是沈柏舟啊。照片我都看過了，警察不是也抓到他了？', next: 'A3.gao.010' },
+  { id: 'A3.line.080', if: no(is('line', 'redo')), cam: 'inqDefendant', who: 'witness_cai', text: '就是沈柏舟啊。照片我都看過了，警察不是也抓到他了？', next: 'A3.gao.005' },
   { id: 'A3.line.090', if: is('line', 'redo'), cam: 'inqDefendant', who: 'witness_cai', text: '臉喔……那邊暗暗的，我看到的是外套。剛才那七個人，有兩個很像，我不敢說是哪一個。', next: 'A3.line.100' },
-  { id: 'A3.line.100', if: is('line', 'redo'), cam: 'inqDefendant', who: 'witness_cai', anim: { witness_cai: 'nervous' }, text: '可是我上次說是他。這樣……要怎麼辦？', next: 'A3.gao.010',
+  { id: 'A3.line.100', if: is('line', 'redo'), cam: 'inqDefendant', who: 'witness_cai', anim: { witness_cai: 'nervous' }, text: '可是我上次說是他。這樣……要怎麼辦？', next: 'A3.gao.005',
     choices: [
       { id: 'both', text: '兩次都照實記：上次只看一張照片，這次不能確定。', verdict: 'ok', law: ['刑訴§2Ⅰ', '刑訴§41Ⅰ'],
-        why: '這次的結果對沈柏舟有利，也要留下來。證人改變說法不一定是說謊，法院要知道前後的經過。', set: [set('note', 'both')], next: 'A3.gao.010' },
+        why: '這次的結果對沈柏舟有利，也要留下來。證人改變說法不一定是說謊，法院要知道前後的經過。', set: [set('note', 'both')], next: 'A3.gao.005' },
       { id: 'first', text: '上次說得比較清楚，這次的先不用附卷。', verdict: 'flaw', law: ['刑訴§2Ⅰ', '刑訴§41Ⅰ'],
         why: '重做一次，就是因為上次的方法有問題。結果不如預期就不附卷，等於把有利的證據藏起來。', set: [set('note', 'first')], next: 'A3.line.110' },
       { id: 'fake', text: '你就說是他。筆錄這樣寫，大家都省事。', verdict: 'illegal', err: 'ERR_FALSE_RECORD', law: ['刑法§213', '刑訴§41Ⅰ'],
         why: '他說不能確定，筆錄卻寫確定，就是登載不實。這樣做的檢察官，自己就犯罪了。', set: [set('note', 'fake')], next: 'A3.line.110' },
     ] },
-  { id: 'A3.line.110', if: no(is('note', 'both')), cam: 'inqClerk', who: 'clerk_inv', law: ['刑訴§41Ⅰ'], text: '檢察官，指認有錄影，他剛才說的話我也記了。筆錄，我只能照實寫。', next: 'A3.gao.010' },
+  { id: 'A3.line.110', if: no(is('note', 'both')), cam: 'inqClerk', who: 'clerk_inv', law: ['刑訴§41Ⅰ'], text: '檢察官，指認有錄影，他剛才說的話我也記了。筆錄，我只能照實寫。', next: 'A3.gao.005' },
 
   // ── 高啟仁 ──
-  { id: 'A3.gao.010', fade: true, scene: 'office', cam: 'deskRight', step: '另一個債主', date: '2026-11-09 09:30', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], who: 'clerk_inv', law: ['刑訴§2Ⅱ'], text: '辯護人又寄書狀來，請求調查高啟仁。羅永峻欠他九百萬，案發前收過他的威脅簡訊。',
+  { id: 'A3.gao.005', fade: true, scene: 'office', cam: 'deskRight', step: '另一個債主', date: '2026-11-09 09:30', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], who: 'clerk_inv', text: '辯護人又寄書狀來，請求調查高啟仁。羅永峻欠他九百萬，案發前收過他的威脅簡訊。', next: 'A3.gao.010' },
+  { id: 'A3.gao.010', cam: 'deskRight', stage: [{ hold: null, who: 'clerk_inv' }], who: 'clerk_inv', law: ['刑訴§2Ⅱ'], text: '檢察官，要查這個人嗎？',
     choices: [
       { id: 'call', text: '傳他來作證，也調他的通聯和附近的監視器。', verdict: 'ok', law: ['刑訴§2Ⅰ', '刑訴§2Ⅱ', '刑訴§175Ⅰ'],
         why: '有利的線索也要查。查清楚了，不論結果怎樣，你的決定都會更站得住。', set: [set('gao', 'call')], next: 'A3.gao.100' },
@@ -90,9 +91,10 @@ export const nodes: Node[] = [
   { id: 'A3.gao.160', if: is('gao', 'call'), cam: 'inqDefendant', who: 'witness_gao', text: '他欠我九百萬。他死了，我找誰要錢？', next: 'A3.gao.170' },
   { id: 'A3.gao.170', if: is('gao', 'call'), fade: true, scene: 'office', cam: 'deskRight', date: '2026-11-18 15:00', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], who: 'clerk_inv', text: '便利商店裡面的錄影，十月底就蓋掉了。他有沒有進去買菸，現在查不到。',
     branch: [{ if: shoe, to: 'A3.gao.180' }], next: 'A3.gao.190' },
-  { id: 'A3.gao.180', if: { all: [is('gao', 'call'), shoe] }, cam: 'deskRight', who: 'clerk_inv', text: '後巷那枚鞋印也比對過了，太模糊。不能說是他，也不能說不是他。', next: 'A3.gao.200' },
-  { id: 'A3.gao.190', if: { all: [is('gao', 'call'), no(shoe)] }, cam: 'deskRight', who: 'clerk_inv', text: '後巷的鞋印，當天沒有記下來。現在想比對，也沒有東西可以比了。', next: 'A3.gao.200' },
-  { id: 'A3.gao.200', if: is('gao', 'call'), cam: 'deskRight', who: 'clerk_inv', text: '查不出他進去過，也查不出他沒有進去。這些資料，要放進卷裡嗎？', next: 'A3.money.010',
+  { id: 'A3.gao.180', if: { all: [is('gao', 'call'), shoe] }, cam: 'deskRight', who: 'clerk_inv', text: '後巷那枚鞋印也比對過了，太模糊。不能說是他，也不能說不是他。', next: 'A3.gao.195' },
+  { id: 'A3.gao.190', if: { all: [is('gao', 'call'), no(shoe)] }, cam: 'deskRight', who: 'clerk_inv', text: '後巷的鞋印，當天沒有記下來。現在想比對，也沒有東西可以比了。', next: 'A3.gao.195' },
+  { id: 'A3.gao.195', if: is('gao', 'call'), cam: 'deskRight', who: 'clerk_inv', text: '查不出他進去過，也查不出他沒有進去。', next: 'A3.gao.200' },
+  { id: 'A3.gao.200', if: is('gao', 'call'), cam: 'deskRight', stage: [{ hold: null, who: 'clerk_inv' }], who: 'clerk_inv', text: '這些資料，要放進卷裡嗎？', next: 'A3.money.010',
     choices: [
       { id: 'all', text: '全部附卷，還沒查清楚的地方也寫明。', verdict: 'ok', law: ['刑訴§2Ⅰ'],
         why: '查不清楚，本身就是重要的資訊。以後看這份卷的人，才知道還有哪些疑點。', set: [set('file', 'all')], next: 'A3.money.010' },
@@ -107,16 +109,17 @@ export const nodes: Node[] = [
   { id: 'A3.money.030', cam: 'deskTop', text: '合夥人互保的保單。提議的人是羅永峻，受益人是公司。你在報告裡怎麼寫？',
     choices: [
       { id: 'full', text: '寫沈柏舟可能有動機，也寫明是誰提議、受益人是誰。', verdict: 'ok', law: ['刑訴§2Ⅰ'],
-        why: '有動機，不等於殺了人。把完整的內容寫出來，別人才能判斷這個動機有多強。', set: [set('money', 'full')], next: 'A3.psych.010' },
+        why: '有動機，不等於殺了人。把完整的內容寫出來，別人才能判斷這個動機有多強。', set: [set('money', 'full')], next: 'A3.psych.005' },
       { id: 'half', text: '寫他為了一千五百萬元的保險金殺人。', verdict: 'flaw', law: ['刑訴§2Ⅰ'],
         why: '錢是給公司的，保險也不是他提議的。只寫一半，看的人會以為動機已經很清楚了。', set: [set('money', 'half')], next: 'A3.money.040' },
       { id: 'omit', text: '保單太複雜，不用寫。', verdict: 'flaw', law: ['刑訴§2Ⅰ'],
-        why: '不利和有利的地方都在裡面。漏掉它，等於把一件重要的事留給別人去發現。', set: [set('money', 'omit')], next: 'A3.psych.010' },
+        why: '不利和有利的地方都在裡面。漏掉它，等於把一件重要的事留給別人去發現。', set: [set('money', 'omit')], next: 'A3.psych.005' },
     ] },
-  { id: 'A3.money.040', if: is('money', 'half'), cam: 'deskRight', who: 'clerk_inv', text: '檢察官，受益人那一欄寫的是公司，不是他本人。', next: 'A3.psych.010' },
+  { id: 'A3.money.040', if: is('money', 'half'), cam: 'deskRight', who: 'clerk_inv', text: '檢察官，受益人那一欄寫的是公司，不是他本人。', next: 'A3.psych.005' },
 
   // ── 精神鑑定 ──
-  { id: 'A3.psych.010', fade: true, cam: 'deskRight', step: '精神鑑定', date: '2026-12-02 09:30', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], who: 'clerk_inv', law: ['刑訴§198-1Ⅰ', '刑法§19'], text: '辯護人請求做精神鑑定。她說沈柏舟有憂鬱症的病史，看過好幾年醫生。',
+  { id: 'A3.psych.005', fade: true, cam: 'deskRight', step: '精神鑑定', date: '2026-12-02 09:30', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], who: 'clerk_inv', text: '辯護人請求做精神鑑定。她說沈柏舟有憂鬱症的病史，看過好幾年醫生。', next: 'A3.psych.010' },
+  { id: 'A3.psych.010', cam: 'deskRight', stage: [{ hold: null, who: 'clerk_inv' }], who: 'clerk_inv', law: ['刑訴§198-1Ⅰ', '刑法§19'], text: '要做鑑定嗎？',
     choices: [
       { id: 'do', text: '選任邱彥衡醫師，病歷和相關卷證都交給他。', verdict: 'ok', law: ['刑訴§198Ⅰ', '刑訴§203Ⅱ', '刑訴§198-1Ⅰ'],
         why: '行為時的精神狀態會影響有沒有責任，也會影響判多重。愈早鑑定，資料愈完整。', set: [set('psych', 'do')], next: 'A3.more.010' },
@@ -209,8 +212,8 @@ export const nodes: Node[] = [
 
   // ── 起訴 ──
   { id: 'A3.charge.010', if: is('decide', 'charge'), fade: true, cam: 'deskTop', light: 'day', step: '起訴', date: '2027-01-29 11:00', stage: [...office, { lay: 'chargePaper', at: 'desk' }], law: ['刑訴§251Ⅰ', '國法§5Ⅰ', '國法§43Ⅰ'], text: '你在起訴書上簽名。這種案件會由國民法官審判，起訴時只能送起訴書，卷證留在檢方。', next: 'A3.charge.020' },
-  { id: 'A3.charge.020', if: is('decide', 'charge'), cam: 'deskRight', who: 'clerk_inv', text: '接下來交給公訴檢察官梁書瑜。卷很厚，她說要先看三天。', next: 'A3.charge.030' },
-  { id: 'A3.charge.030', if: is('decide', 'charge'), cam: 'deskRight', who: 'prosecutor_inv', text: '跟她說，沒有查清楚的地方，我都寫在最前面。', next: 'END' },
+  { id: 'A3.charge.020', cam: 'deskRight', who: 'clerk_inv', text: '接下來交給公訴檢察官梁書瑜。卷很厚，她說要先看三天。', next: 'A3.charge.030' },
+  { id: 'A3.charge.030', cam: 'deskRight', who: 'prosecutor_inv', text: '跟她說，沒有查清楚的地方，我都寫在最前面。', next: 'END' },
 
   // ── 不起訴 ──
   { id: 'A3.drop.010', if: is('decide', 'drop'), fade: true, cam: 'deskTop', light: 'day', step: '不起訴', date: '2027-01-29 11:00', stage: [...office, { lay: 'dropPaper', at: 'desk' }], law: ['刑訴§252⑩', '刑訴§255Ⅰ', '刑訴§259Ⅰ'], text: '你在不起訴處分書上簽名。沈柏舟還關在看守所，怎麼辦？', next: 'A3.drop.030',
@@ -229,10 +232,19 @@ export const nodes: Node[] = [
         why: '告訴人收到處分書之後，十日內可以聲請再議。說沒有辦法，她可能就錯過期間了。', next: 'A3.drop.035' },
     ] },
   { id: 'A3.drop.035', if: is('decide', 'drop'), cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§256Ⅰ'], text: '羅小姐，可以聲請再議。處分書最後一段有寫，要在十日內提出。', next: 'A3.drop.040' },
-  { id: 'A3.drop.040', if: is('decide', 'drop'), fade: true, cam: 'deskRight', step: '後來', date: '2027-03-22 10:00', stage: office, who: 'clerk_inv', law: ['刑訴§258-1Ⅰ'], text: '高等檢察署駁回了再議。羅小姐委任律師，向法院聲請准許提起自訴。', next: 'A3.drop.050' },
-  { id: 'A3.drop.050', if: is('decide', 'drop'), fade: true, cam: 'deskRight', date: '2027-05-10 10:00', stage: office, who: 'clerk_inv', law: ['刑訴§258-3Ⅱ'], text: '法院裁定准許了，認為血跡和逃亡的事，應該在法庭上說清楚。', next: 'A3.drop.060' },
-  { id: 'A3.drop.060', if: is('decide', 'drop'), cam: 'deskRight', who: 'prosecutor_inv', text: '那就由她來起訴。疑點都在卷裡，法官看得到。', next: 'A3.drop.070' },
-  { id: 'A3.drop.070', if: is('decide', 'drop'), cam: 'desk', text: '檢察官的偵查到這裡結束。那天晚上到底發生什麼事，你還是不知道。', next: 'END' },
+  { id: 'A3.drop.040', if: is('decide', 'drop'), fade: true, cam: 'deskRight', step: '高檢署的決定', date: '2027-03-02 10:00', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], set: [set('ordered', true)], who: 'clerk_inv', law: ['刑訴§258②'], text: '再議有結果了。高等檢察署撤銷了不起訴，認為該查的都查了，命令我們起訴。', next: 'A3.drop.050' },
+  { id: 'A3.drop.050', if: is('decide', 'drop'), cam: 'deskRight', stage: [{ hold: null, who: 'clerk_inv' }], who: 'clerk_inv', law: ['刑訴§258②', '法組§63Ⅲ', '法組§64'], text: '檢察官，你原本認為證據不夠。現在怎麼辦？', next: 'A3.drop.070',
+    choices: [
+      { id: 'obey', text: '依命令起訴，沒有查清楚的地方照樣寫在卷裡。', verdict: 'ok', law: ['刑訴§258②', '法組§63Ⅲ', '刑訴§2Ⅰ'],
+        why: '上級認為偵查已經完備，可以命令起訴。看法不同也要照辦，但是有利的證據還是要交代清楚。', set: [set('order', 'obey')], next: 'A3.drop.070' },
+      { id: 'move', text: '我不認同，請檢察長把案件交給別人辦。', verdict: 'discretion', law: ['法組§64', '法組§63Ⅲ'],
+        why: '檢察長可以把案件移轉給其他檢察官。你可以說明理由，要不要移轉由檢察長決定。', set: [set('order', 'move')], next: 'A3.drop.060' },
+      { id: 'stall', text: '先放著，過一陣子再說。', verdict: 'flaw', law: ['刑訴§258②', '法組§63Ⅲ'],
+        why: '命令起訴之後，不能放著不辦。拖下去，對沈柏舟和羅以恩都不公平。', set: [set('order', 'stall')], next: 'A3.drop.065' },
+    ] },
+  { id: 'A3.drop.060', if: is('order', 'move'), cam: 'deskRight', who: 'clerk_inv', law: ['法組§64'], text: '檢察長說，這份卷你最熟，還是由你起訴。你的疑問，可以全部寫進卷裡。', next: 'A3.drop.070' },
+  { id: 'A3.drop.065', if: is('order', 'stall'), cam: 'deskRight', who: 'clerk_inv', text: '羅小姐今天早上又打電話來問了。我們不能裝作沒有收到。', next: 'A3.drop.070' },
+  { id: 'A3.drop.070', if: is('decide', 'drop'), fade: true, cam: 'deskTop', step: '命令起訴', date: '2027-03-05 11:00', stage: [...office, { lay: 'chargePaper', at: 'desk' }], law: ['刑訴§258②', '國法§5Ⅰ', '國法§43Ⅰ'], text: '你在起訴書上簽名。之後由國民法官審判，起訴時只能送起訴書，卷證留在檢方。', next: 'A3.charge.020' },
 ];
 
 const ME: RoleId[] = ['prosecutor_inv'];
@@ -242,5 +254,5 @@ export const docs: Doc[] = [
   { id: 'a3.money', title: '金流和保單（節本）', for: ME, if: { flag: 'f.a3.money' }, body: ['公司 620 萬元經沈柏舟之手，去向不明。侵占的部分另外分案。', { if: is('money', 'full'), text: '合夥人互保保單 1,500 萬元。羅永峻提議，受益人是公司。' }, { if: is('money', 'half'), text: '檢察官記載：為了 1,500 萬元的保險金殺人。' }, { if: is('money', 'omit'), text: '沒有記載保單。' }] },
   { id: 'a3.psych', title: '精神鑑定', for: ME, if: { flag: 'f.a3.psych' }, body: [{ if: is('psych', 'do'), text: '檢察官選任邱彥衡醫師鑑定。' }, { if: is('psych', 'do'), text: '報告完成後的結論：有憂鬱症，辨識和控制能力沒有到顯著減低的程度。', }, { if: is('psych', 'no'), text: '辯護人請求鑑定，檢察官沒有同意。' }] },
   { id: 'a3.times', title: '當晚的時間', for: ME, if: { flag: 'f.a3.times' }, body: ['21:52　沈柏舟的車進入巷口。', '21:55 到 22:12　沈柏舟和太太通話。', '22:02　高啟仁的機車經過後巷。', '22:41　沈柏舟的車離開。', { if: is('times', 'table'), text: '註記：蔡萬壽說「十點出頭」聽到吵架，那時候沈柏舟可能還在講電話。' }, { if: is('times', 'omit'), text: '沒有註記蔡萬壽說的時間。' }] },
-  { id: 'a3.end', title: '偵查結果', for: ME, if: { flag: 'f.a3.decide' }, body: [{ if: is('decide', 'charge'), text: '起訴。被告沈柏舟，殺人罪，兩罪。' }, { if: is('decide', 'drop'), text: '不起訴。沈柏舟的犯罪嫌疑不足。' }] },
+  { id: 'a3.end', title: '偵查結果', for: ME, if: { flag: 'f.a3.decide' }, body: [{ if: is('decide', 'charge'), text: '起訴。被告沈柏舟，殺人罪，兩罪。' }, { if: is('decide', 'drop'), text: '不起訴。沈柏舟的犯罪嫌疑不足。' }, { if: { flag: 'f.a3.ordered' }, text: '羅以恩聲請再議。高等檢察署撤銷不起訴處分，命令起訴。' }] },
 ];

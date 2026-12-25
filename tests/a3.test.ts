@@ -35,9 +35,10 @@ describe('檢察官線第三章', () => {
     expect(run.path).toContain('A3.gao.190'); expect(run.path).not.toContain('A3.gao.180');
     expect(chapterAfter(BOOK, play('A2', {}, one.game.state).game)?.chapter.id).toBe('A3');
   });
-  it('不起訴：放人、再議、准許提起自訴，不會走到起訴', () => {
+  it('不起訴：放人、再議、高檢署命令起訴，再接到第四章', () => {
     const { game, path } = play('A3', { 'A3.decide.030': 'drop' });
-    expect(game.state.detention).toBe('released'); expect(path.at(-1)).toBe('A3.drop.070'); expect(path).not.toContain('A3.charge.010');
+    expect(game.state.detention).toBe('released'); expect(path).toEqual(expect.arrayContaining(['A3.drop.040', 'A3.drop.070'])); expect(path.at(-1)).toBe('A3.charge.030'); expect(path).not.toContain('A3.charge.010');
+    expect(game.state.f['a3']).toMatchObject({ decide: 'drop', ordered: true }); expect(chapterAfter(BOOK, game)?.chapter.id).toBe('A4');
     expect(play('A3', { 'A3.decide.030': 'drop', 'A3.drop.010': 'hold' }).game.state.detention).toBe('released');
   });
   it('寫成強盜殺人，會改回殺人罪；再等等只能選一次', () => {

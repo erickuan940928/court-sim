@@ -268,6 +268,7 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 | `ERR_CITIZEN_SHORTAGE` | 法院組織不合法（§379①），二審撤銷，應發回 |
 | `ERR_RIGHTS` | 檢察官線（P10a）。要警方趁律師還沒到先問。這一章只列在檢討，後面的章節再決定警詢筆錄怎麼處理 |
 | `ERR_HIDE_EVIDENCE` | 檢察官線（P10b）。想把有問題的警詢筆錄抽掉。只列在檢討 |
+| `ERR_COACH` | 檢察官線（P10d）。教證人說他沒有看到的事。只列在檢討 |
 | `ERR_LEAK` | 檢察官線（P10c）。把偵查中的內容告訴記者。只列在檢討 |
 | `ERR_COERCION` | 檢察官線（P10b）。疲勞訊問、用釋放換取開口。只列在檢討 |
 | `ERR_FALSE_RECORD` | 檢察官線（P10a）。要警方把沒有同意的搜索寫成同意 |
