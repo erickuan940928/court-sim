@@ -6,9 +6,11 @@
 
 ## 試玩
 
-https://claude.ai/artifact/D4jbZeUEkB1yAGJNmiPADi
+**點這裡直接玩：https://erickuan940928.github.io/court-sim/**
 
-用這個公開網址進去，可能看不到 3D 人物，但是文字和選項都能玩。想看完整的畫面，請照下面的方法在自己的電腦上執行。
+手機和電腦的瀏覽器都可以，不用登入，也不用安裝。進度會自動存在你用的瀏覽器裡。
+
+另一個網址是 https://claude.ai/artifact/D4jbZeUEkB1yAGJNmiPADi ，內容相同，但是可能看不到 3D 人物。兩個網址的進度不相通。
 
 ## 可以玩的章節
 

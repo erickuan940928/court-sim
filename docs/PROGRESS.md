@@ -5,7 +5,8 @@
 ## 目前做到哪
 - 目前階段：P9 完成（已合併回 `main`），兩條路線都能從第一章玩到結局頁
 - 下一步：等使用者給下一階段（P10）的提示詞，從 `main` 接著做。做完只 commit，要不要推送到 GitHub 等使用者說
-- **GitHub**：2026-12-25 上傳到公開的 https://github.com/erickuan940928/court-sim ，只推送 `main`，沒有開 GitHub Pages。推送用 `git push origin main`，不要強制推送，不要推其他分支。登入工具在 `~/.local/gh/bin/gh`（登入由使用者自己做）。commit 的名字和 email 維持原樣、README 寫保留所有權利且不加授權檔，都是使用者決定的
+- **GitHub**：2026-12-25 上傳到公開的 https://github.com/erickuan940928/court-sim ，程式在 `main`。推送用 `git push origin main`，不要強制推送，不要推其他階段的分支。登入工具在 `~/.local/gh/bin/gh`（登入由使用者自己做）。commit 的名字和 email 維持原樣、README 寫保留所有權利且不加授權檔，都是使用者決定的
+- **GitHub Pages**：2026-12-25 使用者同意開啟，網址 https://erickuan940928.github.io/court-sim/ ，外人也看得到 3D 人物。由 `.github/workflows/pages.yml` 自動發布：推送 `main` 後先跑 `npm run check`，全部通過才發布 `dist`（含 Rocketbox 授權檔），沒過就維持舊版。所以推送 `main` 等於更新這個網址，要等使用者說可以才推送。claude.ai 的成品頁面是分開的，照舊另外更新
 - **換檔時不要蓋掉**（使用者 2026-12-25 指定保留）：`src/content/j4.ts` 的 `J4.exh.140` 有 `stage: [{ screen: null }]`；手機橫放且有物件時「繼續」排在文字右邊（`src/ui/play.ts` 的 `look`、`src/ui/game.css` 最後一段）；`src/scene/props.ts` 開頭的型別匯入、`Arms` 的建構子、最後的 `sweep()`；`src/scene/shots.ts` 的 `RISE`、`MEET_RISE`、`riseOf`；`src/ui/game.css` 裡 `.ballot.counted` 第四、五列的淡入順序；`src/scene/rooms-citizen.ts` 把法槌拆成 `courtCitizenGavel`（範本裡它和椅子、名牌同一組，不能動）；`src/content/names.ts` 是我們的姓名職稱檔（原名 `people.ts`，P8b 改名），`src/content/people.ts` 是附檔的站位表，不要弄混
 
 ## 階段狀態
@@ -206,7 +207,7 @@ P0
 1. `npm run build`，再用 claude.ai 成品的檔案上傳功能更新同一個成品（slug `61b32559-3e2c-4c0d-bc16-075c48fd3665`），不要另建新的。
 2. 只傳有變動的檔案（貼圖在 `textures/hi`、`lo`，已上傳），並移除舊的 `assets/*`。角色、42 個動作、貼圖都已是最新版。
 3. 成品頁不會傳遞 `?dev=cast`，要用 `#dev-cast`（首頁按鈕就是）。新的開發頁都要支援 `#dev-名稱`，見 `src/ui/route.ts`。
-4. 成品裡 .glb 只給擁有者與受邀的人；**設成公開連結時，外人載不到模型**。要公開分享時得換成 GitHub Pages 之類的靜態空間（打包結果本來就能直接放）。
+4. 成品裡 .glb 只給擁有者與受邀的人；**設成公開連結時，外人載不到模型**。（2026-12-25 已開 GitHub Pages 解決）要公開分享時得換成 GitHub Pages 之類的靜態空間（打包結果本來就能直接放）。
 
 ## 自行決定
 - P9 分支名 `p9-citizen-verdict`，完成後快轉合併回 `main`。
