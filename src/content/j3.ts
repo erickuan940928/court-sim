@@ -11,11 +11,11 @@
 import type { Chapter, Choice, Cond, Doc, Effect, Node, RoleId, StageCue } from '../engine/types';
 
 export const chapter: Chapter = {
-  id: 'J3', title: '第三章　審判：證人', order: 3, me: 'presiding',
+  id: 'J3', title: '第三章　審判：證人', order: 3, me: 'presiding', route: 'ordinary', after: 'J2',
   brief: '你是審判長。案子正式開庭，證人一個一個走上應訊台。',
   start: 'J3.open.010', date: '2027-05-11 09:00', audience: 0,
   cast: { judge_a_plain: 'deskLeft', judge_b_plain: 'deskRight' },
-  path: { if: { eq: ['route', 'ordinary'] }, note: '你在第二章決定由國民法官一起審判，那條路線還在製作。想先往下玩，可以改用三位法官審理的版本，你在第二章的其他決定都會保留。', go: '改由三位法官審理，進第三章', set: [{ set: ['route', 'ordinary'] }] },
+  path: { if: { eq: ['route', 'ordinary'] }, note: '你在第二章決定由國民法官一起審判，那條路線只做到選任，後面還在製作。想往下玩，可以改用三位法官審理的版本，你在第二章的其他決定都會保留。', go: '改由三位法官審理，進第三章', set: [{ set: ['route', 'ordinary'] }] },
   init: [{ set: ['role', 'judge.presiding'] }, { set: ['route', 'ordinary'] }, { set: ['detention', 'detained'] },
     ...['E1', 'E2', 'E3', 'E4', 'E6', 'E8', 'E9', 'E10', 'E11', 'E12', 'E13'].map((e): Effect => ({ set: ['ev.' + e + '.admitted', true] })),
     ...['E5', 'E7'].map((e): Effect => ({ set: ['ev.' + e + '.admitted', false] })),

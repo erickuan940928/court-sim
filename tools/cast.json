@@ -195,6 +195,30 @@
   "reserve_1": {
    "src": "Adults/Female_Adult_12"
   },
+  "candidate_07": {
+   "src": "Adults/Female_Adult_01"
+  },
+  "candidate_12": {
+   "src": "Adults/Male_Adult_03",
+   "look": {
+    "hair": "keep"
+   }
+  },
+  "candidate_19": {
+   "src": "Adults/Female_Adult_17"
+  },
+  "candidate_23": {
+   "src": "Adults/Male_Adult_11"
+  },
+  "candidate_28": {
+   "src": "Professions/Business_Male_07",
+   "look": {
+    "hair": "keep"
+   }
+  },
+  "candidate_31": {
+   "src": "Adults/Male_Adult_02"
+  },
   "reserve_2": {
    "src": "Adults/Male_Adult_05",
    "look": {

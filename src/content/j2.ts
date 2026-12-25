@@ -12,7 +12,7 @@
 import type { CardRule, Chapter, Cond, Doc, Effect, Node, RoleId, StageCue, WarrantForm } from '../engine/types';
 
 export const chapter: Chapter = {
-  id: 'J2', title: '第二章　準備程序', order: 2, me: 'presiding',
+  id: 'J2', title: '第二章　準備程序', order: 2, me: 'presiding', after: 'J1',
   brief: '你是審判長。開庭審判之前，決定由誰一起審、哪些證據可以用。',
   start: 'J2.open.010', date: '2027-02-01 10:00', audience: 0,
   cast: { clerk_plain: 'deskLeft' }, titles: { daughter: '被害人的女兒' },

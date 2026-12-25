@@ -9,11 +9,11 @@ import { docs as before } from './j4.ts';
 
 const OK = 'overrule';
 export const chapter: Chapter = {
-  id: 'J5', title: '第五章　評議與判決', order: 5, me: 'presiding', ending: true,
+  id: 'J5', title: '第五章　評議與判決', order: 5, me: 'presiding', route: 'ordinary', after: 'J4', ending: true,
   brief: '你是審判長。關起門來和兩位法官評議，寫判決，宣判，再看看上級審怎麼說。',
   start: 'J5.open.010', date: '2027-05-21 14:00', audience: 0,
   cast: { judge_a_plain: 'deskLeft', judge_b_plain: 'deskRight' },
-  path: { if: { eq: ['route', 'ordinary'] }, note: '你在第二章決定由國民法官一起審判，那條路線還在製作。想先往下玩，可以改用三位法官審理的版本，你在第二章的其他決定都會保留。', go: '改由三位法官審理，進第五章', set: [{ set: ['route', 'ordinary'] }] },
+  path: { if: { eq: ['route', 'ordinary'] }, note: '你在第二章決定由國民法官一起審判，那條路線只做到選任，後面還在製作。想往下玩，可以改用三位法官審理的版本，你在第二章的其他決定都會保留。', go: '改由三位法官審理，進第五章', set: [{ set: ['route', 'ordinary'] }] },
   init: [{ set: ['role', 'judge.presiding'] }, { set: ['route', 'ordinary'] }, { set: ['detention', 'detained'] }, { set: ['notice.lesser', true] },
     ...['E1', 'E2', 'E3', 'E4', 'E6', 'E8', 'E9', 'E10', 'E11', 'E12', 'E13'].map((e): Effect => ({ set: ['ev.' + e, { admitted: true, investigated: true }] })),
     ...['E5', 'E7'].map((e): Effect => ({ set: ['ev.' + e + '.admitted', false] })),
