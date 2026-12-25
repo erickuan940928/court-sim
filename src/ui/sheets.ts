@@ -116,6 +116,7 @@ export function settingsBody(settings: Settings, extra: Node[] = []): Node[] {
   }
   return [
     group('文字大小', 'size', [['m', '標準'], ['l', '大'], ['xl', '特大']]),
+    group('聲音', 'sound', [['on', '正常'], ['low', '小聲'], ['off', '關']]),
     group('提示模式：選項旁顯示相關條號', 'hints', [[true, '開'], [false, '關']]),
     group('異議倒數', 'timer', [[true, '開'], [false, '關']]),
     group('減少動態', 'motion', [['auto', '跟隨系統'], ['on', '開'], ['off', '關']]),

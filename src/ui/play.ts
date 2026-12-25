@@ -12,6 +12,8 @@ import { button, dateText, h } from './dom.ts';
 import { countdown, objectionText } from './objection.ts';
 import type { Settings } from './options.ts';
 import { docsBody, lawBody, logBody, openSheet, settingsBody, type Sheet } from './sheets.ts';
+import { sound } from './sound.ts';
+import { noises } from './sound-cues.ts';
 import { ballot, cardsPanel, clockPanel, warrantPaper } from './widgets.ts';
 
 /** 3D 這一邊要做的事。做不到時就只剩文字 */
@@ -52,6 +54,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
   const title = h('strong');
   const date = h('time');
   const docs = button('案卷', () => {
+    sound.play([{ id: 'paper', at: 0 }]);
     open('案卷', docsBody(story, step.game, () => { o.onStep(step.game); dot(); }));
   });
   const dot = () => {
@@ -94,12 +97,15 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
 
   function go(to: Step) {
     stop();
+    const { view: before } = step.game.state;
     step = to;
     if (!o.onStep(step.game) && !warned) {
       warned = true;
       toast('這個瀏覽器不能存檔，關掉後進度會消失。');
     }
     if (!step.node) { o.onEnd(step.game); return; }
+    sound.enter(step.game.state.view.scene);
+    sound.play(noises(before, step));
     try {
       show?.perform(step);
     } catch (e) {
@@ -279,12 +285,14 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
   }
   title.textContent = step.game.state.view.step;
   o.onStep(step.game);
+  sound.enter(step.game.state.view.scene);
   if (!step.node) o.onEnd(step.game);
   else if (o.makeShow) void prepare(o.makeShow);
   else begin();
 
   return () => {
     closed = true;
+    sound.leave();
     stop();
     sheet?.close();
     removeEventListener('keydown', key);
