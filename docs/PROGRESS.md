@@ -4,7 +4,8 @@
 
 ## 目前做到哪
 - 目前階段：P9 完成（已合併回 `main`），兩條路線都能從第一章玩到結局頁
-- 下一步：等使用者給下一階段（P10）的提示詞，從 `main` 接著做。上傳 GitHub 使用者說之後再講，先不要做
+- 下一步：等使用者給下一階段（P10）的提示詞，從 `main` 接著做。做完只 commit，要不要推送到 GitHub 等使用者說
+- **GitHub**：2026-12-25 上傳到公開的 https://github.com/erickuan940928/court-sim ，只推送 `main`，沒有開 GitHub Pages。推送用 `git push origin main`，不要強制推送，不要推其他分支。登入工具在 `~/.local/gh/bin/gh`（登入由使用者自己做）。commit 的名字和 email 維持原樣、README 寫保留所有權利且不加授權檔，都是使用者決定的
 - **換檔時不要蓋掉**（使用者 2026-12-25 指定保留）：`src/content/j4.ts` 的 `J4.exh.140` 有 `stage: [{ screen: null }]`；手機橫放且有物件時「繼續」排在文字右邊（`src/ui/play.ts` 的 `look`、`src/ui/game.css` 最後一段）；`src/scene/props.ts` 開頭的型別匯入、`Arms` 的建構子、最後的 `sweep()`；`src/scene/shots.ts` 的 `RISE`、`MEET_RISE`、`riseOf`；`src/ui/game.css` 裡 `.ballot.counted` 第四、五列的淡入順序；`src/scene/rooms-citizen.ts` 把法槌拆成 `courtCitizenGavel`（範本裡它和椅子、名牌同一組，不能動）；`src/content/names.ts` 是我們的姓名職稱檔（原名 `people.ts`，P8b 改名），`src/content/people.ts` 是附檔的站位表，不要弄混
 
 ## 階段狀態
@@ -226,7 +227,7 @@ P0
 - 每個人載入哪種坐姿改成照這一章坐過的位子算（`src/ui/show.ts`），不用另外列名單。
 - 位子一律用 `seatOf(id)` 查（`src/scene/layout.ts`），國民法官路線的位子留在 `rooms-citizen.ts`。
 （日期｜決定了什麼｜為什麼）
-- 2026-12-24｜發布用 claude.ai 的成品（使用者選的）｜沒有 GitHub repo
+- 2026-12-24｜發布用 claude.ai 的成品（使用者選的）｜沒有 GitHub repo（2026-12-25 已上傳 GitHub，成品仍照舊更新）
 - 2026-12-24｜Node.js 26 裝在 `~/.local/node`，並裝了 Rosetta 2（使用者同意）｜原本沒有 Node；FBX2glTF 的 Mac 版只有 Intel 執行檔
 - 2026-12-24｜簡體字用「GB2312 有、Big5 沒有」判斷，另補一小串兩邊都有的簡體字｜不必加字表套件。后、里、干、台、只、面等有正當用法的字不會被抓
 - 2026-12-24｜「反對」只在當異議用語時擋（句首或標點後單獨出現）｜「檢察官反對停止羈押」是正常敘述
