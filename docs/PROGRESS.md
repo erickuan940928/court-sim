@@ -3,8 +3,8 @@
 每完成一個小項就更新。下次開工只要讀這份檔案，就要能知道從哪裡接。
 
 ## 目前做到哪
-- 目前階段：P9b 聲音完成（已合併回 `main`，**還沒推送到 GitHub**），等使用者用手機聽過、說可以再推送
-- 下一步：使用者說可以之後 `git push origin main`（會自動更新 GitHub Pages）；再等下一階段（P10）的提示詞，從 `main` 接著做。做完只 commit，要不要推送到 GitHub 等使用者說
+- 目前階段：P9b 聲音完成（已合併回 `main`，使用者 2026-12-25 說可以，已推送到 GitHub，Pages 自動更新）
+- 下一步：等使用者給下一階段（P10）的提示詞，從 `main` 接著做。做完只 commit，要不要推送到 GitHub 等使用者說
 - **GitHub**：2026-12-25 上傳到公開的 https://github.com/erickuan940928/court-sim ，程式在 `main`。推送用 `git push origin main`，不要強制推送，不要推其他階段的分支。登入工具在 `~/.local/gh/bin/gh`（登入由使用者自己做）。commit 的名字和 email 維持原樣、README 寫保留所有權利且不加授權檔，都是使用者決定的
 - **GitHub Pages**：2026-12-25 使用者同意開啟，網址 https://erickuan940928.github.io/court-sim/ ，外人也看得到 3D 人物。由 `.github/workflows/pages.yml` 自動發布：推送 `main` 後先跑 `npm run check`，全部通過才發布 `dist`（含 Rocketbox 授權檔），沒過就維持舊版。所以推送 `main` 等於更新這個網址，要等使用者說可以才推送。claude.ai 的成品頁面是分開的，照舊另外更新
 - **換檔時不要蓋掉**（使用者 2026-12-25 指定保留）：`src/content/j4.ts` 的 `J4.exh.140` 有 `stage: [{ screen: null }]`；手機橫放且有物件時「繼續」排在文字右邊（`src/ui/play.ts` 的 `look`、`src/ui/game.css` 最後一段）；`src/scene/props.ts` 開頭的型別匯入、`Arms` 的建構子、最後的 `sweep()`；`src/scene/shots.ts` 的 `RISE`、`MEET_RISE`、`riseOf`；`src/ui/game.css` 裡 `.ballot.counted` 第四、五列的淡入順序；`src/scene/rooms-citizen.ts` 把法槌拆成 `courtCitizenGavel`（範本裡它和椅子、名牌同一組，不能動）；`src/content/names.ts` 是我們的姓名職稱檔（原名 `people.ts`，P8b 改名），`src/content/people.ts` 是附檔的站位表，不要弄混
@@ -222,7 +222,7 @@ P0
 4. 成品裡 .glb 只給擁有者與受邀的人；**設成公開連結時，外人載不到模型**。（2026-12-25 已開 GitHub Pages 解決）要公開分享時得換成 GitHub Pages 之類的靜態空間（打包結果本來就能直接放）。
 
 ## 自行決定
-- 2026-12-25｜P9b 做在分支 `p9b-sound`，驗收後合併回 `main`，不推送｜使用者指定；`sound.patch` 直接套用成功，沒有手動合併，程式一個字都沒改
+- 2026-12-25｜P9b 做在分支 `p9b-sound`，驗收後合併回 `main`，使用者說可以才推送｜使用者指定；`sound.patch` 直接套用成功，沒有手動合併，程式一個字都沒改
 - P9 分支名 `p9-citizen-verdict`，完成後快轉合併回 `main`。
 - 橫式時會議室的單人鏡位往上移 4.5%、`cDefendant` 往上移 6%（`RISE`）：文字特大時對話框比較高，人托腮時臉會被蓋到，具保文件只露出兩成。鏡位座標沒有動。第四到第七章都會套用，`K2`～`K4` 橫式重新玩過。
 - 表決板第四、五列的票數也照順序淡入（原本的樣式只排到第三列）。
