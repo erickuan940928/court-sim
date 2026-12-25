@@ -7,8 +7,8 @@
 <!--
   版面參考。已在 360×640、640×360、1280×720，文字標準／大／特大，用法庭實際畫面當背景測過。
   <style> 整段搬到 src/ui 使用；下面的 HTML 只是示範結構，內容改由引擎提供。
-  看法：ui.html?state=choices&size=xl　state 有 home line choices objection docs log law settings review warrant clock cards sealed，P5 新增 ask evidence sort files，P6 新增 native menu route
-  P6 新增的樣式集中在最後一段，前面的和 P5 一樣。
+  看法：ui.html?state=choices&size=xl　state 有 home line choices objection docs log law settings review warrant clock cards sealed，P5 新增 ask evidence sort files，P6 新增 native menu route，P7 新增 vote terms count ending
+  P7 新增的樣式集中在最後一段，前面的和 P6 一樣。
 -->
 <style>
 :root{color-scheme:dark}
@@ -131,6 +131,26 @@ details.files{display:block} details.files summary{display:flex;align-items:cent
 /* ── P6 新增 ── */
 /* 母語原句：放在國語傳譯的上面，字小一點、淡一點；一次顯示，不逐字出現 */
 .say .native{margin-bottom:3px!important;color:var(--soft);font-size:.86em;line-height:1.4}
+
+/* ── P7 新增 ── */
+/* 表決板：法官的木質名牌、意見、累計的票數。過半數的那一列標出來 */
+.game .ballot{display:grid;gap:4px;margin-bottom:8px} .ballot li{display:grid;grid-template-columns:4.6em 1fr auto;gap:0 .7em;align-items:center;padding:3px 8px 3px 3px;border:1px solid transparent;border-radius:5px;line-height:1.45}
+.ballot .plate{text-align:center;padding:1px 4px} .ballot em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--soft)} .ballot .hit{border-color:var(--accent);background:var(--raise)} .ballot .hit span,.ballot .hit em{font-weight:600} .ballot .hit em{color:var(--accent)}
+.ballot .hit~li:not(.also){opacity:.62}   /* 過半數以後，不同意見的票不用再算 */
+.bottom.tally{max-height:calc(74dvh - 8px)} @media (orientation:landscape) and (max-height:480px){ .bottom.tally{max-height:calc(82dvh - 8px)} }
+@media (prefers-reduced-motion:no-preference){ .ballot.counted em{animation:tally .3s both} .ballot.counted li:nth-child(2) em{animation-delay:.35s} .ballot.counted li:nth-child(3) em{animation-delay:.7s} @keyframes tally{from{opacity:0}} }
+/* 表決的選項很短，排成好幾欄 */
+.bottom.vote{max-height:calc(74dvh - 8px)} .bottom.vote .say{max-height:none;flex:0 0 auto} .pick.vote .say>.ballot{grid-column:1/-1} .pick.vote .say>.narrate{grid-row:2} .pick.vote .say>.side{grid-row:2}
+.bottom.vote .choices{grid-template-columns:repeat(auto-fit,minmax(4.4em,1fr));gap:6px} .bottom.vote .choices button{display:block;min-height:46px;padding:6px 2px;text-align:center;white-space:nowrap} .vote .choices b,.vote .choices small{display:none}
+@media (orientation:landscape) and (max-height:480px){ .bottom.pick.vote{grid-template-columns:minmax(0,1fr) 47%} .bottom.pick.vote .say{max-height:100%} .bottom.pick.vote .choices{grid-template-columns:repeat(auto-fit,minmax(4.4em,1fr))} .bottom.pick.vote .choices button{min-height:44px} }
+.choices.more::after,.picks.more::after{grid-column:1/-1}   /* 排成好幾欄時，「往下還有」要佔滿一整列 */
+/* 結局頁 */
+.ending section{display:grid;gap:12px} .ending>section+section{margin-top:36px!important} .ending h2{font-size:1.25em;line-height:1.35;margin:0} .ending h3{font-size:1.05em;line-height:1.4;margin:0}
+.courts{display:grid} .courts li{position:relative;display:grid;gap:4px;padding:0 0 20px 24px;border-left:2px solid var(--line)} .courts li:last-child{border-color:transparent;padding-bottom:4px} .courts li::before{content:"";position:absolute;left:-7px;top:.42em;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.courts h3 time{display:block;font-weight:400;font-size:.8em;color:var(--soft)} .courts .why{color:var(--soft)} .courts small{color:var(--soft);font-size:.84em}
+.truth .go{min-height:52px;padding:0 18px;justify-self:start} .night{display:grid;gap:10px;padding:18px 16px;background:#fcfbf8;color:#191713;font-family:var(--doc);line-height:1.8} .night[hidden]{display:none} .night h3{font-size:1.2em} .night .match{padding-top:10px;border-top:1px solid #d8d2c4} .night .close{color:#5d564a}
+.ending details.review{border:1px solid var(--line);border-radius:6px} .ending summary{display:flex;flex-wrap:wrap;gap:0 1em;justify-content:space-between;align-items:center;min-height:52px;padding:6px 14px;cursor:pointer} .ending summary b{font-weight:600} .ending summary span{color:var(--soft);font-size:.88em} .ending details>*:not(summary){margin:0 14px!important} .ending details>:last-child{margin-bottom:14px!important}
+.ending .where{color:var(--soft);font-size:.84em} .ending .fixed{color:#b9d3a6;font-size:.92em} .ending .own{padding:0;list-style:none;font-size:.92em} .ending .own li{padding:6px 0;border:0}
 </style>
 </head>
 <body>
@@ -186,6 +206,20 @@ details.files{display:block} details.files summary{display:flex;align-items:cent
     <ol class="choices"><li><button><b>1</b><span>告知被告所犯的罪名和他的權利。</span><small>刑訴§287</small></button></li><li><button><b>2</b><span>請書記官朗讀案由。</span><small>刑訴§285</small></button></li><li><button><b>3</b><span>開始調查證據，請第一位證人入庭。</span><small>刑訴§288Ⅰ</small></button></li><li><button><b>4</b><span>請檢察官陳述起訴的要旨。</span><small>刑訴§286</small></button></li><li><button><b>5</b><span>訊問被告的姓名、年齡這些人別資料。</span><small>刑訴§285</small></button></li></ol>
   </section>
 
+  <!-- P7：表決罪名、表決刑度、算票的結果 -->
+  <section data-s="vote" class="bottom pick vote">
+    <div class="say"><ol class="ballot" aria-label="羅永峻的部分：罪名"><li><b class="plate judge">葉沛琪</b><span>殺人</span></li><li><b class="plate judge">莊惟中</b><span>無罪</span></li><li><b class="plate judge">你</b><span>還沒表決</span></li></ol><p class="narrate">羅永峻的部分，你投哪一種？</p><p class="side"><button class="ghost">法條</button></p></div>
+    <ol class="choices"><li><button><b>1</b><span>殺人</span></button></li><li><button><b>2</b><span>傷害致死</span></button></li><li><button><b>3</b><span>無罪</span></button></li></ol>
+  </section>
+  <section data-s="terms" class="bottom pick vote">
+    <div class="say"><ol class="ballot" aria-label="兩罪合併，應該執行多久"><li><b class="plate judge">葉沛琪</b><span>二十八年</span></li><li><b class="plate judge">莊惟中</b><span>二十二年</span></li><li><b class="plate judge">你</b><span>還沒表決</span></li></ol><p class="narrate">兩罪合併，要在十五年到三十年之間，決定應執行的刑。你主張幾年？</p><p class="side"><button class="ghost">法條</button></p></div>
+    <ol class="choices"><li><button><b>1</b><span>十五年</span></button></li><li><button><b>2</b><span>十六年</span></button></li><li><button><b>3</b><span>十七年</span></button></li><li><button><b>4</b><span>十八年</span></button></li><li><button><b>5</b><span>十九年</span></button></li><li><button><b>6</b><span>二十年</span></button></li><li><button><b>7</b><span>二十一年</span></button></li><li><button><b>8</b><span>二十二年</span></button></li><li><button><b>9</b><span>二十三年</span></button></li><li><button><b>10</b><span>二十四年</span></button></li><li><button><b>11</b><span>二十五年</span></button></li><li><button><b>12</b><span>二十六年</span></button></li><li><button><b>13</b><span>二十七年</span></button></li><li><button><b>14</b><span>二十八年</span></button></li><li><button><b>15</b><span>二十九年</span></button></li><li><button><b>16</b><span>三十年</span></button></li></ol>
+  </section>
+  <section data-s="count" class="bottom tally">
+    <div class="say"><ol class="ballot counted" aria-label="羅永峻的部分：刑度"><li><b class="plate judge">葉沛琪</b><span>無期徒刑</span><em>1 票</em></li><li class="hit"><b class="plate judge">莊惟中</b><span>十五年</span><em>2 票</em></li><li><b class="plate judge">你</b><span>十二年</span></li></ol><p class="narrate">從最不利被告的意見往下算，算到兩票就過半數。羅永峻的部分，處有期徒刑十五年。</p></div>
+    <div class="foot"><button class="ghost">法條</button><button class="go">繼續</button></div>
+  </section>
+
   <section data-s="ask" class="bottom pick">
     <div class="say"><p class="narrate">這類案件，原則上由國民法官一起審判。三箱卷證，你要怎麼處理？</p><p class="side"><button class="ghost">法條</button></p></div>
     <ol class="choices"><li><button><b>1</b><span>先收下來鎖好，暫時不看。</span></button></li><li><button><b>2</b><span>不看，請檢察官領回去。</span></button></li><li><button><b>3</b><span>先翻一下，比較快進入狀況。</span></button></li></ol>
@@ -233,6 +267,16 @@ details.files{display:block} details.files summary{display:flex;align-items:cent
     <li><p>可以，你坐著回答。</p><span class="v discretion">裁量</span><p>在庭的人陳述時原則上要起立，審判長可以許可坐著。</p><small>法院組織法第 84 條第 3 項</small></li></ol></section>
     <div class="menu"><button class="go">下一章：準備程序</button><button>再玩一次</button><button>回首頁</button></div><p class="note">本遊戲為教學模擬，案件純屬虛構，不是法律意見。</p></main>
 
+  <!-- P7：結局頁。按了「看那天晚上發生了什麼事」，按鈕拿掉，換成 .night -->
+  <main data-s="ending" class="page ending"><h1>判決之後</h1>
+    <section aria-label="判決與上級審"><ol class="courts"><li><h3>第一審　澄安地方法院<time datetime="2027-06-04">2027 年 6 月 4 日</time></h3><p>沈柏舟犯殺人罪，共二罪，各處有期徒刑十五年，褫奪公權八年。應執行有期徒刑二十四年，褫奪公權八年。</p></li><li><h3>第二審　高等法院<time datetime="2027-12-17">2027 年 12 月 17 日</time></h3><p>原判決撤銷。高等法院補正以後重新判決，罪名和刑度跟第一審一樣。</p><p class="why">辯論終結以前，沒有讓被告做最後陳述。</p><small>刑事訴訟法第 379 條第 11 款、刑事訴訟法第 290 條</small></li></ol>
+      <p class="note">這是法律列出來的重大違法。如果第二審也犯同樣的錯，第三審會撤銷判決，發回更審。</p><p class="note">還可以上訴第三審，不過只能主張判決違背法令。故事就說到這裡。</p></section>
+    <section class="truth"><h2>真相</h2><button type="button" class="go" aria-expanded="false">看那天晚上發生了什麼事</button><div class="night" tabindex="-1"><h3>標題</h3><p>內容照 j5.ts 的 ending，這裡只示範版面。內容照 j5.ts 的 ending，這裡只示範版面。內容照 j5.ts 的 ending，這裡只示範版面。</p><p class="match">判決和真相的比較。</p><p class="close">法院看不到真相，只能依照證據判斷。</p></div></section>
+    <section><h2>程序檢討</h2><p class="note">第一章　搜索票與羈押：這次沒有玩，用的是預設狀態。</p>
+      <details class="review" open><summary><b>第四章　審判：鑑定與辯論</b><span>違法 1、有瑕疵 1</span></summary><ol><li><p class="where">程序進行　2027 年 5 月 20 日　14:00</p><p>宣示辯論終結。</p><span class="v illegal">違法</span><p>宣示辯論終結之前，最後一定要問被告有沒有陳述。</p><p class="fixed">後來再開辯論，已經補正。</p><small>刑事訴訟法第 290 條</small></li><li><p class="where">定宣判期日　2027 年 5 月 20 日　14:00</p><p>七月二日，星期五。</p><span class="v flaw">有瑕疵</span><p>合議審判的案件，要在辯論終結後三星期內宣判。</p><small>刑事訴訟法第 311 條</small></li></ol><p class="note">妥適 15 件。留給你裁量的 1 件，沒有標準答案：</p><ul class="own"><li>定下次期日：五月二十日，星期四。</li></ul></details>
+      <details class="review"><summary><b>第五章　評議與判決</b><span>沒有問題</span></summary></details></section>
+    <section><h2>再玩一次</h2><div class="menu"><button class="go">從第一章重新開始</button><button>選一章重玩</button><button>回首頁</button></div></section><p class="note">本遊戲為教學模擬，案件純屬虛構，不是法律意見。</p>
+  </main>
   <main data-s="route" class="page"><h1>這次的決定</h1><p class="note">法律留給法官裁量的事沒有標準答案，只列出你的選擇和依據。</p><section class="review"><h2>審理計畫<time>2027 年 4 月 20 日　14:00</time></h2><ol>
     <li><p>三件不爭執，三件是爭點。</p><p class="picked">你列為「爭點」的：打死兩個人的是不是沈柏舟；如果是他，有沒有殺人的犯意和預謀；如果有罪，該判什麼刑。</p><span class="v ok">妥適</span><p>不爭執的事可以很快帶過，審判的時間留給真正的爭點。</p><small>國民法官法第 47 條第 2 項第 3 款</small></li></ol></section>
     <p class="note">你在第二章決定由國民法官一起審判，那條路線還在製作。想先往下玩，可以改用三位法官審理的版本，你在第二章的其他決定都會保留。</p><div class="menu"><button class="go">改由三位法官審理，進第三章</button><button>再玩一次</button><button>回首頁</button></div><p class="note">本遊戲為教學模擬，案件純屬虛構，不是法律意見。</p></main>
@@ -243,10 +287,10 @@ details.files{display:block} details.files summary{display:flex;align-items:cent
 const q = new URLSearchParams(location.search), s = q.get('state') || 'line';
 document.documentElement.dataset.size = q.get('size') || 'm';
 for (const e of document.querySelectorAll('[data-s]')) e.hidden = e.dataset.s !== s && !(e.dataset.s === 'line' && e.tagName === 'SECTION' && ['docs', 'log', 'law', 'settings', 'sealed', 'files'].includes(s));
-if (['home', 'review', 'route'].includes(s)) for (const e of document.querySelectorAll('.view,.top')) e.hidden = true;
+if (['home', 'review', 'route', 'ending'].includes(s)) for (const e of document.querySelectorAll('.view,.top')) e.hidden = true;
 for (const e of document.querySelectorAll('[hidden]')) e.style.display = 'none';
 for (const e of document.querySelectorAll('.choices,.rows,.picks')) { const f = () => e.classList.toggle('more', e.scrollTop + e.clientHeight < e.scrollHeight - 12); e.addEventListener('scroll', f); f(); }
-if (q.get('bg') && !['home', 'review', 'route'].includes(s)) { const i = document.querySelector('.view img'); i.src = q.get('bg'); i.hidden = false; i.style.display = ''; }
+if (q.get('bg') && !['home', 'review', 'route', 'ending'].includes(s)) { const i = document.querySelector('.view img'); i.src = q.get('bg'); i.hidden = false; i.style.display = ''; }
 </script>
 </body>
 </html>

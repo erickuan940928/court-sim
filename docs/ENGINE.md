@@ -13,8 +13,8 @@
 
 ## G2 資料格式
 
-下面這段型別就是 `src/engine/types.ts`。標「P6」的是 P6 新增的，其他和 P5 完成時一樣。後面每一章都照這個格式寫，需要新欄位時先停下來問，不要各章各加各的。
-完整範例看 `src/content/demo.ts`（基本）、`src/content/j1.ts`（特殊互動、重做、會變的文件）、`src/content/j2.ts`（兩條路線、證據裁定）和 `src/content/j3.ts`、`j4.ts`（程序選單、詰問、母語傳譯）。
+下面這段型別就是 `src/engine/types.ts`。標「P7」的是 P7 新增的，其他和 P6 完成時一樣。後面每一章都照這個格式寫，需要新欄位時先停下來問，不要各章各加各的。
+完整範例看 `src/content/demo.ts`（基本）、`src/content/j1.ts`（特殊互動、重做、會變的文件）、`src/content/j2.ts`（兩條路線、證據裁定）、`j3.ts` 和 `j4.ts`（程序選單、詰問、母語傳譯）、`j5.ts`（表決、把計算結果寫進文字、結局）。
 
 ```ts
 export type Verdict = 'ok' | 'flaw' | 'illegal' | 'discretion';
@@ -40,7 +40,9 @@ export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nerv
 
 // 同一個物件寫了好幾個鍵，就是全部都要成立。路徑用點分隔，例：'ev.E4.admitted'
 export interface Cond { all?: Cond[]; any?: Cond[]; not?: Cond; flag?: string; eq?: [string, unknown]; gte?: [string, number] }
-export interface Effect { set?: [string, unknown]; add?: [string, number]; log?: string }   // log＝寫一行進紀錄
+export interface Effect { set?: [string, unknown]; add?: [string, number]; log?: string; run?: RuleId }   // log＝寫一行進紀錄；run（P7）＝呼叫 src/rules/verdict.ts 的 run[名稱](state)，再套用它回傳的 Effect
+export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal';   // P7
+export type VoteId = 'luo' | 'he' | 'penLuo' | 'penHe' | 'death' | 'total';   // P7：表決的題目
 
 export type StageCue =
   | { enter: RoleId; door: DoorId; seat: SeatId }   // 從門走進來，到位子後坐下或站好
@@ -61,6 +63,7 @@ export interface Chapter {
   titles?: Partial<Record<RoleId, string>>;         // 這一章的職稱和平常不同時才寫，例：{ police_jiang: '偵查佐' }
   audience: number;                                 // 旁聽人數，0～6；不公開的程序寫 0
   init?: Effect[];                                  // 沒玩過前面、直接從這一章開始時的預設狀態
+  ending?: true;                                    // P7：最後一章。走到 END 之後不進檢討頁，改進結局頁（G6）
   path?: { if: Cond; note: string; go: string; set: Effect[] };   // P6：這一章只給某一條路線。if 不成立時，note＝給玩家看的說明，go＝按鈕的字，set＝硬要進來時先套用的狀態。規則在 G8 第 16 點
 }
 export interface Node {
@@ -68,7 +71,8 @@ export interface Node {
   scene?: SceneId; cam?: CamId; step?: string; date?: string;   // 不寫＝沿用上一格；一章的第一格要寫 scene、cam、step。換 scene 的那一格要有 fade
   light?: 'day' | 'night';                          // 辦公室的光線，不寫＝沿用上一格，一章開始時是 day
   who?: RoleId; voice?: true;                       // 誰在說話，不寫＝旁白；voice＝只聽到聲音，人不在場（電話、門外）
-  text?: string;                                    // 沒有 text 也沒有 choices＝不停留，做完 set、stage、anim、date、branch 就走
+  board?: VoteId;                                   // P7：在文字上面顯示表決板（G8 第 21 點）
+  text?: string;                                    // 可以寫 {路徑}，顯示時換成狀態裡的值（P7，G8 第 20 點）。沒有 text 也沒有 choices＝不停留，做完 set、stage、anim、date、branch 就走
   native?: string;                                  // P6：說話的人用的母語原句，顯示在 text 上面。text 是通譯傳譯的國語
   fade?: true;                                      // 先淡出再淡入，約 0.6 秒。跳時間、換場景時用；put、remove 在全黑時完成
   stage?: StageCue[]; anim?: Partial<Record<RoleId, AnimId>>;
@@ -95,7 +99,7 @@ export type Widget =
   | { kind: 'warrant'; form: WarrantForm }          // 一張表，一格審一項，選項照一般的方式選。第一章是搜索票聲請書，第二章是證據清單
   | { kind: 'clock'; rows: ClockRow[]; done: { ok: string; late: string }; to: { right: string; late: string; over: string; under: string } }   // 二十四小時時間表
   | { kind: 'cards'; cards: { id: string; text: string }[]; done: string; rules: CardRule[]; tags?: [string, string] }   // 勾選幾張卡，再依規則決定是哪個 choice。P5：有 tags 時不畫勾選框，每張卡右邊顯示兩種標記之一，點一下換另一種，例：['不爭執', '爭點']；第二種等於有勾
-  | { kind: 'vote'; data: unknown };                // P7 再定
+  | { kind: 'vote'; of: VoteId };                   // P7：上面是表決板，下面是選項；選項短，排成好幾欄，不打亂順序
 export interface WarrantForm {
   title: string; head: [string, string][];          // 標題；抬頭欄位，例：['案由', '殺人']
   rows: { node: string; label: string; ask: string; mark: Record<string, string>; if?: Cond }[];   // node＝審這一項的那一格；mark＝選了哪個 choice 就在表上批什麼字；if（P5）＝不成立就不列這一項
@@ -109,11 +113,16 @@ export interface Doc {                              // 案卷裡的文件
   mark?: string | { if: Cond; text: string }[];     // 文件上方的紅字註記，例：'限制閱覽：辯護人看不到'。寫成清單時（P5），顯示第一個成立的，都不成立就不顯示
   body: (string | { if: Cond; text: string })[];    // 一個元素一段；有 if 的，成立才顯示
 }
+export interface Ending {                           // P7：結局頁的文字，每個故事只有最後一章有
+  truth: Record<'A' | 'B' | 'C', { title: string; body: string[] }>;   // 依 state.truth 顯示
+  match: { if: Cond; text: string }[];              // 由上往下，第一個成立的就顯示
+  close: string;
+}
 export type ErrCode = `ERR_${string}`;              // 名單見 G5
 ```
 
 **`law` 的寫法**：`法規簡稱§條` 後面接項、款，例如 `刑訴§94`、`刑訴§166-2Ⅱ`、`刑訴§95Ⅰ①`、`法組§84Ⅲ`、`國法細則§237Ⅳ`。不是條文的依據只有 `法槌使用要點一`、`憲判8`。
-原文放在 `src/rules/law-text.json`（已備妥 385 條，不要改寫，也不要整份讀進來）。它同時是允許清單：檔案裡沒有的條、項、款都不能用。
+原文放在 `src/rules/law-text.json`（已備妥 399 條，不要改寫，也不要整份讀進來）。它同時是允許清單：檔案裡沒有的條、項、款都不能用。
 結構：`laws['刑訴'].name` 是全名，`laws['刑訴'].art['166-1']` 是「項」的陣列，每一項的第 0 個是本文、第 1 個起是各款；不是條文的依據在 `notes`。畫面上用全名，例如「刑事訴訟法第 166 條之 2 第 2 項」；法條面板顯示整條原文，標出引用的那一項或那一款。
 
 **特殊互動**各自一個元件，資料放在 `widget`：
@@ -121,9 +130,9 @@ export type ErrCode = `ERR_${string}`;              // 名單見 G5
 - `warrant`：一張要逐項審的表。上面是文件，下面是這一項的選項；批過的項目用紅字寫出結果（從 `choices` 紀錄查那一格選了什麼）。證據能力的裁定也用它，不另外做元件
 - `clock`：二十四小時時間表，每一列是一個開關，標成「不計入」。即時顯示計入多少時間，送出鈕的字跟著變（沒有逾時／已經逾時）
 - `cards`：勾選幾張卡，送出後依 `rules` 判定。有 `tags` 時換一種樣子（P5）：每張卡在兩種標記之間切換，用來把事情分成「不爭執」和「爭點」
-- `vote`：評議表決，P7 再做
+- `vote`（P7）：評議表決。上面是表決板，列出葉沛琪、莊惟中和玩家的意見；下面是選項，短的排成好幾欄。票數和結果由選項的 `run` 算好寫進狀態，元件不用自己算
 - 元件只回傳選了哪個 choice，需要時再附幾個 `Effect`；`clock`、`cards` 把勾選的內容用 `log` 寫一行進紀錄。這一行同時記在 `choices` 的 `note`，檢討頁會用到（P5）。記帳、存檔、跳到哪一格都由引擎做
-- 畫面和判定的程式已備妥：`docs/samples/widgets.ts`，樣式在 `docs/samples/ui.html` 最後一段。判定的部分是純函式，放 `src/rules/`，要寫測試
+- 畫面和判定的程式已備妥：`docs/samples/widgets.ts`（P7 多了 `ballot` 和 `endingPage`），樣式在 `docs/samples/ui.html` 最後一段。判定的部分是純函式，放 `src/rules/`，要寫測試
 
 案卷隨時可開，只列 `for` 有玩家角色、`if` 也成立的文件。
 
@@ -140,7 +149,8 @@ notice.lesser: boolean              // 是否已告知可能變更為傷害致�
 errors: { code, node, note }[]
 choices: { node, choice, verdict, step, date, note? }[]   // step、date 是選的當下畫面上的步驟和日期，檢討頁分組用；note（P5）是 clock、cards 當時勾了什麼
 score.guilt: number                 // 有罪心證分數，CASE.md C11
-verdict: { luo: Crime, he: Crime }, sentence, reasons[]
+verdict: { luo, he }                // P7：'murder' 殺人 | 'injury' 傷害致死 | 'none' 無罪。評議之前沒有這個欄位
+sentence: { luo, he, total }        // P7：'death' | 'life' | 年數；無罪的那一罪沒有，total 是應執行的刑
 f.*                                 // 各章自己用的旗標，例：f.demo.sit、f.j2.fixed
 view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角色: 'sit' | 'stand' }, mood: { 角色: 'nervous' | 'sad' } }
 ```
@@ -155,7 +165,9 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 - 存檔另外記看過哪些文件（`seen`），案卷用來標示新文件。
 - 版本不合、或存檔指到不存在的格，就提示重新開始，不要讓畫面壞掉。版本是 2。P5 不用改版本：舊存檔沒有 `seed` 就當 0，玩到一半的人可以繼續玩。
 
-## G4 評議算票（寫成純函式並測試）
+## G4 評議算票
+
+**程式已備妥：`src/rules/verdict.ts`，測試在 `tests/verdict.test.ts`（P7）。** 照搬，不要重寫。裡面的票數門檻和三十年上限已經照下面的規則寫好，不用改成引用 `law-constants.ts`。
 
 ```
 九人有罪：yes ≥ 6 且 yes 含至少 1 名法官與 1 名國民法官 → 有罪；否則無罪或有利被告的認定
@@ -182,33 +194,34 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 
 ## G5 上級審判定
 
-第一審結束後，依 `errors`、`verdict`、`route` 算出結果。依序檢查，先中先停：
+程式是 `verdict.ts` 的 `appeal(state)`，兩條路線共用；依 `errors`、`verdict`、`sentence`、`route` 算出結果。依序檢查，先中先停。**再開辯論補正過的錯誤（`f.j5.cured` 列出的那幾格）不算。** `ground` 是撤銷或維持的理由。
 
 **通常路線**
-1. 判決依據了無證據能力或未經合法調查的證據（`ERR_INADMISSIBLE_BASIS`、`ERR_SILENCE_INFERENCE`）→ 二審撤銷，自為判決
-2. 罪名未經告知就改判（`ERR_CHARGE_NO_NOTICE`）→ 二審撤銷，自為判決
-3. 死刑條件不足（`ERR_DEATH_*`）→ 二審撤銷，改判無期徒刑
-4. 有刑訴 §379 事由（`ERR_NO_COUNSEL`、`ERR_NO_FINAL_STATEMENT`、`ERR_NO_RENEWAL`、`ERR_NOT_INVESTIGATED`、`ERR_REASON_CONTRADICTION`）→ 二審撤銷，自為判決；檢討頁說明「若二審也犯同樣錯誤，第三審會撤銷發回更審」
-5. 量刑超出法定範圍 → 介面本來就不允許，不應發生；發生時視為程式錯誤
-6. 只有 `flaw` → 二審駁回上訴，檢討頁列出瑕疵與刑訴 §380
-7. 沒有錯誤 → 二審駁回上訴
+| 順序 | 條件 | 結果 | `ground` |
+|---|---|---|---|
+| 1 | 有罪，判決書寫了沒有證據能力的證據：`ERR_INADMISSIBLE_BASIS` | 撤銷，自為判決 | `basis` |
+| 2 | 有罪，用緘默推論：`ERR_SILENCE_INFERENCE` | 撤銷，自為判決 | `silence` |
+| 3 | 有罪，審理時採用了不能用的證據：`ERR_CONFESSION`、`ERR_HEARSAY`、`ERR_EXPERT_PAPER`、`ERR_NO_OATH`。判決書沒有寫也一樣，因為已經影響心證 | 撤銷，自為判決 | `taint` |
+| 4 | 有罪，罪名沒有告知就改判：`ERR_CHARGE_NO_NOTICE` | 撤銷，自為判決 | `charge` |
+| 5 | 無罪，外套沒有權衡就排除：`ERR_BALANCING` | 撤銷，改判有罪 | `balancing` |
+| 6 | 死刑條件不足：`ERR_DEATH_*` | 撤銷，改判無期徒刑 | `death` |
+| 7 | 刑訴 §379 的事由：`ERR_NO_COUNSEL`、`ERR_NO_FINAL_STATEMENT`、`ERR_NO_RENEWAL`、`ERR_NOT_INVESTIGATED`、`ERR_REASON_CONTRADICTION` | 撤銷，自為判決；結局頁說明「第二審也犯同樣的錯，第三審會撤銷發回更審」 | `counsel`、`final`、`renewal`、`evidence`、`reason` |
+| 8 | 有罪，外套已經權衡排除，也沒有上面的錯誤 | 第二審是覆審，重新評價證據後認為不足，撤銷，改判無罪 | `thin` |
+| 9 | 其他 | 駁回上訴。有過 `flaw` 或 `illegal` 是 `flaw`，完全沒有是 `clean` | `flaw`、`clean` |
 
-**國民法官路線**
+**國民法官路線**（P9 用，函式已經寫好）
 1. 屬國法 §92Ⅱ 所列 → 二審撤銷，**應發回**原審：`ERR_CITIZEN_SHORTAGE`、`ERR_NO_COUNSEL`（國法 §92Ⅱ②，即刑訴 §379 ①②⑥⑦⑬）；判無罪而有 `ERR_BALANCING`（國法 §92Ⅱ④）；`ERR_SELECTION`（國法 §92Ⅱ⑤，遊戲設定）
-2. 其他違法 → 二審撤銷，自為判決：`ERR_INADMISSIBLE_BASIS`、`ERR_SILENCE_INFERENCE`、`ERR_CHARGE_NO_NOTICE`、`ERR_NO_FINAL_STATEMENT`、`ERR_NOT_INVESTIGATED`、`ERR_REASON_CONTRADICTION`、`ERR_PREJUDICE`、`ERR_EXCLUDED_MENTION`、`ERR_DEATH_*`
-3. 事實認定雖有爭議但未明顯違背經驗法則、論理法則 → 二審不得只因看法不同就撤銷（國法 §92Ⅰ 但書），駁回上訴
-4. 評議程序不當（`ERR_DELIB_*`）→ 評議內容秘密，上級審看不到；**不影響上訴結果**，但在私人檢討頁指出
-5. 其他 → 二審駁回上訴，並說明二審應尊重國民參與審判的事實認定
+2. 其他違法 → 二審撤銷，自為判決：上表第 1～4、6、7 項的錯誤，加上 `ERR_PREJUDICE`、`ERR_EXCLUDED_MENTION`
+3. 事實認定雖有爭議但未明顯違背經驗法則、論理法則 → 二審不得只因看法不同就撤銷（國法 §92Ⅰ 但書），駁回上訴。所以上表第 8 項不適用
+4. 評議程序不當（`ERR_DELIB_*`）→ 評議內容秘密，上級審看不到；**不影響上訴結果**，只在結局頁的程序檢討指出。通常路線也一樣
 
-**二審自為判決的結果**（兩條路線共用，遊戲設定，寫成純函式並測試）
-- 原判有罪，E4 可用，或第一審沒有權衡就排除（二審權衡後採用）→ 仍判有罪，罪名與刑度照原判；死刑條件不足的改判無期徒刑
+**二審自為判決的結果**（遊戲設定）
+- 原判有罪，E4 可用，或第一審沒有權衡就排除（二審權衡後採用）→ 仍判有罪，罪名與刑度照原判；原判死刑的改判無期徒刑
 - 原判有罪，E4 已經權衡排除 → 剩下的證據不足以排除合理懷疑，改判無罪
-- 原判無罪，有 `ERR_BALANCING` → 通常路線：二審權衡後採用 E4，改判殺人兩罪，各十五年，應執行二十四年（國民法官路線依上面第 1 點發回）
+- 原判無罪，有 `ERR_BALANCING` → 改判殺人兩罪，各十五年，應執行二十四年（國民法官路線依上面第 1 點發回）
 - 原判無罪，其他錯誤 → 仍判無罪
 
-結局頁用兩三句話說明二審為什麼這樣判。
-
-**死刑判決**另外跑一段：依職權上訴 → 二審。條件齊備且「情節最嚴重」理由含動機、手段、結果三方面 → 二審維持 → 三審言詞辯論後維持 → 判決確定，停在「待執行」。理由不足三方面 → 二審撤銷改判無期徒刑。這是遊戲設定，檢討頁要註明「兩名被害人是否屬情節最嚴重，實務見解有爭議」。
+**死刑判決**：依職權上訴 → 二審。沒有上面的錯誤 → 二審維持 → 三審言詞辯論後維持 → 判決確定，停在「等待執行」。結局頁註明「兩位被害人算不算情節最嚴重，實務上還有爭議」。
 
 ### 錯誤代碼對照
 
@@ -218,22 +231,24 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 | `ERR_WARRANT_SCOPE` | 對親友住處的搜索沒有收穫，第三人提起抗告；劇本用一格交代，不影響後面 |
 | `ERR_PREJUDGE` | 先看了起訴時送來的卷證。辯護人在準備程序保留聲請迴避的權利；檢討頁說明起訴狀一本的目的；不直接改變上訴結果 |
 | `ERR_NO_HEARING`、`ERR_WRONG_GROUND` | 准許「不行國民參與審判」時，裁定被高院撤銷，改走國民法官路線（理由只寫新聞很多，雖然是 `flaw`，結果也一樣）。駁回聲請的裁定不能抗告，沒有聽取意見只在檢討頁列出。流程都寫在 `src/content/j2.ts` |
-| `ERR_CONFESSION`、`ERR_HEARSAY`、`ERR_EXPERT_PAPER`、`ERR_NO_OATH` | 該證據本來就不能用。被採用而且判有罪時，不論判決書有沒有勾選它，都自動再記 `ERR_INADMISSIBLE_BASIS`（它已經影響心證）；判無罪時只列瑕疵 |
-| `ERR_BALANCING` | 未權衡就排除 E4。判無罪時二審撤銷：通常路線自為判決，國民法官路線發回；判有罪時只列瑕疵 |
-| `ERR_NOT_INVESTIGATED` | 視同刑訴 §379⑩ |
+| `ERR_CONFESSION`、`ERR_HEARSAY`、`ERR_EXPERT_PAPER`、`ERR_NO_OATH` | 該證據本來就不能用。判有罪時二審撤銷（`taint`），不必另外記 `ERR_INADMISSIBLE_BASIS`；判無罪時只列在檢討 |
+| `ERR_BALANCING` | 未權衡就排除 E4。判無罪時二審撤銷：通常路線自為判決，國民法官路線發回；判有罪時只列在檢討 |
+| `ERR_NOT_INVESTIGATED` | 視同刑訴 §379⑩。第四章漏掉通聯紀錄（`J4.exh.170`）可以用再開辯論補正；第二章駁回傳喚高啟仁不行 |
+| `ERR_NO_COUNSEL`、`ERR_NO_FINAL_STATEMENT`、`ERR_NO_RENEWAL` | 可以用再開辯論補正（第五章 `J5.miss.100`） |
+| `ERR_CHARGE_NO_NOTICE` | 只會在第五章發生：審理時沒告知過傷害致死罪，評議結果是傷害致死，又選擇不再開辯論 |
 | `ERR_SELECTION` | 國法 §89 沒有排除 §15 的情形，得作為上訴理由；遊戲設定為二審撤銷、發回 |
 | `ERR_PREJUDICE`、`ERR_EXCLUDED_MENTION` | 國民法官可能受不當影響，二審撤銷，自為判決 |
 | `ERR_CITIZEN_SHORTAGE` | 法院組織不合法（§379①），二審撤銷，應發回 |
-| `ERR_DEATH_*` | `INTENT` 認定未必故意仍判死；`GRAVITY` 沒說明情節最嚴重；`UNANIMOUS` 法官未一致；`NO_EXPERT` 沒調查精神鑑定；`COUNSEL` 判決引用了沒有辯護人在場取得的 E5 |
-| `ERR_DELIB_*` | 評議秘密，不影響上訴；只在私人檢討頁說明 |
+| `ERR_DEATH_*` | `INTENT` 故意的種類寫錯或沒寫；`GRAVITY` 沒說明情節最嚴重。`UNANIMOUS`、`NO_EXPERT`、`COUNSEL` 在三人合議時不會發生（條件不足，兩位陪席法官就不會同意），P9 才用 |
+| `ERR_DELIB_*` | `ORDER` 發言順序、`MAJORITY` 不照多數意見寫判決，`PRESSURE` 是 P9 的。評議秘密，不影響上訴；只在檢討說明 |
 
 ## G6 結局頁
 
-四個區塊，依序呈現：
-1. **判決與上級審結果**：主文、二審結論、理由
-2. **程序檢討**：每一個 `flaw`、`illegal` 的時間點、當時的選擇、`why`、條號；裁量題只列「你的選擇與理由」
-3. **真相**：依 `truth` 顯示 CASE.md C4 的文字，並說明「法院只能依證據判斷」
-4. **再玩一次**：可換路線、換角色、從章節開始
+有 `ending: true` 的章節走到 `END`，不進檢討頁，改進這一頁。首頁有這種存檔時，第一顆按鈕寫「看結局」。畫面的程式是 `widgets.ts` 的 `endingPage`，樣式在 `ui.html` 最後一段；文字在 `j5.ts` 的 `ending`，審級的結果用 `verdict.ts` 的 `epilogue(state)`。四個區塊，依序是：
+1. **判決與上級審**：一條時間線，每個審級寫日期、結果、理由、條號；下面用小字說明還能不能再上訴
+2. **真相**：先只有一顆按鈕「看那天晚上發生了什麼事」，按了才顯示。依 `state.truth` 顯示標題和內容，再從 `match` 由上往下找第一個成立的，最後是 `close`
+3. **程序檢討**：第一章到最後一章，一章一個可以展開的區塊，標題右邊寫「違法幾件、有瑕疵幾件」。打開後列出每一個 `flaw`、`illegal` 的步驟、日期、當時的選擇、勾選的內容、`why`、條號；再開辯論補正過的加一行「後來再開辯論，已經補正。」裁量題只列選擇，不評對錯。沒有玩過的章寫「這次沒有玩，用的是預設狀態」
+4. **再玩一次**：從第一章重新開始、選一章重玩、回首頁。換角色等 P10 以後再加
 
 ## G7 內容檢查（`npm test` 要跑）
 
@@ -250,7 +265,9 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 - 選項打亂：同一個 `seed`、同一格，每次順序都一樣；用 2,000 個 `seed` 試，三個選項排在第一位的機會都在 28%～39%（P5）
 - 沒有簡體字；沒有 CLAUDE.md 列的禁用詞；對白每格 60 字內、選項 40 字內。`law-text.json` 是官方原文，不檢查
 - 用固定亂數種子隨機玩 300 次，每次都在 2,000 格內走到 `END`
-- 用兩組固定選擇（全對、故意違法）自動從頭跑到結局，斷言上級審結果（P7 起）
+- 第五章（P7）：顯示出來的文字、文件、表格抬頭裡不能留下 `{`、`undefined`；換好之後每格一樣 60 字內。日期換好之後格式要對。`board` 和 `vote` 都有三列，算完票的表決板剛好有一列標出過半數（`death` 除外）。結束時 `verdict.luo`、`verdict.he` 一定有值；有罪的那一罪一定有刑度，無罪的一定沒有；`changed` 成立時，不是再開辯論補了告知，就是記了 `ERR_CHARGE_NO_NOTICE`
+- 第五章隨機玩要從第二章開始一路玩下來 3,000 次，再加 600 次直接從第五章開始；和固定路線合起來，每一格、每個選項都要出現過（變更罪名那幾格很少碰到，次數不夠就換一個亂數種子或多玩幾次）；`J5.sum.030` 的年數不用全部選到
+- 用兩組固定選擇（全對、故意違法）自動從第一章跑到結局，斷言上級審結果（P7，寫在 PHASES P7）
 
 ## G8 播放規則
 
@@ -272,3 +289,7 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 16. **只給某條路線的章節**（P6，`path`）：檢討頁的「下一章」＝後面的章節裡，第一個沒有 `path`、或 `path.if` 對這次的結果成立的。都沒有，就拿最近的下一章：先顯示它的 `path.note`，按鈕的字用 `path.go`。開始一章的時候，如果 `path.if` 不成立，先套用 `path.set`，再存成章節起點；從章節選單進去也一樣，沒玩過的章在 `brief` 下面多顯示一行 `path.note`。
 17. **母語原句**（P6，`native`）：顯示在國語傳譯的上面，標上 `lang="vi"`，一次顯示完，不逐字出現；職稱後面加「（經通譯）」。說話動作的時間還是照 `text` 的字數算。紀錄和螢幕閱讀器只用 `text`。
 18. **程序選單**（P6）就是一般有選項的格，做完一步再回到同一格，引擎不用另外處理。同一格會在 `choices` 紀錄裡出現好幾次，檢討頁照順序全部列出來。同一步「時機對」和「時機不對」的選項文字一樣，**不要在畫面上做任何區別**，也不要顯示「還有幾步沒做」。
+19. **計算結果**（P7，`run`）：`set` 清單裡遇到 `run`，就呼叫 `verdict.ts` 的 `run[名稱](目前的狀態)`，把回傳的 Effect 馬上套用，再做清單裡的下一個。所以同一個清單裡，前面 `set` 的值後面的 `run` 讀得到。引擎其他地方不用知道它在算什麼。
+20. **把狀態寫進文字**（P7，`{路徑}`）：進一格時，把 `text`、`date` 裡的 `{f.j5.say.luo}` 換成狀態裡那個路徑的值，沒有值就換成空字串；案卷的 `body` 和表格的抬頭 `head` 在顯示時才換。紀錄、逐字顯示、螢幕閱讀器、說話動作的長度都用換好的文字。讀檔回到這一格時一樣要換。
+21. **表決板**（P7，`vote`、`board`）：資料用 `verdict.ts` 的 `board(state, id)`，畫面用 `widgets.ts` 的 `ballot`，放在 `.say` 裡、文字的上面。`vote` 的對話框加上 class `vote`，選項不打亂、不顯示數字和條號，數字鍵照樣能用；`board` 的加上 class `tally`。票數一列一列淡入，減少動態時直接顯示。
+22. **示範的位置**（P7）：首頁在「參觀法庭」旁邊加一顆「練習：第一次開庭」，章節選單不再列示範。

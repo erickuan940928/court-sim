@@ -1,0 +1,259 @@
+// 評議、判決、上級審的計算。全部是純函式：只讀狀態，回傳 Effect 或要顯示的資料，不碰畫面。
+// 已用 ENGINE G4、G5 的表和隨機玩一萬多次測過，不要改算法。規則說明在 docs/ENGINE.md G4、G5 和 docs/CASE.md C11、C12。
+// 引擎遇到 Effect 的 run，就呼叫 run[名稱](state)，把回傳的 Effect 照順序套用（ENGINE G8 第 19 點）。
+import type { Effect, RuleId, VoteId } from '../engine/types';
+
+export type Crime = 'murder' | 'injury' | 'none';      // 殺人、傷害致死、無罪
+export type Pen = 'death' | 'life' | number;           // 死刑、無期徒刑、有期徒刑幾年
+export type Victim = 'luo' | 'he';
+type Bag = Record<string, any>;
+/** 引擎的狀態裡，這個檔用到的部分 */
+export interface Facts {
+  route: string | null; truth: string; ev: Record<string, { admitted: boolean | null; investigated: boolean }>;
+  notice: { lesser: boolean }; errors: { code: string; node: string }[]; choices: { verdict: string }[];
+  score: { guilt: number }; f: Bag; verdict?: Record<Victim, Crime>; sentence?: Bag;
+}
+
+// ── 評議算票（G4）。人數由票數決定：3 人是合議庭，9 人含國民法官 ──
+export interface Ballot<T> { judge: boolean; of: T }
+const enough = (list: Ballot<unknown>[], all: number, need: number) =>
+  list.length >= need && (all === 3 || (list.some(b => b.judge) && list.some(b => !b.judge)));
+/** 有罪門檻：三人過半數；九人至少六票，而且法官、國民法官都至少一票 */
+export const convict = (yes: Ballot<unknown>[], all: number) => enough(yes, all, all === 3 ? 2 : 6);
+/** 罪名：先表決殺人；沒過再表決傷害致死，主張殺人的人這一輪一律同意；都沒過就是無罪 */
+export function crimeOf(votes: Ballot<Crime>[]): Crime {
+  if (convict(votes.filter(b => b.of === 'murder'), votes.length)) return 'murder';
+  return convict(votes.filter(b => b.of !== 'none'), votes.length) ? 'injury' : 'none';
+}
+/** 死刑：法官全數同意；九人的時候還要合計六票 */
+export const deathOk = (yes: Ballot<unknown>[], all: number) => yes.filter(b => b.judge).length === 3 && yes.length >= (all === 3 ? 3 : 6);
+export const weight = (p: Pen) => p === 'death' ? 1e4 : p === 'life' ? 1e3 : p;
+/** 科刑：由最不利到最有利，順次算入，直到過半數（九人還要含雙方）。死刑沒有通過時，主張死刑的票算進下一個意見 */
+export function penOf(votes: Ballot<Pen>[]): Pen {
+  const all = votes.length, need = all === 3 ? 2 : 5, sorted = [...votes].sort((a, b) => weight(b.of) - weight(a.of));
+  const ok = deathOk(votes.filter(b => b.of === 'death'), all);
+  for (const { of } of sorted) if ((of !== 'death' || ok) && enough(sorted.filter(b => weight(b.of) >= weight(of)), all, need)) return of;
+  return 'life';
+}
+/** 定應執行刑的範圍（刑法 §51⑤）：最長的那一罪以上，合計以下，不超過三十年 */
+export const range = (a: number, b: number): [number, number] => [Math.max(a, b), Math.min(30, a + b)];
+export const within = ([low, high]: [number, number], r: number) => Math.round(low + r * (high - low));
+
+// ── 心證分數與兩位陪席法官的意見（C11）──
+const used = (s: Facts, e: string) => s.ev[e]?.investigated === true;
+export function guiltOf(s: Facts): number {
+  const j2 = s.f.j2 ?? {}, j3 = s.f.j3 ?? {}; let n = 2;                      // 拿走帳冊沒有報案 1、阮氏秋聽到爭吵 1
+  if (used(s, 'E6')) n += 3;
+  if (used(s, 'E8') || used(s, 'E9')) n += 1;
+  if (used(s, 'E9') && used(s, 'E10')) n += 1;
+  if (used(s, 'E4')) n += 3;
+  if (used(s, 'E5')) n += 3;
+  if (used(s, 'E7')) n += 1;
+  if (j3.o2 !== 'overrule') n += 1;                                           // 反詰問被擋下，蔡萬壽的疑點沒問出來
+  if (used(s, 'E12')) n -= 1;
+  if (j2.gao) n -= j3.o4 === 'overrule' ? 2 : 1;
+  return n;
+}
+const total = (s: Facts) => s.score.guilt + (s.f.j5?.shift ?? 0);
+const YE = 5, ZHUANG = 7;                                                      // 葉沛琪、莊惟中的有罪門檻
+const side = (n: number, line: number) => n >= line ? 'guilty' : 'not';
+export const planned = (s: Facts) => ['E8', 'E9', 'E10'].filter(e => used(s, e)).length;
+/** 兩位陪席法官為什麼不同意死刑；同意就回傳 '' */
+export function deathNo(s: Facts): '' | 'doubt' | 'counsel' | 'mind' | 'thin' | 'talk' {
+  if (total(s) < ZHUANG) return 'doubt';
+  if (used(s, 'E5')) return 'counsel';
+  if (!used(s, 'E13')) return 'mind';
+  if (planned(s) < 3) return 'thin';
+  return s.f.j5.reasons === 'full' ? '' : 'talk';
+}
+const RATE = { ye: 0.87, zhuang: 0.47 };
+/** 三個人對這一項的意見，照發言順序：葉沛琪、莊惟中、玩家。玩家還沒表決時是 undefined */
+export function views(s: Facts, id: VoteId): [Crime | Pen | boolean, Crime | Pen | boolean, Crime | Pen | boolean | undefined] {
+  const my = s.f.j5?.my ?? {}, mine = my[id];
+  if (id === 'luo' || id === 'he') return [total(s) >= YE ? 'murder' : 'none', total(s) >= ZHUANG ? 'murder' : 'none', mine];
+  if (id === 'death') { const ok = deathNo(s) === ''; return [ok, ok, true]; }
+  if (id === 'total') { const r = range(s.sentence!.luo, s.sentence!.he); return [within(r, RATE.ye), within(r, RATE.zhuang), mine]; }
+  const crime = s.verdict![id === 'penLuo' ? 'luo' : 'he'];
+  if (mine === 'death' && s.f.j5.death === true) return ['death', 'death', mine];
+  return crime === 'murder' ? ['life', 15, mine] : [14, 10, mine];
+}
+
+// ── 文字 ──
+const D = '〇一二三四五六七八九';
+export const cn = (n: number) => n < 10 ? D[n] : (n < 20 ? '' : D[Math.floor(n / 10)]) + '十' + (n % 10 ? D[n % 10] : '');
+export const crimeName = (c: Crime) => c === 'murder' ? '殺人' : c === 'injury' ? '傷害致死' : '無罪';
+export const penName = (p: Pen) => p === 'death' ? '死刑' : p === 'life' ? '無期徒刑' : `有期徒刑${cn(p)}年`;
+export const victimName = (v: Victim) => v === 'luo' ? '羅永峻' : '何素雲';
+const NAMES = ['葉沛琪', '莊惟中', '你'];
+export const VOTE_TITLE: Record<VoteId, string> = { luo: '羅永峻的部分：罪名', he: '何素雲的部分：罪名', penLuo: '羅永峻的部分：刑度', penHe: '何素雲的部分：刑度', death: '死刑：要三位法官一致同意', total: '兩罪合併，應該執行多久' };
+export interface Board { title: string; rows: { name: string; text: string; sum?: string; hit?: boolean; also?: boolean }[] }   // hit＝算到這裡過半數；also＝後面意見相同的人
+/** 表決板。還沒表決：照發言順序列出意見；表決之後：由最不利被告的排到最有利的，逐一累計，標出算到哪裡過半數 */
+export function board(s: Facts, id: VoteId): Board {
+  const v = views(s, id), title = VOTE_TITLE[id];
+  const say = (x: Crime | Pen | boolean) => typeof x === 'boolean' ? (x ? '同意' : '不同意') : x === 'murder' || x === 'injury' || x === 'none' ? crimeName(x) : typeof x === 'number' ? `${cn(x)}年` : penName(x);
+  if (id === 'death') return { title, rows: v.map((x, i) => ({ name: NAMES[i], text: say(x!) })) };
+  if (v[2] === undefined) return { title, rows: v.map((x, i) => ({ name: NAMES[i], text: x === undefined ? '還沒表決' : say(x) })) };
+  const rank = (x: unknown) => x === 'murder' ? 2 : x === 'injury' ? 1 : x === 'none' ? 0 : weight(x as Pen);
+  const rows = v.map((x, i) => ({ name: NAMES[i], x: x! })).sort((a, b) => rank(b.x) - rank(a.x));
+  // 三個人的時候，算到第二票就過半數；三個人意見一致就算到第三票
+  const at = rows[0].x === rows[2].x ? 2 : 1;
+  return { title, rows: rows.map((r, i) => ({ name: r.name, text: say(r.x), ...(i <= at && { sum: `${i + 1} 票` }), ...(i === at && { hit: true }), ...(i > at && r.x === rows[at].x && { also: true }) })) };
+}
+
+// ── 給劇本的 Effect.run 用 ──
+const set = (path: string, value: unknown): Effect => ({ set: [path, value] });
+const j5 = (path: string, value: unknown): Effect => set('f.j5.' + path, value);
+const shiftDay = (day: string, n: number) => new Date(Date.parse(day + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const dayText = (day: string) => { const [, m, d] = day.split('-').map(Number); return `${cn(m)}月${cn(d)}日（星期${'日一二三四五六'[new Date(day + 'T00:00:00Z').getUTCDay()]}）`; };
+const days = (day: string): Effect[] => [j5('day', day), j5('dayText', dayText(day)), j5('write', shiftDay(day, -7))];
+
+function crimeRun(s: Facts, v: Victim): Effect[] {
+  const x = views(s, v) as Crime[], r = crimeOf(x.map(of => ({ judge: true, of }))), n = x.filter(y => y === r).length;
+  const head = r === 'injury' && n === 1 ? '三種意見各一票。最不利被告的算進次不利的，過了半數。' : `${r === 'none' ? '無罪' : crimeName(r)}${n === 3 ? '三票，全體一致。' : '兩票，過了半數。'}`;
+  return [set('verdict.' + v, r), j5('say.' + v, `${head}${victimName(v)}的部分，${r === 'none' ? '判決無罪' : `認定${crimeName(r)}罪`}。`), ...(x[2] !== r ? [j5('minor', true)] : [])];
+}
+function penRun(s: Facts, v: Victim): Effect[] {
+  const id: VoteId = v === 'luo' ? 'penLuo' : 'penHe', x = views(s, id) as Pen[], r = penOf(x.map(of => ({ judge: true, of }))), n = x.filter(y => y === r).length;
+  const head = n === 3 ? '三個人意見一致。' : n === 2 ? '兩票，過了半數。' : '從最不利被告的意見往下算，算到兩票就過半數。';
+  return [set('sentence.' + v, r), j5('say.' + id, `${head}${victimName(v)}的部分，處${penName(r)}。`), ...(x[2] !== r ? [j5('minor', true)] : [])];
+}
+/** 主文。rights、forfeit 還沒決定時就先不寫 */
+export function mainText(s: Facts): string[] {
+  const c = s.verdict!, p = s.sentence ?? {}, my = s.f.j5 ?? {};
+  if (c.luo === 'none' && c.he === 'none') return ['沈柏舟無罪。'];
+  const loss = (x: Pen) => typeof x === 'number' ? (my.rights === 'some' ? '，褫奪公權八年' : my.rights === 'over' ? '，褫奪公權終身' : '') : my.rights === 'whole' ? '，褫奪公權終身' : my.rights === 'ten' ? '，褫奪公權十年' : '';
+  const one = (v: Victim) => `犯${crimeName(c[v])}罪，處${penName(p[v])}${loss(p[v])}`, out: string[] = [];
+  if (c.luo !== 'none' && c.he !== 'none') {
+    out.push(...(c.luo === c.he && p.luo === p.he ? [`沈柏舟犯${crimeName(c.luo)}罪，共二罪，各處${penName(p.luo)}${loss(p.luo)}。`] : [`沈柏舟${one('luo')}。`, `又${one('he')}。`]));
+    if (p.total !== undefined) out.push(`應執行${penName(p.total)}${loss(p.total)}。`);
+  } else { const v: Victim = c.luo !== 'none' ? 'luo' : 'he'; out.push(`沈柏舟${one(v)}。`, `被訴殺害${victimName(v === 'luo' ? 'he' : 'luo')}的部分，無罪。`); }
+  if (my.forfeit === 'wrench') out[out.length - 1] += '扣案的扳手沒收。';
+  if (my.forfeit === 'coat') out[out.length - 1] += '扣案的外套沒收。';
+  return out;
+}
+
+// ── 上級審（G5）──
+export type Ground = 'basis' | 'taint' | 'silence' | 'charge' | 'balancing' | 'death' | 'counsel' | 'final' | 'renewal' | 'evidence' | 'reason' | 'thin' | 'court' | 'selection' | 'sway' | 'flaw' | 'clean';
+export interface Appeal { how: 'dismiss' | 'quash' | 'remand'; ground: Ground; law: string[]; why: string; result: string; crimes: Record<Victim, Crime>; total: Pen | null; death: boolean }
+const WHY: Record<Ground, [string, string[]]> = {
+  basis: ['第一審拿不能用的證據認定事實，違背法令。', ['刑訴§155Ⅱ']],
+  taint: ['第一審採用了不該採用的證據。判決書就算沒有寫，也已經影響了心證。', ['刑訴§155Ⅱ']],
+  silence: ['第一審用保持緘默推論他有罪。緘默是被告的權利，不能這樣用。', ['刑訴§156Ⅳ']],
+  charge: ['罪名改變，卻沒有先告知被告。他沒有機會針對新的罪名辯解。', ['刑訴§95Ⅰ①', '刑訴§300']],
+  balancing: ['第一審沒有權衡就排除外套。高等法院權衡以後，認為可以當證據。', ['刑訴§158-4']],
+  death: ['死刑的條件沒有全部說明清楚，不能維持死刑。', ['憲判8']],
+  counsel: ['辯護人還沒到庭，程序就開始了。這一類案件一定要有辯護人在場。', ['刑訴§379⑦']],
+  final: ['辯論終結以前，沒有讓被告做最後陳述。', ['刑訴§379⑪', '刑訴§290']],
+  renewal: ['兩次開庭隔了十五日以上，卻沒有更新審判程序。', ['刑訴§379⑨', '刑訴§293']],
+  evidence: ['對被告有利的證據應該調查，第一審卻沒有調查。', ['刑訴§379⑩', '刑訴§163-2Ⅱ']],
+  reason: ['有利被告的證據為什麼不採，判決書沒有說明，理由不完備。', ['刑訴§379⑭', '刑訴§310②']],
+  thin: ['外套排除以後，剩下的證據還不能讓人沒有合理的懷疑。', ['刑訴§154Ⅱ', '刑訴§301Ⅰ']],
+  court: ['參與審判的人數不足，法院的組織不合法。', ['刑訴§379①', '國法§92Ⅱ②']],
+  selection: ['國民法官的選任違反規定，影響了法庭的組成。', ['國法§92Ⅱ⑤']],
+  sway: ['國民法官可能受到不當的影響，判決不能維持。', ['國法§92Ⅰ']],
+  flaw: ['審理的過程有瑕疵，但是對判決沒有影響。認定事實和量刑都可以維持。', ['刑訴§368']],
+  clean: ['證據的取捨、認定的事實和量刑，都沒有錯誤。', ['刑訴§368']],
+};
+/** 後來再開辯論補正過的錯誤不算 */
+export const live = (s: Facts) => s.errors.filter(e => !(s.f.j5?.cured ?? []).includes(e.node));
+export function appeal(s: Facts): Appeal {
+  const codes = new Set(live(s).map(e => e.code)), any = (...c: string[]) => c.some(x => codes.has('ERR_' + x));
+  const crimes = s.verdict!, guilty = crimes.luo !== 'none' || crimes.he !== 'none', citizen = s.route === 'citizen';
+  const sum = s.sentence?.total ?? null as Pen | null, death = guilty && sum === 'death', out = s.ev.E4.admitted === false, weighed = out && !any('BALANCING');
+  const end = (how: Appeal['how'], ground: Ground): Appeal => {
+    const base = { how, ground, why: WHY[ground][0], law: WHY[ground][1], death };
+    if (how === 'dismiss') return { ...base, result: '上訴駁回，維持第一審的判決。', crimes, total: sum };
+    if (how === 'remand') return { ...base, result: '原判決撤銷，發回第一審法院重新審判。', crimes, total: null };
+    if (!guilty && ground === 'balancing') return { ...base, result: '原判決撤銷。改判沈柏舟犯殺人罪，共二罪，各處有期徒刑十五年，應執行二十四年。', crimes: { luo: 'murder', he: 'murder' }, total: 24 };
+    if (!guilty) return { ...base, result: '原判決撤銷。高等法院補正程序，重新判決，結果還是無罪。', crimes, total: null };
+    if (weighed) return { ...base, result: `原判決撤銷。${ground === 'thin' ? '' : '扣掉不能用的部分，剩下的證據不足以認定有罪，'}改判沈柏舟無罪。`, crimes: { luo: 'none', he: 'none' }, total: null };
+    if (death) return { ...base, result: '原判決撤銷。改判無期徒刑，褫奪公權終身。', crimes, total: 'life' };
+    return { ...base, result: '原判決撤銷。高等法院補正以後重新判決，罪名和刑度跟第一審一樣。', crimes, total: sum };
+  };
+  if (citizen) {
+    if (any('CITIZEN_SHORTAGE')) return end('remand', 'court');
+    if (any('NO_COUNSEL')) return end('remand', 'counsel');
+    if (!guilty && any('BALANCING')) return end('remand', 'balancing');
+    if (any('SELECTION')) return end('remand', 'selection');
+  }
+  if (guilty && any('INADMISSIBLE_BASIS')) return end('quash', 'basis');
+  if (guilty && any('SILENCE_INFERENCE')) return end('quash', 'silence');
+  if (guilty && any('CONFESSION', 'HEARSAY', 'EXPERT_PAPER', 'NO_OATH')) return end('quash', 'taint');
+  if (guilty && any('CHARGE_NO_NOTICE')) return end('quash', 'charge');
+  if (!guilty && any('BALANCING')) return end('quash', 'balancing');
+  if (death && any('DEATH_INTENT', 'DEATH_GRAVITY', 'DEATH_UNANIMOUS', 'DEATH_NO_EXPERT', 'DEATH_COUNSEL')) return end('quash', 'death');
+  if (any('NO_COUNSEL')) return end('quash', 'counsel');
+  if (any('NO_FINAL_STATEMENT')) return end('quash', 'final');
+  if (any('NO_RENEWAL')) return end('quash', 'renewal');
+  if (any('NOT_INVESTIGATED')) return end('quash', 'evidence');
+  if (any('REASON_CONTRADICTION')) return end('quash', 'reason');
+  if (citizen && any('PREJUDICE', 'EXCLUDED_MENTION')) return end('quash', 'sway');
+  if (!citizen && guilty && weighed) return end('quash', 'thin');               // 通常程序的二審是覆審，可以重新評價證據
+  return end('dismiss', s.choices.some(c => c.verdict === 'flaw' || c.verdict === 'illegal') ? 'flaw' : 'clean');
+}
+
+/** 結局頁第一段：主文，三個審級各自的結果，補充說明（ENGINE G6） */
+export function epilogue(s: Facts) {
+  const a = appeal(s), final = a.death && a.how === 'dismiss', upheld = a.how === 'dismiss' && a.crimes.luo === 'none' && a.crimes.he === 'none';
+  const courts = [
+    { court: '第一審　澄安地方法院', date: s.f.j5.day as string, result: mainText(s).join(''), why: '', law: [] as string[] },
+    { court: '第二審　高等法院', date: '2027-12-17', result: a.result, why: a.why, law: a.law },
+    ...(final ? [{ court: '第三審　最高法院', date: '2028-06-16', result: '上訴駁回，死刑確定。', why: '死刑案件在第三審也要開庭辯論，法官也要一致同意。案件送到法務部，等待執行。', law: ['刑訴§389Ⅰ', '憲判8'] }] : []),
+  ];
+  const notes = [
+    ...(a.how === 'quash' && ['counsel', 'final', 'renewal', 'evidence', 'reason'].includes(a.ground) ? ['這是法律列出來的重大違法。如果第二審也犯同樣的錯，第三審會撤銷判決，發回更審。'] : []),
+    ...(s.sentence?.total === 'death' ? ['兩位被害人算不算「情節最嚴重」，實務上還有爭議。遊戲裡的結果只是其中一種可能。'] : []),
+    ...(final || a.how === 'remand' ? [] : upheld ? ['檢察官還可以上訴第三審，但是第二審維持無罪的時候，上訴的理由限制得更嚴。'] : ['還可以上訴第三審，不過只能主張判決違背法令。故事就說到這裡。']),
+  ];
+  return { courts, notes, law: final || a.how === 'remand' ? [] : [upheld ? '速審法§9Ⅰ' : '刑訴§377'] };
+}
+
+export const run: Record<RuleId, (s: Facts) => Effect[]> = {
+  /** 第五章開始：定出評議、宣判的日期，找出審理時漏掉、還來得及補的程序 */
+  open: s => {
+    const has = (code: string, node: string) => s.errors.some(e => e.code === code && e.node === node), f = s.f.j4 ?? {};
+    const miss = { final: has('ERR_NO_FINAL_STATEMENT', 'J4.step.200'), calls: has('ERR_NOT_INVESTIGATED', 'J4.exh.170'), renew: has('ERR_NO_RENEWAL', 'J4.open.100'), counsel: has('ERR_NO_COUNSEL', 'J4.open.030') };
+    const talk = ({ '0525': '2027-05-26', '0601': '2027-06-02' } as Bag)[s.f.j3?.next] ?? '2027-05-21';
+    return [set('verdict', {}), set('sentence', {}), set('f.j5', { talk, shift: 0, miss, missAny: Object.values(miss).some(Boolean) }), ...days(f.sentence ?? '2027-06-04')];
+  },
+  /** 算心證分數，決定兩位陪席法官的看法 */
+  score: s => { const n = guiltOf(s) + (s.f.j5.shift ?? 0); return [set('score.guilt', guiltOf(s)), j5('ye', side(n, YE)), j5('zhuang', side(n, ZHUANG))]; },
+  /** 審判長說完話，兩位有沒有改變看法 */
+  point: s => {
+    const doubt = used(s, 'E12') || !!s.f.j2?.gao, shift = s.f.j5.point === 'weigh' ? 1 : s.f.j5.point === 'doubt' && doubt ? -1 : 0, n = s.score.guilt + shift;
+    const ye = side(n, YE), zhuang = side(n, ZHUANG);
+    return [j5('shift', shift), j5('turn', ye !== s.f.j5.ye ? 'ye' : zhuang !== s.f.j5.zhuang ? 'zhuang' : s.f.j5.point === 'doubt' && !doubt ? 'empty' : 'none'), j5('ye', ye), j5('zhuang', zhuang)];
+  },
+  'crime.luo': s => crimeRun(s, 'luo'),
+  'crime.he': s => crimeRun(s, 'he'),
+  /** 兩罪的罪名都決定了：分類，給劇本用 */
+  kind: s => {
+    const { luo, he } = s.verdict!, all = [luo, he], guilty = all.filter(c => c !== 'none').length;
+    return [j5('kind', guilty === 0 ? 'none' : guilty === 1 ? 'part' : luo !== he ? 'mixed' : luo), j5('guilty', guilty > 0), j5('changed', all.includes('injury') && !s.notice.lesser), j5('any', { murder: all.includes('murder'), injury: all.includes('injury') })];
+  },
+  'pen.luo': s => penRun(s, 'luo'),
+  'pen.he': s => penRun(s, 'he'),
+  death: s => { const no = deathNo(s); return [j5('death', no === ''), j5('deathNo', no)]; },
+  /** 兩罪都有罪時，要不要定應執行刑、範圍是多少 */
+  range: s => {
+    const { luo, he } = s.sentence ?? {}, guilty = [luo, he].filter(p => p !== undefined) as Pen[];
+    if (guilty.length < 2) return [set('sentence.total', guilty[0]), j5('sum', 'one')];
+    if (guilty.some(p => typeof p !== 'number')) return [set('sentence.total', guilty.includes('death') ? 'death' : 'life'), j5('sum', guilty.includes('death') ? 'death' : 'life')];
+    const [low, high] = range(luo, he);
+    return [j5('sum', 'years'), j5('low', cn(low)), j5('high', cn(high)), j5('year', Object.fromEntries(Array.from({ length: high - low + 1 }, (_, i) => ['y' + (low + i), true])))];
+  },
+  total: s => {
+    const x = views(s, 'total') as number[], r = penOf(x.map(of => ({ judge: true, of }))) as number;
+    return [set('sentence.total', r), j5('say.total', `從最長的意見往下算，算到兩票過半數。應執行有期徒刑${cn(r)}年。`)];
+  },
+  /** 主文。寫判決的過程中會重算好幾次 */
+  paper: s => { const [a = '', b = '', c = ''] = mainText(s); return [j5('main', { a, b, c, all: a + b + c }), j5('heavy', s.sentence?.total === 'death' ? 'death' : s.sentence?.total === 'life' ? 'life' : 'years')]; },
+  /** 再開辯論：原定宣判的那一天改成開庭，宣判往後兩個星期 */
+  reopen: s => [j5('again', s.f.j5.day), ...days(shiftDay(s.f.j5.day, 14))],
+  /** 再開辯論補正了哪些 */
+  cure: s => {
+    const m = s.f.j5.miss, nodes = [m.final && 'J4.step.200', m.calls && 'J4.exh.170', m.renew && 'J4.open.100', m.counsel && 'J4.open.030'].filter(Boolean);
+    return [j5('cured', nodes), set('notice.lesser', true), ...(m.calls ? [set('ev.E12.investigated', true)] : [])];
+  },
+  appeal: s => { const a = appeal(s); return [j5('up', { how: a.how, ground: a.ground, result: a.result, why: a.why, death: a.death && a.how === 'dismiss' })]; },
+};
