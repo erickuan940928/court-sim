@@ -166,7 +166,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       const { form } = node.widget;
       const paper = warrantPaper(form, node.id, (id) => state.choices.filter((c) => c.node === id).at(-1)?.choice, (c) => test(c, state), (t) => fill(t, state));
       live.textContent = node.text ?? '';
-      fresh = h('section', { class: 'bottom pick form' }, h('div', { class: 'say', tabindex: '0', 'aria-label': form.title }, paper, law && h('p', { class: 'slip-law' }, law)), list);
+      fresh = h('section', { class: `bottom pick form${state.view.cam === 'asked' ? ' beside' : ''}` }, h('div', { class: 'say', tabindex: '0', 'aria-label': form.title }, paper, law && h('p', { class: 'slip-law' }, law)), list);
       bottom.replaceWith(fresh);
       bottom = fresh;
       showChoices();

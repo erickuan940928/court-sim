@@ -1,6 +1,7 @@
 // 所有章節。新的一章寫好後加進這裡。
 import { Book } from '../engine/engine.ts';
 import * as a1 from './a1.ts';
+import * as a2 from './a2.ts';
 import * as demo from './demo.ts';
 import * as j1 from './j1.ts';
 import * as j2 from './j2.ts';
@@ -13,4 +14,4 @@ import * as k3 from './k3.ts';
 import * as k4 from './k4.ts';
 import * as k5 from './k5.ts';
 
-export const BOOK = new Book([demo, j1, j2, j3, j4, j5, k1, k2, k3, k4, k5, a1]);
+export const BOOK = new Book([demo, j1, j2, j3, j4, j5, k1, k2, k3, k4, k5, a1, a2]);

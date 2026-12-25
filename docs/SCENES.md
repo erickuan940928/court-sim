@@ -66,7 +66,7 @@
 | `deliberation` | 評議室 | U 形桌、白板、大螢幕、便利貼；備位專用座位在牆邊 |
 | `selection` | 選任會場（P8a） | 玩家坐在前方中間看出去，候選人坐成三排。個別詢問時坐到中間的桌子前，桌上立號碼牌。`rooms-citizen.ts` 的 `selection`、`HALL` |
 | `briefing` | 會議室（P8a） | 審前說明，法官不穿法袍：用 `judge_a_plain`、`judge_b_plain`。大家圍著長桌，玩家坐在桌頭。`rooms-citizen.ts` 的 `briefing`、`MEETING` |
-| `policeRoom`、`prosecutorRoom`、`detentionCenter`、`prison`、`printShop`、`lawFirm` | 後續角色線用 | P10 以後再做。偵查庭：檢察官坐上方，書記官在旁，被告單獨坐正中央，前方有螢幕；律師坐後方或側邊；沒有旁聽席 |
+| `policeRoom`、`detentionCenter`、`prison`、`printShop`、`lawFirm` | 後續角色線用 | P10 以後再做。偵查庭已經做好（P10b，見下面） |
 
 不做成 3D 的內容：屍體、傷口、血跡、相驗與解剖過程、死刑執行。需要說明時用人形線條圖或文字。
 
@@ -87,6 +87,8 @@
 **印刷廠**（`plant`，P10a，檢察官線）：`src/scene/rooms-inv.ts`。玩家站在 (0, 0, −2.6) 往 +Z 看，來的人站 `plantLeft`、`plantRight`。遺體不出現，最裡面用屏風圍起來。鏡位：`plant` 全景、`plantLeft`、`plantRight`；看東西的 `plantDoor`（後門的壞鎖）、`plantSafe`（開著的保險箱、少一格的帳冊架）、`plantTop`（工作檯，東西放在 `work`）。檢察官的辦公室沿用 `office`。
 物件：`shoe` 鞋印照片、`hushPhone` 阮氏秋手機上的訊息、`callPhone` 江子睿來電、`searchPaper` 搜索票、`arrestPaper` 拘票、`scenePaper` 勘察報告。
 
+**偵查庭**（`inquiry`，P10b，檢察官線）：同一個檔案的 `inquiry`。玩家坐檢察官的位子，被告 `inqDefendant` 和辯護人 `inqDefender` 並排坐在對面，書記官 `inqClerk` 在旁邊，法警 `inqBailiff` 站在門邊；牆上的攝影機亮紅燈，沒有旁聽席。鏡位：`inquiry` 全景、`inqDefendant`、`inqDefender`、`inqClerk`。物件 `detainPaper` 羈押聲請書放在辦公桌上。羈押審查庭多了 `presiding` 的位子和鏡位，坐值班法官 `judge_duty`。
+
 光線分日夜（`light`），數值在 `rooms.ts` 的 `LIGHT`：夜裡環境光變暗、窗外變黑、檯燈亮起來。其他場景都用 `day` 那一組。
 玩家眼睛的位置（ENGINE G8 第 12 點）：審查庭 (0, 1.7, −7.88)，辦公室 (0, 1.45, −1.5)；選任會場和會議室在 `rooms-citizen.ts` 的 `EYES`（P8a，這兩個場景也沒有審判長的人物）。
 
@@ -103,7 +105,7 @@
 
 ## S5 人物
 
-**已備妥工具，不要重寫。** 來源 Microsoft Rocketbox（MIT 授權），32 名角色與 42 個動作都已實測轉檔成功。`clerk_plain`（P4）、`judge_a_plain`、`judge_b_plain`（P5）是書記官和兩位法官沒穿法袍的樣子，辦公室用。P5 的更新檔附了這兩個新模型，和重做過的 `judge_b`（原本的髮片近看會有灰白色反光，已經拿掉），**不必再跑工具**。P6 的更新檔附了重做過的 `expert_fang`（原本是金髮改色，臉旁邊會露出金色髮絲；眼鏡只剩鏡框時有黑色殘塊，一起拿掉了），也不必再跑工具。P8a 的更新檔附了六個候選人 `candidate_07`～`candidate_31`，同樣不必再跑工具。法袍底下的身體在轉檔時已經刪掉，所以**不能用隱藏法袍的方式變成便服**。
+**已備妥工具，不要重寫。** 來源 Microsoft Rocketbox（MIT 授權），32 名角色與 42 個動作都已實測轉檔成功。`clerk_plain`（P4）、`judge_a_plain`、`judge_b_plain`（P5）是書記官和兩位法官沒穿法袍的樣子，辦公室用。P5 的更新檔附了這兩個新模型，和重做過的 `judge_b`（原本的髮片近看會有灰白色反光，已經拿掉），**不必再跑工具**。P6 的更新檔附了重做過的 `expert_fang`（原本是金髮改色，臉旁邊會露出金色髮絲；眼鏡只剩鏡框時有黑色殘塊，一起拿掉了），也不必再跑工具。P10b 的更新檔附了 `judge_duty`、`clerk_inv`，也不必再跑工具。P8a 的更新檔附了六個候選人 `candidate_07`～`candidate_31`，同樣不必再跑工具。法袍底下的身體在轉檔時已經刪掉，所以**不能用隱藏法袍的方式變成便服**。
 
 ```
 npm i -D fbx2gltf @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp

@@ -27,6 +27,8 @@ export const CAST: CastMember[] = [
   { id: 'witness_ruan', name: '阮氏秋', title: '證人，印刷技術員' },
   { id: 'witness_cai', name: '蔡萬壽', title: '證人，五金行老闆' },
   { id: 'witness_gao', name: '高啟仁', title: '證人' },
+  { id: 'judge_duty', name: '賀文琳', title: '法官', duty: 'judge' },
+  { id: 'clerk_inv', name: '姜以澄', title: '書記官' },
   { id: 'police_jiang', name: '江子睿', title: '偵查佐' },
   { id: 'expert_fang', name: '方靜儀', title: '法醫師' },
   { id: 'expert_qiu', name: '邱彥衡', title: '精神科醫師' },

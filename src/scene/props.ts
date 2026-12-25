@@ -38,6 +38,7 @@ const DOCS: Record<DocId, { title: string; kind: 'sheet' | 'cover' | 'note'; col
   bail: { title: '具保文件', kind: 'sheet', lines: 7, draw: c => { text(c, '簽名', 60, 600, 40, '#1d1c1a', { font: SERIF }); sign(c, 170, 600, 1); } },
   searchPaper: { title: '搜索票', kind: 'sheet', lines: 7, draw: c => { text(c, '法官', 250, 600, 40, '#1d1c1a', { font: SERIF }); sign(c, 350, 600, 2); } },
   arrestPaper: { title: '拘票', kind: 'sheet', lines: 0, draw: c => { ['案由：殺人', '理由：有逃亡的事實'].forEach((l, i) => text(c, l, 56, 210 + i * 70, 44, '#1d1c1a', { font: SERIF })); for (let i = 0; i < 4; i++) bar(c, 56, 350 + i * 40, 412 - i * 50); text(c, '檢察官', 190, 610, 40, '#1d1c1a', { font: SERIF }); sign(c, 340, 610, 1); } },
+  detainPaper: { title: '羈押聲請書', kind: 'sheet', lines: 7, draw: c => { text(c, '檢察官', 190, 610, 40, '#1d1c1a', { font: SERIF }); sign(c, 340, 610, 1); } },
   scenePaper: { title: '勘察報告', kind: 'sheet', lines: 3, draw: c => { for (const [x, y] of [[56, 320], [272, 320], [56, 500], [272, 500]] as const) { c.fillStyle = '#b9b4a8'; c.fillRect(x, y, 196, 150); c.fillStyle = '#8f8a7e'; c.fillRect(x + 14, y + 70, 168, 66); } } },
   noteRefuse: { title: '要告知他／可以拒絕證言', kind: 'note' }, noteAppeal: { title: '二十日，／向本院提出', kind: 'note' },
 };

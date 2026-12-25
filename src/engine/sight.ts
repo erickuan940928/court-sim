@@ -14,6 +14,7 @@ export const SEES: Record<CamId, readonly SeatId[]> = {
   judgeA: ['judgeA'], judgeB: ['judgeB'], citizen1: ['citizen1'], citizen2: ['citizen2'], citizen3: ['citizen3'], citizen4: ['citizen4'], citizen5: ['citizen5'], citizen6: ['citizen6'],
   cProsecutor: ['cProsecutor'], cDefender: ['cDefender'], cDefendant: ['cDefendant'], cDefense: ['cDefender', 'cDefendant'], cVictim: ['cParticipant'], cScreen: [], cCrowd: [], cBenchTop: [],
   plant: [], plantLeft: ['plantLeft'], plantRight: ['plantRight'], plantDoor: [], plantSafe: [], plantTop: [],
+  inquiry: [], inqDefendant: ['inqDefendant'], inqDefender: ['inqDefender'], inqClerk: ['inqClerk'],
   room: [], desk: ['deskLeft', 'deskRight'], deskLeft: ['deskLeft'], deskRight: ['deskRight'],
 };
 
@@ -30,14 +31,15 @@ const NINE: readonly CamId[] = ['nine', 'nineLeft', 'nineRight', 'nineBench', 'j
 const MEET: readonly CamId[] = ['meeting', 'meet1', 'meet2', 'meet3', 'meet4', 'meet5', 'meetJudgeA', 'meetJudgeB', 'wall', 'meet6', 'tableTop'];
 /** 檢察官線的印刷廠（P10a）。位置在 src/scene/rooms-inv.ts */
 const PLANT: readonly CamId[] = ['plant', 'plantLeft', 'plantRight', 'plantDoor', 'plantSafe', 'plantTop'];
+const INQUIRY: readonly CamId[] = ['inquiry', 'inqDefendant', 'inqDefender', 'inqClerk'];
 const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 /** 每個場景有哪些鏡位和位子。還沒做的場景不列 */
 export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: readonly SeatId[] }>> = {
   court: {
-    cams: (Object.keys(SEES) as CamId[]).filter((c) => ![...OFFICE, ...HALL, ...NINE, ...MEET, ...PLANT, 'room'].includes(c)),
+    cams: (Object.keys(SEES) as CamId[]).filter((c) => ![...OFFICE, ...HALL, ...NINE, ...MEET, ...PLANT, ...INQUIRY, 'room'].includes(c)),
     seats: ['presiding', 'judgeLeft', 'judgeRight', 'clerk', 'interpreter', 'prosecutor', 'participant', 'companion', 'defender', 'defendant', 'witness', 'specialInterpreter', 'waiting', 'bailiff'],
   },
-  detentionCourt: { cams: ['room', 'screen', 'bench', 'defense', 'prosecutor', 'defender', 'defendant', 'clerk', 'bailiff'], seats: ['clerk', 'prosecutor', 'defender', 'defendant', 'bailiff'] },
+  detentionCourt: { cams: ['room', 'screen', 'bench', 'defense', 'prosecutor', 'defender', 'defendant', 'clerk', 'bailiff', 'presiding'], seats: ['presiding', 'clerk', 'prosecutor', 'defender', 'defendant', 'bailiff'] },
   office: { cams: OFFICE, seats: ['deskLeft', 'deskRight'] },
   selection: { cams: HALL, seats: ['hallJudgeA', 'hallJudgeB', 'hallClerk', 'hallProsecutor', 'hallDefender', 'asked', ...count(15).map((i): SeatId => `hall${i}`)] },
   courtCitizen: {
@@ -45,5 +47,6 @@ export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: re
     seats: ['chief', 'judgeA', 'judgeB', ...count(6).map((i): SeatId => `citizen${i}`), 'reserve1', 'reserve2', 'cProsecutor', 'cParticipant', 'cCompanion', 'cDefender', 'cDefendant', 'cBailiff', 'clerk', 'interpreter', 'witness', 'specialInterpreter', ...count(6).map((i): SeatId => `guest${i}`)],
   },
   plant: { cams: PLANT, seats: ['plantLeft', 'plantRight'] },
+  inquiry: { cams: INQUIRY, seats: ['inqClerk', 'inqDefendant', 'inqDefender', 'inqBailiff'] },
   briefing: { cams: MEET, seats: [...count(8).map((i): SeatId => `meet${i}`), 'meetJudgeA', 'meetJudgeB'] },
 };

@@ -139,6 +139,13 @@
   "witness_gao": {
    "src": "Adults/Male_Adult_10"
   },
+  "judge_duty": {
+   "src": "Professions/Business_Female_01",
+   "robe": true
+  },
+  "clerk_inv": {
+   "src": "Adults/Male_Adult_07"
+  },
   "police_jiang": {
    "src": "Adults/Male_Adult_08"
   },
