@@ -1,0 +1,65 @@
+// 開發用（?dev=props、#dev-props）：單獨看每一樣物件。手上的東西由指定的人拿，桌上的東西放在它平常的位置。
+import type { CamId, HeldId, ItemId, PictureId, RoleId, SceneId, SeatId, SpotId } from '../engine/types.ts';
+import { isMobile } from '../scene/quality.ts';
+import { Rig } from '../scene/rig.ts';
+
+const CAST: [RoleId, SeatId?][] = [['defender', 'defender'], ['defendant', 'defendant'], ['witness_cai', 'witness'], ['citizen_1'], ['citizen_2'], ['citizen_3']];
+const HELD: [HeldId, string, RoleId, CamId][] = [['cuffs', '手銬', 'defendant', 'defendant'], ['phone', '手機', 'citizen_2', 'crowd'], ['paper', '紙', 'witness_cai', 'witness']];
+type Place = [scene: SceneId, at: SpotId, cam: CamId];
+const EXHIBIT: Place = ['court', 'exhibit', 'exhibit'], DESK: Place = ['office', 'desk', 'deskTop'], BENCH: Place = ['court', 'bench', 'benchTop'], SLIP: Place = ['court', 'slip', 'benchTop'];
+const ITEMS: Record<ItemId, [string, ...Place]> = {
+  wrench: ['扳手', ...EXHIBIT], coat: ['外套', ...EXHIBIT], boxes: ['三箱卷證', 'office', 'floor', 'desk'], lunch: ['便當', ...DESK],
+  badIndictment: ['起訴書', ...DESK], statement: ['警詢筆錄', ...DESK], list: ['證據清單', ...DESK], ruling: ['刑事裁定', ...DESK], oath: ['空白結文', ...DESK], ballot: ['評議簿', ...DESK],
+  draft: ['判決草稿', ...DESK], returned: ['退回的草稿', ...DESK], judgment: ['刑事判決', ...BENCH], appeal: ['上級法院判決', ...DESK], bail: ['具保文件', 'court', 'defender', 'defender'],
+  files: ['偵查卷', ...DESK], caseFile: ['審判卷', ...DESK], noteRefuse: ['紙條：拒絕證言', ...SLIP], noteAppeal: ['紙條：上訴', ...SLIP],
+};
+const PICTURES: Record<PictureId, string> = {
+  plan: '平面圖', injury: '受傷位置', cctv: '監視器', talk: '訊息：給羅永峻', hush: '訊息：給阮氏秋', threat: '訊息：高啟仁', policy: '保單', receipt: '購買紀錄', calls: '通聯', statementShen: '筆錄：沈柏舟', statementCai: '筆錄：蔡萬壽',
+};
+
+/** 回傳離開這一頁時要呼叫的清理函式 */
+export function showProps(root: HTMLElement): () => void {
+  const button = (kind: string, id: string, name: string) => `<button type="button" data-kind="${kind}" data-id="${id}" aria-pressed="false">${name}</button>`;
+  root.innerHTML = `
+    <main class="court">
+      <h1 class="hidden">物件</h1>
+      <div class="view"></div>
+      <p class="stats" role="status">人物載入中</p>
+      <div class="panel">
+        <div class="tools"><a class="button" href="#home">回首頁</a><button type="button" class="button" data-kind="none">全部收起來</button></div>
+        <div class="shots" role="group" aria-label="手上的東西">${HELD.map(([id, name]) => button('held', id, name)).join('')}</div>
+        <div class="shots" role="group" aria-label="桌上的東西">${Object.entries(ITEMS).map(([id, [name]]) => button('item', id, name)).join('')}</div>
+        <div class="shots" role="group" aria-label="螢幕">${Object.entries(PICTURES).map(([id, name]) => button('picture', id, name)).join('')}</div>
+      </div>
+    </main>`;
+  const status = root.querySelector<HTMLElement>('.stats')!;
+  let rig: Rig;
+  try {
+    rig = new Rig(root.querySelector<HTMLElement>('.view')!, 'defense', isMobile(), ['court', 'office']);
+  } catch (e) {
+    console.error(e);
+    status.textContent = '這台裝置無法建立 3D 畫面（WebGL2）。';
+    return () => {};
+  }
+  const { stage, people } = rig;
+  if (import.meta.env.DEV) Object.assign(window, { court: rig }); // 檢查用
+  let gone = false;
+  const seat = (scene: SceneId) => { for (const [id, at] of CAST) if (scene === 'court') people.put(id, at); else people.remove(id); };
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('button')];
+  function show(kind: string, id = '') {
+    const [, scene, at, cam] = kind === 'item' ? ITEMS[id as ItemId] : (['', 'court', undefined, undefined] as const);
+    rig.enter(scene, 'day', '2027-01-01');
+    rig.lay(at ? { [at]: id as ItemId } : {}, kind === 'picture' ? (id as PictureId) : undefined);
+    for (const [what, , who] of HELD) people.hold(who, kind === 'held' && what === id ? what : undefined);
+    seat(scene);
+    stage.goTo(cam ?? (kind === 'picture' ? 'screen' : HELD.find((h) => kind === 'held' && h[0] === id)?.[3] ?? 'defense'), true);
+    for (const b of buttons) if (b.dataset.id) b.setAttribute('aria-pressed', String(b.dataset.kind === kind && b.dataset.id === id));
+  }
+  for (const b of buttons) b.addEventListener('click', () => show(b.dataset.kind!, b.dataset.id));
+  void people.load(CAST.map(([id, at]) => ({ id, kinds: [at ? 'table' : 'chair'] })), isMobile() ? 'lo' : 'hi', () => {}).then((ok) => {
+    if (gone) return;
+    status.textContent = ok < CAST.length ? '有些人物沒有載入。' : '';
+    show('none');
+  });
+  return () => { gone = true; rig.dispose(); };
+}

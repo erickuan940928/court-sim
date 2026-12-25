@@ -46,6 +46,9 @@ async function route() {
   } else if (dev?.page === 'court') {
     const { showCourt } = await import('./ui/dev-court.ts');
     screen(() => showCourt(app));
+  } else if (dev?.page === 'props') {
+    const { showProps } = await import('./ui/dev-props.ts');
+    screen(() => showProps(app));
   } else if (dev?.page === 'node') {
     // 檢查用：自動走到那一格，不動玩家的存檔
     const id = BOOK.stories.flatMap((s) => s.nodes).find((n) => sameNode(n.id, dev.node!))?.id;
