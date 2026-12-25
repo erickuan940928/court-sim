@@ -197,7 +197,7 @@ export const nodes: Node[] = [
     ] },
   { id: 'J4.exh.132', cam: 'defender', who: 'defender', law: ['刑訴§165-1Ⅱ'], text: '請把錄影播放出來。有沒有拍到人，自己看過才知道。', next: 'J4.exh.135' },
   { id: 'J4.exh.135', cam: 'screen', stage: [{ screen: 'cctv' }], text: '螢幕上，一輛車在 21:52 開進巷口，22:41 離開。看不到開車的人。', next: 'J4.exh.140' },
-  { id: 'J4.exh.140', if: ev('E4', true), cam: 'prosecutor', law: ['刑訴§164Ⅰ', '刑訴§165Ⅰ'], text: '外套，怎麼調查？', widget: { kind: 'warrant', form: table }, next: 'J4.exh.150',
+  { id: 'J4.exh.140', if: ev('E4', true), cam: 'prosecutor', stage: [{ screen: null }], law: ['刑訴§164Ⅰ', '刑訴§165Ⅰ'], text: '外套，怎麼調查？', widget: { kind: 'warrant', form: table }, next: 'J4.exh.150',
     choices: [
       { id: 'show', text: '提示外套讓大家辨認，再說明血跡鑑定的要旨。', verdict: 'ok', law: ['刑訴§164Ⅰ', '刑訴§165Ⅰ'],
         why: '物證要拿出來，讓當事人和辯護人辨認；鑑定書是文書，宣讀或告以要旨。', set: heard('E4'), next: 'J4.exh.145' },

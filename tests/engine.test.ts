@@ -151,7 +151,7 @@ describe('檔案', () => {
     expect(sha('src/content/j2.ts')).toBe('11f118fd68f2edebd517ee6081bfd569386d7da1a28d7b4cb907552208fc095e');
     expect(sha('src/content/j1.ts')).toBe('65284c102a1cf53160300451465976fb8dee29267d93a6cef7c08df886e43038');
     expect(sha('src/content/j3.ts')).toBe('24f997e69add84615feb77dc5a98c1817ccce8605cc7d107be463de8c1338109');
-    expect(sha('src/content/j4.ts')).toBe('f8d3bab8269f216deebbc2c14c8fc63796e17171e11ce476b703982cb8d05858');
+    expect(sha('src/content/j4.ts')).toBe('14f73c1476101a54c9941d99305abfc26a1c49813329e966f8409df9f3ffc6d5');
     expect(sha('src/content/j5.ts')).toBe('22c62033dbd0e78c7958c11f656b054ada56ed9d02460e944b9e41ae9a7f59f5');
     expect(file('src/engine/types.ts')).toContain(/```ts\n([\s\S]*?)```/.exec(file('docs/ENGINE.md'))![1]!);
   });

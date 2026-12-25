@@ -47,6 +47,19 @@ describe('物件', () => {
     expect(c!.screen).toBeUndefined();
     expect(d!.items).toEqual({});
   });
+  it('舉手機的人：制止就收起來，不管他就一直舉到中午休庭', () => {
+    const film = (pick: string) => play('J3', { 'ruan.110': pick }).filter((s) => s.game.state.view.held.citizen_2 === 'phone').map((s) => s.node!.id);
+    expect(film('stop')).toEqual(['J3.ruan.110', 'J3.ruan.120']);
+    const long = film('skip');
+    const all = play('J3', { 'ruan.110': 'skip' }).map((s) => s.node?.id);
+    expect(long).toEqual(all.slice(all.indexOf('J3.ruan.110'), all.indexOf('J3.noon.020')));
+  });
+  it('第四章：下一項證據開始時，前一項已經收走', () => {
+    const seen = play('J4').filter((s) => s.node?.id.startsWith('J4.exh.')).map((s) => s.game.state.view);
+    const at = seen.map((v) => [v.items.exhibit, v.screen].filter(Boolean));
+    expect(Math.max(...at.map((x) => x.length))).toBe(1);
+    expect(at.flat()).toEqual(expect.arrayContaining(['plan', 'wrench', 'cctv', 'coat', 'talk', 'policy', 'receipt', 'calls']));
+  });
   it('換一章重新開始', () => {
     const [last] = play('J3').slice(-1);
     last!.game.state.view.held = { defendant: 'cuffs' };
