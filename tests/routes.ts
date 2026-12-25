@@ -34,7 +34,9 @@ export const mine = (steps: Step[]) => {
 const DROP: Picks = { 'route.130': 'drop' };
 export const three = () => endOf(play('J2', DROP));
 export const citizen = () => endOf(play('J2'));
-export const few = () => endOf(play('J2', { ...DROP, 'rule.110': 'weigh', 'rule.120': 'weighOut', 'rule.140': 'both', 'rule.150': 'paper', 'rule.170': 'none', 'rule.180': 'deny', 'rule.190': 'deny', 'rule.200': 'call' }));
+/** 證據少的第二章 */
+export const FEW: Picks = { 'rule.110': 'weigh', 'rule.120': 'weighOut', 'rule.140': 'both', 'rule.150': 'paper', 'rule.170': 'none', 'rule.180': 'deny', 'rule.190': 'deny', 'rule.200': 'call' };
+export const few = () => endOf(play('J2', { ...DROP, ...FEW }));
 export const NO_DOUBT: Picks = { 'cai.140': 'sustain', 'cai.220': 'sustain', 'gao.090': 'sustain', 'fin.020': 'd0601' };
 
 /** 隨機玩 times 次，拆成幾份平行跑時各給不同的 seed；一半從 carries 接著玩。每次停下來都要看得到選項，都要走到 END */

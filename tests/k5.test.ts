@@ -5,7 +5,7 @@ import { chapterAfter, resume, type Step } from '../src/engine/engine.ts';
 import { Saves } from '../src/engine/save.ts';
 import { appeal, epilogue } from '../src/rules/verdict.ts';
 import { heads } from '../tools/story-rules.ts';
-import { citizenToEnd, clean, endOf, lesser, NINES, play, randomEnds, via } from './routes.ts';
+import { citizenToEnd, clean, endOf, FEW, lesser, NINES, play, randomEnds, via, type Picks } from './routes.ts';
 
 type Want = { crimes: string; pen?: [unknown, unknown, unknown]; how: string; ground?: string; at?: string; via?: string[]; not?: string[]; courts?: number };
 const M24 = { crimes: 'murder', pen: [15, 15, 24] } as Pick<Want, 'crimes' | 'pen'>;
@@ -89,10 +89,13 @@ it('直接從第七章開始隨機玩 600 次；和固定路線合起來，每�
     for (const c of endOf(steps).choices) done.add(`${c.node} ${c.choice}`);
   }
   randomEnds('K5', 600, 20261227, done, [], 'K5');
-  // 前面章節選了別的才會到的格：從第二章接著玩
+  // 前面章節選了別的才會到的格：從第二章照指定的選法玩到第六章，再從第七章隨機玩
+  const calls = { K2: { 'ev.145': 'skip' } }, close = { K4: { 'step.200': ['family', 'sargue', 'close'] } }, out = { K3: { 'hear.050': 'out' } }, sure = { K3: { 'cai.140': 'sustain', 'cai.220': 'sustain', 'gao.090': 'sustain' } };
+  const before: Record<string, Picks>[] = [{}, sure, { J2: { 'rule.180': 'deny' }, ...sure }, { J2: { 'rule.170': 'policy' }, ...calls, ...sure }, { J2: FEW }, calls, { ...calls, ...close, ...out }, { J2: { 'rule.120': 'weighOut' }, ...close }, { J2: { 'rule.110': 'weigh' }, ...calls }, { J2: { 'rule.170': 'policy' }, ...out }, { J2: { 'rule.110': 'weigh', 'rule.120': 'weighOut' }, ...close, ...out }];
+  const carries = before.map((picks) => endOf(citizenToEnd(picks).at(-2)!));
   const want = nodes.flatMap((n) => [n.id, ...(n.id === 'K5.sum.030' ? [] : (n.choices ?? []).map((c) => `${n.id} ${c.id}`))]);
   const left = () => want.filter((x) => !done.has(x));
-  for (let i = 0; i < 12 && left().length; i++) randomEnds('J2', 100, i, done, [], 'K5');
+  for (let i = 0; i < 12 && left().length; i++) randomEnds('K5', 200, i, done, carries, 'K5');
   expect(left()).toEqual([]);
 }, 120000);
 
