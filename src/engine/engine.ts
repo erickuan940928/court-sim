@@ -67,11 +67,14 @@ export function chapterAfter(book: Book, game: Game): { chapter: Chapter; go: st
   return later[0] && { chapter: later[0], go: later[0].path!.go, note: later[0].path!.note };
 }
 
+/** 紀錄寫好就不會再改，只複製清單，不必每走一格都把整份紀錄複製一次 */
+const copy = (g: Game): Game => ({ ...g, state: structuredClone(g.state), log: [...g.log], docs: [...g.docs], seen: [...g.seen] });
+
 /** 沒有選項的格，按「繼續」 */
 export function next(book: Book, game: Game): Step {
   const node = book.node(game.node);
   if (node.choices) throw new Error(`${node.id} 要先選一個選項`);
-  return enter(book, structuredClone(game), exitOf(node, game.state));
+  return enter(book, copy(game), exitOf(node, game.state));
 }
 
 /** 選了一個選項。逾時也走這裡，choice 是 widget.late */
@@ -79,7 +82,7 @@ export function choose(book: Book, game: Game, id: string, extra: Effect[] = [])
   const node = book.node(game.node);
   const choice = node.choices?.find((c) => c.id === id);
   if (!choice || (choice.if && !test(choice.if, game.state))) throw new Error(`${node.id} 沒有選項 ${id}`);
-  const g = structuredClone(game);
+  const g = copy(game);
   const note = extra.flatMap((e) => e.log ?? []).join('');
   g.state.choices.push({ node: node.id, choice: id, verdict: choice.verdict, step: g.state.view.step, date: g.state.view.date, ...(note && { note }) });
   if (choice.err) g.state.errors.push({ code: choice.err, node: node.id, note: choice.why });
