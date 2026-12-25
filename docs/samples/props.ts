@@ -59,7 +59,7 @@ function doc(id: DocId) {
   const m = new THREE.Mesh(box(0.21, h, 0.297), [side, side, top, side, side, side]); m.position.y = h / 2 + (cover ? 0 : 0.003); g.add(m); return g;
 }
 /** 便當 */
-function lunches() { const g = new THREE.Group(); for (const [x, z, t] of [[-0.3, 0.05, 0.1], [0, 0, -0.06], [0.3, 0.06, 0.04]] as const) { const o = lunch(); o.position.set(x, 0, z); o.rotation.y = t; g.add(o); } return g; }
+function lunches() { const g = new THREE.Group(); for (const [x, y, z, t] of [[-0.112, 0, 0.02, 0.05], [0.112, 0, 0, -0.04], [0.01, 0.062, 0.01, 0.22]] as const) { const o = lunch(); o.position.set(x, y, z); o.rotation.y = t; g.add(o); } return g; }
 /** 3 號推過來的手機，平放在桌上，亮著一篇爆料 */
 function webPost() {
   const g = new THREE.Group(), w = 0.13, h = 0.25, face = canvas(390, 750, c => {
