@@ -147,7 +147,7 @@ html:not(.hints) .choices small{display:none}
 .ballot .plate{text-align:center;padding:1px 4px} .ballot em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--soft)} .ballot .hit{border-color:var(--accent);background:var(--raise)} .ballot .hit span,.ballot .hit em{font-weight:600} .ballot .hit em{color:var(--accent)}
 .ballot .hit~li:not(.also){opacity:.62}   /* 過半數以後，不同意見的票不用再算 */
 .bottom.tally{max-height:calc(74dvh - 8px)} @media (orientation:landscape) and (max-height:480px){ .bottom.tally{max-height:calc(82dvh - 8px)} }
-@media (prefers-reduced-motion:no-preference){ .ballot.counted em{animation:tally .3s both} .ballot.counted li:nth-child(2) em{animation-delay:.35s} .ballot.counted li:nth-child(3) em{animation-delay:.7s} @keyframes tally{from{opacity:0}} }
+@media (prefers-reduced-motion:no-preference){ .ballot.counted em{animation:tally .3s both} .ballot.counted li:nth-child(2) em{animation-delay:.35s} .ballot.counted li:nth-child(3) em{animation-delay:.7s} .ballot.counted li:nth-child(4) em{animation-delay:1.05s} .ballot.counted li:nth-child(5) em{animation-delay:1.4s} @keyframes tally{from{opacity:0}} }
 /* 表決的選項很短，排成好幾欄 */
 .bottom.vote{max-height:calc(74dvh - 8px)} .bottom.vote .say{max-height:none;flex:0 0 auto} .pick.vote .say>.ballot{grid-column:1/-1} .pick.vote .say>.narrate{grid-row:2} .pick.vote .say>.side{grid-row:2}
 .bottom.vote .choices{grid-template-columns:repeat(auto-fit,minmax(4.4em,1fr));gap:6px} .bottom.vote .choices button{display:block;min-height:46px;padding:6px 2px;text-align:center;white-space:nowrap} .vote .choices b,.vote .choices small{display:none}
