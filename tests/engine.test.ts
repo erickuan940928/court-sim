@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { person } from '../src/content/people.ts';
+import { person } from '../src/content/names.ts';
 import { BOOK } from '../src/content/story.ts';
 import { Book, choose, next, resume, rolesIn, start, visibleDocs, walkTo, type Step, type Story } from '../src/engine/engine.ts';
 import { Saves, type Box } from '../src/engine/save.ts';

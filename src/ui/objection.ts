@@ -1,5 +1,5 @@
 // 異議處分的倒數。只回傳選了哪個選項，記帳與跳格由引擎做。
-import { person } from '../content/people.ts';
+import { person } from '../content/names.ts';
 import type { Chapter, Widget } from '../engine/types.ts';
 import { h } from './dom.ts';
 

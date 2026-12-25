@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nodes } from '../src/content/j3.ts';
-import { person } from '../src/content/people.ts';
+import { person } from '../src/content/names.ts';
 import { BOOK } from '../src/content/story.ts';
 import { chapterAfter, start, visibleChoices, walkTo } from '../src/engine/engine.ts';
 import { Saves, type Box } from '../src/engine/save.ts';

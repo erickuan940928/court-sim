@@ -1,5 +1,5 @@
 // 右側面板：案卷、紀錄、法條、設定
-import { person } from '../content/people.ts';
+import { person } from '../content/names.ts';
 import { docBody, docMark, markSeen, newestDoc, unread, visibleDocs, type Game, type Line, type Story } from '../engine/engine.ts';
 import { articleName, loadLawText, parseLaw, type Citation, type LawText } from '../rules/law.ts';
 import { isMobile, LEVEL_NAME, levelsFor } from '../scene/quality.ts';

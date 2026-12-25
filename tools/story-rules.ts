@@ -1,7 +1,7 @@
 // 劇本檢查（ENGINE G7）。純函式，由 tests/ 測試；tools/check-content.ts 會呼叫。
 import { choose, docBody, fits, moves, next, seeded, start, visibleChoices, visibleDocs, walkTo, type Book, type Step, type Story } from '../src/engine/engine.ts';
 import { LOOKS, PLACES, SCREEN_CAMS, SEES } from '../src/engine/sight.ts';
-import { person } from '../src/content/people.ts';
+import { person } from '../src/content/names.ts';
 import { fill, homePosture, test, type State } from '../src/engine/state.ts';
 import type { Chapter, DoorId, Effect, Node, RoleId, SceneId, SeatId } from '../src/engine/types.ts';
 import { lawProblem, type LawText } from '../src/rules/law.ts';

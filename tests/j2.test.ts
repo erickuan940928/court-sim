@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { person } from '../src/content/people.ts';
+import { person } from '../src/content/names.ts';
 import { nodes } from '../src/content/j2.ts';
 import { BOOK } from '../src/content/story.ts';
 import { choose, docKey, docMark, next, rolesIn, start, visibleDocs, walkTo, type Step } from '../src/engine/engine.ts';

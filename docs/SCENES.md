@@ -53,7 +53,9 @@
 位置：X＝−4.4、−3.3、−2.2、−1.1、0、1.1、2.2、3.3、4.4；Z＝−8.6＋0.045·X²，每人微微轉向中心。備位兩名接在兩端（X＝∓5.7），桌子和主法檯隔開一點。
 書記官、通譯、應訊台、特約通譯和 S1 一樣；檢察官、辯護人、被告、訴訟參與人、法警往外移 0.8，位子代號前面加 `c`。牆上螢幕在 (±6.94, 2.1, −3.7)。
 審判長自己的椅子、螢幕、名牌另外成一組（`courtCitizenChief`），`nineBench` 鏡位時和人一起藏起來。
-國民法官穿便服，不穿法袍；名牌寫「國民法官1」～「國民法官6」「備位1」「備位2」，和審判長的名牌一樣用木質底。**這幾個字要先加進名牌的貼圖**，不然牌子會是空白的，選任會場的「報到處」（塑膠底）也一樣；貼圖列數不夠就加高。
+國民法官穿便服，不穿法袍；名牌寫「國民法官1」～「國民法官6」「備位1」「備位2」，和審判長的名牌一樣用木質底。
+**P8b**：旁聽席的位子 `guest1`～`guest6`（坐姿用椅子）；被告和法警從在押通道走進來的路線在 `PATHS`；審判長桌上多一支法槌，和審判長的東西一起藏。
+**這幾個字要先加進名牌的貼圖**，不然牌子會是空白的，選任會場的「報到處」（塑膠底）也一樣；貼圖列數不夠就加高。
 
 ## S3 其他場景
 
@@ -209,6 +211,7 @@ function robeMaterial(trim: string) {
 `testimony` 和 `clerk` 以下七個是 P3 新增，座標已經在 P2 的法庭裡用橫式、直式、坐著、站著測過。P4 新增的四個也測過。羈押審查庭可以用 `room`、`bench`、`defense`、`prosecutor`、`defender`、`defendant`、`clerk`、`bailiff`。
 玩家自己說話時，鏡位拍他說話的對象，比一直用 `bench` 看空牆好（第一章已經這樣寫）。
 P8a 的鏡位都在 `rooms-citizen.ts` 的 `CAMS`，直接併進鏡位表，`lift` 的規則一樣。看得到誰：和位子同名的鏡位看得到那個位子；`nineLeft` 看得到 `citizen1`、`citizen3`、`citizen5`，`nineRight` 看得到 `citizen2`、`citizen4`、`citizen6`；`hallTwo`、`hallTen` 看得到 `hall2`、`hall10`；`hall`、`nine`、`meeting`、`askedTop`、`wall` 只配旁白和玩家自己說話。`askedTop`、`wall` 比照 P7b 的五個，算看物件的鏡位。
+P8b 的鏡位也在 `CAMS`。看得到誰：名字和位子一樣的看得到那個位子（`judgeA`、`citizen1`～`citizen6`、`cProsecutor`、`cDefender`、`cDefendant`、`meet6`）；`cDefense` 看得到 `cDefender`、`cDefendant`；`cVictim` 看得到 `cParticipant`。`cScreen`、`cCrowd`、`cBenchTop`、`tableTop` 是看物件的，`cBenchTop` 和 `nineBench` 一樣隱藏玩家自己。`witness`、`testimony`、`clerk`、`exhibit` 兩個法庭共用，因為位子一樣。
 P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`screen` 時辯護人站著也不會擋到畫面。
 `bench`、`judges`、`gallery`、`audience`、`room`、`desk` 以外的鏡位，看向點再往下移「距離 × tan(視角 ÷ 2) × 0.22」，直式用 0.42，臉會落在畫面上方，不被對話框蓋住。
 
@@ -288,5 +291,6 @@ P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`scr
 **螢幕**（`screens()`，指令 `screen`）：兩側牆上原本的黑色螢幕前面各貼一片。畫面有監視器、平面圖、訊息、保單、購買紀錄、通聯、警詢筆錄、受傷位置，內容和 CASE C3、C5 一致。
 
 **P8a 新增**：`held('oath')` 舉右手（全體詢問舉手、宣誓都用它，手上沒有東西）；`asked` 位置（選任會場中間的桌子）放號碼牌 `no07`～`no31`、抽籤箱 `drawBox`、抽出來的卡 `drawn3`、`drawn6`、`drawn8`；螢幕畫面 `schedule`。`screens()` 多一個參數，給這個場景螢幕的位置（`rooms-citizen.ts` 的 `SCREENS`）。
+**P8b 新增**：國民法官法庭也有 `exhibit`（證物桌，位置和法庭一樣）、`bench`、`slip`；會議室的 `table` 放三個便當 `lunches`、一支亮著貼文的手機 `webPost`；螢幕畫面 `openP`、`openD`、`issues`。
 
 拿走東西時呼叫 `free()`，把貼圖一起釋放；共用的材質它會留著。國民法官路線（P8）沿用這一套。

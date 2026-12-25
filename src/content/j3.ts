@@ -15,7 +15,7 @@ export const chapter: Chapter = {
   brief: '你是審判長。案子正式開庭，證人一個一個走上應訊台。',
   start: 'J3.open.010', date: '2027-05-11 09:00', audience: 0,
   cast: { judge_a_plain: 'deskLeft', judge_b_plain: 'deskRight' },
-  path: { if: { eq: ['route', 'ordinary'] }, note: '你在第二章決定由國民法官一起審判，那條路線只做到選任，後面還在製作。想往下玩，可以改用三位法官審理的版本，你在第二章的其他決定都會保留。', go: '改由三位法官審理，進第三章', set: [{ set: ['route', 'ordinary'] }] },
+  path: { if: { eq: ['route', 'ordinary'] }, note: '你在第二章決定由國民法官一起審判。這一章是三位法官審理的版本，可以改走這條路線，你在第二章的其他決定都會保留。', go: '改由三位法官審理，進第三章', set: [{ set: ['route', 'ordinary'] }] },
   init: [{ set: ['role', 'judge.presiding'] }, { set: ['route', 'ordinary'] }, { set: ['detention', 'detained'] },
     ...['E1', 'E2', 'E3', 'E4', 'E6', 'E8', 'E9', 'E10', 'E11', 'E12', 'E13'].map((e): Effect => ({ set: ['ev.' + e + '.admitted', true] })),
     ...['E5', 'E7'].map((e): Effect => ({ set: ['ev.' + e + '.admitted', false] })),

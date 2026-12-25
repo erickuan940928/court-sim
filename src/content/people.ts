@@ -1,37 +1,18 @@
-// 姓名與職稱（CASE C2）。姓名來自 CAST，只在一個地方維護。
-import type { RoleId } from '../engine/types.ts';
-import { JUDGES } from '../engine/state.ts';
-import { CAST } from './cast.ts';
+// 國民法官路線共用：每一場的人（第四章起）
+import type { RoleId, SeatId, StageCue } from '../engine/types';
 
-export interface Person {
-  /** 名牌上的字 */
-  plate: string;
-  /** 名牌旁邊的職稱 */
-  title: string;
-  /** 筆錄裡的稱呼，例：檢察官、證人蔡萬壽 */
-  record: string;
-  /** 法官用木質名牌 */
-  judge: boolean;
-}
+const seat = (put: RoleId, at: SeatId): StageCue => ({ put, seat: at });
+export const JURORS = ['citizen_1', 'citizen_2', 'citizen_3', 'citizen_4', 'citizen_5', 'citizen_6', 'reserve_1', 'reserve_2'] as const;
+const BENCH: Record<typeof JURORS[number], SeatId> = { citizen_1: 'citizen1', citizen_2: 'citizen2', citizen_3: 'citizen3', citizen_4: 'citizen4', citizen_5: 'citizen5', citizen_6: 'citizen6', reserve_1: 'reserve1', reserve_2: 'reserve2' };
+const TABLE: Record<typeof JURORS[number], SeatId> = { citizen_1: 'meet1', citizen_2: 'meet2', citizen_3: 'meet3', citizen_4: 'meet4', citizen_5: 'meet5', citizen_6: 'meet6', reserve_1: 'meet7', reserve_2: 'meet8' };
+type Moves = Partial<Record<typeof JURORS[number], SeatId | null>>;   // null＝不在場；寫位子＝遞補之後坐到那裡
+const sit = (map: typeof BENCH, moves: Moves): StageCue[] => JURORS.flatMap(w => { const at = w in moves ? moves[w] : map[w]; return at ? [seat(w, at)] : []; });
 
-const TITLE: Partial<Record<RoleId, string>> = {
-  prosecutor: '檢察官', prosecutor_inv: '檢察官', interpreter: '通譯', interp_vi: '特約通譯',
-  witness_ruan: '證人', witness_cai: '證人', witness_gao: '證人', police_jiang: '證人，偵查佐', expert_fang: '鑑定人，法醫師', expert_qiu: '鑑定人，精神科醫師',
-};
-/** 只有一位，筆錄直接寫職稱 */
-const BY_TITLE: RoleId[] = ['prosecutor', 'prosecutor_inv', 'defender', 'defendant', 'clerk', 'clerk_plain', 'bailiff', 'daughter', 'interpreter'];
-
-/** me：這個人是不是玩家自己；titles：這一章另外指定的職稱 */
-export function person(id: RoleId, me = false, titles: Partial<Record<RoleId, string>> = {}): Person {
-  if (id === 'judge_warrant') return { plate: '法官', title: me ? '你' : '', record: '法官', judge: true }; // 沒有模型，不在 CAST 裡
-  const c = CAST.find((x) => x.id === id);
-  if (!c) throw new Error(`沒有這個人：${id}`);
-  const title = titles[id] ?? TITLE[id] ?? c.title;
-  const judge = JUDGES.includes(id);
-  if (me) return { plate: title, title: '你', record: title, judge };
-  if (id === 'presiding') return { plate: title, title: '', record: title, judge };
-  if (id === 'interpreter') return { plate: title, title: '庭內通譯', record: title, judge };
-  if (/^(citizen|reserve)_/.test(id)) return { plate: c.name, title: '', record: c.name, judge };
-  if (id.startsWith('candidate_')) return { plate: c.name, title, record: c.name, judge }; // 只叫號碼
-  return { plate: c.name, title, record: BY_TITLE.includes(id) ? title : `${title.split('，')[0]}${c.name}`, judge };
-}
+/** 法檯上的人和書記官、檢察官、辯護人。不公開的程序用這個，國民法官不在場 */
+export const closed: StageCue[] = [{ clear: true }, seat('presiding', 'chief'), seat('judge_a', 'judgeA'), seat('judge_b', 'judgeB'), seat('clerk', 'clerk'), seat('prosecutor', 'cProsecutor'), seat('defender', 'cDefender')];
+/** 公開審判：再加上國民法官、羅以恩、法警、旁聽的人（都是沒選上的候選人） */
+export const nine = (moves: Moves = {}): StageCue[] => [...closed, ...sit(BENCH, moves), seat('daughter', 'cParticipant'), seat('bailiff', 'cBailiff'),
+  seat('candidate_07', 'guest1'), seat('candidate_28', 'guest2'), seat('candidate_12', 'guest3'), seat('candidate_31', 'guest4')];
+/** 會議室 */
+export const room = (moves: Moves = {}): StageCue[] => [{ clear: true }, seat('judge_a_plain', 'meetJudgeA'), seat('judge_b_plain', 'meetJudgeB'), ...sit(TABLE, moves)];
+export const all = (thing: 'oath' | 'paper' | null, who: readonly RoleId[]): StageCue[] => who.map(w => ({ hold: thing, who: w }));

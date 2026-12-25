@@ -1,5 +1,5 @@
 // 遊戲畫面：把引擎的輸出變成文字、選項與面板，並通知 3D。沒有 3D 也能玩完。
-import { person } from '../content/people.ts';
+import { person } from '../content/names.ts';
 import { BOOK } from '../content/story.ts';
 import { choose, next, unread, visibleChoices, type Game, type Step } from '../engine/engine.ts';
 import { LOOKS } from '../engine/sight.ts';

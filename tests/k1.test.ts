@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { person } from '../src/content/people.ts';
+import { person } from '../src/content/names.ts';
 import { BOOK } from '../src/content/story.ts';
 import { chapterAfter, resume, start } from '../src/engine/engine.ts';
 import { Saves } from '../src/engine/save.ts';
