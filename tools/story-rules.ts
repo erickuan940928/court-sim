@@ -1,9 +1,10 @@
 // 劇本檢查（ENGINE G7）。純函式，由 tests/ 測試；tools/check-content.ts 會呼叫。
 import { choose, docBody, fits, moves, next, seeded, start, visibleChoices, visibleDocs, type Book, type Step, type Story } from '../src/engine/engine.ts';
 import { PLACES, SEES } from '../src/engine/sight.ts';
-import { homePosture, test, type State } from '../src/engine/state.ts';
+import { fill, homePosture, test, type State } from '../src/engine/state.ts';
 import type { DoorId, Effect, Node, RoleId, SceneId, SeatId } from '../src/engine/types.ts';
 import { lawProblem, type LawText } from '../src/rules/law.ts';
+import { board, run } from '../src/rules/verdict.ts';
 import { ROUTES } from '../src/scene/layout.ts';
 import { checkText, CHOICE_MAX, NODE_MAX, textLength, type Problem } from './content-rules.ts';
 
@@ -25,6 +26,12 @@ export function checkStory(book: Book, law: LawText, codes: ReadonlySet<string>,
   for (const s of book.stories) {
     for (const n of s.nodes) out.push(...checkNode(n, law, codes, s.chapter.me));
     out.push(...checkText(s.chapter.id, [s.chapter.title, s.chapter.brief, s.chapter.path?.note ?? '', s.chapter.path?.go ?? '', ...Object.values(s.chapter.titles ?? {})].join('\n')));
+    if (Boolean(s.chapter.ending) !== Boolean(s.ending)) out.push({ where: s.chapter.id, what: '最後一章要同時有 ending: true 和結局頁的文字' });
+    if (s.ending) {
+      const { truth, match, close } = s.ending;
+      for (const t of [close, ...match.map((m) => m.text), ...Object.values(truth).flatMap((x) => [x.title, ...x.body])]) out.push(...checkText('結局頁', t));
+      if (JSON.stringify(match.at(-1)?.if) !== '{}') out.push({ where: '結局頁', what: 'match 的最後一條不能有條件' });
+    }
     for (const d of s.docs) for (const t of [d.title, ...(typeof d.mark === 'string' ? [d.mark] : (d.mark ?? []).map((m) => m.text)), ...d.body.map((b) => (typeof b === 'string' ? b : b.text))]) out.push(...checkText(`文件 ${d.id}`, t));
   }
   const links = book.stories.flatMap((s) => [...checkLinks(s), ...checkWalks(s), ...s.nodes.flatMap(checkWidget)]);
@@ -43,10 +50,11 @@ function checkNode(n: Node, law: LawText, codes: ReadonlySet<string>, me: RoleId
   const text = (t: string | undefined, max: number, where: string) => {
     if (!t) return;
     out.push(...checkText(where, t));
+    if (t.includes('{')) return; // 換好以後的字數在隨機玩時檢查
     if (textLength(t) > max) bad(`${textLength(t)} 字，超過 ${max} 字`, where);
   };
   const cite = (refs: string[] | undefined, where: string) => { for (const r of refs ?? []) { const p = lawProblem(r, law); if (p) bad(p, where); } };
-  const effects = (list: Effect[] | undefined) => { for (const e of list ?? []) text(e.log, NODE_MAX, `${n.id} 紀錄`); };
+  const effects = (list: Effect[] | undefined) => { for (const e of list ?? []) { text(e.log, NODE_MAX, `${n.id} 紀錄`); if (e.run && !run[e.run]) bad(`沒有這個計算：${e.run}`); } };
 
   text(n.text, NODE_MAX, n.id);
   text(n.step, NODE_MAX, n.id);
@@ -186,7 +194,38 @@ const ENDINGS: Record<string, (s: State) => string[]> = {
     ...Object.entries({ sentence: '定宣判期日', asked: '訊問被告', pen: '調查科刑資料', argued: '辯論', sargued: '科刑辯論' }).flatMap(([flag, what]) => (test({ flag: `f.j4.${flag}` }, s) ? [] : [`沒有${what}`])),
     ...Object.entries(s.ev).flatMap(([id, e]) => (e.admitted === e.investigated || (id === 'E12' && e.admitted) ? [] : [`${id} ${e.admitted ? '准許了卻沒有調查' : '沒有證據能力卻調查了'}`])),
   ],
+  J5: (s) => {
+    const { verdict: v, sentence: p = {} } = s;
+    if (!v?.luo || !v.he) return ['沒有定罪名'];
+    const told = test({ any: [{ flag: 'f.j5.cured' }, { flag: 'notice.lesser' }] }, s) || s.errors.some((e) => e.code === 'ERR_CHARGE_NO_NOTICE');
+    return [
+      ...(['luo', 'he'] as const).flatMap((who) => ((v[who] === 'none') === (p[who] === undefined) ? [] : [`${who} 的罪名和刑度對不起來`])),
+      ...(test({ flag: 'f.j5.changed' }, s) && !told ? ['變更罪名，沒有補告知也沒有記錯誤'] : []),
+    ];
+  },
 };
+
+/** 換好 {路徑} 之後的文字、日期和表決板（ENGINE G7，P7） */
+function checkFilled(step: Step, s: Story, report: (where: string, what: string) => void) {
+  const { state } = step.game;
+  const node = step.node!;
+  const words = (t: string, where = node.id) => { if (/[{}]|undefined|NaN/.test(t)) report(where, `文字沒有換好：${t}`); };
+  if (node.text) {
+    words(node.text);
+    if (textLength(node.text) > NODE_MAX) report(node.id, `換好之後 ${textLength(node.text)} 字，超過 ${NODE_MAX} 字`);
+  }
+  if (!/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test(state.view.date)) report(node.id, `日期格式不對：${state.view.date}`);
+  for (const d of visibleDocs(s, state)) for (const t of docBody(d, state)) words(t, `文件 ${d.id}`);
+  const w = node.widget;
+  if (w?.kind === 'warrant') for (const [, t] of w.form.head) words(fill(t, state));
+  for (const id of [node.board, w?.kind === 'vote' ? w.of : undefined]) {
+    if (!id) continue;
+    const { title, rows } = board(state, id);
+    for (const t of [title, ...rows.flatMap((r) => [r.name, r.text, r.sum ?? ''])]) words(t);
+    if (rows.length !== 3) report(node.id, `表決板要有三列：${rows.length}`);
+    if (node.board && id !== 'death' && rows.filter((r) => r.hit).length !== 1) report(node.id, '表決板要剛好有一列標出過半數');
+  }
+}
 
 /** 隨機玩很多次：都要走得到 END，每一格都要出現過，每一份文件、每一行有條件的文字也是；說話的人要在場、看得到臉 */
 function playMany(book: Book, s: Story, most: number, ends: Map<number, State[]>): Problem[] {
@@ -218,6 +257,7 @@ function playMany(book: Book, s: Story, most: number, ends: Map<number, State[]>
         last = step.node.id;
         if (n >= MAX_STEPS) { report(last, `走了 ${MAX_STEPS} 格還沒結束`); break; }
         checkSight(step, step.node, s, report);
+        checkFilled(step, s, report);
         if (step.node.choices && !visibleChoices(step.node, step.game.state).length) report(step.node.id, '看不到任何選項');
         for (const id of step.entered) {
           const n = book.node(id);

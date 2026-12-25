@@ -20,7 +20,10 @@ for (const file of files) {
 }
 
 const law = JSON.parse(fs.readFileSync(path.join(src, LAW), 'utf8')) as LawText;
-const codes = new Set(fs.readFileSync(path.join(root, 'docs', 'ENGINE.md'), 'utf8').match(/ERR_[A-Z_]+[A-Z]/g));
+const engine = fs.readFileSync(path.join(root, 'docs', 'ENGINE.md'), 'utf8');
+const codes = new Set(engine.match(/ERR_[A-Z_]+[A-Z]/g));
+// 對照表裡 `ERR_DEATH_*` 這種寫法，後半段列在同一行：`INTENT`、`GRAVITY`…
+for (const [, head, row] of engine.matchAll(/^\| `(ERR_[A-Z]+_)\*` \|(.*)$/gm)) for (const [, tail] of row!.matchAll(/`([A-Z_]+)`/g)) codes.add(head! + tail);
 problems.push(...checkStory(BOOK, law, codes));
 
 for (const p of problems) console.error(`✗ ${p.where}  ${p.what}`);

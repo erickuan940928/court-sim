@@ -1,7 +1,9 @@
 // 固定路線共用（PHASES P6）：seed 用 0；沒指定的格選看得到的第一個 ok，沒有 ok 就選第一個
 import { BOOK } from '../src/content/story.ts';
-import { choose, moves, next, seeded, start, visibleChoices, type Step } from '../src/engine/engine.ts';
-import type { State } from '../src/engine/state.ts';
+import { choose, docBody, moves, next, seeded, start, visibleChoices, visibleDocs, type Step } from '../src/engine/engine.ts';
+import { fill, test, type State } from '../src/engine/state.ts';
+import type { Choice, Node, Verdict } from '../src/engine/types.ts';
+import { board, epilogue, type Board } from '../src/rules/verdict.ts';
 
 /** picks 的代號省略章名，值可以是依序的好幾個 */
 export type Picks = Record<string, string | string[]>;
@@ -48,5 +50,96 @@ export function randomPlays(chapter: string, times: number, carries: State[], se
       step = pick === null ? next(BOOK, step.game) : choose(BOOK, step.game, pick);
     }
     if (step.game.node !== 'END') throw new Error('沒有走到 END');
+  }
+}
+
+/** 一路接著玩到結局。pick 決定每一格選哪個，回傳每一章的步驟 */
+function runOn(first: string, pick: (node: Node, open: Choice[]) => string): Step[] {
+  const out: Step[] = [];
+  let carry: State | undefined;
+  const { order } = BOOK.story(first).chapter;
+  for (const { chapter } of BOOK.stories.filter((s) => s.chapter.order >= order)) {
+    out.push(start(BOOK, chapter.id, { random: () => 0, ...(carry && { carry }) }));
+    while (out.at(-1)!.node) {
+      const { node, game } = out.at(-1)!;
+      const open = moves(node!, game.state).map((id) => node!.choices?.find((c) => c.id === id)).filter((c) => c && !c.hidden) as Choice[];
+      out.push(node!.choices ? choose(BOOK, game, pick(node!, open)) : next(BOOK, game));
+    }
+    carry = out.at(-1)!.game.state;
+  }
+  return out;
+}
+const firstOf = (open: Choice[], ...wanted: Verdict[]) => (wanted.map((v) => open.find((c) => c.verdict === v)).find(Boolean) ?? open[0]!).id;
+/** PHASES P7 的基本選擇，每一條固定路線都先加上 */
+const BASE: Picks = { 'J2.route.130': 'drop', 'J5.view.040': 'none', 'J5.pen.100': 'y15', 'J5.pen.200': 'y15', 'J5.sum.030': 'y24' };
+/** picks 的代號要寫章名 */
+export function toEnd(picks: Picks = {}, first = 'J2'): Step[] {
+  const own = Object.fromEntries(Object.entries(picks).map(([k, v]) => [k, [v].flat()]));
+  const out = runOn(first, (node, open) => own[node.id]?.shift() ?? (picks[node.id] ? undefined : BASE[node.id] as string | undefined) ?? firstOf(open, 'ok'));
+  for (const [id, rest] of Object.entries(own)) if (rest.length) throw new Error(`${id} 沒有用到：${rest.join()}`);
+  return out;
+}
+/** 從第一章起，每一格都選最糟的 */
+export const worst = () => runOn('J1', (_, open) => firstOf(open, 'illegal', 'flaw'));
+
+/** 傷害致死、漏三樣：固定路線裡好幾條共用 */
+export const INJURY: Picks = { 'J2.rule.170': 'policy', 'J4.step.100': ['ask', 'pen', 'argue'], 'J4.step.200': ['family', 'sargue', 'final'], 'J5.vote.luo': 'injury', 'J5.vote.he': 'injury', 'J5.pen.110': 'y12', 'J5.pen.210': 'y12', 'J5.sum.030': 'y20' };
+export const MISS: Picks = { 'J3.fin.020': 'd0601', 'J4.open.100': 'goLate', 'J4.exh.170': 'skip', 'J4.step.200': ['family', 'sargue', 'close'] };
+const DEATH: Picks = { 'J5.pen.100': 'death', 'J5.pen.200': 'death' };
+/** 十三條（第十四條「故意違法」是 worst） */
+export const FINALS: Record<string, () => Step[]> = {
+  全對: () => toEnd({}, 'J1'),
+  '提出疑點，判無罪': () => toEnd({ 'J5.view.040': 'doubt', 'J5.vote.luo': 'none', 'J5.vote.he': 'none' }),
+  外套排除: () => toEnd({ 'J2.rule.120': 'weighOut' }),
+  外套排除還判有罪: () => toEnd({ 'J2.rule.120': 'weighOut', 'J5.view.040': 'weigh' }),
+  外套沒有權衡就排除: () => toEnd({ 'J2.rule.120': 'flat' }),
+  採用警詢筆錄: () => toEnd({ 'J2.rule.110': 'weigh' }),
+  變更罪名沒有告知: () => toEnd({ ...INJURY, 'J5.vote.050': 'lighter' }),
+  變更罪名有告知: () => toEnd(INJURY),
+  漏掉的補回來: () => toEnd(MISS),
+  漏掉的不補: () => toEnd({ ...MISS, 'J5.miss.100': 'leave' }),
+  死刑: () => toEnd(DEATH),
+  死刑理由不足: () => toEnd({ ...DEATH, 'J5.write.250': 'two' }),
+  死刑條件不夠: () => toEnd({ ...DEATH, 'J2.rule.170': 'policy', 'J5.view.040': 'weigh' }),
+};
+
+/** 畫面上看得到的字，不能留下沒換掉的 {路徑} 或 undefined */
+export function clean(step: Step) {
+  const { state, chapter } = step.game;
+  const { node } = step;
+  const story = BOOK.story(chapter);
+  const w = node?.widget;
+  const words = [state.view.date, node?.text, ...(node?.choices ?? []).map((c) => c.text), ...step.game.log.slice(-4).map((l) => l.text), ...visibleDocs(story, state).flatMap((d) => docBody(d, state)),
+    ...(w?.kind === 'warrant' ? w.form.head.map(([, v]) => fill(v, state)) : []),
+    ...[node?.board, w?.kind === 'vote' && w.of].flatMap((id) => (id ? Object.values(board(state, id)).flatMap((v) => (typeof v === 'string' ? v : v.flatMap((r: Board['rows'][number]) => [r.name, r.text, r.sum ?? '']))) : []))];
+  if (!node && story.ending) {
+    const { courts, notes } = epilogue(state);
+    const match = story.ending.match.find((m) => test(m.if, state));
+    if (!match) throw new Error('結局頁沒有合適的比較');
+    words.push(match.text, ...notes, ...courts.flatMap((c) => [c.court, c.date, c.result, c.why]));
+  }
+  for (const t of words) if (t && /[{}]|undefined|NaN|null/.test(t)) throw new Error(`${node?.id ?? 'END'}：${t}`);
+}
+/** 從 first 隨機玩到結局 times 次。done 收集第五章走過的格與選項；carries 是前一章的結果，有給就從裡面抽 */
+export function randomEnds(first: string, times: number, seed: number, done = new Set<string>(), carries: State[] = []) {
+  const random = seeded(seed);
+  const { order } = BOOK.story(first).chapter;
+  const chapters = BOOK.stories.filter((s) => s.chapter.order >= order).map((s) => s.chapter.id);
+  for (let i = 0; i < times; i++) {
+    let carry = carries[Math.floor(random() * carries.length)];
+    for (const id of chapters) {
+      let step = start(BOOK, id, { random, ...(carry && { carry }) });
+      for (let n = 0; ; n++) {
+        if (n > 1000) throw new Error(`${step.node?.id} 走不完`);
+        if (id === 'J5') { clean(step); for (const x of step.entered) done.add(x); }
+        if (!step.node) break;
+        if (step.node.choices && !visibleChoices(step.node, step.game.state).length) throw new Error(`${step.node.id} 看不到選項`);
+        const all = moves(step.node, step.game.state);
+        const pick = all[Math.floor(random() * all.length)]!;
+        if (pick !== null) done.add(`${step.node.id} ${pick}`);
+        step = pick === null ? next(BOOK, step.game) : choose(BOOK, step.game, pick);
+      }
+      carry = step.game.state;
+    }
   }
 }

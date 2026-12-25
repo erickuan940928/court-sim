@@ -1,8 +1,9 @@
 // 播放劇本（ENGINE G2、G3、G8）。純程式：輸入「開始、下一格、選了哪個」，輸出新的狀態和要顯示的內容。
-import { apply, freshState, homePosture, isMood, isPosture, JUDGES, test, type State } from './state.ts';
-import type { Chapter, Choice, Doc, Effect, Node, RoleId, SceneId, StageCue } from './types.ts';
+import { apply, fill, freshState, homePosture, isMood, isPosture, JUDGES, test, type State } from './state.ts';
+import type { Chapter, Choice, Doc, Effect, Ending, Node, RoleId, SceneId, StageCue } from './types.ts';
 
-export interface Story { chapter: Chapter; nodes: Node[]; docs: Doc[] }
+/** ending：最後一章才有，結局頁的文字 */
+export interface Story { chapter: Chapter; nodes: Node[]; docs: Doc[]; ending?: Ending }
 export interface Line { kind: 'say' | 'narrate' | 'act' | 'ruling' | 'note'; who?: RoleId; text: string }
 /** 可以整個存起來的進度。node 是 'END' 表示這一章結束。
  *  docs 是文件版本依出現的先後，seen 是看過的版本；內容變了就算新的一份 */
@@ -91,9 +92,13 @@ export function choose(book: Book, game: Game, id: string, extra: Effect[] = [])
   return enter(book, g, choice.next);
 }
 
+/** 文字和日期裡的 {路徑} 換成現在的值 */
+const filled = (node: Node, state: State): Node =>
+  ({ ...node, ...(node.text !== undefined && { text: fill(node.text, state) }), ...(node.date !== undefined && { date: fill(node.date, state) }) });
+
 /** 讀檔：只顯示，不重做這一格的動作 */
 export function resume(book: Book, game: Game): Step {
-  return { game, node: game.node === 'END' ? null : book.node(game.node), cues: [], fade: false, entered: [] };
+  return { game, node: game.node === 'END' ? null : filled(book.node(game.node), game.state), cues: [], fade: false, entered: [] };
 }
 
 /** 畫面上看得到的選項 */
@@ -106,7 +111,7 @@ export const visibleDocs = (story: Story, state: State): Doc[] =>
 
 /** 這份文件現在顯示哪幾段 */
 export const docBody = (d: Doc, state: State): string[] =>
-  d.body.flatMap((t) => (typeof t === 'string' ? [t] : test(t.if, state) ? [t.text] : []));
+  d.body.flatMap((t) => (typeof t === 'string' ? [t] : test(t.if, state) ? [t.text] : [])).map((t) => fill(t, state));
 /** 紅字註記。有條件的顯示第一個成立的 */
 export const docMark = (d: Doc, state: State): string | undefined =>
   typeof d.mark === 'string' ? d.mark : d.mark?.find((m) => test(m.if, state))?.text;
@@ -158,14 +163,15 @@ function enter(book: Book, game: Game, first: string): Step {
   for (let i = 0; i < LIMIT; i++) {
     game.node = id;
     if (id === 'END') return { game, node: null, cues, fade, entered };
-    const node = book.node(id);
-    if (node.if && !test(node.if, state)) {
-      if (!node.next) throw new Error(`${node.id} 沒有下一格`);
-      id = node.next;
+    const raw = book.node(id);
+    if (raw.if && !test(raw.if, state)) {
+      if (!raw.next) throw new Error(`${raw.id} 沒有下一格`);
+      id = raw.next;
       continue;
     }
     entered.push(id);
-    apply(node.set, state, (text) => log.push({ kind: 'note', text }));
+    apply(raw.set, state, (text) => log.push({ kind: 'note', text }));
+    const node = filled(raw, state); // set 算完才換
     direct(node, state, cues);
     fade ||= node.fade === true;
     if (node.text) log.push(node.who ? { kind: 'say', who: node.who, text: node.text } : { kind: 'narrate', text: node.text });
@@ -256,34 +262,43 @@ export function seeded(seed: number): () => number {
   };
 }
 
-/** 從第一章依序隨機玩到這一章之前，回傳結束時的狀態 */
-function playBefore(book: Book, story: Story, random: () => number): State | undefined {
+/** 試玩時選哪個：loose 是亂選的機率，其他時候選妥適的；沒有妥適的就亂選 */
+function wander({ node, game }: Step, random: () => number, loose: number): string | null {
+  const all = moves(node!, game.state);
+  const good = random() < loose ? [] : all.filter((id) => node!.choices?.find((c) => c.id === id)?.verdict === 'ok');
+  const from = good.length ? good : all;
+  return from[Math.floor(random() * from.length)]!;
+}
+const LOOSE = [1, 0.15, 0.4, 0];
+
+/** 從第一章依序試玩到這一章之前，回傳結束時的狀態 */
+function playBefore(book: Book, story: Story, random: () => number, loose: number): State | undefined {
   const before = book.stories.find((s) => s.chapter.order > 0 && s.chapter.order === story.chapter.order - 1);
   if (!before) return undefined;
-  const carry = playBefore(book, before, random);
+  const carry = playBefore(book, before, random, loose);
   let step = start(book, before.chapter.id, { random: () => 0, ...(carry && { carry }) });
   for (let k = 0; k < LIMIT && step.node; k++) {
-    const all = moves(step.node, step.game.state);
-    const pick = all[Math.floor(random() * all.length)]!;
+    const pick = wander(step, random, loose);
     step = pick === null ? next(book, step.game) : choose(book, step.game, pick);
   }
   return step.node ? undefined : step.game.state;
 }
 
-/** 走到某一格，開發頁用：先每一格都選第一個選項，走不到再隨機試玩。走不到就回傳 undefined */
+/** 走到某一格，開發頁用：先每一格都選第一個選項，走不到再試玩。走不到就回傳 undefined */
 export function walkTo(book: Book, target: string, plays = 20000): Step | undefined {
   const story = book.storyOf(target);
   if (!story) return undefined;
   const random = seeded(4);
+  const pool: State[] = []; // 前面幾章的結果。有些格要看它才會出現；從頭玩很慢，每一份多用幾次
   for (let i = 0; i < plays; i++) {
-    // 有些格要看前一章的結果，所以每隔一次從前一章隨機玩過來
-    const carry = i % 2 ? playBefore(book, story, random) : undefined;
+    const loose = LOOSE[(i >> 1) % LOOSE.length]!;
+    if (i % 8 === 1) { const s = playBefore(book, story, random, LOOSE[(i >> 3) % LOOSE.length]!); if (s) pool.push(s); }
+    const carry = i % 2 ? pool[Math.floor(random() * pool.length)] : undefined;
     let step = start(book, story.chapter.id, { random: () => 0, ...(carry && { carry }) });
     for (let k = 0; k < LIMIT; k++) {
       if (step.entered.includes(target)) return step;
       if (!step.node) break;
-      const all = moves(step.node, step.game.state);
-      const pick = all[i ? Math.floor(random() * all.length) : 0]!;
+      const pick = i ? wander(step, random, loose) : moves(step.node, step.game.state)[0]!;
       step = pick === null ? next(book, step.game) : choose(book, step.game, pick);
     }
   }

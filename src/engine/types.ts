@@ -22,7 +22,9 @@ export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nerv
 
 // 同一個物件寫了好幾個鍵，就是全部都要成立。路徑用點分隔，例：'ev.E4.admitted'
 export interface Cond { all?: Cond[]; any?: Cond[]; not?: Cond; flag?: string; eq?: [string, unknown]; gte?: [string, number] }
-export interface Effect { set?: [string, unknown]; add?: [string, number]; log?: string }   // log＝寫一行進紀錄
+export interface Effect { set?: [string, unknown]; add?: [string, number]; log?: string; run?: RuleId }   // log＝寫一行進紀錄；run（P7）＝呼叫 src/rules/verdict.ts 的 run[名稱](state)，再套用它回傳的 Effect
+export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal';   // P7
+export type VoteId = 'luo' | 'he' | 'penLuo' | 'penHe' | 'death' | 'total';   // P7：表決的題目
 
 export type StageCue =
   | { enter: RoleId; door: DoorId; seat: SeatId }   // 從門走進來，到位子後坐下或站好
@@ -43,6 +45,7 @@ export interface Chapter {
   titles?: Partial<Record<RoleId, string>>;         // 這一章的職稱和平常不同時才寫，例：{ police_jiang: '偵查佐' }
   audience: number;                                 // 旁聽人數，0～6；不公開的程序寫 0
   init?: Effect[];                                  // 沒玩過前面、直接從這一章開始時的預設狀態
+  ending?: true;                                    // P7：最後一章。走到 END 之後不進檢討頁，改進結局頁（G6）
   path?: { if: Cond; note: string; go: string; set: Effect[] };   // P6：這一章只給某一條路線。if 不成立時，note＝給玩家看的說明，go＝按鈕的字，set＝硬要進來時先套用的狀態。規則在 G8 第 16 點
 }
 export interface Node {
@@ -50,7 +53,8 @@ export interface Node {
   scene?: SceneId; cam?: CamId; step?: string; date?: string;   // 不寫＝沿用上一格；一章的第一格要寫 scene、cam、step。換 scene 的那一格要有 fade
   light?: 'day' | 'night';                          // 辦公室的光線，不寫＝沿用上一格，一章開始時是 day
   who?: RoleId; voice?: true;                       // 誰在說話，不寫＝旁白；voice＝只聽到聲音，人不在場（電話、門外）
-  text?: string;                                    // 沒有 text 也沒有 choices＝不停留，做完 set、stage、anim、date、branch 就走
+  board?: VoteId;                                   // P7：在文字上面顯示表決板（G8 第 21 點）
+  text?: string;                                    // 可以寫 {路徑}，顯示時換成狀態裡的值（P7，G8 第 20 點）。沒有 text 也沒有 choices＝不停留，做完 set、stage、anim、date、branch 就走
   native?: string;                                  // P6：說話的人用的母語原句，顯示在 text 上面。text 是通譯傳譯的國語
   fade?: true;                                      // 先淡出再淡入，約 0.6 秒。跳時間、換場景時用；put、remove 在全黑時完成
   stage?: StageCue[]; anim?: Partial<Record<RoleId, AnimId>>;
@@ -77,7 +81,7 @@ export type Widget =
   | { kind: 'warrant'; form: WarrantForm }          // 一張表，一格審一項，選項照一般的方式選。第一章是搜索票聲請書，第二章是證據清單
   | { kind: 'clock'; rows: ClockRow[]; done: { ok: string; late: string }; to: { right: string; late: string; over: string; under: string } }   // 二十四小時時間表
   | { kind: 'cards'; cards: { id: string; text: string }[]; done: string; rules: CardRule[]; tags?: [string, string] }   // 勾選幾張卡，再依規則決定是哪個 choice。P5：有 tags 時不畫勾選框，每張卡右邊顯示兩種標記之一，點一下換另一種，例：['不爭執', '爭點']；第二種等於有勾
-  | { kind: 'vote'; data: unknown };                // P7 再定
+  | { kind: 'vote'; of: VoteId };                   // P7：上面是表決板，下面是選項；選項短，排成好幾欄，不打亂順序
 export interface WarrantForm {
   title: string; head: [string, string][];          // 標題；抬頭欄位，例：['案由', '殺人']
   rows: { node: string; label: string; ask: string; mark: Record<string, string>; if?: Cond }[];   // node＝審這一項的那一格；mark＝選了哪個 choice 就在表上批什麼字；if（P5）＝不成立就不列這一項
@@ -90,5 +94,10 @@ export interface Doc {                              // 案卷裡的文件
   if?: Cond;                                        // 成立才出現在案卷裡
   mark?: string | { if: Cond; text: string }[];     // 文件上方的紅字註記，例：'限制閱覽：辯護人看不到'。寫成清單時（P5），顯示第一個成立的，都不成立就不顯示
   body: (string | { if: Cond; text: string })[];    // 一個元素一段；有 if 的，成立才顯示
+}
+export interface Ending {                           // P7：結局頁的文字，每個故事只有最後一章有
+  truth: Record<'A' | 'B' | 'C', { title: string; body: string[] }>;   // 依 state.truth 顯示
+  match: { if: Cond; text: string }[];              // 由上往下，第一個成立的就顯示
+  close: string;
 }
 export type ErrCode = `ERR_${string}`;              // 名單見 G5

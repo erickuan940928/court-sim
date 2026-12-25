@@ -1,4 +1,5 @@
 // 遊戲狀態（ENGINE G3）：讀寫路徑、條件、效果。純函式，不碰畫面。
+import { run, type Crime, type Pen, type Victim } from '../rules/verdict.ts';
 import type { AnimId, CamId, Cond, Effect, ErrCode, RoleId, SceneId, SeatId, Verdict } from './types.ts';
 
 export type Posture = 'sit' | 'stand';
@@ -21,6 +22,8 @@ export interface State {
   /** step、date 是選的當下畫面上的步驟和日期；note 是勾選卡片、時間表時標了什麼 */
   choices: { node: string; choice: string; verdict: Verdict; step: string; date: string; note?: string }[];
   score: { guilt: number };
+  /** 評議的結果，第五章才有 */
+  verdict?: Record<Victim, Crime>; sentence?: Partial<Record<Victim | 'total', Pen>>;
   f: Record<string, unknown>;
   view: View;
   /** 引擎自己用的：劇本指定的姿勢；自動起立後，連續幾格沒輪到他說話 */
@@ -56,12 +59,16 @@ export function test(cond: Cond, state: object): boolean {
   return true;
 }
 
+/** 把 {路徑} 換成狀態裡的值，沒有值就是空字串（ENGINE G8 第 20 點） */
+export const fill = (text: string, state: object): string => text.replace(/\{([^{}]+)\}/g, (_, path: string) => String(read(state, path) ?? ''));
+
 /** 直接改 state；log 交給呼叫的人寫進紀錄 */
-export function apply(effects: Effect[] | undefined, state: object, log: (text: string) => void) {
+export function apply(effects: Effect[] | undefined, state: State, log: (text: string) => void) {
   for (const e of effects ?? []) {
     if (e.set) write(state, e.set[0], structuredClone(e.set[1]));
     if (e.add) write(state, e.add[0], Number(read(state, e.add[0]) ?? 0) + e.add[1]);
     if (e.log) log(e.log);
+    if (e.run) apply(run[e.run](state), state, log);
   }
 }
 

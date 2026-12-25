@@ -51,7 +51,9 @@ describe('只給某條路線的章節', () => {
     expect(chapterAfter(BOOK, end(citizen()))).toMatchObject({ chapter: { id: 'J3' }, note: path!.note, go: '改由三位法官審理，進第三章' });
     const normal = chapterAfter(BOOK, end(three()))!;
     expect([normal.go, normal.note]).toEqual(['下一章：第三章　審判：證人', undefined]);
-    expect(chapterAfter(BOOK, play('J4').at(-1)!.game)).toBeUndefined();
+    const last = play('J4').at(-1)!;
+    expect(chapterAfter(BOOK, last.game)?.go).toBe('下一章：第五章　評議與判決');
+    expect(chapterAfter(BOOK, play('J5', {}, last.game.state).at(-1)!.game)).toBeUndefined();
   });
   it('改用三位法官時，保留第二章的其他決定，而且存進章節起點', () => {
     const data = new Map<string, string>();

@@ -5,5 +5,6 @@ import * as j1 from './j1.ts';
 import * as j2 from './j2.ts';
 import * as j3 from './j3.ts';
 import * as j4 from './j4.ts';
+import * as j5 from './j5.ts';
 
-export const BOOK = new Book([demo, j1, j2, j3, j4]);
+export const BOOK = new Book([demo, j1, j2, j3, j4, j5]);
