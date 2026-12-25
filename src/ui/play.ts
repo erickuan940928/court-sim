@@ -2,6 +2,7 @@
 import { person } from '../content/people.ts';
 import { BOOK } from '../content/story.ts';
 import { choose, next, unread, visibleChoices, type Game, type Step } from '../engine/engine.ts';
+import { LOOKS } from '../engine/sight.ts';
 import { fill, test } from '../engine/state.ts';
 import type { Choice, Node as StoryNode } from '../engine/types.ts';
 import { CUSTODY_HOURS } from '../rules/law-constants.ts';
@@ -199,8 +200,11 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       live.textContent = `${votes ? `${votes.title}。${votes.rows.map((r) => `${r.name}：${r.text}`).join('；')}。` : ''}${who ? `${who.plate}：` : ''}${node.text ?? ''}`;
       const forward = button('繼續', () => advance?.(), 'go');
       const foot = h('div', { class: 'foot' }, law, node.choices ? undefined : forward);
+      // 有東西要看的格，手機橫放時對話框排矮一點
+      const { view } = state;
+      const look = LOOKS[view.cam] || Object.keys(view.held).length || Object.keys(view.items).length;
       list.hidden = true;
-      fresh = h('section', { class: `bottom${node.choices ? ' pick' : ''}${node.widget?.kind === 'vote' ? ' vote' : ''}${node.board ? ' tally' : ''}` }, say, node.choices ? list : foot);
+      fresh = h('section', { class: `bottom${node.choices ? ' pick' : look ? ' look' : ''}${node.widget?.kind === 'vote' ? ' vote' : ''}${node.board ? ' tally' : ''}` }, say, node.choices ? list : foot);
       if (node.choices && law) say.append(h('p', { class: 'side' }, law));
       bottom.replaceWith(fresh);
       bottom = fresh;
