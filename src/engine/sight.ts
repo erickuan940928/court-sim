@@ -10,7 +10,7 @@ export const SEES: Record<CamId, readonly SeatId[]> = {
   exhibit: [], screen: [], crowd: [], benchTop: [], deskTop: [],
   hall: [], hallTwo: ['hall2'], hallTen: ['hall10'], asked: ['asked'], askedTop: [], hallClerk: ['hallClerk'], hallProsecutor: ['hallProsecutor'], hallDefender: ['hallDefender'], hallJudgeB: ['hallJudgeB'],
   nine: [], nineLeft: ['citizen1', 'citizen3', 'citizen5'], nineRight: ['citizen2', 'citizen4', 'citizen6'], nineBench: [],
-  meeting: [], meet2: ['meet2'], meet3: ['meet3'], meet5: ['meet5'], meetJudgeA: ['meetJudgeA'], meetJudgeB: ['meetJudgeB'], wall: [], meet6: ['meet6'], tableTop: [],
+  meeting: [], meet1: ['meet1'], meet2: ['meet2'], meet3: ['meet3'], meet4: ['meet4'], meet5: ['meet5'], meetJudgeA: ['meetJudgeA'], meetJudgeB: ['meetJudgeB'], wall: [], meet6: ['meet6'], tableTop: [],
   judgeA: ['judgeA'], judgeB: ['judgeB'], citizen1: ['citizen1'], citizen2: ['citizen2'], citizen3: ['citizen3'], citizen4: ['citizen4'], citizen5: ['citizen5'], citizen6: ['citizen6'],
   cProsecutor: ['cProsecutor'], cDefender: ['cDefender'], cDefendant: ['cDefendant'], cDefense: ['cDefender', 'cDefendant'], cVictim: ['cParticipant'], cScreen: [], cCrowd: [], cBenchTop: [],
   room: [], desk: ['deskLeft', 'deskRight'], deskLeft: ['deskLeft'], deskRight: ['deskRight'],
@@ -26,7 +26,7 @@ const OFFICE: readonly CamId[] = ['desk', 'deskLeft', 'deskRight', 'deskTop'];
 const HALL: readonly CamId[] = ['hall', 'hallTwo', 'hallTen', 'asked', 'askedTop', 'hallClerk', 'hallProsecutor', 'hallDefender', 'hallJudgeB'];
 const NINE: readonly CamId[] = ['nine', 'nineLeft', 'nineRight', 'nineBench', 'judgeA', 'judgeB', 'citizen1', 'citizen2', 'citizen3', 'citizen4', 'citizen5', 'citizen6',
   'cProsecutor', 'cDefender', 'cDefendant', 'cDefense', 'cVictim', 'cScreen', 'cCrowd', 'cBenchTop'];
-const MEET: readonly CamId[] = ['meeting', 'meet2', 'meet3', 'meet5', 'meetJudgeA', 'meetJudgeB', 'wall', 'meet6', 'tableTop'];
+const MEET: readonly CamId[] = ['meeting', 'meet1', 'meet2', 'meet3', 'meet4', 'meet5', 'meetJudgeA', 'meetJudgeB', 'wall', 'meet6', 'tableTop'];
 const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 /** 每個場景有哪些鏡位和位子。還沒做的場景不列 */
 export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: readonly SeatId[] }>> = {

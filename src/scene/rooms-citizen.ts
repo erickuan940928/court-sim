@@ -122,5 +122,6 @@ export const CAMS = {
   cProsecutor: { from: [1.5, 1.5, -4.5], to: 'cProsecutor', fov: [36, 46], lift: true }, cDefender: { from: [-1.5, 1.5, -4.5], to: 'cDefender', fov: [36, 46], lift: true }, cDefendant: { from: [-1.5, 1.5, -3.2], to: 'cDefendant', fov: [36, 46], lift: true },
   cDefense: { from: [-1.4, 1.5, -4.6], to: [-4.45, 1.2, -3.5], fov: [42, 60], lift: true }, cVictim: { from: [1.9, 1.45, -1.9], to: 'cParticipant', fov: [36, 46], lift: true },
   cScreen: { from: [-4.22, 2.16, -3.7], to: [-6.9, 2.18, -3.7], fov: [34, 58], lift: true }, cCrowd: { from: [-2.35, 1.66, 0.55], to: [-3.5, 1.14, 2.7], fov: [36, 46], lift: true }, cBenchTop: { from: [-0.06, 1.84, -8.58], to: [-0.06, 1.15, -8.04], fov: [38, 54], lift: true },
+  meet1: { from: [0.8, 1.4, -1.6], to: 'meet1', fov: [38, 48], lift: true }, meet4: { from: [-0.8, 1.4, -0.9], to: 'meet4', fov: [38, 48], lift: true },   // P9
   meet6: { from: [-0.8, 1.4, 0], to: 'meet6', fov: [38, 48], lift: true }, tableTop: { from: [0, 1.6, -2.0], to: [0, 0.75, -1.25], fov: [36, 48], lift: true },
 } as const;

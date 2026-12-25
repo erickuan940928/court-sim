@@ -14,10 +14,10 @@ const ITEMS: Record<ItemId, [string, ...Place]> = {
   files: ['偵查卷', ...DESK], caseFile: ['審判卷', ...DESK], noteRefuse: ['紙條：拒絕證言', ...SLIP], noteAppeal: ['紙條：上訴', ...SLIP],
   no07: ['07 號', ...ASKED], no12: ['12 號', ...ASKED], no19: ['19 號', ...ASKED], no23: ['23 號', ...ASKED], no28: ['28 號', ...ASKED], no31: ['31 號', ...ASKED],
   drawBox: ['抽籤箱', ...ASKED], drawn3: ['抽出三張', ...ASKED], drawn6: ['抽出六張', ...ASKED], drawn8: ['抽出八張', ...ASKED],
-  lunches: ['三個便當', ...TABLE], webPost: ['手機上的貼文', ...TABLE],
+  lunches: ['三個便當', ...TABLE], webPost: ['手機上的貼文', ...TABLE], slips: ['不記名的紙條', ...TABLE],
 };
 const PICTURES: Record<PictureId, string> = {
-  plan: '平面圖', injury: '受傷位置', cctv: '監視器', talk: '訊息：給羅永峻', hush: '訊息：給阮氏秋', threat: '訊息：高啟仁', policy: '保單', receipt: '購買紀錄', calls: '通聯', statementShen: '筆錄：沈柏舟', statementCai: '筆錄：蔡萬壽', schedule: '審理計畫', openP: '檢方開審陳述', openD: '辯方開審陳述', issues: '爭點',
+  plan: '平面圖', injury: '受傷位置', cctv: '監視器', talk: '訊息：給羅永峻', hush: '訊息：給阮氏秋', threat: '訊息：高啟仁', policy: '保單', receipt: '購買紀錄', calls: '通聯', statementShen: '筆錄：沈柏舟', statementCai: '筆錄：蔡萬壽', schedule: '審理計畫', openP: '檢方開審陳述', openD: '辯方開審陳述', issues: '爭點', flow: '評議的順序', terms: '殺人罪可以判多重',
 };
 
 /** 回傳離開這一頁時要呼叫的清理函式 */

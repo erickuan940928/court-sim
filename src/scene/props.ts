@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import type { HeldId, ItemId, PictureId, SpotId } from '../engine/types.ts';
 
-type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | 'lunches' | 'webPost' | `drawn${number}` | `no${number}`>;
+type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | 'lunches' | 'webPost' | 'slips' | `drawn${number}` | `no${number}`>;
 
 const PI = Math.PI, V = THREE.Vector3;
 const mat = (color: string, roughness = 0.7, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
@@ -57,6 +57,12 @@ function doc(id: DocId) {
 }
 /** 便當 */
 function lunches() { const g = new THREE.Group(); for (const [x, y, z, t] of [[-0.112, 0, 0.02, 0.05], [0.112, 0, 0, -0.04], [0.01, 0.062, 0.01, 0.22]] as const) { const o = lunch(); o.position.set(x, y, z); o.rotation.y = t; g.add(o); } return g; }
+/** 不記名的紙條：一疊對折的，一張攤開 */
+function slips() {
+  const g = new THREE.Group(); for (const [x, z, t] of [[-0.2, 0.03, 0.4], [-0.13, -0.06, -0.3], [-0.24, -0.07, 1.1], [-0.15, 0.08, 0.9], [-0.27, 0.1, -0.5]] as const) { part(g, box(0.075, 0.003, 0.05), M.paper, x, 0.002, z, 0, t); part(g, box(0.075, 0.003, 0.05), M.paper, x, 0.012, z, 0.28, t); }
+  const face = canvas(600, 380, c => { c.fillStyle = '#f6f3ec'; c.fillRect(0, 0, 600, 380); ['如果判錯了，', '怎麼辦？'].forEach((l, i) => text(c, l, 300, 145 + i * 92, 74, '#26324a', { font: SERIF, align: 'center' })); });
+  part(g, new THREE.PlaneGeometry(0.26, 0.165), new THREE.MeshStandardMaterial({ map: face, roughness: 0.85 }), 0.06, 0.003, 0.01, -PI / 2, 0, 0.06); return g;
+}
 /** 3 號推過來的手機，平放在桌上，亮著一篇爆料 */
 function webPost() {
   const g = new THREE.Group(), w = 0.13, h = 0.25, face = canvas(390, 750, c => {
@@ -132,14 +138,14 @@ export function exhibitTable() {
   const g = new THREE.Group(); part(g, box(0.86, 0.03, 0.56), M.cart, 0, 0.785, 0); part(g, box(0.8, 0.004, 0.5), M.cloth, 0, 0.802, 0); part(g, box(0.8, 0.02, 0.5), M.cart, 0, 0.28, 0);
   for (const x of [-1, 1]) for (const z of [-1, 1]) { part(g, box(0.03, 0.72, 0.03), M.cart, x * 0.4, 0.42, z * 0.25); part(g, new THREE.CylinderGeometry(0.035, 0.035, 0.025, 12), M.black, x * 0.4, 0.035, z * 0.25, 0, 0, PI / 2); } return g;
 }
-export const item = (id: ItemId): THREE.Group => id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'lunches' ? lunches() : id === 'webPost' ? webPost() : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
+export const item = (id: ItemId): THREE.Group => id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'lunches' ? lunches() : id === 'webPost' ? webPost() : id === 'slips' ? slips() : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
 
 /** 每個場景裡，東西放在哪裡：位置、轉向。boxes 直接放地上，不放桌子 */
 export const SPOTS: Record<'court' | 'detentionCourt' | 'office' | 'selection' | 'courtCitizen' | 'briefing', Partial<Record<SpotId, { at: [number, number, number]; turn: number }>>> = {
   court: { exhibit: { at: [0, 0.804, -4.5], turn: 0 }, bench: { at: [-0.16, 1.15, -7.42], turn: PI }, slip: { at: [0.045, 1.15, -7.44], turn: PI }, defender: { at: [-3.2, 0.75, -4.02], turn: -PI / 2 }, defendant: { at: [-3.2, 0.75, -2.85], turn: -PI / 2 } },
   detentionCourt: { defender: { at: [-3.2, 0.75, -4.02], turn: -PI / 2 } },
   office: { desk: { at: [-0.25, 0.75, -0.68], turn: PI }, floor: { at: [-0.78, 0, 1.75], turn: PI } },
-  selection: { asked: { at: [0, 0.75, -1.4], turn: PI } }, courtCitizen: { exhibit: { at: [0, 0.804, -4.5], turn: 0 }, bench: { at: [-0.16, 1.15, -8.02], turn: PI }, slip: { at: [0.045, 1.15, -8.04], turn: PI } }, briefing: { table: { at: [0, 0.75, -1.25], turn: PI } },
+  selection: { asked: { at: [0, 0.75, -1.4], turn: PI } }, courtCitizen: { defendant: { at: [-4.0, 0.75, -2.85], turn: -PI / 2 }, exhibit: { at: [0, 0.804, -4.5], turn: 0 }, bench: { at: [-0.16, 1.15, -8.02], turn: PI }, slip: { at: [0.045, 1.15, -8.04], turn: PI } }, briefing: { table: { at: [0, 0.75, -1.25], turn: PI } },
 };
 
 // ── 手上、身上的東西 ──
@@ -228,6 +234,8 @@ const PICTURES: Record<PictureId, (c: Pen) => void> = {
   openP: table('檢察官　開審陳述', [['要證明', '殺人罪，兩罪'], ['第一', '他為什麼這樣做'], ['第二', '那天晚上他在哪裡']]),
   openD: table('辯護人　開審陳述', [['不爭執', '到過工廠、拿走帳冊'], ['爭執', '人不是他打死的'], ['請想想', '證據夠不夠？']]),
   issues: table('爭點整理', [['有爭執', '被告有沒有動手'], ['有爭執', '有沒有殺人的意思'], ['沒有爭執', '那天晚上到過工廠'], ['沒有爭執', '拿走了帳冊']]),
+  flow: table('評議的順序', [['一', '說明原則'], ['二', '有沒有罪'], ['三', '判多重'], ['四', '宣示判決']]),
+  terms: table('殺人罪可以判多重', [['最重', '死刑'], ['其次', '無期徒刑'], ['再其次', '十年到十五年'], ['兩罪合併', '最長三十年']]),
   schedule: table('審理計畫', [['6/8（二）', '開審陳述、書證物證'], ['6/9（三）', '證人'], ['6/10（四）', '鑑定人、訊問被告'], ['6/11（五）', '辯論、評議']]),
   statementShen: statement('沈柏舟', '我跟他吵起來，後來我有動手。'), statementCai: statement('蔡萬壽', '指認被告沈柏舟。'),
 };

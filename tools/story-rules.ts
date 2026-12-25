@@ -3,7 +3,7 @@ import { choose, docBody, fits, moves, next, seeded, start, visibleChoices, visi
 import { LOOKS, PLACES, SCREEN_CAMS, SEES } from '../src/engine/sight.ts';
 import { person } from '../src/content/names.ts';
 import { fill, homePosture, test, type State } from '../src/engine/state.ts';
-import type { Chapter, DoorId, Effect, Node, RoleId, SceneId, SeatId } from '../src/engine/types.ts';
+import type { Chapter, DoorId, Effect, Node, RoleId, SceneId, SeatId, VoteId } from '../src/engine/types.ts';
 import { lawProblem, type LawText } from '../src/rules/law.ts';
 import { board, run } from '../src/rules/verdict.ts';
 import { ROUTES } from '../src/scene/layout.ts';
@@ -19,8 +19,8 @@ const SEEK_PLAYS = 2000;
 const MAX_STEPS = 2000;
 /** 依設定不會出現的段落：12 號最後一定會讓他回去（CASE C9），所以沒有「留下」的紀錄 */
 const NEVER = new Set(['k1.asked#3']);
-/** 第六章沿用 j4 的辯論筆錄，但檢察官引用警詢筆錄那一段第四章已經有了，不會再發生（CASE C9） */
-const NEVER_IN: Record<string, string[]> = { K4: ['j4.argue#4'] };
+/** 第六、第七章沿用 j4 的辯論筆錄，但檢察官引用警詢筆錄那一段第四章已經有了，不會再發生（CASE C9） */
+const NEVER_IN: Record<string, string[]> = { K4: ['j4.argue#4'], K5: ['j4.argue#4'] };
 
 /** codes：ENGINE G5 列出的錯誤代碼；most：最多隨機玩幾次 */
 export function checkStory(book: Book, law: LawText, codes: ReadonlySet<string>, most = MAX_PLAYS): Problem[] {
@@ -204,6 +204,17 @@ function checkLinks(s: Story): Problem[] {
   return out;
 }
 
+/** 最後一章結束時：罪名、刑度、變更罪名的告知都對得起來 */
+const decided = (s: State): string[] => {
+  const { verdict: v, sentence: p = {} } = s;
+  if (!v?.luo || !v.he) return ['沒有定罪名'];
+  const told = test({ any: [{ flag: 'f.j5.cured' }, { flag: 'notice.lesser' }] }, s) || s.errors.some((e) => e.code === 'ERR_CHARGE_NO_NOTICE');
+  return [
+    ...(['luo', 'he'] as const).flatMap((who) => ((v[who] === 'none') === (p[who] === undefined) ? [] : [`${who} 的罪名和刑度對不起來`])),
+    ...(test({ flag: 'f.j5.changed' }, s) && !told ? ['變更罪名，沒有補告知也沒有記錯誤'] : []),
+  ];
+};
+
 /** 後面的章節要用到的結果，不論怎麼玩都要定案 */
 const ENDINGS: Record<string, (s: State) => string[]> = {
   J2: (s) => [
@@ -216,16 +227,29 @@ const ENDINGS: Record<string, (s: State) => string[]> = {
     ...Object.entries({ sentence: '定宣判期日', asked: '訊問被告', pen: '調查科刑資料', argued: '辯論', sargued: '科刑辯論' }).flatMap(([flag, what]) => (test({ flag: `f.j4.${flag}` }, s) ? [] : [`沒有${what}`])),
     ...Object.entries(s.ev).flatMap(([id, e]) => (e.admitted === e.investigated || (id === 'E12' && e.admitted) ? [] : [`${id} ${e.admitted ? '准許了卻沒有調查' : '沒有證據能力卻調查了'}`])),
   ],
-  J5: (s) => {
-    const { verdict: v, sentence: p = {} } = s;
-    if (!v?.luo || !v.he) return ['沒有定罪名'];
-    const told = test({ any: [{ flag: 'f.j5.cured' }, { flag: 'notice.lesser' }] }, s) || s.errors.some((e) => e.code === 'ERR_CHARGE_NO_NOTICE');
-    return [
-      ...(['luo', 'he'] as const).flatMap((who) => ((v[who] === 'none') === (p[who] === undefined) ? [] : [`${who} 的罪名和刑度對不起來`])),
-      ...(test({ flag: 'f.j5.changed' }, s) && !told ? ['變更罪名，沒有補告知也沒有記錯誤'] : []),
-    ];
-  },
+  J5: decided,
+  K5: decided,
 };
+
+/** 表決板上寫了幾個人：「1～3 號、5 號、葉沛琪」是五個 */
+export const heads = (text: string): number => text.split('、').reduce((n, x) => {
+  const [, from, to] = /^(\d)～(\d)/.exec(x) ?? [];
+  return n + (from ? Number(to) - Number(from) + 1 : x ? 1 : 0);
+}, 0);
+
+/** 表決板的列數和票數（ENGINE G7）。三位法官一人一列；九個人意見相同的合成一列。voted＝玩家已經表決 */
+export function boardProblems(state: State, id: VoteId, voted: boolean): string[] {
+  const { rows } = board(state, id);
+  const out: string[] = [];
+  if (state.route === 'citizen') {
+    const votes = rows.reduce((n, r) => n + heads(r.text), 0);
+    const all = voted || rows.some((r) => r.text.includes('你')) ? 9 : 8;
+    if (rows.length < 1 || rows.length > 5) out.push(`九個人的表決板要有一到五列：${rows.length}`);
+    if (votes !== all) out.push(`表決板的票加起來要是 ${all}：${votes}`);
+  } else if (rows.length !== 3) out.push(`表決板要有三列：${rows.length}`);
+  if (voted && id !== 'death' && rows.filter((r) => r.hit).length !== 1) out.push('表決板要剛好有一列標出過半數');
+  return out;
+}
 
 /** 換好 {路徑} 之後的文字、日期和表決板（ENGINE G7，P7） */
 function checkFilled(step: Step, s: Story, report: (where: string, what: string) => void) {
@@ -244,8 +268,7 @@ function checkFilled(step: Step, s: Story, report: (where: string, what: string)
     if (!id) continue;
     const { title, rows } = board(state, id);
     for (const t of [title, ...rows.flatMap((r) => [r.name, r.text, r.sum ?? ''])]) words(t);
-    if (rows.length !== 3) report(node.id, `表決板要有三列：${rows.length}`);
-    if (node.board && id !== 'death' && rows.filter((r) => r.hit).length !== 1) report(node.id, '表決板要剛好有一列標出過半數');
+    for (const what of boardProblems(state, id, id === node.board)) report(node.id, what);
   }
 }
 

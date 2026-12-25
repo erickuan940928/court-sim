@@ -1,9 +1,9 @@
 // 固定路線共用（PHASES P6）：seed 用 0；沒指定的格選看得到的第一個 ok，沒有 ok 就選第一個
 import { BOOK } from '../src/content/story.ts';
 import { choose, docBody, moves, next, seeded, start, visibleChoices, visibleDocs, type Step } from '../src/engine/engine.ts';
-import { fill, test, type State } from '../src/engine/state.ts';
+import { apply, fill, freshState, test, type State } from '../src/engine/state.ts';
 import type { Choice, Node, Verdict } from '../src/engine/types.ts';
-import { checkThings } from '../tools/story-rules.ts';
+import { boardProblems, checkThings } from '../tools/story-rules.ts';
 import { board, epilogue, type Board } from '../src/rules/verdict.ts';
 
 /** picks 的代號省略章名，值可以是依序的好幾個 */
@@ -54,8 +54,10 @@ export function randomPlays(chapter: string, times: number, carries: State[], se
   }
 }
 
-/** 三位法官路線，從 first 這一章起 */
-const ordinary = (first: string) => BOOK.stories.filter((s) => s.chapter.order >= BOOK.story(first).chapter.order && s.chapter.route !== 'citizen');
+/** 一條路線從 first 這一章起，到結局 */
+const chain = (first: string, other: 'citizen' | 'ordinary') => BOOK.stories.filter((s) => s.chapter.order >= BOOK.story(first).chapter.order && s.chapter.route !== other);
+/** 三位法官路線 */
+const ordinary = (first: string) => chain(first, 'citizen');
 /** 一路接著玩到結局。pick 決定每一格選哪個，回傳每一章的步驟 */
 function runOn(first: string, pick: (node: Node, open: Choice[]) => string): Step[] {
   const out: Step[] = [];
@@ -122,18 +124,24 @@ export function clean(step: Step) {
   }
   for (const t of words) if (t && /[{}]|undefined|NaN|null/.test(t)) throw new Error(`${node?.id ?? 'END'}：${t}`);
 }
-/** 從 first 隨機玩到結局 times 次。done 收集第五章走過的格與選項；carries 是前一章的結果，有給就從裡面抽 */
-export function randomEnds(first: string, times: number, seed: number, done = new Set<string>(), carries: State[] = []) {
+/** 從 first 隨機玩到結局 times 次。done 收集最後一章走過的格與選項；carries 是前一章的結果，有給就從裡面抽；last 是最後一章，K5 就走國民法官路線 */
+export function randomEnds(first: string, times: number, seed: number, done = new Set<string>(), carries: State[] = [], last: 'J5' | 'K5' = 'J5') {
   const random = seeded(seed);
-  const chapters = ordinary(first).map((s) => s.chapter.id);
-  for (let i = 0; i < times; i++) {
+  const chapters = chain(first, last === 'K5' ? 'ordinary' : 'citizen').map((s) => s.chapter.id);
+  game: for (let i = 0; i < times; i++) {
     let carry = carries[Math.floor(random() * carries.length)];
     for (const id of chapters) {
       let step = start(BOOK, id, { random, ...(carry && { carry }) });
       for (let n = 0; ; n++) {
         if (n > 1000) throw new Error(`${step.node?.id} 走不完`);
         if (step.node) checkThings(step, step.node, (where, what) => { throw new Error(`${where} ${what}`); });
-        if (id === 'J5') { clean(step); for (const x of step.entered) done.add(x); }
+        if (id === last) {
+          clean(step);
+          for (const x of step.entered) done.add(x);
+          const { node, game: { state } } = step;
+          const vote = node?.widget?.kind === 'vote' ? node.widget.of : undefined;
+          if (last === 'K5') for (const bad of [...(node?.board ? boardProblems(state, node.board, true) : []), ...(vote ? boardProblems(state, vote, false) : [])]) throw new Error(`${node!.id} ${bad}`);
+        }
         if (!step.node) break;
         if (step.node.choices && !visibleChoices(step.node, step.game.state).length) throw new Error(`${step.node.id} 看不到選項`);
         const all = moves(step.node, step.game.state);
@@ -142,6 +150,7 @@ export function randomEnds(first: string, times: number, seed: number, done = ne
         step = pick === null ? next(BOOK, step.game) : choose(BOOK, step.game, pick);
       }
       carry = step.game.state;
+      if (last === 'K5' && carry.route !== 'citizen') { i--; continue game; } // 第二章選了三位法官，這一次不算
     }
   }
 }
@@ -192,4 +201,44 @@ export function endK4(s: State) {
   if ((s.f.k4 as Record<string, unknown>).delib === undefined) throw new Error('沒有 f.k4.delib');
   for (const k of ['asked', 'pen', 'argued', 'sargued']) if (j4[k] === undefined) throw new Error(`沒有 f.j4.${k}`);
   if (j4.final === undefined && !s.errors.some((e) => e.code === 'ERR_NO_FINAL_STATEMENT')) throw new Error('沒問最後陳述，也沒有記錯誤');
+}
+
+// ── 國民法官路線的第七章（PHASES P9）──
+const BASE_K5: Record<string, string> = { 'pen.100': 'y15', 'pen.200': 'y15', 'sum.030': 'y24' };
+/** 第七章的固定路線：從章節的 init 開始，先改狀態再玩。base 傳 {} 就不用基本選擇 */
+export function verdictNine(picks: Picks = {}, change: (s: State) => void = () => {}, base = BASE_K5): Step[] {
+  const state = freshState('A');
+  apply(BOOK.story('K5').chapter.init, state, () => {});
+  change(state);
+  const wants = { ...base, ...picks };
+  // 沒有走到的基本選擇不算錯，自己指定的一定要用到
+  const went = new Set(via(play('K5', picks, state)));
+  return play('K5', Object.fromEntries(Object.entries(wants).filter(([k]) => k in picks || went.has(`K5.${k}`))), state);
+}
+const unused = (id: string) => (s: State) => { s.ev[id]!.investigated = false; };
+const fault = (code: string, node: string) => (s: State) => { s.errors.push({ code, node } as State['errors'][number]); };
+const f = (s: State, k: string) => s.f[k] as Record<string, unknown>;
+const KILL: Picks = { 'pen.100': 'death', 'pen.200': 'death', 'death.020': 'full' };
+const NO_FINAL = fault('ERR_NO_FINAL_STATEMENT', 'K4.step.200');
+/** 兩個罪名都改成傷害致死，審理時沒有告知過 */
+export const lesser = (picks: Picks = {}) => verdictNine({ 'vote.luo': 'injury', 'vote.he': 'injury', ...picks }, (s) => { unused('E10')(s); (s as unknown as { notice: { lesser: boolean } }).notice.lesser = false; }, {});
+export const NINES: Record<string, () => Step[]> = {
+  全對: () => verdictNine(),
+  死刑: () => verdictNine(KILL),
+  死刑沒說清楚: () => verdictNine({ ...KILL, 'death.020': 'short' }),
+  預謀的證據不夠: () => verdictNine(KILL, unused('E10')),
+  外套排除: () => verdictNine({}, (s) => { s.ev.E4!.admitted = false; unused('E4')(s); }),
+  由你決定: () => verdictNine({ 'vote.luo': 'none', 'vote.he': 'none' }, unused('E10')),
+  少數意見: () => verdictNine({ 'vote.luo': 'none', 'vote.he': 'none' }),
+  補最後陳述: () => verdictNine({}, NO_FINAL),
+  沒有補: () => verdictNine({ 'miss.040': 'leave' }, NO_FINAL),
+  改罪名: () => lesser(),
+  人數不足: () => verdictNine({}, fault('ERR_CITIZEN_SHORTAGE', 'K3.sick.010')),
+  選任補救過: () => verdictNine({}, (s) => { fault('ERR_SELECTION', 'K1.ask.110')(s); f(s, 'k1').used = 'some'; }),
+  '3 號解任過': () => verdictNine({}, (s) => { f(s, 'k3').third = 'out'; }),
+};
+/** 一路從第一章玩國民法官路線到結局，每一章接著前一章 */
+export function citizenToEnd(picks: Record<string, Picks> = {}): Step[][] {
+  let carry: State | undefined;
+  return chain('J1', 'ordinary').map(({ chapter: { id } }) => { const steps = play(id, picks[id], carry); carry = endOf(steps); return steps; });
 }
