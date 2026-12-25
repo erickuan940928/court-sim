@@ -4,7 +4,7 @@ import { BOOK } from '../src/content/story.ts';
 import { resume, type Step } from '../src/engine/engine.ts';
 import type { State } from '../src/engine/state.ts';
 import { appeal, epilogue } from '../src/rules/verdict.ts';
-import { clean, endOf, few, FINALS, NO_DOUBT, play, randomEnds, three, via, worst, type Picks } from './routes.ts';
+import { clean, endOf, few, FINALS, NO_DOUBT, play, randomEnds, three, toEnd, via, worst, type Picks } from './routes.ts';
 
 type Want = { crimes: string; pen: [unknown, unknown, unknown]; how: string; ground: string; after?: [string, unknown]; via?: string[] };
 const M24: Pick<Want, 'crimes' | 'pen'> = { crimes: 'murder', pen: [15, 15, 24] };
@@ -48,6 +48,13 @@ describe('一路玩到結局的固定路線', () => {
   it('判無罪：第三審的限制引用速審法；死刑有三個審級', () => {
     expect(epilogue(endOf(FINALS['提出疑點，判無罪']!())).law).toEqual(['速審法§9Ⅰ']);
     expect(epilogue(endOf(FINALS.死刑!())).courts).toHaveLength(3);
+  });
+  it('主文跟著褫奪公權、沒收的選擇變', () => {
+    const main = (picks: Picks) => (endOf(toEnd(picks)).f.j5 as { main: { all: string } }).main.all;
+    expect(main({ 'J5.write.220': 'none' })).not.toContain('褫奪公權');
+    expect(main({ 'J5.write.220': 'some' })).toContain('褫奪公權八年');
+    expect(main({ 'J5.write.230': 'wrench' })).toContain('扣案的扳手沒收。');
+    expect(main({ 'J5.write.230': 'coat' })).toContain('扣案的外套沒收。');
   });
   it('漏掉三樣，再開辯論補正三格', () => expect((endOf(FINALS.漏掉的補回來!()).f.j5 as { cured: string[] }).cured).toHaveLength(3));
   it('讀檔回到同一格，文字一樣', () => {
