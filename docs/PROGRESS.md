@@ -3,8 +3,8 @@
 每完成一個小項就更新。下次開工只要讀這份檔案，就要能知道從哪裡接。
 
 ## 目前做到哪
-- 目前階段：P10b 檢察官線第二章完成（已合併回本機的 `main`，成品已更新）。**還沒推送到 GitHub**，GitHub 和 Pages 仍是 P10a
-- 下一步：等使用者試玩後說可以，才執行 `git push origin main`。推送後再等下一階段（P10c）的提示詞，不要先做第三章
+- 目前階段：P10b 檢察官線第二章完成（已合併回 `main`，成品已更新，使用者 2026-12-25 說可以，已推送到 GitHub，Pages 自動更新）
+- 下一步：等使用者給下一階段（P10c）的提示詞，從 `main` 接著做，不要先做第三章。做完只 commit，要不要推送到 GitHub 等使用者說
 - **GitHub**：2026-12-25 上傳到公開的 https://github.com/erickuan940928/court-sim ，程式在 `main`。推送用 `git push origin main`，不要強制推送，不要推其他階段的分支。登入工具在 `~/.local/gh/bin/gh`（登入由使用者自己做）。commit 的名字和 email 維持原樣、README 寫保留所有權利且不加授權檔，都是使用者決定的
 - **GitHub Pages**：2026-12-25 使用者同意開啟，網址 https://erickuan940928.github.io/court-sim/ ，外人也看得到 3D 人物。由 `.github/workflows/pages.yml` 自動發布：推送 `main` 後先跑 `npm run check`，全部通過才發布 `dist`（含 Rocketbox 授權檔），沒過就維持舊版。所以推送 `main` 等於更新這個網址，要等使用者說可以才推送。claude.ai 的成品頁面是分開的，照舊另外更新
 - **換檔時不要蓋掉**（使用者 2026-12-25 指定保留）：`src/content/j4.ts` 的 `J4.exh.140` 有 `stage: [{ screen: null }]`；手機橫放且有物件時「繼續」排在文字右邊（`src/ui/play.ts` 的 `look`、`src/ui/game.css` 最後一段）；`src/scene/props.ts` 開頭的型別匯入、`Arms` 的建構子、最後的 `sweep()`；`src/scene/shots.ts` 的 `RISE`、`MEET_RISE`、`riseOf`；`src/ui/game.css` 裡 `.ballot.counted` 第四、五列的淡入順序；`src/scene/rooms-citizen.ts` 把法槌拆成 `courtCitizenGavel`（範本裡它和椅子、名牌同一組，不能動）；`src/content/names.ts` 是我們的姓名職稱檔（原名 `people.ts`，P8b 改名），`src/content/people.ts` 是附檔的站位表，不要弄混
@@ -27,7 +27,7 @@
 | P9 | 完成 | 2026-12-25 | 同一個成品，首頁按「章節」，「由國民法官一起審判」底下的第七章；或玩完第六章按下一章 |
 | P9b | 完成 | 2026-12-25 | 同一個成品，按「章節」選三位法官的第三章，開庭時有法槌、起立坐下、開門和腳步聲；「設定」可以改小聲或關掉 |
 | P10a | 完成 | 2026-12-25 | 同一個成品，首頁按「開始：當檢察官」；本機 `npm run dev` 後開 `http://localhost:5173/` |
-| P10b | 完成，還沒推送 | 2026-12-25 | 同一個成品，首頁按「章節」選檢察官的第二章，或玩完第一章按「下一章」；本機 `npm run dev` 後開 `http://localhost:5173/` |
+| P10b | 完成 | 2026-12-25 | 同一個成品，首頁按「章節」選檢察官的第二章，或玩完第一章按「下一章」；本機 `npm run dev` 後開 `http://localhost:5173/` |
 
 ## 目前階段的驗收清單
 
