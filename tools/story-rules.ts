@@ -1,9 +1,10 @@
 // 劇本檢查（ENGINE G7）。純函式，由 tests/ 測試；tools/check-content.ts 會呼叫。
-import { choose, docBody, moves, next, seeded, start, visibleDocs, type Book, type Step, type Story } from '../src/engine/engine.ts';
+import { choose, docBody, fits, moves, next, seeded, start, visibleChoices, visibleDocs, type Book, type Step, type Story } from '../src/engine/engine.ts';
 import { PLACES, SEES } from '../src/engine/sight.ts';
 import { homePosture, test, type State } from '../src/engine/state.ts';
-import type { Effect, Node, RoleId, SceneId } from '../src/engine/types.ts';
+import type { DoorId, Effect, Node, RoleId, SceneId, SeatId } from '../src/engine/types.ts';
 import { lawProblem, type LawText } from '../src/rules/law.ts';
+import { ROUTES } from '../src/scene/layout.ts';
 import { checkText, CHOICE_MAX, NODE_MAX, textLength, type Problem } from './content-rules.ts';
 
 /** 至少玩幾次；還有東西沒出現過就繼續，最多到 MAX_PLAYS */
@@ -23,13 +24,16 @@ export function checkStory(book: Book, law: LawText, codes: ReadonlySet<string>,
   }
   for (const s of book.stories) {
     for (const n of s.nodes) out.push(...checkNode(n, law, codes, s.chapter.me));
-    out.push(...checkText(s.chapter.id, [s.chapter.title, s.chapter.brief, ...Object.values(s.chapter.titles ?? {})].join('\n')));
+    out.push(...checkText(s.chapter.id, [s.chapter.title, s.chapter.brief, s.chapter.path?.note ?? '', s.chapter.path?.go ?? '', ...Object.values(s.chapter.titles ?? {})].join('\n')));
     for (const d of s.docs) for (const t of [d.title, ...(typeof d.mark === 'string' ? [d.mark] : (d.mark ?? []).map((m) => m.text)), ...d.body.map((b) => (typeof b === 'string' ? b : b.text))]) out.push(...checkText(`文件 ${d.id}`, t));
   }
-  const links = book.stories.flatMap((s) => [...checkLinks(s), ...s.nodes.flatMap(checkWidget)]);
+  const links = book.stories.flatMap((s) => [...checkLinks(s), ...checkWalks(s), ...s.nodes.flatMap(checkWidget)]);
   out.push(...links);
   // 連結有錯時玩不起來，先修好再說
-  if (!links.length) for (const s of book.stories) out.push(...playMany(book, s, most));
+  if (!links.length) {
+    const ends = new Map<number, State[]>(); // 每一章結束時的狀態，下一章從這裡接
+    for (const s of book.stories) out.push(...playMany(book, s, most, ends));
+  }
   return out;
 }
 
@@ -46,12 +50,13 @@ function checkNode(n: Node, law: LawText, codes: ReadonlySet<string>, me: RoleId
 
   text(n.text, NODE_MAX, n.id);
   text(n.step, NODE_MAX, n.id);
+  if (n.native !== undefined && (!n.native.trim() || !n.who || !n.text)) bad('native 要有說話的人和國語傳譯');
   cite(n.law, n.id);
   effects(n.set);
   if (n.choices && n.branch) bad('有選項的格不能寫 branch，分歧寫在選項的 next');
   if (n.widget && !n.choices) bad('有 widget 就要有 choices');
   if (n.choices) {
-    if (!n.choices.some((c) => !c.if && !c.hidden)) bad('至少要有一個選項沒有 if 也沒有 hidden');
+    if (n.choices.every((c) => c.hidden)) bad('全部的選項都是 hidden');
     if (new Set(n.choices.map((c) => c.id)).size !== n.choices.length) bad('選項代號重複');
     if (n.who && !n.widget && n.cam === 'bench' && n.who !== me) bad('別人說話又有選項時，要用近景鏡位');
   }
@@ -122,6 +127,21 @@ function checkWidget(n: Node): Problem[] {
   return out;
 }
 
+/** 進出法庭用的門和位子，走位表都要有 */
+function checkWalks(s: Story): Problem[] {
+  const out: Problem[] = [];
+  const seats = new Map<RoleId, Set<SeatId>>();
+  const sit = (role: RoleId, seat: SeatId) => seats.set(role, (seats.get(role) ?? new Set()).add(seat));
+  for (const [role, seat] of Object.entries(s.chapter.cast)) if (seat) sit(role as RoleId, seat);
+  for (const n of s.nodes) for (const c of n.stage ?? []) if ('seat' in c) sit('enter' in c ? c.enter : c.put, c.seat);
+  const need = (n: Node, role: RoleId, door: DoorId, list: Iterable<SeatId>) => { for (const seat of list) if (!ROUTES[door][seat]) out.push({ where: n.id, what: `走位表沒有 ${role} 從 ${door} 到 ${seat} 的路線` }); };
+  for (const n of s.nodes) for (const c of n.stage ?? []) {
+    if ('enter' in c) need(n, c.enter, c.door, [c.seat]);
+    if ('exit' in c) need(n, c.exit, c.door, seats.get(c.exit) ?? []);
+  }
+  return out;
+}
+
 function targets(n: Node): string[] {
   return [...(n.choices ?? []).map((c) => c.next), ...(n.branch ?? []).map((b) => b.to), ...(n.next ? [n.next] : [])];
 }
@@ -161,10 +181,15 @@ const ENDINGS: Record<string, (s: State) => string[]> = {
     ...Object.entries(s.ev).flatMap(([id, e]) => (typeof e.admitted === 'boolean' ? [] : [`${id} 的證據能力沒有定案`])),
     ...(test({ flag: 'f.j2.join' }, s) ? [] : ['羅以恩不是訴訟參與人']),
   ],
+  J3: (s) => (test({ flag: 'f.j3.next' }, s) ? [] : ['沒有定下次期日']),
+  J4: (s) => [
+    ...Object.entries({ sentence: '定宣判期日', asked: '訊問被告', pen: '調查科刑資料', argued: '辯論', sargued: '科刑辯論' }).flatMap(([flag, what]) => (test({ flag: `f.j4.${flag}` }, s) ? [] : [`沒有${what}`])),
+    ...Object.entries(s.ev).flatMap(([id, e]) => (e.admitted === e.investigated || (id === 'E12' && e.admitted) ? [] : [`${id} ${e.admitted ? '准許了卻沒有調查' : '沒有證據能力卻調查了'}`])),
+  ],
 };
 
 /** 隨機玩很多次：都要走得到 END，每一格都要出現過，每一份文件、每一行有條件的文字也是；說話的人要在場、看得到臉 */
-function playMany(book: Book, s: Story, most: number): Problem[] {
+function playMany(book: Book, s: Story, most: number, ends: Map<number, State[]>): Problem[] {
   const random = seeded(20261224);
   const found = new Map<string, Problem>();
   const seen = new Set<string>();
@@ -175,18 +200,25 @@ function playMany(book: Book, s: Story, most: number): Problem[] {
     if (Array.isArray(d.mark)) d.mark.forEach((_, i) => want.set(`${d.id}!${i}`, `文件 ${d.id} 第 ${i + 1} 個註記`));
   }
   const report = (where: string, what: string) => found.set(`${where}${what}`, { where, what });
+  // 有前一章的，一半從前一章的結果接著玩，一半從預設狀態開始
+  const before = s.chapter.order > 1 ? ends.get(s.chapter.order - 1) ?? [] : [];
+  const mine: State[] = [];
+  ends.set(s.chapter.order, mine);
   let plays = 0;
   for (; plays < PLAYS || (plays < most && [...want.keys()].some((k) => !seen.has(k))); plays++) {
     let last = s.chapter.start;
     try {
       let scene: SceneId | undefined;
-      let step: Step = start(book, s.chapter.id, { random });
+      const carry = plays % 2 ? before[Math.floor(random() * before.length)] : undefined;
+      let step: Step = start(book, s.chapter.id, { random, ...(carry && { carry }) });
+      if (!fits(s.chapter, step.game.state)) report(s.chapter.id, '套用 path.set 之後，path.if 還是不成立');
       for (let n = 0; ; n++) {
         for (const id of step.entered) seen.add(id);
-        if (!step.node) { for (const what of ENDINGS[s.chapter.id]?.(step.game.state) ?? []) report(last, `這一章結束時${what}`); break; }
+        if (!step.node) { for (const what of ENDINGS[s.chapter.id]?.(step.game.state) ?? []) report(last, `這一章結束時${what}`); mine.push(step.game.state); break; }
         last = step.node.id;
         if (n >= MAX_STEPS) { report(last, `走了 ${MAX_STEPS} 格還沒結束`); break; }
         checkSight(step, step.node, s, report);
+        if (step.node.choices && !visibleChoices(step.node, step.game.state).length) report(step.node.id, '看不到任何選項');
         for (const id of step.entered) {
           const n = book.node(id);
           if (scene && n.scene && n.scene !== scene && !n.fade) report(id, '換場景要有 fade');

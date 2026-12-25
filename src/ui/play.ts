@@ -3,7 +3,7 @@ import { person } from '../content/people.ts';
 import { BOOK } from '../content/story.ts';
 import { choose, next, unread, visibleChoices, type Game, type Step } from '../engine/engine.ts';
 import { test } from '../engine/state.ts';
-import type { Node as StoryNode } from '../engine/types.ts';
+import type { Choice, Node as StoryNode } from '../engine/types.ts';
 import { CUSTODY_HOURS } from '../rules/law-constants.ts';
 import { mix } from '../rules/mix.ts';
 import { button, dateText, h } from './dom.ts';
@@ -123,8 +123,10 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
     submit = undefined;
 
     const law = node.law?.length ? button('法條', () => open('法條', lawBody(node.law!)), 'ghost') : undefined;
+    // 程序選單裡「時機對」和「時機不對」的字一樣，條號也要一樣，才看不出差別
+    const lawOf = (c: Choice) => node.choices!.find((x) => x.text === c.text)!.law;
     const list = h('ol', { class: 'choices', tabindex: '-1', 'aria-label': '選項' }, ...choices.map((c, i) => h('li', {},
-      h('button', { type: 'button', onclick: () => pick(i) }, h('b', {}, String(i + 1)), h('span', {}, c.text), h('small', {}, c.law.join('、'))))));
+      h('button', { type: 'button', onclick: () => pick(i) }, h('b', {}, String(i + 1)), h('span', {}, c.text), h('small', {}, lawOf(c).join('、'))))));
     const showChoices = () => {
       const since = performance.now();
       list.hidden = false;
@@ -187,7 +189,8 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       const rest = h('span', { class: 'rest' }, text.join(''));
       const who = node.who && person(node.who, node.who === me, titles);
       const say = h('div', { class: 'say' },
-        who && h('p', { class: 'name' }, h('b', { class: `plate${who.judge ? ' judge' : ''}` }, who.plate), who.title, node.voice && '（只聽得到聲音）'),
+        who && h('p', { class: 'name' }, h('b', { class: `plate${who.judge ? ' judge' : ''}` }, who.plate), who.title, node.native && '（經通譯）', node.voice && '（只聽得到聲音）'),
+        node.native && h('p', { class: 'native', lang: 'vi', 'aria-hidden': 'true' }, node.native),
         h('p', { class: !who && 'narrate', 'aria-hidden': 'true' }, shown, rest));
       live.textContent = `${who ? `${who.plate}：` : ''}${node.text ?? ''}`;
       const forward = button('繼續', () => advance?.(), 'go');

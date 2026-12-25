@@ -46,7 +46,7 @@ describe('劇本檢查', () => {
     expect(broken((n) => { n('D.ev.050').cam = 'defendant'; })).toContain('看不到說話的 prosecutor');
   });
   it('全部選項都可能被隱藏', () => {
-    expect(broken((n) => { for (const c of n('D.open.030').choices!) c.if = { flag: 'f.x' }; })).toContain('至少要有一個選項');
+    expect(broken((n) => { for (const c of n('D.open.030').choices!) c.if = { flag: 'f.x' }; })).toContain('看不到任何選項');
   });
 });
 

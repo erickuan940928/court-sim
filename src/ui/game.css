@@ -116,6 +116,10 @@ details.files{display:block} details.files summary{display:flex;align-items:cent
 /* 檢討頁：當時勾選的內容 */
 .review .picked{color:var(--soft);font-size:.92em}
 
+/* ── P6 新增 ── */
+/* 母語原句：放在國語傳譯的上面，字小一點、淡一點；一次顯示，不逐字出現 */
+.say .native{margin-bottom:3px!important;color:var(--soft);font-size:.86em;line-height:1.4}
+
 /* ── 以下是程式另外加的 ── */
 .docs{display:grid;gap:12px}
 .slip-law{padding:6px 14px 8px!important}

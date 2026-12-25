@@ -45,13 +45,26 @@ export function start(book: Book, id: string, o: { carry?: State; random?: () =>
   const log: Line[] = [];
   const state = o.carry ? structuredClone(o.carry) : freshState((['A', 'B', 'C'] as const)[Math.floor(random() * 3)]!);
   state.seed = drawSeed(random);
-  if (!o.carry) apply(chapter.init, state, (text) => log.push({ kind: 'note', text }));
+  const say = (text: string) => log.push({ kind: 'note', text });
+  if (!o.carry) apply(chapter.init, state, say);
+  if (!fits(chapter, state)) apply(chapter.path!.set, state, say);
   const { view } = state;
   Object.assign(view, { date: chapter.date, light: 'day', seats: { ...chapter.cast }, posture: {}, mood: {} });
   state.stance = { fixed: {}, quiet: {} };
   for (const role of Object.keys(chapter.cast) as RoleId[]) view.posture[role] = homePosture(chapter.cast[role]);
   for (let i = 1; i <= chapter.audience; i++) view.posture[`citizen_${i}`] = 'sit';
   return enter(book, { chapter: id, node: chapter.start, state, log, docs: [], seen: [] }, chapter.start);
+}
+
+/** 這一章是不是給這條路線的。沒有寫 path 就是都可以 */
+export const fits = (chapter: Chapter, state: State): boolean => !chapter.path || test(chapter.path.if, state);
+/** 檢討頁的下一章。note 有值表示路線不合：先顯示說明，按鈕的字用 go（ENGINE G8 第 16 點） */
+export function chapterAfter(book: Book, game: Game): { chapter: Chapter; go: string; note?: string } | undefined {
+  const { order } = book.story(game.chapter).chapter;
+  const later = book.stories.map((s) => s.chapter).filter((c) => c.order > order);
+  const match = later.find((c) => fits(c, game.state));
+  if (match) return { chapter: match, go: `下一章：${match.title}` };
+  return later[0] && { chapter: later[0], go: later[0].path!.go, note: later[0].path!.note };
 }
 
 /** 沒有選項的格，按「繼續」 */
@@ -240,13 +253,29 @@ export function seeded(seed: number): () => number {
   };
 }
 
+/** 從第一章依序隨機玩到這一章之前，回傳結束時的狀態 */
+function playBefore(book: Book, story: Story, random: () => number): State | undefined {
+  const before = book.stories.find((s) => s.chapter.order > 0 && s.chapter.order === story.chapter.order - 1);
+  if (!before) return undefined;
+  const carry = playBefore(book, before, random);
+  let step = start(book, before.chapter.id, { random: () => 0, ...(carry && { carry }) });
+  for (let k = 0; k < LIMIT && step.node; k++) {
+    const all = moves(step.node, step.game.state);
+    const pick = all[Math.floor(random() * all.length)]!;
+    step = pick === null ? next(book, step.game) : choose(book, step.game, pick);
+  }
+  return step.node ? undefined : step.game.state;
+}
+
 /** 走到某一格，開發頁用：先每一格都選第一個選項，走不到再隨機試玩。走不到就回傳 undefined */
 export function walkTo(book: Book, target: string, plays = 20000): Step | undefined {
   const story = book.storyOf(target);
   if (!story) return undefined;
   const random = seeded(4);
   for (let i = 0; i < plays; i++) {
-    let step = start(book, story.chapter.id, { random: () => 0 });
+    // 有些格要看前一章的結果，所以每隔一次從前一章隨機玩過來
+    const carry = i % 2 ? playBefore(book, story, random) : undefined;
+    let step = start(book, story.chapter.id, { random: () => 0, ...(carry && { carry }) });
     for (let k = 0; k < LIMIT; k++) {
       if (step.entered.includes(target)) return step;
       if (!step.node) break;

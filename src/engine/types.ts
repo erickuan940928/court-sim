@@ -43,13 +43,15 @@ export interface Chapter {
   titles?: Partial<Record<RoleId, string>>;         // 這一章的職稱和平常不同時才寫，例：{ police_jiang: '偵查佐' }
   audience: number;                                 // 旁聽人數，0～6；不公開的程序寫 0
   init?: Effect[];                                  // 沒玩過前面、直接從這一章開始時的預設狀態
+  path?: { if: Cond; note: string; go: string; set: Effect[] };   // P6：這一章只給某一條路線。if 不成立時，note＝給玩家看的說明，go＝按鈕的字，set＝硬要進來時先套用的狀態。規則在 G8 第 16 點
 }
 export interface Node {
   id: string;                                       // 例：'J1.detention.030'
   scene?: SceneId; cam?: CamId; step?: string; date?: string;   // 不寫＝沿用上一格；一章的第一格要寫 scene、cam、step。換 scene 的那一格要有 fade
   light?: 'day' | 'night';                          // 辦公室的光線，不寫＝沿用上一格，一章開始時是 day
   who?: RoleId; voice?: true;                       // 誰在說話，不寫＝旁白；voice＝只聽到聲音，人不在場（電話、門外）
-  text?: string;                                    // 沒有 text 也沒有 choices＝不停留，做完 set、stage、branch 就走
+  text?: string;                                    // 沒有 text 也沒有 choices＝不停留，做完 set、stage、anim、date、branch 就走
+  native?: string;                                  // P6：說話的人用的母語原句，顯示在 text 上面。text 是通譯傳譯的國語
   fade?: true;                                      // 先淡出再淡入，約 0.6 秒。跳時間、換場景時用；put、remove 在全黑時完成
   stage?: StageCue[]; anim?: Partial<Record<RoleId, AnimId>>;
   law?: string[];                                   // 寫法見下面，顯示在「法條」按鈕

@@ -8,7 +8,7 @@
 //   asked、pen、argued、family、sargued、final ★   程序做了沒有（程序選單用）    warnA、warnF  提醒過一次
 //   e5talk ★   'stop' | 'later' | 'skip'  檢察官在辯論時提到被排除的筆錄        sentence ★  宣判日期，例 '2027-06-04'
 import type { Chapter, Choice, Cond, Doc, Effect, Node, RoleId, StageCue, WarrantForm } from '../engine/types';
-import { files, records } from './j3';
+import { files, records } from './j3.ts';
 
 export const chapter: Chapter = {
   id: 'J4', title: '第四章　審判：鑑定與辯論', order: 4, me: 'presiding',

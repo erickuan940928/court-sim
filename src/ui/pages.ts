@@ -1,6 +1,6 @@
 // 整頁：首頁、章節選單、製作名單、檢討
 import { BOOK } from '../content/story.ts';
-import type { Game } from '../engine/engine.ts';
+import { chapterAfter, fits, type Game } from '../engine/engine.ts';
 import type { Loaded, Saves } from '../engine/save.ts';
 import type { Verdict } from '../engine/types.ts';
 import { lawName } from '../rules/law.ts';
@@ -55,7 +55,12 @@ export function showChapters(root: HTMLElement, nav: Nav, saves: Saves) {
         const b = button(chapter.title, () => nav.begin(chapter.id));
         b.append(h('small', {}, chapter.brief));
         // 示範和第一章每次都是全新的，不必註明
-        if (chapter.order > 1) b.append(h('small', {}, saves.loadStart(chapter.id).ok ? '玩過了，從你當時的狀態重來。' : '還沒玩過，從預設狀態開始。'));
+        if (chapter.order > 1) {
+          const played = saves.loadStart(chapter.id).ok;
+          const before = saves.before(chapter.id);
+          if (!played && before && !fits(chapter, before)) b.append(h('small', {}, chapter.path!.note));
+          b.append(h('small', {}, played ? '玩過了，從你當時的狀態重來。' : before ? '還沒玩過，從你上一章的結果開始。' : '還沒玩過，從預設狀態開始。'));
+        }
         return b;
       }),
       button('回首頁', nav.home)),
@@ -74,11 +79,11 @@ export function showReview(root: HTMLElement, nav: Nav, game: Game) {
     g.items.push(h('li', {}, h('p', {}, choice.text), c.note && h('p', { class: 'picked' }, c.note), h('span', { class: `v ${choice.verdict}` }, VERDICT[choice.verdict]), h('p', {}, choice.why),
       h('small', {}, choice.law.map(lawName).join('、'))));
   }
-  const after = BOOK.stories.find((s) => s.chapter.order > story.chapter.order)?.chapter;
+  const after = chapterAfter(BOOK, game);
   page(root, '', h('h1', {}, '這次的決定'), note('法律留給法官裁量的事沒有標準答案，只列出你的選擇和依據。'),
     ...groups.map((g) => h('section', { class: 'review' }, h('h2', {}, g.step, h('time', { datetime: g.date.replace(' ', 'T') }, dateText(g.date))), h('ol', {}, ...g.items))),
-    !after && note('後面的章節還在製作。'),
-    h('div', { class: 'menu' }, after && button(`下一章：${after.title}`, () => nav.begin(after.id, true), 'go'),
+    after ? after.note !== undefined && note(after.note) : note('後面的章節還在製作。'),
+    h('div', { class: 'menu' }, after && button(after.go, () => nav.begin(after.chapter.id, true), 'go'),
       button('再玩一次', () => nav.begin(game.chapter), after ? undefined : 'go'), button('回首頁', nav.home)), note());
 }
 
