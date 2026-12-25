@@ -10,7 +10,7 @@ import { animPrefix, disposeModel, loadAvatar, loadClip, type Quality } from './
 
 interface Spot { at: Vec3; turn: number; kind: SeatKind; seat?: SeatId }
 /** 面前有沒有桌子，坐姿不一樣。沒有位子的是旁聽人 */
-export const kindOf = (seat: SeatId | undefined): SeatKind => (!seat || /^(waiting|asked|hall\d+)$/.test(seat) ? 'chair' : 'table');
+export const kindOf = (seat: SeatId | undefined): SeatKind => (!seat || /^(waiting|asked|hall\d+|guest\d+)$/.test(seat) ? 'chair' : 'table');
 const seatSpot = (seat: SeatId): Spot => ({ at: seatOf(seat).at, turn: seatOf(seat).turn, kind: kindOf(seat), seat });
 /** 旁聽人固定坐在自己的位子 */
 export function gallerySpot(id: string): Spot | undefined {

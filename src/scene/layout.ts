@@ -1,6 +1,6 @@
 // 刑事法庭的座標（docs/SCENES.md S1）。單位公尺，Y 向上；法檯在 −Z，檢察官在 +X，辯護人與被告在 −X。
 import type { DoorId, SeatId } from '../engine/types.ts';
-import { BENCH, HALL, MEETING, OUTER } from './rooms-citizen.ts';
+import { BENCH, HALL, MEETING, OUTER, PATHS } from './rooms-citizen.ts';
 
 export type Vec3 = [number, number, number];
 
@@ -62,7 +62,7 @@ export function seatOf(id: SeatId): Seat {
 }
 
 /** 走位路線（S1）：從門到位子經過的點 [x, z]。離場走相反方向；沒有的路線就直接出現或消失 */
-export const ROUTES: Record<DoorId, Partial<Record<SeatId, [number, number][]>>> = {
+export const ROUTES: Record<DoorId, Partial<Record<SeatId, readonly (readonly [number, number])[]>>> = {
   public: {
     witness: [[0, 6.6], [0, 1.2], [0, -1.2], [0, -2.6]],
     specialInterpreter: [[0, 6.6], [0, -1.2], [0.45, -1.8], [0.7, -2.6]],
@@ -70,6 +70,7 @@ export const ROUTES: Record<DoorId, Partial<Record<SeatId, [number, number][]>>>
   custody: {
     defendant: [[-5.35, -5.5], [-4.6, -5.2], [-4.55, -3.5], [-3.68, -3.5], [-3.65, -2.85]],
     bailiff: [[-5.35, -5.5], [-4.75, -5.1], [-4.9, -2.2]],
+    ...PATHS.custody, // 國民法官法庭（P8b）
   },
 };
 

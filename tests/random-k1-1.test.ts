@@ -2,4 +2,4 @@
 import { it } from 'vitest';
 import { randomChapter } from './routes.ts';
 
-it('選任章隨機玩（接著第二章）2,000 次：每一格、每個選項都出現過', () => randomChapter('K1', 2000, 20260607, 'citizen'), 120000);
+it('選任章隨機玩（接著第二章）2,000 次：每一格、每個選項都出現過', () => randomChapter('K1', 2000, 20260607, ['J2']), 120000);

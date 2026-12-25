@@ -7,5 +7,7 @@ import * as j3 from './j3.ts';
 import * as j4 from './j4.ts';
 import * as j5 from './j5.ts';
 import * as k1 from './k1.ts';
+import * as k2 from './k2.ts';
+import * as k3 from './k3.ts';
 
-export const BOOK = new Book([demo, j1, j2, j3, j4, j5, k1]);
+export const BOOK = new Book([demo, j1, j2, j3, j4, j5, k1, k2, k3]);

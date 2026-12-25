@@ -17,6 +17,7 @@ export type SeatId =            // SCENES.md S1
   | 'hallJudgeA' | 'hallJudgeB' | 'hallClerk' | 'hallProsecutor' | 'hallDefender' | 'asked' | `hall${number}`
   | `citizen${number}` | 'judgeA' | 'chief' | 'judgeB' | 'reserve1' | 'reserve2' | 'cProsecutor' | 'cParticipant' | 'cCompanion' | 'cDefender' | 'cDefendant' | 'cBailiff'
   | `meet${number}` | 'meetJudgeA' | 'meetJudgeB'
+  | `guest${number}`                                // P8b：國民法官法庭的旁聽席，guest1～guest6
   | 'deskLeft' | 'deskRight';                       // 辦公室裡站在書桌對面，左右是玩家看過去的左右
 export type CamId =             // SCENES.md S7
   | 'bench' | 'judges' | 'gallery' | 'defense' | 'witness' | 'prosecutor' | 'defender' | 'defendant' | 'victim'
@@ -24,13 +25,15 @@ export type CamId =             // SCENES.md S7
   | 'desk' | 'deskLeft' | 'deskRight' | 'room'      // 前三個是辦公室，room 是羈押審查庭全景
   | 'exhibit' | 'screen' | 'crowd' | 'benchTop' | 'deskTop'   // P7b：看物件用。證物、法庭螢幕、旁聽席近景、法檯桌面、書桌桌面
   | 'hall' | 'hallTwo' | 'hallTen' | 'asked' | 'askedTop' | 'hallClerk' | 'hallProsecutor' | 'hallDefender' | 'hallJudgeB'    // P8a：選任會場
-  | 'nine' | 'nineLeft' | 'nineRight' | 'nineBench' | 'meeting' | 'meet2' | 'meet3' | 'meet5' | 'meetJudgeA' | 'meetJudgeB' | 'wall';   // P8a：國民法官法庭、會議室
+  | 'nine' | 'nineLeft' | 'nineRight' | 'nineBench' | 'meeting' | 'meet2' | 'meet3' | 'meet5' | 'meetJudgeA' | 'meetJudgeB' | 'wall'   // P8a：國民法官法庭、會議室
+  | 'judgeA' | 'judgeB' | 'citizen1' | 'citizen2' | 'citizen3' | 'citizen4' | 'citizen5' | 'citizen6' | 'cProsecutor' | 'cDefender' | 'cDefendant' | 'cDefense' | 'cVictim'
+  | 'cScreen' | 'cCrowd' | 'cBenchTop' | 'meet6' | 'tableTop';   // P8b：國民法官法庭的近景和看物件的鏡位、會議室的 6 號和桌面
 export type HeldId = 'cuffs' | 'phone' | 'paper' | 'oath';   // P7b：戴著、拿著的東西。oath（P8a）＝舉右手，手上沒有東西
-export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defendant' | 'floor' | 'asked';   // P7b：東西放在哪裡，SCENES S11
+export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defendant' | 'floor' | 'asked' | 'table';   // P7b：東西放在哪裡，SCENES S11
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
   | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal'
-  | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8';       // P7b：放在桌上的東西
-export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule';   // P7b：法庭螢幕上的畫面
+  | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8' | 'lunches' | 'webPost';       // P7b：放在桌上的東西
+export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule' | 'openP' | 'openD' | 'issues';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
 

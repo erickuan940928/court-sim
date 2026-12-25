@@ -46,9 +46,12 @@ describe('兩條路線的章節', () => {
     expect(chapterAfter(BOOK, { ...game, state: citizen() })).toEqual({ chapter: BOOK.story('K1').chapter, go: '下一章：第三章　選任國民法官' });
     expect(chapterAfter(BOOK, { ...game, state: three() })).toEqual({ chapter: BOOK.story('J3').chapter, go: '下一章：第三章　審判：證人' });
   });
-  it('選任章玩完，提議改走三位法官的路線；從第二章的結果開始，不帶選任章的紀錄', () => {
-    const { path } = BOOK.story('J3').chapter;
-    expect(after('K1', citizen())).toEqual({ chapter: BOOK.story('J3').chapter, go: path!.go, note: path!.note });
+  it('選任章之後是第四、第五章，第五章之後還在製作', () => {
+    expect(after('K1', citizen())?.go).toBe('下一章：第四章　開審與證據');
+    expect(after('K2')?.go).toBe('下一章：第五章　審判：證人');
+    expect(after('K3')).toBeUndefined();
+  });
+  it('改玩三位法官的路線，從第二章的結果開始，不帶選任章的紀錄', () => {
     const saves = memory();
     saves.saveResult(play('J2').at(-1)!.game);
     const own = saves.begin('K1', true).game.state;

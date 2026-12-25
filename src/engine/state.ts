@@ -79,6 +79,10 @@ export function apply(effects: Effect[] | undefined, state: State, log: (text: s
 export const JUDGES: readonly RoleId[] = ['presiding', 'judge_a', 'judge_b', 'judge_a_plain', 'judge_b_plain', 'judge_warrant'];
 /** 這些位子沒有椅子，只能站著 */
 export const STANDING_SEATS: readonly SeatId[] = ['witness', 'specialInterpreter', 'bailiff', 'cBailiff', 'deskLeft', 'deskRight'];
+/** 法檯上的國民法官和備位，說話、舉手都坐著，和法官一樣（ENGINE G8 第 5 點） */
+const isJuror = (seat: SeatId | undefined) => /^(citizen|reserve)\d$/.test(seat ?? '');
+/** 說話時不用起立的人 */
+export const staysSeated = (role: RoleId, seat: SeatId | undefined): boolean => JUDGES.includes(role) || isJuror(seat);
 export const homePosture = (seat: SeatId | undefined): Posture => (seat && STANDING_SEATS.includes(seat) ? 'stand' : 'sit');
 export const isPosture = (a: AnimId): a is Posture => a === 'sit' || a === 'stand';
 export const isMood = (a: AnimId): a is Mood | 'calm' => a === 'nervous' || a === 'sad' || a === 'calm';

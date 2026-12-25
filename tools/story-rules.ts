@@ -349,6 +349,7 @@ export function checkThings(step: Step, node: Node, report: (where: string, what
   const need = LOOKS[cam];
   if (need?.length && !need.some((at) => items[at])) report(node.id, `鏡位 ${cam} 拍不到東西`);
   if (cam === 'crowd' && !Object.keys(view.posture).some((id) => id.startsWith('citizen_'))) report(node.id, '鏡位 crowd 拍不到旁聽人');
+  if (cam === 'cCrowd' && !Object.values(view.seats).some((s) => s?.startsWith('guest'))) report(node.id, '鏡位 cCrowd 拍不到旁聽人');
   const text = node.text ?? '';
   if (/戴著手銬|手銬碰到桌面/.test(text) && held.defendant !== 'cuffs') report(node.id, '文字說戴著手銬，被告手上沒有');
   // 走過去不停的格沒有文字，只要看停下來的這一格

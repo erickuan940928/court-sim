@@ -58,7 +58,7 @@ export class Rig {
       // 離開法檯時，等鏡頭越過桌子才把審判長、椅子與名牌放回來
       const c = stage.camera.position;
       const [x, y, z] = SHOTS[this.scene === 'courtCitizen' ? 'nineBench' : 'bench'].from;
-      const own = ['bench', 'benchTop', 'nineBench'].includes(stage.current) || Math.hypot(c.x - x, c.y - y, c.z - z) < 2.6;
+      const own = ['bench', 'benchTop', 'nineBench', 'cBenchTop'].includes(stage.current) || Math.hypot(c.x - x, c.y - y, c.z - z) < 2.6;
       court?.hidePresiding(own);
       if (this.scene) this.rooms.get(this.scene)?.hideJudge(own);
       people.hide('presiding', own);

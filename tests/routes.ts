@@ -145,8 +145,8 @@ export function randomEnds(first: string, times: number, seed: number, done = ne
     }
   }
 }
-/** 隨機玩一章 times 次，每次停下來都檢查文字和物件；每一格、每個選項都要出現過。route 有值就從第二章隨機玩到那條路線的結果接著玩 */
-export function randomChapter(id: string, times: number, seed: number, route?: State['route']) {
+/** 隨機玩一章 times 次，每次停下來都檢查文字和物件；每一格、每個選項都要出現過。before 是前面依序要先隨機玩過的章，第一章要走到國民法官路線；absent 是這種起點本來就不會到的格（要前面的章節選了別的才有），多一個少一個都算錯；end 檢查結束時的狀態 */
+export function randomChapter(id: string, times: number, seed: number, before: string[] = [], absent: string[] = [], end: (s: State) => void = () => {}) {
   const random = seeded(seed);
   const seen = new Set<string>();
   const run = (chapter: string, carry: State | undefined, visit: (s: Step, pick: string | null) => void) => {
@@ -161,7 +161,14 @@ export function randomChapter(id: string, times: number, seed: number, route?: S
     return step;
   };
   const carries: State[] = [];
-  while (route && carries.length < 100) { const { state } = run('J2', undefined, () => {}).game; if (state.route === route) carries.push(state); }
+  while (before.length && carries.length < 150) {
+    let state: State | undefined;
+    for (const chapter of before) {
+      state = run(chapter, state, () => {}).game.state;
+      if (state.route !== 'citizen') break;
+    }
+    if (state!.route === 'citizen') carries.push(state!);
+  }
   for (let i = 0; i < times; i++) {
     const last = run(id, carries[i % carries.length], (step, pick) => {
       clean(step);
@@ -171,8 +178,11 @@ export function randomChapter(id: string, times: number, seed: number, route?: S
     });
     if (last.game.node !== 'END') throw new Error('沒有走到 END');
     for (const x of last.entered) seen.add(x);
+    end(last.game.state);
   }
   const all = BOOK.story(id).nodes.flatMap((n) => [n.id, ...(n.choices ?? []).filter((c) => !c.hidden).map((c) => `${n.id} ${c.id}`)]);
-  const missing = all.filter((x) => !seen.has(x));
+  const missing = all.filter((x) => !seen.has(x) && !absent.includes(x.split(' ')[0]!));
   if (missing.length) throw new Error(`${times} 次都沒有出現過：${missing.join('、')}`);
+  const extra = absent.filter((x) => seen.has(x));
+  if (extra.length) throw new Error(`以為到不了，其實到了：${extra.join('、')}`);
 }

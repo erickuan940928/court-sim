@@ -1,5 +1,5 @@
 // 播放劇本（ENGINE G2、G3、G8）。純程式：輸入「開始、下一格、選了哪個」，輸出新的狀態和要顯示的內容。
-import { apply, fill, freshState, homePosture, isMood, isPosture, JUDGES, test, type State } from './state.ts';
+import { apply, fill, freshState, homePosture, isMood, isPosture, JUDGES, staysSeated, test, type State } from './state.ts';
 import type { Chapter, Choice, Doc, Effect, Ending, Node, RoleId, SceneId, StageCue } from './types.ts';
 
 /** ending：最後一章才有，結局頁的文字 */
@@ -242,7 +242,7 @@ function direct(node: Node, state: State, cues: Cue[]) {
   for (const key of ['scene', 'cam', 'step', 'date', 'light'] as const) if (node[key] !== undefined) Object.assign(view, { [key]: node[key] });
 }
 
-/** 說話的人自動起立；連續兩格沒輪到他說話就坐下。法官除外，劇本用 anim 指定過的也除外 */
+/** 說話的人自動起立；連續兩格沒輪到他說話就坐下。法官、國民法官除外，劇本用 anim 指定過的也除外 */
 function posture(node: Node, state: State, me: RoleId) {
   const { view, stance } = state;
   const who = node.voice ? undefined : node.who;
@@ -253,7 +253,7 @@ function posture(node: Node, state: State, me: RoleId) {
       delete stance.quiet[role];
     }
   }
-  if (!who || !COURTROOMS.includes(view.scene) || JUDGES.includes(who) || stance.fixed[who] || view.posture[who] !== 'sit') return;
+  if (!who || !COURTROOMS.includes(view.scene) || staysSeated(who, view.seats[who]) || stance.fixed[who] || view.posture[who] !== 'sit') return;
   if (who === me && !view.seats[who]) return;
   view.posture[who] = 'stand';
   stance.quiet[who] = 0;

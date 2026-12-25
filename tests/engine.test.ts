@@ -150,10 +150,14 @@ describe('檔案', () => {
     expect(sha('src/content/demo.ts')).toBe('b6758ac361bc9058b938bd76f2cf2cda88403898d7704f2df0846a57c91b0f9e');
     expect(sha('src/content/j2.ts')).toBe('f706d0c27ffd4d284d5983b4500e85cf7f876ca70c1d7c65333bfe2bf379ff76');
     expect(sha('src/content/j1.ts')).toBe('65284c102a1cf53160300451465976fb8dee29267d93a6cef7c08df886e43038');
-    expect(sha('src/content/j3.ts')).toBe('da88bfcc664675656d8cc002e978bd6f2ac7dd7b89086127ea169b90fecc45f0');
-    expect(sha('src/content/j4.ts')).toBe('784e701d69624287c9408d8bce0f9728b894da7f443b451b3f6d2b92ac22637d');
-    expect(sha('src/content/j5.ts')).toBe('e786c23e158ea822584aad445e94d225a401a9b805bec825d74068ca193ad101');
+    expect(sha('src/content/j3.ts')).toBe('7bb368da0ffe040084372351a42ead1cfadbdd8c1df18e959b356915530de264');
+    expect(sha('src/content/j4.ts')).toBe('93dd3205428d959e8913bf610c781a072bf329c8667f2164c0b4b21fe16a0303');
+    expect(sha('src/content/j5.ts')).toBe('c8d1766224f76bebaa604a502b847c6d5e766d79fddcb0a4bc5b9a5b99eb5b31');
     expect(sha('src/content/k1.ts')).toBe('d151deda644d9aeb7e6d0d6495801f01dc3c22cc3a5cac595a4401c994fbf9e6');
+    expect(sha('src/content/k2.ts')).toBe('1444720dc3321a34b7d0e27fef73d1abfda2aa6f2bf161b8ae806089f89050a8');
+    expect(sha('src/content/k3.ts')).toBe('c0e837a841a5bf8e897ad18bffa0078ec285b7e94efab17888845675191db55e');
+    expect(sha('src/content/reuse.ts')).toBe('8b71bdf1427febd1cb72750342500b39da03e11cb733cbd769046384cc3b0607');
+    expect(sha('src/content/people.ts')).toBe('6a4b156f8ec175439f31c95198fe4637c5799473cc6f9f20e904fb0f04fc4403');
     expect(file('src/engine/types.ts')).toContain(/```ts\n([\s\S]*?)```/.exec(file('docs/ENGINE.md'))![1]!);
   });
   it('姓名與職稱', () => {
