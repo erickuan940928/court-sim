@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOOK } from '../src/content/story.ts';
 import { next, choose, start, visibleChoices, type Step } from '../src/engine/engine.ts';
+import { play } from './routes.ts';
 import { noises, type Noise } from '../src/ui/sound-cues.ts';
 
 /** 把一章走完，每一步都記下前後的畫面和聲音 */
@@ -42,5 +43,10 @@ describe('聲音', () => {
     for (const id of ['gavel', 'chairs', 'steps', 'open', 'close', 'paper', 'put'] as const) expect(all.some((x) => has(x.out, id)), id).toBe(true);
     const quiet = all.filter((x) => !x.step.cues.length && !x.step.node!.stage);
     expect(quiet.length).toBeGreaterThan(50); for (const x of quiet) expect(x.out).toEqual([]);
+  });
+  it('槍聲只在「一聲槍響。」那一格響一次，和字幕同時', () => {
+    const steps = play('A6', { 'pen.020': 'death', 'exec.070': 'go' });
+    const hits = steps.flatMap((step, i) => i ? noises(steps[i - 1]!.game.state.view, step).filter((n) => n.id === 'shot').map((n) => [step.node?.text, n.at] as const) : []);
+    expect(hits).toEqual([['一聲槍響。', 0.15]]);
   });
 });

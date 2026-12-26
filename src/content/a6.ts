@@ -309,7 +309,7 @@ export const nodes: Node[] = [
   { id: 'A6.exec.160', if: is('run', 'done'), cam: 'prTop', stage: [{ lay: 'recorder', at: 'interview' }], text: '錄音機的紅燈，亮了將近六分鐘。', next: 'A6.exec.165' },
   { id: 'A6.exec.165', if: is('run', 'done'), cam: 'prInmate', anim: { defendant: 'calm' }, text: '說完，他自己擦了眼淚。', next: 'A6.exec.170' },
   { id: 'A6.exec.170', if: is('run', 'done'), cam: 'prInmate', law: ['執行死刑規則§5'], text: '有人問他要不要誦經或禱告。他搖搖頭，站了起來。', anim: { defendant: 'stand' }, next: 'A6.exec.172' },
-  { id: 'A6.exec.172', if: is('run', 'done'), cam: 'prGuard', law: ['刑訴§463Ⅰ'], text: '門後面就是刑場。接下來會呈現槍決的過程和遺體，不會有血。', next: 'A6.exec.180',
+  { id: 'A6.exec.172', if: is('run', 'done'), cam: 'prGuard', law: ['刑訴§463Ⅰ'], text: '門後面就是刑場。接下來會呈現槍決的過程和遺體。會有很大的槍聲，不會有血。', next: 'A6.exec.180',
     choices: [
       { id: 'see', text: '走進去，看完整個過程。', verdict: 'ok', law: ['刑訴§463Ⅰ', '執行死刑規則§4Ⅰ'],
         why: '執行死刑的時候，檢察官和書記官都必須在場。你看到的每一步，都寫在規則裡。', set: [set('see', true)], next: 'A6.exec.174' },

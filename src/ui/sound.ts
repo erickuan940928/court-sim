@@ -118,8 +118,11 @@ export class Synth {
     close: (to, t) => { this.puff(to, t, 'lowpass', 300, 0.7, 0.01, 0.16, 0.4, 140); this.ring(to, t, 105, 0.16, 0.24, 62); this.puff(to, t + 0.05, 'bandpass', 1900, 2, 0.002, 0.03, 0.09); },
     paper: (to, t) => { for (let i = 0; i < 4; i++) this.puff(to, t + i * 0.07 + random(0, 0.03), 'bandpass', random(2600, 4600), 0.7, random(0.02, 0.05), random(0.05, 0.12), random(0.08, 0.16), random(2200, 5200)); },
     put: (to, t) => { this.ring(to, t, 210, 0.09, 0.26, 130); this.puff(to, t, 'bandpass', 1100, 0.9, 0.001, 0.04, 0.22); this.ring(to, t + 0.09, 240, 0.05, 0.08, 170); },
-    // 刑場的一聲槍響：悶的，和法槌差不多大聲，不嚇人
-    shot: (to, t) => { this.puff(to, t, 'lowpass', 1500, 0.6, 0.001, 0.22, 0.5, 160); this.ring(to, t, 95, 0.3, 0.3, 42); },
+    // 刑場的一聲槍響：先是短促的爆裂聲，再來低沉的一聲，最後在水泥房間裡散掉。比法槌大很多
+    shot: (to, t) => {
+      this.puff(to, t, 'highpass', 1800, 0.5, 0.0005, 0.05, 0.3); this.puff(to, t, 'lowpass', 2600, 0.6, 0.002, 0.34, 0.92, 180);
+      this.ring(to, t, 120, 0.45, 0.75, 38); this.puff(to, t + 0.05, 'lowpass', 700, 0.5, 0.03, 1.4, 0.5, 120);
+    },
     cuffs: (to, t) => { for (let i = 0; i < 6; i++) { const at = t + i * 0.055 + random(0, 0.03); this.ring(to, at, random(2700, 3300), 0.07, 0.035); this.ring(to, at, random(4700, 5600), 0.05, 0.022); } },
   };
 }

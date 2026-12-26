@@ -13,6 +13,8 @@ export const FADE = 0.3;
 /** 法槌抬起再落下、兩下之間，和 rig.ts 一樣 */
 export const STRIKE = 0.4;
 export const STRIKE_GAP = 0.5;
+/** 刑場槍響的那一格，聲音和「一聲槍響。」的字幕一起出現。看格的代號，不看鏡位，因為前後幾格用同一個鏡位 */
+export const SHOT = 'A6.exec.1792';
 const HARD: readonly ItemId[] = ['wrench', 'boxes', 'lunch', 'lunches', 'drawBox', 'webPost', 'hushPhone', 'callPhone'];
 
 export function noises(before: View, { game, cues, fade }: Pick<Step, 'game' | 'cues' | 'fade'>, calm = false): Noise[] {
@@ -26,7 +28,7 @@ export function noises(before: View, { game, cues, fade }: Pick<Step, 'game' | '
     else if ('exit' in c && walkers++ < 2) list.push({ id: 'steps', at: t0 + 0.7, away: true }, { id: 'close', at: t0 + 4.2 });
   }
   if (cues.some((c) => 'all' in c)) list.push({ id: 'chairs', at: after + 0.1 });
-  if (view.cam === 'chShot' && before.cam !== 'chShot') list.push({ id: 'shot', at: t0 + 0.7 });
+  if (game.node === SHOT) list.push({ id: 'shot', at: t0 + 0.15 });
   // 換場的時候東西本來就在桌上，不出聲；同一場裡新拿出來的才有
   if (before.scene === view.scene && !fade) {
     const held = Object.keys({ ...before.held, ...view.held }) as (keyof View['held'])[];
