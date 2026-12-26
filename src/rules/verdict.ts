@@ -10,7 +10,7 @@ type Bag = Record<string, any>;
 /** 引擎的狀態裡，這個檔用到的部分 */
 export interface Facts {
   route: string | null; truth: string; ev: Record<string, { admitted: boolean | null; investigated: boolean }>;
-  notice: { lesser: boolean }; errors: { code: string; node: string }[]; choices: { verdict: string }[];
+  notice: { lesser: boolean }; errors: { code: string; node: string }[]; choices: { verdict: string; node?: string }[]; role?: string | null;
   score: { guilt: number }; f: Bag; verdict?: Record<Victim, Crime>; sentence?: Bag;
 }
 
@@ -251,13 +251,48 @@ export function appeal(s: Facts): Appeal {
   if (any('NO_RENEWAL')) return end('quash', 'renewal');
   if (any('NOT_INVESTIGATED')) return end('quash', 'evidence');
   if (any('REASON_CONTRADICTION')) return end('quash', 'reason');
-  if (citizen && any('PREJUDICE', 'EXCLUDED_MENTION')) return end('quash', 'sway');
+  if (citizen && (guilty || !s.f.a6) && any('PREJUDICE', 'EXCLUDED_MENTION')) return end('quash', 'sway');
   if (!citizen && guilty && weighed) return end('quash', 'thin');               // 通常程序的二審是覆審，可以重新評價證據
-  return end('dismiss', s.choices.some(c => c.verdict === 'flaw' || c.verdict === 'illegal') ? 'flaw' : 'clean');
+  const trialOnly = s.role?.startsWith('prosecutor') ? s.choices.filter(c => /^A[56]\./.test(c.node ?? '')) : s.choices;   // 檢察官線：偵查中的瑕疵不是審理的瑕疵
+  return end('dismiss', trialOnly.some(c => c.verdict === 'flaw' || c.verdict === 'illegal') ? 'flaw' : 'clean');
+}
+
+// ── 檢察官線（P10f，CASE C22）：玩家是檢察官，不參加評議。證據看第五章調查過哪些，再加上玩家的論告 ──
+/** 證據的分數，和 guiltOf 同一張表（C11）。警詢筆錄在這條線一定不能用；高啟仁一定會出庭 */
+export function guiltA(s: Facts): number {
+  let n = 2;
+  if (used(s, 'E6')) n += 3;
+  if (used(s, 'E8') || used(s, 'E9')) n += 1;
+  if (used(s, 'E9') && used(s, 'E10')) n += 1;
+  if (used(s, 'E4')) n += 3;
+  if (used(s, 'E12')) n -= 1;
+  return n - (s.f.a3?.gao === 'call' ? 2 : 1);                                  // 偵查時查過他，前後說法不同才問得出來
+}
+/** 論告的影響：自己說證據不足 −3；疑點沒有說明清楚 −1；教過證人被當庭說出來 −1 */
+export const shiftA = (s: Facts) => (s.f.a6?.stance === 'doubt' ? -3 : s.f.a6?.gao === 'face' ? 0 : -1) - (s.f.a4?.prep === 'coach' ? 1 : 0);
+/** 這條線的審判長是 NPC。有罪門檻 6；檢察官求處死刑或無期徒刑時主張無期徒刑，否則十五年 */
+const CHIEF = 6;
+function trial(s: Facts): Effect[] {
+  const guilt = guiltA(s), shift = shiftA(s), n = guilt + shift, ask = s.f.a6?.ask as string | undefined;
+  const t: Facts = { ...s, score: { guilt }, f: { ...s.f, j5: { shift, reasons: ask === 'death' && s.f.a6.why === 'full' ? 'full' : 'short' } } };
+  const eight = others(t), crime = crimeOf([...eight.map(m => ({ judge: m.judge, of: (n >= m.line ? 'murder' : 'none') as Crime })), { judge: true, of: n >= CHIEF ? 'murder' : 'none' }]);
+  const day = [set('score.guilt', guilt), set('verdict', { luo: crime, he: crime })], base = { shift, forfeit: 'none' };
+  if (crime === 'none') return [...day, set('sentence', {}), set('f.j5', { ...base, hour: '18:40' }), ...days('2027-06-11')];
+  const death = ask === 'death' && deathNo(t) === '', chief: Pen = death ? 'death' : ask === 'death' || ask === 'life' ? 'life' : 15;
+  const pen = penOf([...eight.map(m => ({ judge: m.judge, of: (death && m.death ? 'death' : m.murder) as Pen })), { judge: true, of: chief }]);
+  const r = typeof pen === 'number' ? range(pen, pen) : null, sum: Pen = r ? penOf([...eight.map(m => ({ judge: m.judge, of: within(r, m.rate) as Pen })), { judge: true, of: within(r, J[5].rate) }]) : pen;
+  return [...day, set('sentence', { luo: pen, he: pen, total: sum }), set('f.j5', { ...base, rights: r ? 'some' : 'whole', hour: '15:00' }), ...days('2027-06-14')];
+}
+/** 確定以後要執行什麼 */
+function finalOf(s: Facts): 'free' | 'years' | 'life' | 'death' {
+  const guilty = s.verdict!.luo !== 'none', a = guilty || s.f.a6?.up === 'appeal' ? appeal(s) : null;
+  if (!guilty || a!.crimes.luo === 'none') return 'free';
+  return a!.total === 'death' ? 'death' : a!.total === 'life' ? 'life' : 'years';
 }
 
 /** 結局頁第一段：主文，三個審級各自的結果，補充說明（ENGINE G6） */
 export function epilogue(s: Facts) {
+  if (s.f.a6) return epilogueA(s);
   const a = appeal(s), final = a.death && a.how === 'dismiss', upheld = a.how === 'dismiss' && a.crimes.luo === 'none' && a.crimes.he === 'none';
   const courts = [
     { court: '第一審　澄安地方法院', date: s.f.j5.day as string, result: mainText(s).join(''), why: '', law: [] as string[] },
@@ -270,6 +305,18 @@ export function epilogue(s: Facts) {
     ...(final || a.how === 'remand' ? [] : upheld ? ['檢察官還可以上訴第三審，但是第二審維持無罪的時候，上訴的理由限制得更嚴。'] : ['還可以上訴第三審，不過只能主張判決違背法令。故事就說到這裡。']),
   ];
   return { courts, notes, law: final || a.how === 'remand' ? [] : [upheld ? '速審法§9Ⅰ' : '刑訴§377'] };
+}
+
+/** 檢察官線：無罪而且沒有上訴，第一審就確定；有罪一定走到第三審，因為接著要指揮執行 */
+function epilogueA(s: Facts) {
+  const guilty = s.verdict!.luo !== 'none', first = { court: '第一審　澄安地方法院', date: s.f.j5.day as string, result: mainText(s).join(''), why: '', law: [] as string[] };
+  if (!guilty && s.f.a6.up !== 'appeal') return { courts: [first], notes: ['檢察官沒有上訴，判決確定。'], law: ['刑訴§349'] };
+  const a = appeal(s), second = { court: '第二審　高等法院', date: '2027-12-17', result: a.result, why: a.why, law: a.law };
+  if (!guilty) return { courts: [first, second], notes: ['第二審維持無罪以後，再上訴的理由限制得更嚴。檢察官沒有再上訴，判決確定。'], law: ['速審法§9Ⅰ'] };
+  const death = a.total === 'death';
+  return { courts: [first, second, death ? { court: '第三審　最高法院', date: '2028-06-16', result: '上訴駁回，死刑確定。', why: '死刑案件在第三審也要開庭辯論，法官也要一致同意。案件送到法務部，等待執行。', law: ['刑訴§389Ⅰ', '憲判8'] }
+    : { court: '第三審　最高法院', date: '2028-04-14', result: '上訴駁回，判決確定。', why: '第三審只審查判決有沒有違背法令，沒有找到這樣的錯誤。', law: ['刑訴§377'] }],
+    notes: s.sentence?.total === 'death' ? ['兩位被害人算不算「情節最嚴重」，實務上還有爭議。遊戲裡的結果只是其中一種可能。'] : [], law: [] as string[] };
 }
 
 export const run: Record<RuleId, (s: Facts) => Effect[]> = {
@@ -329,4 +376,6 @@ export const run: Record<RuleId, (s: Facts) => Effect[]> = {
     return [j5('cured', nodes), set('notice.lesser', true), ...(m.calls ? [set('ev.E12.investigated', true)] : [])];
   },
   appeal: s => { const a = appeal(s); return [j5('up', { how: a.how, ground: a.ground, result: a.result, why: a.why, death: a.death && a.how === 'dismiss' })]; },
+  trial,
+  final: s => [set('f.a6.end', finalOf(s))],
 };

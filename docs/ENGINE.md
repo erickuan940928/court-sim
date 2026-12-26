@@ -54,7 +54,7 @@ export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defen
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
   | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal'
   | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8' | 'lunches' | 'webPost' | 'slips'
-  | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper';       // P7b：放在桌上的東西
+  | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper' | 'orderPaper';       // P7b：放在桌上的東西
 export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule' | 'openP' | 'openD' | 'issues' | 'flow' | 'terms';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
@@ -62,7 +62,7 @@ export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nerv
 // 同一個物件寫了好幾個鍵，就是全部都要成立。路徑用點分隔，例：'ev.E4.admitted'
 export interface Cond { all?: Cond[]; any?: Cond[]; not?: Cond; flag?: string; eq?: [string, unknown]; gte?: [string, number] }
 export interface Effect { set?: [string, unknown]; add?: [string, number]; log?: string; run?: RuleId }   // log＝寫一行進紀錄；run（P7）＝呼叫 src/rules/verdict.ts 的 run[名稱](state)，再套用它回傳的 Effect
-export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal';   // P7
+export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final';   // P7；最後兩個是檢察官線（P10f）
 export type VoteId = 'luo' | 'he' | 'penLuo' | 'penHe' | 'death' | 'total';   // P7：表決的題目
 
 export type StageCue =
@@ -250,6 +250,8 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 
 **死刑判決**：依職權上訴 → 二審。沒有上面的錯誤 → 二審維持 → 三審言詞辯論後維持 → 判決確定，停在「等待執行」。結局頁註明「兩位被害人算不算情節最嚴重，實務上還有爭議」。
 
+**檢察官線**（P10f）：走國民法官路線的規則，用 `f.a6` 分辨。第一審判決由 `trial` 算（CASE C22）；`final` 把確定的結果寫進 `f.a6.end`。只有第五、六章的瑕疵算審理的瑕疵；判無罪時，`ERR_EXCLUDED_MENTION` 不會讓判決被撤銷。結局頁的審級用 `epilogueA`。
+
 ### 錯誤代碼對照
 
 | 代碼 | 發生後怎麼處理 |
@@ -268,6 +270,7 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 | `ERR_CITIZEN_SHORTAGE` | 法院組織不合法（§379①），二審撤銷，應發回 |
 | `ERR_RIGHTS` | 檢察官線（P10a）。要警方趁律師還沒到先問。這一章只列在檢討，後面的章節再決定警詢筆錄怎麼處理 |
 | `ERR_HIDE_EVIDENCE` | 檢察官線（P10b）。想把有問題的警詢筆錄抽掉。只列在檢討 |
+| `ERR_CONTACT` | 檢察官線（P10f）。評議的時候，向國民法官打聽他們的想法。書記官當場擋下來，只列在檢討 |
 | `ERR_COACH` | 檢察官線（P10d）。教證人說他沒有看到的事。只列在檢討 |
 | `ERR_LEAK` | 檢察官線（P10c）。把偵查中的內容告訴記者。只列在檢討 |
 | `ERR_COERCION` | 檢察官線（P10b）。疲勞訊問、用釋放換取開口。只列在檢討 |

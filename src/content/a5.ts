@@ -46,7 +46,7 @@ export const nodes: Node[] = [
   { id: 'A5.open.040', cam: 'cProsecutor', anim: { prosecutor: 'stand' }, law: ['國法§70Ⅰ', '國法細則§196'], text: '你站起來。九個人都看著你。你要怎麼開始？',
     choices: [
       { id: 'plan', text: '說明要證明什麼、會用哪些證據，也說出雙方爭執的地方。', verdict: 'ok', law: ['國法§70Ⅰ', '國法細則§196'],
-        why: '開審陳述是給大家一張地圖：要證明什麼、用什麼證據。證據可不可信，留到最後再辯論。', set: [set('say', 'plan')], next: 'A5.open.080' },
+        why: '開審陳述是給大家一張地圖：要證明什麼、用什麼證據。證據可不可信，留到最後再辯論。', set: [set('say', 'plan')], next: 'A5.open.075' },
       { id: 'sure', text: '說他就是兇手，等一下看到證據，大家就會相信。', verdict: 'flaw', law: ['國法細則§196', '國法細則§188Ⅰ①'],
         why: '還沒有調查證據，就先要大家相信結論。這會造成預斷，審判長會制止。', set: [set('say', 'sure')], next: 'A5.open.060' },
       { id: 'police', text: '說他在警察局，已經承認自己動手了。', verdict: 'illegal', err: 'ERR_EXCLUDED_MENTION', law: ['國法§62Ⅶ', '國法細則§190Ⅰ'],
@@ -54,8 +54,9 @@ export const nodes: Node[] = [
     ] },
   { id: 'A5.open.050', if: is('say', 'police'), cam: 'cDefender', who: 'defender', law: ['國法細則§190Ⅰ', '國法細則§191Ⅰ'], text: '審判長！那份筆錄沒有證據能力，檢察官不能提。', next: 'A5.open.055' },
   { id: 'A5.open.055', if: is('say', 'police'), cam: 'chief', who: 'presiding', law: ['國法§46', '國法細則§190Ⅱ'], text: '檢察官，請停止。剛才那句話不是證據，請各位不要拿來判斷。', next: 'A5.open.057' },
-  { id: 'A5.open.057', if: is('say', 'police'), cam: 'nineLeft', text: '3 號看了你一眼，低頭寫字。話說出口，就收不回來了。', next: 'A5.open.080' },
-  { id: 'A5.open.060', if: is('say', 'sure'), cam: 'chief', who: 'presiding', law: ['國法§46', '國法細則§188Ⅱ'], text: '檢察官，現在還沒有調查證據。請說明你要證明什麼就好。', next: 'A5.open.080' },
+  { id: 'A5.open.057', if: is('say', 'police'), cam: 'nineLeft', text: '3 號看了你一眼，低頭寫字。話說出口，就收不回來了。', next: 'A5.open.075' },
+  { id: 'A5.open.060', if: is('say', 'sure'), cam: 'chief', who: 'presiding', law: ['國法§46', '國法細則§188Ⅱ'], text: '檢察官，現在還沒有調查證據。請說明你要證明什麼就好。', next: 'A5.open.075' },
+  { id: 'A5.open.075', cam: 'cScreen', stage: [{ screen: 'openP' }], text: '你按下遙控器，螢幕亮了。', next: 'A5.open.080' },
   { id: 'A5.open.080', cam: 'cScreen', stage: [{ screen: 'openP' }], who: 'prosecutor', law: ['國法§70Ⅰ', '國法細則§197Ⅰ'], text: '檢方要證明，被告殺害了羅永峻和何素雲。請各位注意他為什麼去，還有那天晚上的時間。', next: 'A5.open.090' },
   { id: 'A5.open.090', cam: 'cScreen', stage: [{ screen: 'openD' }], who: 'defender', law: ['國法§70Ⅱ'], text: '被告到過工廠，也拿走帳冊，我們不爭執。人不是他打死的。', next: 'A5.ev.010' },
 
@@ -71,7 +72,8 @@ export const nodes: Node[] = [
     ] },
   { id: 'A5.ev.035', if: is('tool', 'half'), cam: 'cDefender', who: 'defender', law: ['國法§77Ⅰ'], text: '辯方補充：這是工廠公用的扳手，大家每天都在用。檢察官剛才沒有說。', next: 'A5.ev.040' },
   { id: 'A5.ev.040', if: a('a1.dna', 'one'), cam: 'cDefender', who: 'defender', law: ['國法§77Ⅰ'], text: '還有，警方一開始只和被告比對。其他用過扳手的人，為什麼沒有先查？', next: 'A5.ev.100' },
-  { id: 'A5.ev.100', branch: [{ if: coat, to: 'A5.ev.110' }], next: 'A5.ev.130' },
+  { id: 'A5.ev.100', branch: [{ if: coat, to: 'A5.ev.105' }], next: 'A5.ev.130' },
+  { id: 'A5.ev.105', if: coat, cam: 'exhibit', step: '調查證據：外套', stage: [{ lay: 'coat', at: 'exhibit' }], text: '下一件證物：外套。', next: 'A5.ev.110' },
   { id: 'A5.ev.110', if: coat, cam: 'exhibit', step: '調查證據：外套', stage: [{ lay: 'coat', at: 'exhibit' }], set: seen('E4'), law: ['國法§76Ⅰ'], text: '沈柏舟的外套放在證物桌上。右邊袖口的血跡，和羅永峻相符。你怎麼說明？', next: 'A5.ev.120',
     choices: [
       { id: 'fact', text: '說明血跡是誰的、在哪個位置。怎麼沾到的，請大家聽完再判斷。', verdict: 'ok', law: ['國法§76Ⅰ', '國法細則§188Ⅰ④'],
@@ -90,8 +92,10 @@ export const nodes: Node[] = [
         why: '宣讀是法律的原則，沒有錯。可是用聽的很難記住八十七頁數字，你可能會失去大家的注意力。', set: [set('ledger', 'full')], next: 'A5.ev.210' },
     ] },
   { id: 'A5.ev.210', if: is('ledger', 'full'), cam: 'nineRight', text: '唸到第三十頁，6 號的頭點了一下，又馬上抬起來。', next: 'A5.ev.220' },
-  { id: 'A5.ev.220', cam: 'cProsecutor', set: seen('E8', 'E9', 'E10', 'E11'), who: 'prosecutor', law: ['國法§74Ⅲ'], text: '重點只有一個：六百二十萬元經過被告的手，之後就不知道去了哪裡。', next: 'A5.ev.230' },
-  { id: 'A5.ev.230', cam: 'cScreen', stage: [{ hold: null, who: 'prosecutor' }, { screen: 'cctv' }], set: seen('E6'), who: 'prosecutor', law: ['國法§75Ⅱ'], text: '巷口的監視器。他的車 9 點 52 分進來，10 點 41 分離開。', next: 'A5.ev.240' },
+  { id: 'A5.ev.220', cam: 'cProsecutor', set: seen('E8', 'E9', 'E10', 'E11'), who: 'prosecutor', law: ['國法§74Ⅲ'], text: '重點只有一個：六百二十萬元經過被告的手，之後就不知道去了哪裡。', next: 'A5.ev.225' },
+  { id: 'A5.ev.225', cam: 'cScreen', stage: [{ hold: null, who: 'prosecutor' }, { screen: 'cctv' }], text: '螢幕換成巷口的監視器。', next: 'A5.ev.230' },
+  { id: 'A5.ev.230', cam: 'cScreen', stage: [{ hold: null, who: 'prosecutor' }, { screen: 'cctv' }], set: seen('E6'), who: 'prosecutor', law: ['國法§75Ⅱ'], text: '巷口的監視器。他的車 9 點 52 分進來，10 點 41 分離開。', next: 'A5.ev.235' },
+  { id: 'A5.ev.235', cam: 'cScreen', stage: [{ screen: 'calls' }], who: 'defender', text: '辯方請大家看通聯紀錄。', next: 'A5.ev.240' },
   { id: 'A5.ev.240', cam: 'cScreen', stage: [{ screen: 'calls' }], set: seen('E12'), who: 'defender', law: ['國法§74Ⅰ'], text: '可是 9 點 55 分到 10 點 12 分，他在和太太講電話。那段時間，後巷有另一個人的機車。', next: 'A5.ruan.010' },
 
   // ── 第二天：阮氏秋 ──
@@ -189,11 +193,12 @@ export const nodes: Node[] = [
   { id: 'A5.fang.010', fade: true, cam: 'witness', step: '鑑定人方靜儀', date: '2027-06-10 09:30', stage: [{ gavel: 1 }, { remove: 'witness_gao' }, { put: 'expert_fang', seat: 'witness' }], set: seen('E2'), law: ['刑訴§206Ⅳ', '刑訴§166Ⅱ①'], text: '第三天。法醫師方靜儀具結之後，轉過來等你發問。',
     choices: [
       { id: 'plain', text: '兩位被害人是怎麼死的？請用平常的話說明。', verdict: 'ok', law: ['刑訴§166-1Ⅰ', '國法§45②'],
-        why: '讓專家說她鑑定過的事，也讓第一次聽的人聽得懂。', set: [set('fang', 'plain')], next: 'A5.fang.030' },
+        why: '讓專家說她鑑定過的事，也讓第一次聽的人聽得懂。', set: [set('fang', 'plain')], next: 'A5.fang.025' },
       { id: 'lead', text: '傷口就是沈柏舟拿那支扳手打的，對不對？', verdict: 'flaw', law: ['刑訴§166-7Ⅱ④', '刑訴§166-7Ⅱ⑨'],
         why: '她鑑定的是傷，不是誰動手。這一題既誘導，又超出她鑑定的範圍。', set: [set('fang', 'lead')], next: 'A5.fang.020' },
     ] },
-  { id: 'A5.fang.020', if: is('fang', 'lead'), cam: 'witness', who: 'expert_fang', text: '這不是我能回答的。我只能告訴各位，傷口是什麼樣子。', next: 'A5.fang.030' },
+  { id: 'A5.fang.020', if: is('fang', 'lead'), cam: 'witness', who: 'expert_fang', text: '這不是我能回答的。我只能告訴各位，傷口是什麼樣子。', next: 'A5.fang.025' },
+  { id: 'A5.fang.025', cam: 'cScreen', stage: [{ screen: 'injury' }], text: '螢幕上標出受傷的位置。', next: 'A5.fang.030' },
   { id: 'A5.fang.030', cam: 'cScreen', stage: [{ screen: 'injury' }], who: 'expert_fang', law: ['刑訴§206Ⅳ'], text: '兩個人都是頭部被硬的東西打到。羅永峻先生有三處，何素雲女士一處。', next: 'A5.fang.040' },
   { id: 'A5.fang.040', cam: 'witness', stage: [{ screen: null }], who: 'expert_fang', text: '時間大約是晚上九點半到十一點半。是一個人還是兩個人打的，看不出來。', next: 'A5.fang.050' },
   { id: 'A5.fang.050', fade: true, cam: 'witness', step: '鑑定人邱彥衡', date: '2027-06-10 11:00', stage: [{ remove: 'expert_fang' }, { put: 'expert_qiu', seat: 'witness' }], set: seen('E13'), who: 'expert_qiu', law: ['刑法§19Ⅱ', '刑訴§206Ⅳ'], text: '他有憂鬱症的病史。不過辨識和控制行為的能力，沒有到顯著減低的程度。', next: 'A5.shen.010' },

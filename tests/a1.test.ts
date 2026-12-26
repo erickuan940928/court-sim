@@ -39,6 +39,6 @@ describe('檢察官線第一章', () => {
   it('叫警方趁律師沒到先問，是違法', () => expect(play({ 'A1.hunt.050': 'push' }).game.state.errors.map((e) => e.code)).toEqual(['ERR_RIGHTS']));
   it('法官線不受影響：第一章之後還是法官的第二章，檢察官線接自己的章', () => {
     expect(chapterAfter(BOOK, play().game)?.chapter.line).toBe('prosecutor');
-    expect(BOOK.stories.filter((s) => s.chapter.line).map((s) => s.chapter.id)).toEqual(['A1', 'A2', 'A3', 'A4', 'A5']);
+    expect(BOOK.stories.filter((s) => s.chapter.line).map((s) => s.chapter.id)).toEqual(['A1', 'A2', 'A3', 'A4', 'A5', 'A6']);
   });
 });

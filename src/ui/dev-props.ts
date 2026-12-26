@@ -16,7 +16,7 @@ const ITEMS: Record<ItemId, [string, ...Place]> = {
   no07: ['07 號', ...ASKED], no12: ['12 號', ...ASKED], no19: ['19 號', ...ASKED], no23: ['23 號', ...ASKED], no28: ['28 號', ...ASKED], no31: ['31 號', ...ASKED],
   drawBox: ['抽籤箱', ...ASKED], drawn3: ['抽出三張', ...ASKED], drawn6: ['抽出六張', ...ASKED], drawn8: ['抽出八張', ...ASKED],
   lunches: ['三個便當', ...TABLE], webPost: ['手機上的貼文', ...TABLE], slips: ['不記名的紙條', ...TABLE],
-  shoe: ['鞋印照片', ...WORK], hushPhone: ['手機訊息', ...WORK], callPhone: ['來電', ...DESK], searchPaper: ['搜索票', ...DESK], arrestPaper: ['拘票', ...DESK], scenePaper: ['勘察報告', ...DESK], detainPaper: ['羈押聲請書', ...DESK], pressPhone: ['記者來電', ...DESK], policyPaper: ['保險單', ...DESK], chargePaper: ['起訴書（乾淨）', ...DESK], dropPaper: ['不起訴處分書', ...DESK],
+  shoe: ['鞋印照片', ...WORK], hushPhone: ['手機訊息', ...WORK], callPhone: ['來電', ...DESK], searchPaper: ['搜索票', ...DESK], arrestPaper: ['拘票', ...DESK], scenePaper: ['勘察報告', ...DESK], detainPaper: ['羈押聲請書', ...DESK], pressPhone: ['記者來電', ...DESK], policyPaper: ['保險單', ...DESK], chargePaper: ['起訴書（乾淨）', ...DESK], dropPaper: ['不起訴處分書', ...DESK], orderPaper: ['執行指揮書', ...DESK],
 };
 const PICTURES: Record<PictureId, string> = {
   plan: '平面圖', injury: '受傷位置', cctv: '監視器', talk: '訊息：給羅永峻', hush: '訊息：給阮氏秋', threat: '訊息：高啟仁', policy: '保單', receipt: '購買紀錄', calls: '通聯', statementShen: '筆錄：沈柏舟', statementCai: '筆錄：蔡萬壽', schedule: '審理計畫', openP: '檢方開審陳述', openD: '辯方開審陳述', issues: '爭點', flow: '評議的順序', terms: '殺人罪可以判多重',

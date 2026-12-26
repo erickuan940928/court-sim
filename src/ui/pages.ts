@@ -46,7 +46,7 @@ export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Se
     h('div', { class: 'menu two' },
       old && button(over ? (BOOK.story(old.chapter).ending ? '看結局' : `看檢討：${title}`) : `繼續：${title}`, () => nav.resume(old), 'go'),
       role(`${old ? '從頭開始' : '開始'}：當法官`, '審搜索票、開庭、評議、寫判決。可以玩到結局。', first.id, old ? undefined : 'go'),
-      role(`${old ? '從頭開始' : '開始'}：當檢察官`, '到現場、指揮偵辦、決定要不要起訴。目前可以玩到第五章。', inquiry.id),
+      role(`${old ? '從頭開始' : '開始'}：當檢察官`, '到現場、指揮偵辦、起訴、出庭。可以玩到結局。', inquiry.id),
       button('章節', nav.chapters),
       button('參觀法庭', () => { location.hash = 'dev-court'; }),
       button('練習：第一次開庭', () => nav.begin(practice.id)),
