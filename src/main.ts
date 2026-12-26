@@ -43,9 +43,10 @@ async function route() {
   if (dev?.page === 'cast') {
     const { showCast } = await import('./ui/dev-cast.ts');
     screen(() => showCast(app));
-  } else if (dev?.page === 'court') {
+  } else if (dev?.page === 'court' || dev?.page === 'inquiry') {
+    const where = dev.page;
     const { showCourt } = await import('./ui/dev-court.ts');
-    screen(() => showCourt(app));
+    screen(() => showCourt(app, where));
   } else if (dev?.page === 'props') {
     const { showProps } = await import('./ui/dev-props.ts');
     screen(() => showProps(app));

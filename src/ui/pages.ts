@@ -3,7 +3,7 @@ import { BOOK } from '../content/story.ts';
 import { test } from '../engine/state.ts';
 import { chapterAfter, fits, type Game } from '../engine/engine.ts';
 import type { Loaded, Saves } from '../engine/save.ts';
-import type { Verdict } from '../engine/types.ts';
+import type { Chapter, Verdict } from '../engine/types.ts';
 import { lawName } from '../rules/law.ts';
 import { button, dateText, h } from './dom.ts';
 import { endingPage } from './ending.ts';
@@ -33,6 +33,7 @@ export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Se
   const saved: Loaded = saves.load();
   const first = BOOK.stories.find((s) => s.chapter.order >= 1 && !s.chapter.line)!.chapter;
   const inquiry = BOOK.stories.find((s) => s.chapter.order >= 1 && s.chapter.line === 'prosecutor')!.chapter;
+  const counsel = BOOK.stories.find((s) => s.chapter.order >= 1 && s.chapter.line === 'defender')!.chapter;
   const practice = BOOK.stories.find((s) => s.chapter.order === 0)!.chapter;
   const old = saved.ok;
   const title = old && BOOK.story(old.chapter).chapter.title;
@@ -45,23 +46,41 @@ export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Se
     !old && saved.problem === 'broken' && h('p', { class: 'note', role: 'alert' }, '之前的存檔和現在的版本不合，請重新開始。'),
     h('div', { class: 'menu two' },
       old && button(over ? (BOOK.story(old.chapter).ending ? '看結局' : `看檢討：${title}`) : `繼續：${title}`, () => nav.resume(old), 'go'),
-      role(`${old ? '從頭開始' : '開始'}：當法官`, '審搜索票、開庭、評議、寫判決。可以玩到結局。', first.id, old ? undefined : 'go'),
-      role(`${old ? '從頭開始' : '開始'}：當檢察官`, '到現場、指揮偵辦、起訴、出庭。可以玩到結局。', inquiry.id),
+      role(`${old ? '從頭開始' : '開始'}：當法官`, '開庭、評議、寫判決。玩得到結局。', first.id, old ? undefined : 'go'),
+      role(`${old ? '從頭開始' : '開始'}：當檢察官`, '偵辦、起訴、出庭。玩得到結局。', inquiry.id),
+      role(`${old ? '從頭開始' : '開始'}：當辯護人`, '接見、陪訊。目前玩得到第一章。', counsel.id),
       button('章節', nav.chapters),
       button('參觀法庭', () => { location.hash = 'dev-court'; }),
+      button('參觀偵查庭', () => { location.hash = 'dev-inquiry'; }),
       button('練習：第一次開庭', () => nav.begin(practice.id)),
       button('設定', () => openSheet(game, '設定', settingsBody(settings))),
       button('製作名單', nav.credits)),
     note());
 }
 
-/** 章節選單的分組：角色、路線、標題 */
-const ROUTES = [[undefined, undefined, '法官'], [undefined, 'ordinary', '法官：由三位法官審理'], [undefined, 'citizen', '法官：由國民法官一起審判'], ['prosecutor', undefined, '檢察官']] as const;
+/** 章節選單：先選職務，再選第幾章。法官有兩條路線，分開列 */
+const LINES = [
+  { line: undefined, name: '法官', about: '三位法官、國民法官兩條路線，都玩得到結局', groups: [[undefined, '共同的章節'], ['ordinary', '由三位法官審理'], ['citizen', '由國民法官一起審判']] },
+  { line: 'prosecutor', name: '檢察官', about: '共六章，玩得到結局', groups: [[undefined, '']] },
+  { line: 'defender', name: '辯護人', about: '目前玩得到第一章', groups: [[undefined, '']] },
+] as const;
 
 export function showChapters(root: HTMLElement, nav: Nav, saves: Saves) {
-  page(root, '', h('h1', {}, '章節'),
-    ...ROUTES.map(([line, route, title]) => h('section', { class: 'menu', 'aria-label': title }, h('h2', {}, title),
-      ...BOOK.stories.filter((s) => s.chapter.order >= 1 && s.chapter.line === line && s.chapter.route === route).map(({ chapter }) => {
+  const chaptersOf = (line: Chapter['line']) => BOOK.stories.map((s) => s.chapter).filter((c) => c.order >= 1 && c.line === line);
+  const old = saves.load().ok;
+  const now = old && BOOK.story(old.chapter).chapter;
+  page(root, '', h('h1', {}, '章節'), h('p', {}, '要玩哪一個職務？'),
+    h('div', { class: 'menu' }, ...LINES.map((x) => {
+      const b = button(x.name, () => showRole(root, nav, saves, x, chaptersOf(x.line)));
+      b.append(h('small', {}, now && now.order >= 1 && now.line === x.line ? `上次玩到：${now.title}` : x.about));
+      return b;
+    }), button('回首頁', nav.home)));
+}
+
+function showRole(root: HTMLElement, nav: Nav, saves: Saves, role: (typeof LINES)[number], chapters: Chapter[]) {
+  page(root, '', h('h1', {}, `${role.name}的章節`),
+    ...role.groups.map(([route, title]) => h('section', { class: 'menu', 'aria-label': title || role.name }, Boolean(title) && h('h2', {}, title),
+      ...chapters.filter((c) => c.route === route).map((chapter) => {
         const b = button(chapter.title, () => nav.begin(chapter.id));
         b.append(h('small', {}, chapter.brief));
         // 第一章每次都是全新的，不必註明
@@ -73,7 +92,7 @@ export function showChapters(root: HTMLElement, nav: Nav, saves: Saves) {
         }
         return b;
       }))),
-    h('div', { class: 'menu' }, button('回首頁', nav.home)),
+    h('div', { class: 'menu' }, button('換一個職務', nav.chapters), button('回首頁', nav.home)),
     note('重玩會蓋掉目前的進度。'));
 }
 

@@ -1,11 +1,11 @@
 // 物件：手上和身上的東西、桌上的東西、螢幕上的畫面。已經放進 P7 成品，用實際角色在橫式和直式看過。
 // 名稱、位置、鏡位的說明在 docs/SCENES.md S11。尺寸單位是公尺。
 // 整份來自 docs/samples/props.ts，造型、尺寸、字、位置都不要改；只多了最後的 sweep。
-import { WORK } from './rooms-inv.ts';
+import { INTERVIEW, WORK } from './rooms-inv.ts';
 import * as THREE from 'three';
 import type { HeldId, ItemId, PictureId, SpotId } from '../engine/types.ts';
 
-type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | 'lunches' | 'webPost' | 'slips' | 'shoe' | 'hushPhone' | 'callPhone' | 'pressPhone' | `drawn${number}` | `no${number}`>;
+type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | 'lunches' | 'webPost' | 'slips' | 'shoe' | 'hushPhone' | 'callPhone' | 'pressPhone' | 'aidPhone' | `drawn${number}` | `no${number}`>;
 
 const PI = Math.PI, V = THREE.Vector3;
 const mat = (color: string, roughness = 0.7, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
@@ -173,14 +173,15 @@ export function exhibitTable() {
   const g = new THREE.Group(); part(g, box(0.86, 0.03, 0.56), M.cart, 0, 0.785, 0); part(g, box(0.8, 0.004, 0.5), M.cloth, 0, 0.802, 0); part(g, box(0.8, 0.02, 0.5), M.cart, 0, 0.28, 0);
   for (const x of [-1, 1]) for (const z of [-1, 1]) { part(g, box(0.03, 0.72, 0.03), M.cart, x * 0.4, 0.42, z * 0.25); part(g, new THREE.CylinderGeometry(0.035, 0.035, 0.025, 12), M.black, x * 0.4, 0.035, z * 0.25, 0, 0, PI / 2); } return g;
 }
-export const item = (id: ItemId): THREE.Group => id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'lunches' ? lunches() : id === 'webPost' ? webPost() : id === 'slips' ? slips() : id === 'shoe' ? shoe() : id === 'hushPhone' ? hushPhone() : id === 'callPhone' ? callPhone() : id === 'pressPhone' ? callPhone('報社記者', '澄安新聞') : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
+export const item = (id: ItemId): THREE.Group => id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'lunches' ? lunches() : id === 'webPost' ? webPost() : id === 'slips' ? slips() : id === 'shoe' ? shoe() : id === 'hushPhone' ? hushPhone() : id === 'callPhone' ? callPhone() : id === 'aidPhone' ? callPhone('律師派案', '法律扶助') : id === 'pressPhone' ? callPhone('報社記者', '澄安新聞') : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
 
 /** 每個場景裡，東西放在哪裡：位置、轉向。boxes 直接放地上，不放桌子 */
-export const SPOTS: Record<'court' | 'detentionCourt' | 'office' | 'selection' | 'courtCitizen' | 'briefing' | 'plant', Partial<Record<SpotId, { at: [number, number, number]; turn: number }>>> = {
+export const SPOTS: Record<'court' | 'detentionCourt' | 'office' | 'selection' | 'courtCitizen' | 'briefing' | 'plant' | 'station', Partial<Record<SpotId, { at: [number, number, number]; turn: number }>>> = {
   court: { exhibit: { at: [0, 0.804, -4.5], turn: 0 }, bench: { at: [-0.16, 1.15, -7.42], turn: PI }, slip: { at: [0.045, 1.15, -7.44], turn: PI }, defender: { at: [-3.2, 0.75, -4.02], turn: -PI / 2 }, defendant: { at: [-3.2, 0.75, -2.85], turn: -PI / 2 } },
   detentionCourt: { defender: { at: [-3.2, 0.75, -4.02], turn: -PI / 2 } },
   office: { desk: { at: [-0.25, 0.75, -0.68], turn: PI }, floor: { at: [-0.78, 0, 1.75], turn: PI } },
   selection: { asked: { at: [0, 0.75, -1.4], turn: PI } }, courtCitizen: { defendant: { at: [-4.0, 0.75, -2.85], turn: -PI / 2 }, exhibit: { at: [0, 0.804, -4.5], turn: 0 }, bench: { at: [-0.16, 1.15, -8.02], turn: PI }, slip: { at: [0.045, 1.15, -8.04], turn: PI } }, briefing: { table: { at: [0, 0.75, -1.25], turn: PI } }, plant: { work: { at: [...WORK], turn: PI } },
+  station: { interview: { at: [...INTERVIEW], turn: PI } },
 };
 
 // ── 手上、身上的東西 ──

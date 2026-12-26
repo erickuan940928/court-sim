@@ -59,3 +59,5 @@ h1 { font-size: 1.75rem; line-height: 1.25; margin: 0; }
 .shots button:disabled { opacity: .5; cursor: default; }
 .shots kbd { font: inherit; font-size: .8125rem; opacity: .85; }
 @media (pointer: coarse) { .shots kbd { display: none; } }
+/* 參觀頁，手機橫放：工具和動作排在同一列，少蓋住一點畫面 */
+@media (orientation:landscape) and (max-height:480px){ .court .panel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding-block:4px} .court .panel>.shots:last-child{grid-column:1/-1} .court .panel .shots,.court .panel .tools{margin:0;padding-block:2px} }

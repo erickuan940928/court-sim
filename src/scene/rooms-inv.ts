@@ -74,8 +74,11 @@ export const PLANT_CAMS = {
 const TOP = 0.75;
 export const INQUIRY: Record<string, Place> = {
   inqClerk: { at: [1.55, 0.2, -2.75], turn: 0, face: 1.3 }, inqDefendant: { at: [-0.5, 0, 1.15], turn: PI, face: 1.3 }, inqDefender: { at: [0.62, 0, 1.15], turn: PI, face: 1.3 }, inqBailiff: { at: [-2.05, 0, 1.5], turn: PI, face: 1.6 },
+  inqProsecutor: { at: [0, 0.2, -2.75], turn: 0, face: 1.3 },   // 辯護人線才有人坐（P12a）
 };
 export const INQUIRY_EYES = [0, 1.55, -2.75] as const;
+/** 辯護人線：玩家坐在 inqDefender 的位子 */
+export const DEFENSE_EYES = [0.62, 1.3, 1.15] as const;
 /** 訊問證人時同一個房間：對面只有一個人，名牌換成「證人」（P10c） */
 export const inquiryWitness = (b: Builder, k: Parts) => room(b, k, true);
 export const inquiry = (b: Builder, k: Parts) => room(b, k, false);
@@ -103,4 +106,39 @@ export const INQUIRY_CAMS = {
   inquiry: { from: [0, 1.95, -3.3], to: [0, 0.95, 1.2], fov: [48, 62] },
   inqWall: { from: [0.4, 1.6, 0.5], to: [0.9, 1.42, -3.6], fov: [50, 66] },
   inqDefendant: { from: [-0.12, 1.5, -1.45], to: 'inqDefendant', fov: [36, 46], lift: true }, inqDefender: { from: [0.24, 1.5, -1.45], to: 'inqDefender', fov: [36, 46], lift: true }, inqClerk: { from: [1.1, 1.65, -0.25], to: 'inqClerk', fov: [36, 46], lift: true },
+  inqProsecutor: { from: [0.32, 1.6, -0.4], to: 'inqProsecutor', fov: [36, 46], lift: true },
+} as const;
+
+// ── 分局詢問室（P12a，辯護人線）。玩家坐在 (0, 0, −0.95) 往 +Z 看，沈柏舟坐對面，警察站在右後方。沒有警徽、沒有機關標誌 ──
+export const STATION: Record<string, Place> = {
+  stDefendant: { at: [-0.12, 0, 1.0], turn: PI, face: 1.3 }, stPolice: { at: [1.38, 0, 1.25], turn: PI + 0.3, face: 1.6 },
+};
+export const STATION_EYES = [0, 1.3, -0.95] as const;
+/** 桌上放東西的地方 */
+export const INTERVIEW = [0, TOP, 0.0] as const;
+/** 掛鐘照劇本的時刻走 */
+export const STATION_CLOCK = [-0.52, 2.16, 2.33] as const;
+export function station(b: Builder, k: Parts) {
+  const left = -2.3, right = 2.3, back = -2.4, front = 2.4, h = 2.75, w = right - left, d = front - back;
+  b.plane('concrete', w, d, 0, 0, 0, { x: -PI / 2 }); b.plane('ceiling', w, d, 0, h, 0, { x: PI / 2 });
+  b.plane('wall', w, h, 0, h / 2, back); b.plane('wall', w, h, 0, h / 2, front, { y: PI }); b.plane('wall', d, h, left, h / 2, 0, { y: PI / 2 }); b.plane('wall', d, h, right, h / 2, 0, { y: -PI / 2 });
+  // 牆的下半截是淡藍灰色的防撞板，上緣一條金屬收邊
+  b.box('plastic', w, 1.05, 0.02, 0, 0.525, front - 0.01); for (const s of [-1, 1]) b.box('plastic', 0.02, 1.05, d, s * (right - 0.01), 0.525, 0); b.box('metal', w, 0.03, 0.03, 0, 1.06, front - 0.015); for (const s of [-1, 1]) b.box('metal', 0.03, 0.03, d, s * (right - 0.015), 1.06, 0);
+  for (const x of [-0.95, 0.95]) { b.box('lamp', 0.3, 0.03, 1.5, x, h - 0.012, 0.2); b.box('metal', 0.36, 0.02, 1.56, x, h - 0.008, 0.2); }
+  b.at(1.6, 0, front - 0.03, PI, () => k.door(b, 0.9, 2.1, 1));
+  // 牆上：掛鐘的鐘面、攝影機（紅燈亮著）
+  b.at(STATION_CLOCK[0], STATION_CLOCK[1], front - 0.012, PI, () => { b.cylinder('black', 0.19, 0.03, 0, 0, 0.012, { x: PI / 2 }); b.cylinder('paper', 0.172, 0.03, 0, 0, 0.018, { x: PI / 2 }); for (let i = 0; i < 12; i++) { const a = i * PI / 6; b.box('black', i % 3 ? 0.008 : 0.014, i % 3 ? 0.02 : 0.034, 0.004, Math.sin(a) * 0.145, Math.cos(a) * 0.145, 0.035, { z: -a }); } });
+  b.at(0, 2.2, front - 0.02, PI, () => { b.box('plastic', 0.3, 0.2, 0.08, 0, 0, 0.04); b.cylinder('black', 0.075, 0.1, -0.04, 0, 0.12, { x: PI / 2 }); b.cylinder('metal', 0.042, 0.02, -0.04, 0, 0.175, { x: PI / 2 }); b.cylinder('led', 0.022, 0.014, 0.1, 0.05, 0.084, { x: PI / 2 }); });
+  // 詢問桌
+  b.at(0, 0, 0.12, PI, () => { k.desk(b, 1.6, 0.72); k.shadow(b, 1.6, 0.72); });
+  const p = STATION.stDefendant!; b.at(p.at[0], 0, p.at[2], p.turn, () => k.chair(b, false));
+  // 打筆錄的桌子靠右邊的牆
+  b.at(1.88, 0, -0.35, -PI / 2, () => { k.desk(b, 1.2, 0.6); k.monitor(b, 0.1, -0.02, TOP, 0); k.shadow(b, 1.2, 0.6); });
+  // 左邊靠牆的長椅
+  b.at(-1.98, 0, 0.5, PI / 2, () => { b.box('oak', 1.5, 0.05, 0.4, 0, 0.44, 0); for (const s of [-1, 1]) b.box('metal', 0.05, 0.42, 0.36, s * 0.62, 0.21, 0); k.shadow(b, 1.5, 0.4); });
+}
+export const STATION_CAMS = {
+  station: { from: [-0.35, 1.85, -2.1], to: [0.35, 1.0, 1.1], fov: [52, 66] },
+  stDefendant: { from: [0.16, 1.5, -1.42], to: 'stDefendant', fov: [36, 46], lift: true }, stPolice: { from: [0.55, 1.55, -1.05], to: 'stPolice', fov: [36, 46], lift: true },
+  stTop: { from: [0, 1.42, -0.52], to: [0, TOP, 0.0], fov: [36, 48], lift: true }, stWall: { from: [-0.27, 1.95, 0.75], to: [-0.27, 2.17, 2.4], fov: [46, 60], lift: true },
 } as const;
