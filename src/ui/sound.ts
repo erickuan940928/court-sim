@@ -7,7 +7,7 @@ const VOLUME: Record<Loudness, number> = { on: 0.8, low: 0.3, off: 0 };
 /** 房間：回音幾秒、回音多大、空調聲多大 */
 const ROOM: Record<SceneId, { tail: number; wet: number; air: number }> = {
   court: { tail: 1.1, wet: 0.28, air: 0.022 }, courtCitizen: { tail: 1.2, wet: 0.3, air: 0.022 }, selection: { tail: 1.0, wet: 0.26, air: 0.02 },
-  station: { tail: 0.4, wet: 0.16, air: 0.016 }, inquiryDefense: { tail: 0.4, wet: 0.14, air: 0.014 },
+  chamber: { tail: 1.3, wet: 0.35, air: 0.01 }, prison: { tail: 0.8, wet: 0.24, air: 0.012 }, station: { tail: 0.4, wet: 0.16, air: 0.016 }, inquiryDefense: { tail: 0.4, wet: 0.14, air: 0.014 },
   deliberation: { tail: 0.45, wet: 0.15, air: 0.016 }, inquiry: { tail: 0.4, wet: 0.14, air: 0.014 }, inquiryWitness: { tail: 0.4, wet: 0.14, air: 0.014 }, plant: { tail: 1.4, wet: 0.3, air: 0.012 }, detentionCourt: { tail: 0.6, wet: 0.2, air: 0.018 }, briefing: { tail: 0.45, wet: 0.15, air: 0.016 }, office: { tail: 0.3, wet: 0.1, air: 0.01 },
 };
 const random = (a: number, b: number) => a + Math.random() * (b - a);
@@ -118,6 +118,8 @@ export class Synth {
     close: (to, t) => { this.puff(to, t, 'lowpass', 300, 0.7, 0.01, 0.16, 0.4, 140); this.ring(to, t, 105, 0.16, 0.24, 62); this.puff(to, t + 0.05, 'bandpass', 1900, 2, 0.002, 0.03, 0.09); },
     paper: (to, t) => { for (let i = 0; i < 4; i++) this.puff(to, t + i * 0.07 + random(0, 0.03), 'bandpass', random(2600, 4600), 0.7, random(0.02, 0.05), random(0.05, 0.12), random(0.08, 0.16), random(2200, 5200)); },
     put: (to, t) => { this.ring(to, t, 210, 0.09, 0.26, 130); this.puff(to, t, 'bandpass', 1100, 0.9, 0.001, 0.04, 0.22); this.ring(to, t + 0.09, 240, 0.05, 0.08, 170); },
+    // 刑場的一聲槍響：悶的，和法槌差不多大聲，不嚇人
+    shot: (to, t) => { this.puff(to, t, 'lowpass', 1500, 0.6, 0.001, 0.22, 0.5, 160); this.ring(to, t, 95, 0.3, 0.3, 42); },
     cuffs: (to, t) => { for (let i = 0; i < 6; i++) { const at = t + i * 0.055 + random(0, 0.03); this.ring(to, at, random(2700, 3300), 0.07, 0.035); this.ring(to, at, random(4700, 5600), 0.05, 0.022); } },
   };
 }

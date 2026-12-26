@@ -30,6 +30,14 @@ describe('檢察官線第六章', () => {
     expect(full.path).toEqual(expect.arrayContaining(['up.210', 'dead.010'])); expect(full.path).not.toContain('up.040');
     expect(epilogue(full.s).courts[2]!.result).toBe('上訴駁回，死刑確定。');
   });
+  it('死刑：可以執行，也可以在三天內請法務部再審核', () => {
+    const go = six({ 'pen.020': 'death', 'exec.070': 'go' }); expect(go.path).toEqual(expect.arrayContaining(['exec.1792', 'exec.194', 'exec.230', 'exec.420']));
+    const skip = six({ 'pen.020': 'death', 'exec.070': 'go', 'exec.172': 'skip' }); expect(skip.path).toContain('exec.180'); expect(skip.path.some((x) => x.startsWith('exec.174') || x.startsWith('exec.179'))).toBe(false); expect(go.path).not.toContain('exec.300');
+    expect(epilogue(go.s).courts.at(-1)!.court).toBe('執行');
+    const stop = six({ 'pen.020': 'death', 'exec.070': 'stop' }); expect(stop.path).toContain('exec.320'); expect(stop.path).not.toContain('exec.100');
+    expect(epilogue(stop.s).courts.at(-1)!.court).toBe('停止執行');
+    expect(six({ 'pen.020': 'life' }).path.some((x) => x.startsWith('exec.'))).toBe(false);
+  });
   it('論告說證據不足，或外套被排除，都是無罪', () => {
     const doubt = six({ 'argue.020': 'doubt' }); expect(doubt.s.verdict!.luo).toBe('none'); expect(doubt.path).not.toContain('pen.020');
     const none = six({}, structuredClone(noCoat)); expect(none.s.verdict!.luo).toBe('none'); expect(none.path).toContain('argue.015'); expect(none.s.view.date).toMatch(/^2028-01-25/);

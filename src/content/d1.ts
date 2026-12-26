@@ -57,10 +57,11 @@ export const nodes: Node[] = [
   { id: 'D1.stop.040', if: no(is('stop', 'now')), cam: 'stPolice', who: 'police_jiang', text: '所以你昨天晚上到底……', next: 'D1.stop.050' },
   { id: 'D1.stop.050', if: no(is('stop', 'now')), cam: 'stDefendant', text: '沈柏舟抬起頭看你，像是在問：我可以不回答嗎？你終於開口：「請停止。」', next: 'D1.stop.060' },
   { id: 'D1.stop.060', cam: 'stPolice', who: 'police_jiang', law: ['刑訴§95Ⅱ'], text: '十點四十開始問的。等了一個多小時，他自己先開口，我就順著問了。', next: 'D1.stop.070' },
-  { id: 'D1.stop.070', if: is('call', 'tell'), cam: 'stPolice', who: 'defender', law: ['刑訴§95Ⅱ'], text: '我十點十八分打過電話，值班的人說知道了。請把這件事也記下來。', next: 'D1.paper.010' },
+  { id: 'D1.stop.070', if: is('call', 'tell'), cam: 'stPolice', who: 'defender', law: ['刑訴§95Ⅱ'], text: '我十點十八分打過電話，值班的人說知道了。請把這件事也記下來。', next: 'D1.paper.005' },
 
   // ── 警詢筆錄 ──
-  { id: 'D1.paper.010', cam: 'stTop', step: '警詢筆錄', stage: [{ lay: 'statement', at: 'interview' }], text: '印表機停了。筆錄放在桌上，中間有一行：「後來我有動手。」', next: 'D1.paper.020' },
+  { id: 'D1.paper.005', cam: 'stTop', step: '警詢筆錄', stage: [{ lay: 'statement', at: 'interview' }], text: '印表機停了。', next: 'D1.paper.010' },
+  { id: 'D1.paper.010', cam: 'stTop', text: '筆錄放在桌上，中間有一行：「後來我有動手。」', next: 'D1.paper.020' },
   { id: 'D1.paper.020', cam: 'stPolice', who: 'police_jiang', law: ['刑訴§41Ⅱ', '刑訴§41Ⅲ', '刑訴§100-2'], text: '他都承認了。律師，請他看一看，簽個名。',
     choices: [
       { id: 'note', text: '請附記：幾點開始問、他說過要等律師、那時律師不在場。', verdict: 'ok', law: ['刑訴§41Ⅱ', '刑訴§41Ⅲ', '刑訴§100-2'],

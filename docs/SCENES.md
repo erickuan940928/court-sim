@@ -88,6 +88,8 @@
 物件：`shoe` 鞋印照片、`hushPhone` 阮氏秋手機上的訊息、`callPhone` 江子睿來電、`searchPaper` 搜索票、`arrestPaper` 拘票、`scenePaper` 勘察報告。
 
 **偵查庭**（`inquiry`，P10b，檢察官線）：同一個檔案的 `inquiry`。玩家坐檢察官的位子，被告 `inqDefendant` 和辯護人 `inqDefender` 並排坐在對面，書記官 `inqClerk` 在旁邊，法警 `inqBailiff` 站在門邊；牆上的攝影機亮紅燈，沒有旁聽席。檢察官後面的牆中間掛法務部標誌（使用者提供的圖檔），書記官那一側立一面國旗（P10e），用 `inqWall` 鏡位看。鏡位：`inquiry` 全景、`inqDefendant`、`inqDefender`、`inqClerk`。物件 `detainPaper` 羈押聲請書放在辦公桌上。羈押審查庭多了 `presiding` 的位子和鏡位，坐值班法官 `judge_duty`。訊問證人時用 `inquiryWitness`（P10c）：同一個房間，對面只有一個人，坐 `inqDefendant` 的位子，名牌換成「證人」。物件：`pressPhone` 記者來電、`policyPaper` 保險單、`chargePaper` 起訴書、`dropPaper` 不起訴處分書。橫式的 `deskLeft`、`deskRight` 往上移一些，「特大」字時人物手上的紙才看得到。
+**監獄**（`prison`，P10g，檢察官線）：確認身分的房間。`prInmate` 坐對面，`prGuard` 站門邊；鐵門、掛鐘（照劇本時刻走）。鏡位 `prison`、`prInmate`、`prGuard`、`prDoor`、`prTop`、`prClock`。推床 `stretcher` 放 `floor`。
+**刑場**（`chamber`，P10g）：沙地、墊子、一盞燈。`chInmate`、`chDoctor`、`chGuard` 都站著。鏡位 `chamber`、`chMat`、`chShot`（槍響那一刻）。`lying` 是蓋毯子、戴頭罩的人，放 `floor`。進 `chShot` 時有一聲槍響（`sound-cues.ts` 的 `shot`）。手上的東西：`gun`、`syringe`、`phone`；桌上：`recorder`、`execRecord`。不做傷口、血。
 **分局詢問室**（`station`，P12a，辯護人線）：同一個檔案的 `station`。玩家坐在桌子這一側，沈柏舟 `stDefendant` 坐對面，警察 `stPolice` 站在門邊。牆上的攝影機亮紅燈，掛鐘照劇本的時刻走（`setClock`）。沒有警徽和機關標誌。鏡位：`station` 全景、`stDefendant`、`stPolice`；看東西的 `stTop`（桌面，東西放在 `interview`）、`stWall`（攝影機和掛鐘）。
 **偵查庭，辯護人的位子**（`inquiryDefense`，P12a）：和 `inquiry` 同一個房間，檢察官坐 `inqProsecutor`，用 `inqProsecutor` 鏡位看。首頁「參觀偵查庭」（`#dev-inquiry`）和參觀法庭共用 `src/ui/dev-court.ts`。物件 `aidPhone` 是法律扶助派案的來電。
 

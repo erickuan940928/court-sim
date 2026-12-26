@@ -4,7 +4,7 @@ import type { Step } from '../engine/engine.ts';
 import type { View } from '../engine/state.ts';
 import type { ItemId } from '../engine/types.ts';
 
-export type SoundId = 'gavel' | 'chairs' | 'steps' | 'open' | 'close' | 'paper' | 'put' | 'cuffs';
+export type SoundId = 'gavel' | 'chairs' | 'steps' | 'open' | 'close' | 'paper' | 'put' | 'cuffs' | 'shot';
 /** at＝這一步開始之後幾秒；away＝腳步越走越遠 */
 export interface Noise { id: SoundId; at: number; away?: true }
 
@@ -26,6 +26,7 @@ export function noises(before: View, { game, cues, fade }: Pick<Step, 'game' | '
     else if ('exit' in c && walkers++ < 2) list.push({ id: 'steps', at: t0 + 0.7, away: true }, { id: 'close', at: t0 + 4.2 });
   }
   if (cues.some((c) => 'all' in c)) list.push({ id: 'chairs', at: after + 0.1 });
+  if (view.cam === 'chShot' && before.cam !== 'chShot') list.push({ id: 'shot', at: t0 + 0.7 });
   // 換場的時候東西本來就在桌上，不出聲；同一場裡新拿出來的才有
   if (before.scene === view.scene && !fade) {
     const held = Object.keys({ ...before.held, ...view.held }) as (keyof View['held'])[];

@@ -15,12 +15,14 @@ export const SEES: Record<CamId, readonly SeatId[]> = {
   cProsecutor: ['cProsecutor'], cDefender: ['cDefender'], cDefendant: ['cDefendant'], cDefense: ['cDefender', 'cDefendant'], cVictim: ['cParticipant'], cScreen: [], cCrowd: [], cBenchTop: [],
   plant: [], plantLeft: ['plantLeft'], plantRight: ['plantRight'], plantDoor: [], plantSafe: [], plantTop: [],
   inqProsecutor: ['inqProsecutor'], station: [], stDefendant: ['stDefendant'], stPolice: ['stPolice'], stTop: [], stWall: [],
+  prison: [], prInmate: ['prInmate'], prGuard: ['prGuard'], prDoor: [], prTop: [], prClock: [],
+  chamber: [], chInmate: ['chInmate'], chDoctor: ['chDoctor'], chGuard: ['chGuard'], chClerk: ['chClerk'], chMat: [], chShot: [],
   inquiry: [], inqDefendant: ['inqDefendant'], inqDefender: ['inqDefender'], inqClerk: ['inqClerk'], inqWall: [],
   room: [], desk: ['deskLeft', 'deskRight'], deskLeft: ['deskLeft'], deskRight: ['deskRight'],
 };
 
 /** 看物件用的鏡位，不拍說話的人（P7b）；後面是一定要有東西的位置，任一個就可以 */
-export const LOOKS: Partial<Record<CamId, readonly SpotId[]>> = { exhibit: ['exhibit'], benchTop: ['bench', 'slip'], deskTop: ['desk'], screen: [], crowd: [], askedTop: ['asked'], wall: [], cScreen: [], cCrowd: [], cBenchTop: ['bench', 'slip'], tableTop: ['table'], plantDoor: [], plantSafe: [], plantTop: ['work'], stTop: ['interview'], stWall: [] };
+export const LOOKS: Partial<Record<CamId, readonly SpotId[]>> = { exhibit: ['exhibit'], benchTop: ['bench', 'slip'], deskTop: ['desk'], screen: [], crowd: [], askedTop: ['asked'], wall: [], cScreen: [], cCrowd: [], cBenchTop: ['bench', 'slip'], tableTop: ['table'], plantDoor: [], plantSafe: [], plantTop: ['work'], stTop: ['interview'], stWall: [], prTop: ['interview'], prDoor: [], prClock: [], chMat: ['floor'], chShot: ['floor'] };
 /** 拍螢幕的鏡位，螢幕一定要開著 */
 export const SCREEN_CAMS: readonly CamId[] = ['screen', 'wall', 'cScreen'];
 
@@ -34,12 +36,15 @@ const MEET: readonly CamId[] = ['meeting', 'meet1', 'meet2', 'meet3', 'meet4', '
 const PLANT: readonly CamId[] = ['plant', 'plantLeft', 'plantRight', 'plantDoor', 'plantSafe', 'plantTop'];
 const INQUIRY: readonly CamId[] = ['inquiry', 'inqDefendant', 'inqDefender', 'inqClerk', 'inqWall', 'inqProsecutor'];
 /** 分局詢問室（P12a，辯護人線）。位置在 src/scene/rooms-inv.ts */
+/** 監獄（P10g，檢察官線）。位置在 src/scene/rooms-inv.ts */
+const PRISON: readonly CamId[] = ['prison', 'prInmate', 'prGuard', 'prDoor', 'prTop', 'prClock'];
+const CHAMBER: readonly CamId[] = ['chamber', 'chInmate', 'chDoctor', 'chGuard', 'chClerk', 'chMat', 'chShot'];
 const STATION: readonly CamId[] = ['station', 'stDefendant', 'stPolice', 'stTop', 'stWall'];
 const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 /** 每個場景有哪些鏡位和位子。還沒做的場景不列 */
 export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: readonly SeatId[] }>> = {
   court: {
-    cams: (Object.keys(SEES) as CamId[]).filter((c) => ![...OFFICE, ...HALL, ...NINE, ...MEET, ...PLANT, ...INQUIRY, ...STATION, 'room'].includes(c)),
+    cams: (Object.keys(SEES) as CamId[]).filter((c) => ![...OFFICE, ...HALL, ...NINE, ...MEET, ...PLANT, ...INQUIRY, ...STATION, ...PRISON, ...CHAMBER, 'room'].includes(c)),
     seats: ['presiding', 'judgeLeft', 'judgeRight', 'clerk', 'interpreter', 'prosecutor', 'participant', 'companion', 'defender', 'defendant', 'witness', 'specialInterpreter', 'waiting', 'bailiff'],
   },
   detentionCourt: { cams: ['room', 'screen', 'bench', 'defense', 'prosecutor', 'defender', 'defendant', 'clerk', 'bailiff', 'presiding'], seats: ['presiding', 'clerk', 'prosecutor', 'defender', 'defendant', 'bailiff'] },
@@ -51,6 +56,8 @@ export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: re
   },
   plant: { cams: PLANT, seats: ['plantLeft', 'plantRight'] },
   inquiryWitness: { cams: ['inquiry', 'inqDefendant', 'inqClerk', 'inqWall'], seats: ['inqClerk', 'inqDefendant', 'inqBailiff'] },
+  chamber: { cams: CHAMBER, seats: ['chInmate', 'chDoctor', 'chGuard', 'chClerk'] },
+  prison: { cams: PRISON, seats: ['prInmate', 'prGuard'] },
   station: { cams: STATION, seats: ['stDefendant', 'stPolice'] },
   inquiryDefense: { cams: ['inquiry', 'inqDefendant', 'inqClerk', 'inqWall', 'inqProsecutor'], seats: ['inqClerk', 'inqDefendant', 'inqProsecutor', 'inqBailiff'] },
   inquiry: { cams: INQUIRY.filter((c) => c !== 'inqProsecutor'), seats: ['inqClerk', 'inqDefendant', 'inqDefender', 'inqBailiff'] },

@@ -142,3 +142,54 @@ export const STATION_CAMS = {
   stDefendant: { from: [0.16, 1.5, -1.42], to: 'stDefendant', fov: [36, 46], lift: true }, stPolice: { from: [0.55, 1.55, -1.05], to: 'stPolice', fov: [36, 46], lift: true },
   stTop: { from: [0, 1.42, -0.52], to: [0, TOP, 0.0], fov: [36, 48], lift: true }, stWall: { from: [-0.27, 1.95, 0.75], to: [-0.27, 2.17, 2.4], fov: [46, 60], lift: true },
 } as const;
+
+// ── 監獄裡確認身分的房間（P10g，檢察官線）。玩家坐在 (0, 0, −0.95) 往 +Z 看。執行的當下不演，門後面沒有做；覆驗時只有蓋著白布的推床 ──
+export const PRISON: Record<string, Place> = {
+  prInmate: { at: [0.1, 0, 1.0], turn: PI, face: 1.3 }, prGuard: { at: [-0.85, 0, 1.75], turn: PI - 0.2, face: 1.6 },
+};
+export const PRISON_CLOCK = [0.72, 2.16, 2.53] as const;
+const GATE = -1.65;
+export function prison(b: Builder, k: Parts) {
+  const left = -2.4, right = 2.4, back = -2.4, front = 2.6, h = 2.8, w = right - left, d = front - back, cz = (front + back) / 2;
+  b.plane('concrete', w, d, 0, 0, cz, { x: -PI / 2 }); b.plane('ceiling', w, d, 0, h, cz, { x: PI / 2 });
+  b.plane('wall', w, h, 0, h / 2, back); b.plane('wall', w, h, 0, h / 2, front, { y: PI }); b.plane('wall', d, h, left, h / 2, cz, { y: PI / 2 }); b.plane('wall', d, h, right, h / 2, cz, { y: -PI / 2 });
+  b.box('green', w, 1.1, 0.02, 0, 0.55, front - 0.01); for (const s of [-1, 1]) b.box('green', 0.02, 1.1, d, s * (right - 0.01), 0.55, cz);
+  b.box('lamp', 1.5, 0.03, 0.3, 0, h - 0.012, 0.3); b.box('metal', 1.56, 0.02, 0.36, 0, h - 0.008, 0.3);
+  // 鐵門：厚門板、鉚釘、門閂、小窗（關著）
+  b.at(GATE, 0, front - 0.03, PI, () => {
+    b.box('steel', 0.96, 2.1, 0.07, 0, 1.05, 0.03); for (const s of [-1, 1]) b.box('metal', 0.08, 2.2, 0.12, s * 0.52, 1.1, 0.03); b.box('metal', 1.12, 0.08, 0.12, 0, 2.16, 0.03);
+    for (const y of [0.35, 1.05, 1.8]) { b.box('metal', 0.92, 0.07, 0.015, 0, y, 0.072); for (const x of [-0.4, -0.14, 0.14, 0.4]) b.cylinder('steel', 0.016, 0.02, x, y, 0.085, { x: PI / 2 }); }
+    b.box('metal', 0.24, 0.13, 0.02, 0, 1.52, 0.072); b.box('black', 0.2, 0.02, 0.006, 0, 1.52, 0.084); b.box('metal', 0.3, 0.05, 0.05, 0.3, 1.18, 0.1); b.cylinder('metal', 0.02, 0.14, 0.24, 1.18, 0.15);
+  });
+  b.at(PRISON_CLOCK[0], PRISON_CLOCK[1], front - 0.012, PI, () => { b.cylinder('black', 0.19, 0.03, 0, 0, 0.012, { x: PI / 2 }); b.cylinder('paper', 0.172, 0.03, 0, 0, 0.018, { x: PI / 2 }); for (let i = 0; i < 12; i++) { const a = i * PI / 6; b.box('black', i % 3 ? 0.008 : 0.014, i % 3 ? 0.02 : 0.034, 0.004, Math.sin(a) * 0.145, Math.cos(a) * 0.145, 0.035, { z: -a }); } });
+  b.at(0, 0, 0.12, PI, () => { k.desk(b, 1.5, 0.72); k.shadow(b, 1.5, 0.72); });
+  const p = PRISON.prInmate!; b.at(p.at[0], 0, p.at[2], p.turn, () => k.chair(b, false));
+}
+export const PRISON_CAMS = {
+  prison: { from: [0.55, 1.85, -2.1], to: [-0.3, 1.0, 1.3], fov: [52, 66] },
+  prInmate: { from: [-0.14, 1.5, -1.42], to: 'prInmate', fov: [36, 46], lift: true }, prGuard: { from: [-0.3, 1.55, -0.75], to: 'prGuard', fov: [36, 46], lift: true },
+  prDoor: { from: [-0.9, 1.6, -0.5], to: [GATE, 1.3, 2.6], fov: [44, 60], lift: true },
+  prTop: { from: [0, 1.42, -0.52], to: [0, TOP, 0.0], fov: [36, 48], lift: true }, prClock: { from: [0.62, 1.95, 0.9], to: [0.72, 2.12, 2.6], fov: [44, 52], lift: true },
+} as const;
+
+// ── 刑場（P10g）。只有墊子、一盞燈、四面牆。執行的那一刻用 chShot：看得到法警站在他身後，他蓋著毯子和頭罩。法警手上有槍，沒有傷口和血 ──
+export const CHAMBER: Record<string, Place> = {
+  chInmate: { at: [0.62, 0, 0.55], turn: PI, face: 1.6 }, chDoctor: { at: [-0.75, 0, 0.75], turn: PI - 0.35, face: 1.6 }, chGuard: { at: [0.15, 0, 2.55], turn: PI, face: 1.6 }, chClerk: { at: [1.95, 0, -0.3], turn: PI + 0.5, face: 1.6 },
+};
+export const CHAMBER_EYES = [0, 1.6, -1.9] as const;
+export function chamber(b: Builder, k: Parts) {
+  const left = -2.6, right = 2.6, back = -2.6, front = 3.6, h = 3, w = right - left, d = front - back, cz = (front + back) / 2;
+  b.plane('concrete', w, d, 0, 0, cz, { x: -PI / 2 }); b.plane('concrete', w, d, 0, h, cz, { x: PI / 2 });
+  b.plane('concrete', w, h, 0, h / 2, back); b.plane('concrete', w, h, 0, h / 2, front, { y: PI }); b.plane('concrete', d, h, left, h / 2, cz, { y: PI / 2 }); b.plane('concrete', d, h, right, h / 2, cz, { y: -PI / 2 });
+  // 鋪沙的地面，四邊用木條圍起來
+  b.box('wall', 3.4, 0.03, 2.1, 0, 0.015, 1.4); for (const s of [-1, 1]) { b.box('walnut', 3.5, 0.07, 0.06, 0, 0.035, 1.4 + s * 1.08); b.box('walnut', 0.06, 0.07, 2.1, s * 1.73, 0.035, 1.4); }
+  b.box('blue', 2.1, 0.07, 0.86, 0, 0.065, 1.4); k.shadow(b, 2.1, 0.86, 0, 1.4);
+  b.box('lamp', 0.9, 0.04, 0.24, 0, h - 0.3, 1.2); b.box('metal', 0.96, 0.05, 0.3, 0, h - 0.27, 1.2); for (const s of [-1, 1]) b.box('black', 0.01, 0.26, 0.01, s * 0.4, h - 0.13, 1.2);
+  b.at(-1.7, 0, front - 0.03, PI, () => { b.box('steel', 0.96, 2.1, 0.07, 0, 1.05, 0.03); for (const s of [-1, 1]) b.box('metal', 0.08, 2.2, 0.12, s * 0.52, 1.1, 0.03); b.box('metal', 1.12, 0.08, 0.12, 0, 2.16, 0.03); });
+}
+export const CHAMBER_CAMS = {
+  chamber: { from: [0.25, 1.75, -2.2], to: [0, 0.85, 1.5], fov: [52, 66] },
+  chInmate: { from: [0.3, 1.6, -1.6], to: 'chInmate', fov: [36, 46], lift: true }, chDoctor: { from: [-0.35, 1.6, -1.35], to: 'chDoctor', fov: [36, 46], lift: true }, chGuard: { from: [0.05, 1.7, 0.1], to: 'chGuard', fov: [36, 46], lift: true },
+  chClerk: { from: [0.85, 1.6, -2.15], to: 'chClerk', fov: [36, 46], lift: true },
+  chMat: { from: [0.1, 1.75, -0.95], to: [0, 0.2, 1.4], fov: [44, 62], lift: true }, chShot: { from: [-1.35, 1.62, -1.35], to: [0.12, 0.98, 1.9], fov: [52, 66], lift: true },
+} as const;

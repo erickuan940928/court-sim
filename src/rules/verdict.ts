@@ -313,9 +313,11 @@ function epilogueA(s: Facts) {
   if (!guilty && s.f.a6.up !== 'appeal') return { courts: [first], notes: ['檢察官沒有上訴，判決確定。'], law: ['刑訴§349'] };
   const a = appeal(s), second = { court: '第二審　高等法院', date: '2027-12-17', result: a.result, why: a.why, law: a.law };
   if (!guilty) return { courts: [first, second], notes: ['第二審維持無罪以後，再上訴的理由限制得更嚴。檢察官沒有再上訴，判決確定。'], law: ['速審法§9Ⅰ'] };
-  const death = a.total === 'death';
+  const death = a.total === 'death', run = s.f.a6.run as string | undefined;
+  const last = !death || !run ? [] : [run === 'done' ? { court: '執行', date: '2028-11-16', result: '法務部令准之後，在監獄執行死刑。', why: '', law: ['刑訴§461', '刑訴§462'] }
+    : { court: '停止執行', date: '2028-11-15', result: '執行檢察官電請法務部再審核，這次的執行先停下來。', why: '案件交給最高檢察署重新審核，看看有沒有再審的理由。', law: ['刑訴§461', '執行死刑規則§3Ⅱ'] }];
   return { courts: [first, second, death ? { court: '第三審　最高法院', date: '2028-06-16', result: '上訴駁回，死刑確定。', why: '死刑案件在第三審也要開庭辯論，法官也要一致同意。案件送到法務部，等待執行。', law: ['刑訴§389Ⅰ', '憲判8'] }
-    : { court: '第三審　最高法院', date: '2028-04-14', result: '上訴駁回，判決確定。', why: '第三審只審查判決有沒有違背法令，沒有找到這樣的錯誤。', law: ['刑訴§377'] }],
+    : { court: '第三審　最高法院', date: '2028-04-14', result: '上訴駁回，判決確定。', why: '第三審只審查判決有沒有違背法令，沒有找到這樣的錯誤。', law: ['刑訴§377'] }, ...last],
     notes: s.sentence?.total === 'death' ? ['兩位被害人算不算「情節最嚴重」，實務上還有爭議。遊戲裡的結果只是其中一種可能。'] : [], law: [] as string[] };
 }
 

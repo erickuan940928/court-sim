@@ -8,7 +8,8 @@
 //   why    'full' | 'short'  求處死刑的理由              mild   'both' | 'bad' | 'deny'  科刑的情狀
 //   wait   'wait' | 'peek'   評議的時候                  tell   'plain' | 'win' | 'blame'  宣判後怎麼跟羅以恩說
 //   up     'appeal' | 'stop' | 'crowd'  要不要上訴       ground 'rule' | 'again'  上訴理由
-//   days、call、send、back、cold  指揮執行               end    'free' | 'years' | 'life' | 'death'  確定的結果（verdict.ts 的 final）
+//   check  true | false       執行前有沒有查清楚          run    'done' | 'stop'   執行，還是請法務部再審核
+//   word、share  最後的話      days、call、send、back、cold  指揮執行               end    'free' | 'years' | 'life' | 'death'  確定的結果（verdict.ts 的 final）
 // 判決寫在 verdict、sentence、f.j5（主文、日期），和法官線同一個地方，結局頁共用。
 import type { Chapter, Cond, Doc, Effect, Ending, Node, RoleId, StageCue } from '../engine/types';
 import { chapter as a5 } from './a5.ts';
@@ -19,7 +20,7 @@ export const chapter: Chapter = {
   id: 'A6', title: '第六章　論告到執行', order: 6, line: 'prosecutor', after: 'A5', me: 'prosecutor', ending: true,
   brief: '你是公訴檢察官梁書瑜。說出你的結論，等待判決，決定要不要上訴，最後指揮執行。',
   start: 'A6.argue.010', date: '2027-06-11 09:00', audience: 0, cast: {},
-  titles: { prosecutor: '檢察官', defender: '辯護人', daughter: '訴訟參與人' },
+  titles: { prosecutor: '檢察官', defender: '辯護人', daughter: '訴訟參與人', expert_fang: '法醫師' },
   init: [...a5.init!, ...['E1', 'E2', 'E3', 'E4', 'E6', 'E8', 'E9', 'E10', 'E11', 'E12', 'E13'].map((e): Effect => ({ set: ['ev.' + e + '.investigated', true] })),
     { set: ['f.a5', { say: 'plan', ledger: 'gist', tool: 'both', coat: 'fact', ruan: 'open', o1: 'opinion', cai: 'open', ident: 'self', o2: 'none', gao: 'confront', fang: 'plain', shen: 'open' }] }],
 };
@@ -34,6 +35,8 @@ const free: Cond = { eq: ['detention', 'released'] };
 const asked: Cond = { eq: ['f.a3.gao', 'call'] };
 const heavy = (kind: string): Cond => ({ eq: ['f.j5.heavy', kind] });
 const jail: Cond = { any: [is('end', 'years'), is('end', 'life')] };
+const seeing: Cond = { flag: 'f.a6.see' };
+const WHY = '這一題沒有標準答案。支持的人看重罪刑相當和被害人的感受，反對的人看重生命權，以及誤判無法挽回。';
 const court: StageCue[] = [...nine(), { put: 'defendant', seat: 'cDefendant' }];
 const office: StageCue[] = [{ clear: true }, { put: 'clerk_inv', seat: 'deskRight' }];
 const kin: StageCue[] = [...office, { put: 'daughter', seat: 'deskLeft' }];
@@ -168,11 +171,12 @@ export const nodes: Node[] = [
       { id: 'blame', text: '告訴她，結果不好的話，要怪那幾位國民法官。', verdict: 'flaw', law: ['國法§85Ⅰ', '刑訴§2Ⅰ'],
         why: '你不知道誰怎麼投票，也不該讓她去怪特定的人。判決是九個人一起作成的。', set: [set('tell', 'blame')], next: 'A6.tell.030' },
     ] },
-  { id: 'A6.tell.020', if: is('tell', 'plain'), cam: 'cVictim', who: 'daughter', text: '好。等我讀完判決書，我再去找你。', next: 'A6.up.010' },
-  { id: 'A6.tell.030', if: no(is('tell', 'plain')), cam: 'cVictim', text: '她看著你，搖了搖頭。「我想自己看判決書。」', next: 'A6.up.010' },
+  { id: 'A6.tell.020', if: is('tell', 'plain'), cam: 'cVictim', who: 'daughter', text: '好。等我讀完判決書，我再去找你。', next: 'A6.up.005' },
+  { id: 'A6.tell.030', if: no(is('tell', 'plain')), cam: 'cVictim', text: '她看著你，搖了搖頭。「我想自己看判決書。」', next: 'A6.up.005' },
 
   // ── 要不要上訴 ──
-  { id: 'A6.up.010', fade: true, scene: 'office', cam: 'deskTop', step: '收到判決書', date: '2027-07-09 14:00', stage: [...kin, { lay: 'judgment', at: 'desk' }], text: '七月初，判決書送到了。羅以恩讀完，坐車來找你。', branch: [{ if: heavy('death'), to: 'A6.up.200' }], next: 'A6.up.020' },
+  { id: 'A6.up.005', fade: true, scene: 'office', cam: 'deskTop', step: '收到判決書', date: '2027-07-09 14:00', stage: [...kin, { lay: 'judgment', at: 'desk' }], text: '七月初，判決書送到了。', next: 'A6.up.010' },
+  { id: 'A6.up.010', cam: 'deskTop', step: '收到判決書', date: '2027-07-09 14:00', text: '羅以恩也收到了一份。她讀完，坐車來找你。', branch: [{ if: heavy('death'), to: 'A6.up.200' }], next: 'A6.up.020' },
   { id: 'A6.up.020', if: guilty, cam: 'deskLeft', who: 'daughter', law: ['刑訴§344Ⅲ'], text: '判決書說是他。可是我覺得太輕了。你可不可以上訴？', next: 'A6.up.030' },
   { id: 'A6.up.030', if: no(guilty), cam: 'deskLeft', who: 'daughter', law: ['刑訴§344Ⅲ'], text: '九個人說證據不夠。那你呢？你可不可以上訴？', next: 'A6.up.040' },
   { id: 'A6.up.040', cam: 'deskTop', law: ['刑訴§344Ⅰ', '刑訴§344Ⅲ', '刑訴§349'], text: '你把判決理由從頭到尾讀了兩次。二十天之內要決定。',
@@ -204,14 +208,15 @@ export const nodes: Node[] = [
   { id: 'A6.high.010', fade: true, cam: 'deskRight', step: '高等法院', date: '2027-12-17 15:00', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], set: [{ run: 'appeal' }], next: 'A6.high.012' },
   { id: 'A6.high.012', if: both(guilty, no(heavy('death')), is('up', 'stop')), cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§344Ⅰ'], text: '檢察官，沈柏舟自己上訴的那一件，高等法院判了。', next: 'A6.high.014' },
   { id: 'A6.high.014', if: is('up', 'appeal'), cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§361Ⅰ'], text: '檢察官，你上訴的那一件，高等法院判了。', next: 'A6.high.016' },
-  { id: 'A6.high.016', if: heavy('death'), cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§344Ⅴ'], text: '檢察官，法院依職權送上去的那一件，高等法院判了。', next: 'A6.high.020' },
-  { id: 'A6.high.020', cam: 'deskTop', stage: [{ hold: null, who: 'clerk_inv' }, { lay: 'appeal', at: 'desk' }], law: ['刑訴§368', '刑訴§369Ⅰ'], text: '{f.j5.up.result}', next: 'A6.high.030' },
+  { id: 'A6.high.016', if: heavy('death'), cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§344Ⅴ'], text: '檢察官，法院依職權送上去的那一件，高等法院判了。', next: 'A6.high.018' },
+  { id: 'A6.high.018', cam: 'deskTop', stage: [{ hold: null, who: 'clerk_inv' }, { lay: 'appeal', at: 'desk' }], text: '你翻開高等法院的判決。', next: 'A6.high.020' },
+  { id: 'A6.high.020', cam: 'deskTop', law: ['刑訴§368', '刑訴§369Ⅰ'], text: '{f.j5.up.result}', next: 'A6.high.030' },
   { id: 'A6.high.030', cam: 'deskTop', text: '理由寫著：{f.j5.up.why}', next: 'A6.high.035' },
   { id: 'A6.high.035', if: { eq: ['f.j5.up.ground', 'sway'] }, cam: 'desk', law: ['國法細則§190Ⅰ'], text: '判決書裡提到你說過的那句話。那份警詢筆錄，本來就不該出現在法庭上。', next: 'A6.high.040' },
   { id: 'A6.high.040', branch: [{ if: is('end', 'free'), to: 'A6.high.050' }, { if: is('end', 'death'), to: 'A6.high.070' }], next: 'A6.high.060' },
   { id: 'A6.high.050', if: is('end', 'free'), cam: 'deskTop', law: ['速審法§9Ⅰ'], text: '第二審維持無罪，再上訴的理由限制得更嚴。你找不到符合的理由，判決確定。', next: 'A6.free.010' },
   { id: 'A6.high.060', if: jail, fade: true, cam: 'deskTop', step: '最高法院', date: '2028-04-14 15:00', stage: [{ lay: 'appeal', at: 'desk' }], law: ['刑訴§377'], text: '隔年四月，最高法院駁回沈柏舟的上訴。判決確定。', next: 'A6.jail.010' },
-  { id: 'A6.high.070', if: is('end', 'death'), fade: true, cam: 'deskTop', step: '最高法院', date: '2028-06-16 15:00', stage: [{ lay: 'appeal', at: 'desk' }], law: ['刑訴§389Ⅰ', '憲判8'], text: '又過了半年。最高法院開庭辯論以後，駁回上訴，判決確定。', next: 'A6.dead.010' },
+  { id: 'A6.high.070', if: is('end', 'death'), fade: true, cam: 'deskTop', step: '最高法院', date: '2028-06-16 15:00', stage: [{ lay: 'appeal', at: 'desk' }], law: ['刑訴§389Ⅰ', '憲判8'], text: '又過了半年。最高法院開庭辯論以後，駁回上訴，判決確定。', next: 'A6.dead.005' },
 
   // ── 指揮執行：徒刑 ──
   { id: 'A6.jail.010', if: jail, fade: true, cam: 'deskRight', step: '指揮執行', date: '2028-05-02 10:00', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], who: 'clerk_inv', law: ['刑訴§456Ⅰ', '刑訴§457Ⅲ', '刑訴§458'], text: '卷送回來了，由我們執行。這是執行指揮書，請檢察官核對。', next: 'A6.jail.020' },
@@ -243,7 +248,8 @@ export const nodes: Node[] = [
   { id: 'A6.jail.120', if: is('kin', 'never'), cam: 'deskRight', who: 'clerk_inv', law: ['刑法§77Ⅰ'], text: '羅小姐，還是有假釋的可能。我把規定印一份給你，好嗎？', next: 'A6.last.200' },
 
   // ── 死刑確定：送法務部 ──
-  { id: 'A6.dead.010', if: is('end', 'death'), fade: true, cam: 'deskTop', step: '確定之後', date: '2028-06-28 10:00', stage: [...office, { lay: 'caseFile', at: 'desk' }], law: ['刑訴§460', '刑訴§461'], text: '死刑確定的案子，全部的卷都在你桌上。接下來你要做什麼？', next: 'A6.last.200',
+  { id: 'A6.dead.005', if: is('end', 'death'), fade: true, cam: 'deskTop', step: '確定之後', date: '2028-06-28 10:00', stage: [...office, { lay: 'caseFile', at: 'desk' }], text: '死刑確定的案子，全部的卷都送來了。', next: 'A6.dead.010' },
+  { id: 'A6.dead.010', if: is('end', 'death'), cam: 'deskTop', law: ['刑訴§460', '刑訴§461'], text: '接下來你要做什麼？', next: 'A6.last.200',
     choices: [
       { id: 'send', text: '把卷送到法務部，附上還沒走完的救濟程序。', verdict: 'ok', law: ['刑訴§460', '刑訴§461', '執行死刑規則§2'],
         why: '檢察官要儘快把卷送交法務部。有沒有再審、非常上訴，都要先查清楚，才談得到執行。', set: [set('send', 'send')], next: 'A6.dead.030' },
@@ -251,7 +257,109 @@ export const nodes: Node[] = [
         why: '死刑要經法務部令准才能執行，檢察官不能自己決定。這一步，錯了就沒有辦法挽回。', set: [set('send', 'date')], next: 'A6.dead.020' },
     ] },
   { id: 'A6.dead.020', if: is('send', 'date'), cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§460', '刑訴§461'], text: '這不是我們能排的。要先把卷送到法務部，由他們審核。', next: 'A6.dead.030' },
-  { id: 'A6.dead.030', if: is('end', 'death'), cam: 'deskRight', text: '姜以澄把卷裝箱，一箱一箱對過編號。剩下的，要等法務部審核。', next: 'A6.last.200' },
+  { id: 'A6.dead.030', if: is('end', 'death'), cam: 'deskRight', text: '姜以澄把卷裝箱，一箱一箱對過編號。剩下的，要等法務部審核。', next: 'A6.exec.010' },
+
+  // ── 執行令。執行檢察官由高等檢察署指派，在監獄執行。先提醒玩家，可以跳過。照執行死刑規則的順序走；槍響和遺體都在畫面裡，蓋著毯子和頭罩；槍看得到，沒有傷口、沒有血 ──
+  { id: 'A6.exec.010', if: is('end', 'death'), fade: true, cam: 'deskTop', step: '執行令', date: '2028-11-14 10:00', stage: [...office, { lay: 'execPaper', at: 'desk' }], text: '五個月後，法務部的執行令送到了。', next: 'A6.exec.020' },
+  { id: 'A6.exec.020', if: is('end', 'death'), cam: 'deskTop', law: ['執行死刑規則§3Ⅰ', '刑訴§461'], text: '執行檢察官由高等檢察署指派。這一段，你就是那位檢察官。你有三天。', next: 'A6.exec.030' },
+  { id: 'A6.exec.030', if: is('end', 'death'), cam: 'deskRight', law: ['執行死刑規則§3Ⅲ', '執行死刑規則§11Ⅰ', '刑訴§465Ⅰ'], text: '姜以澄打開紀錄本。執行以前，你要他查清楚哪些事？', next: 'A6.exec.050',
+    widget: { kind: 'cards', done: '去查',
+      cards: [
+        { id: 'court', text: '法院或憲法法庭有沒有裁定停止執行。' },
+        { id: 'mind', text: '沈柏舟現在的精神狀況。' },
+        { id: 'kin', text: '他的近親在七天之內有沒有人過世。' },
+        { id: 'news', text: '新聞媒體有沒有支持執行。' },
+      ],
+      rules: [{ has: ['news'], to: 'bad' }, { lacks: ['court', 'mind', 'kin'], to: 'part' }, { to: 'all' }] },
+    choices: [
+      { id: 'all', text: '停止執行的裁定、精神狀況、近親的喪事，都查清楚。', verdict: 'ok', law: ['執行死刑規則§3Ⅲ', '刑訴§465Ⅰ', '執行死刑規則§11Ⅰ'],
+        why: '這三件事，只要有一件成立，就不能在這時候執行。每一件都要有書面紀錄。', set: [set('check', true)], next: 'A6.exec.050' },
+      { id: 'part', text: '只查了其中一部分。', verdict: 'flaw', law: ['執行死刑規則§3Ⅲ', '刑訴§465Ⅰ', '執行死刑規則§11Ⅰ'],
+        why: '停止執行的裁定、心神喪失、近親七天內過世，都是不能執行的情形。漏掉一件，就可能無法挽回。', set: [set('check', false)], next: 'A6.exec.040' },
+      { id: 'bad', text: '把媒體的反應也列進去。', verdict: 'flaw', law: ['刑訴§461', '執行死刑規則§3Ⅲ'],
+        why: '能不能執行，要看法律規定的情形。媒體支不支持，不是理由。', set: [set('check', false)], next: 'A6.exec.040' },
+    ] },
+  { id: 'A6.exec.040', if: { eq: ['f.a6.check', false] }, cam: 'deskRight', who: 'clerk_inv', law: ['執行死刑規則§3Ⅲ', '刑訴§465Ⅰ'], text: '檢察官，規則寫的三件事，我全部再查一次。這種事，不能漏。', next: 'A6.exec.050' },
+  { id: 'A6.exec.050', if: is('end', 'death'), fade: true, cam: 'deskRight', step: '最後一次看卷', date: '2028-11-15 16:00', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], who: 'clerk_inv', text: '三件都沒有。不過，溫律師今天送來一份陳述書，是後巷一位住戶寫的。', next: 'A6.exec.060' },
+  { id: 'A6.exec.060', if: is('end', 'death'), cam: 'deskRight', who: 'clerk_inv', text: '他說那天晚上十點多，聽到有人跑過後巷，然後機車就發動了。以前沒有人問過他。', next: 'A6.exec.070' },
+  { id: 'A6.exec.070', if: is('end', 'death'), cam: 'deskTop', stage: [{ hold: null, who: 'clerk_inv' }, { lay: 'caseFile', at: 'desk' }], law: ['刑訴§461', '刑訴§420Ⅰ⑥', '執行死刑規則§3Ⅰ'], text: '離期限還有兩天。你把卷和這份陳述書，從頭到尾看了一遍。你要怎麼做？', next: 'A6.exec.100',
+    choices: [
+      { id: 'stop', text: '電請法務部再審核。這可能是再審的理由。', verdict: 'discretion', law: ['刑訴§461', '執行死刑規則§3Ⅱ', '刑訴§420Ⅰ⑥'],
+        why: '執行檢察官發現有合於再審的理由，可以在三日內請法務部再審核。夠不夠，由你判斷。', set: [set('run', 'stop')], next: 'A6.exec.080' },
+      { id: 'go', text: '這份陳述書改變不了判決。依照執行令執行。', verdict: 'discretion', law: ['刑訴§461', '執行死刑規則§3Ⅲ'],
+        why: '沒有法律規定的情形，就要在三日內執行。不過這個判斷做錯了，沒有辦法重來。', set: [set('run', 'done')], next: 'A6.exec.100' },
+    ] },
+  { id: 'A6.exec.080', if: is('run', 'stop'), cam: 'deskRight', who: 'clerk_inv', law: ['執行死刑規則§3Ⅱ'], text: '法務部收到了，會交給最高檢察署重新審核。這一次的執行，先停下來。', next: 'A6.exec.090' },
+  { id: 'A6.exec.090', if: is('run', 'stop'), cam: 'desk', text: '沒有人知道要等多久。你只知道，現在還來得及。', next: 'A6.exec.300' },
+
+  { id: 'A6.exec.100', if: is('run', 'done'), fade: true, scene: 'prison', cam: 'prDoor', step: '監獄', date: '2028-11-16 19:30', stage: [{ clear: true }, { put: 'defendant', seat: 'prInmate' }, { hold: 'cuffs', who: 'defendant' }, { put: 'bailiff', seat: 'prGuard' }], law: ['刑訴§462', '刑訴§463Ⅰ', '執行死刑規則§10'], text: '晚上七點半，監獄。書記官坐在你旁邊。房間的另一頭，有一扇鐵門。', next: 'A6.exec.110' },
+  { id: 'A6.exec.110', if: is('run', 'done'), cam: 'prInmate', who: 'prosecutor', law: ['執行死刑規則§4Ⅰ', '執行死刑規則§4Ⅱ①'], text: '請說你的姓名和出生年月日。', next: 'A6.exec.120' },
+  { id: 'A6.exec.120', if: is('run', 'done'), cam: 'prInmate', who: 'defendant', text: '沈柏舟。……是今天，對不對？', next: 'A6.exec.130' },
+  { id: 'A6.exec.130', if: is('run', 'done'), cam: 'prInmate', who: 'prosecutor', law: ['執行死刑規則§4Ⅱ②', '執行死刑規則§4Ⅱ③'], text: '是今天。你有沒有話要留下來？想通知誰？', next: 'A6.exec.140' },
+  { id: 'A6.exec.140', if: is('run', 'done'), cam: 'prInmate', who: 'defendant', anim: { defendant: 'sad' }, text: '我太太。……我要說的，還是那句話。我進去的時候，他們已經倒在地上了。', next: 'A6.exec.170',
+    choices: [
+      { id: 'listen', text: '讓他說完。照他的意思錄下來，今天就交給監獄轉給他太太。', verdict: 'ok', law: ['執行死刑規則§4Ⅱ③', '執行死刑規則§4Ⅲ', '執行死刑規則§4Ⅳ'],
+        why: '他可以留下最後的話，也可以指定三個以內的人。錄音錄影最長十分鐘，要在二十四小時內通知。', set: [set('word', 'listen')], next: 'A6.exec.160' },
+      { id: 'argue', text: '法院都判了，你到現在還不承認嗎？', verdict: 'flaw', law: ['執行死刑規則§4Ⅱ③', '刑訴§2Ⅰ'],
+        why: '現在不是訊問犯罪事實的時候。這是他最後一次說話的機會，不需要再跟他爭論。', set: [set('word', 'argue')], next: 'A6.exec.150' },
+      { id: 'short', text: '時間差不多了，請他寫一句話就好。', verdict: 'flaw', law: ['執行死刑規則§4Ⅲ'],
+        why: '規則讓他用錄音或錄影留言，最長十分鐘。沒有理由縮短它。', set: [set('word', 'short')], next: 'A6.exec.150' },
+    ] },
+  { id: 'A6.exec.150', if: both(is('run', 'done'), no(is('word', 'listen'))), cam: 'prGuard', text: '法警看了你一眼。書記官輕聲說：「檢察官，他還有十分鐘。」你點了頭。', next: 'A6.exec.160' },
+  { id: 'A6.exec.160', if: is('run', 'done'), cam: 'prTop', stage: [{ lay: 'recorder', at: 'interview' }], text: '錄音機的紅燈，亮了將近六分鐘。', next: 'A6.exec.165' },
+  { id: 'A6.exec.165', if: is('run', 'done'), cam: 'prInmate', anim: { defendant: 'calm' }, text: '說完，他自己擦了眼淚。', next: 'A6.exec.170' },
+  { id: 'A6.exec.170', if: is('run', 'done'), cam: 'prInmate', law: ['執行死刑規則§5'], text: '有人問他要不要誦經或禱告。他搖搖頭，站了起來。', anim: { defendant: 'stand' }, next: 'A6.exec.172' },
+  { id: 'A6.exec.172', if: is('run', 'done'), cam: 'prGuard', law: ['刑訴§463Ⅰ'], text: '門後面就是刑場。接下來會呈現槍決的過程和遺體，不會有血。', next: 'A6.exec.180',
+    choices: [
+      { id: 'see', text: '走進去，看完整個過程。', verdict: 'ok', law: ['刑訴§463Ⅰ', '執行死刑規則§4Ⅰ'],
+        why: '執行死刑的時候，檢察官和書記官都必須在場。你看到的每一步，都寫在規則裡。', set: [set('see', true)], next: 'A6.exec.174' },
+      { id: 'skip', text: '跳過這一段畫面。', verdict: 'ok', law: ['刑訴§463Ⅰ'],
+        why: '你跳過的只是畫面。依規定，檢察官還是必須在場。', set: [set('see', false)], next: 'A6.exec.180' },
+    ] },
+  { id: 'A6.exec.174', if: seeing, fade: true, scene: 'chamber', cam: 'chamber', step: '刑場', date: '2028-11-16 20:00', stage: [{ clear: true }, { put: 'defendant', seat: 'chInmate' }, { put: 'expert_fang', seat: 'chDoctor' }, { put: 'bailiff', seat: 'chGuard' }, { put: 'clerk_inv', seat: 'chClerk' }, { hold: 'phone', who: 'clerk_inv' }], law: ['執行死刑規則§9', '執行死刑規則§10', '刑訴§463Ⅱ'], text: '沙地，一張墊子，一盞燈。沒有得到許可的人，不能進來。', next: 'A6.exec.175' },
+  { id: 'A6.exec.175', if: seeing, cam: 'chInmate', who: 'defendant', anim: { defendant: 'nervous' }, text: '……會痛嗎？', next: 'A6.exec.176' },
+  { id: 'A6.exec.176', if: seeing, cam: 'chDoctor', stage: [{ hold: 'syringe', who: 'expert_fang' }], who: 'expert_fang', law: ['執行死刑規則§6Ⅱ'], text: '我會先幫你麻醉。你會睡著，不會有感覺。', next: 'A6.exec.177' },
+  { id: 'A6.exec.177', if: seeing, cam: 'chClerk', law: ['執行死刑規則§3Ⅲ'], text: '書記官姜以澄拿著電話，看著你。只要你還沒有開口，就還沒有開始。', next: 'A6.exec.179',
+    choices: [
+      { id: 'call', text: '再打一次電話，確認沒有停止執行的裁定。', verdict: 'ok', law: ['執行死刑規則§3Ⅲ', '刑訴§461'],
+        why: '停止執行的裁定隨時可能送到。多打一通電話，只要一分鐘。', set: [set('phone', 'call')], next: 'A6.exec.178' },
+      { id: 'start', text: '剛才來之前已經確認過了，開始。', verdict: 'discretion', law: ['執行死刑規則§3Ⅲ'],
+        why: '規則沒有規定要在最後一刻再確認。要不要多問一次，由你決定。', set: [set('phone', 'start')], next: 'A6.exec.179' },
+    ] },
+  { id: 'A6.exec.178', if: is('phone', 'call'), cam: 'chClerk', text: '電話響了很久。對方說：「沒有。」', next: 'A6.exec.179' },
+  { id: 'A6.exec.179', if: seeing, fade: true, cam: 'chMat', date: '2028-11-16 20:15', stage: [{ remove: 'defendant' }, { remove: 'expert_fang' }, { lay: 'lying', at: 'floor' }], law: ['執行死刑規則§6Ⅱ', '執行死刑規則§6Ⅲ'], text: '麻醉之後，他沒有了知覺。頭罩蓋住了他的臉。', next: 'A6.exec.1791' },
+  { id: 'A6.exec.1791', if: seeing, cam: 'chGuard', stage: [{ hold: 'gun', who: 'bailiff' }], law: ['執行死刑規則§6Ⅲ', '執行死刑規則§7Ⅰ', '執行死刑規則§7Ⅱ'], text: '執行的是法警。他握著槍，低頭站了一會兒。規則寫著：不超過兩公尺。', next: 'A6.exec.1792' },
+  { id: 'A6.exec.1792', if: seeing, cam: 'chShot', stage: [{ lay: 'lying', at: 'floor' }], text: '一聲槍響。', next: 'A6.exec.1793' },
+  { id: 'A6.exec.1793', if: seeing, cam: 'chShot', text: '毯子底下的人沒有動。法警退後一步，低著頭。沒有人說話。', next: 'A6.exec.1794' },
+  { id: 'A6.exec.1794', if: seeing, fade: true, cam: 'chShot', date: '2028-11-16 20:38', stage: [{ remove: 'bailiff' }, { put: 'expert_fang', seat: 'chGuard' }, { lay: 'lying', at: 'floor' }], law: ['執行死刑規則§8Ⅰ'], text: '依規定，要等二十分鐘以後才能覆驗。方靜儀站在遺體旁邊，安靜地等。', next: 'A6.exec.180' },
+  { id: 'A6.exec.180', if: { eq: ['f.a6.see', false] }, fade: true, cam: 'prDoor', stage: [{ remove: 'defendant' }, { remove: 'bailiff' }], text: '鐵門打開，又關上了。', next: 'A6.exec.190' },
+  { id: 'A6.exec.190', if: { eq: ['f.a6.see', false] }, cam: 'prison', text: '房間裡只剩下你和書記官。對面的椅子空著。', next: 'A6.exec.192' },
+  { id: 'A6.exec.192', if: is('run', 'done'), fade: true, scene: 'prison', cam: 'prDoor', step: '覆驗', date: '2028-11-16 20:40', stage: [{ clear: true }, { lay: 'stretcher', at: 'floor' }, { put: 'expert_fang', seat: 'prGuard' }], law: ['執行死刑規則§8Ⅰ'], text: '門再打開的時候，推床上蓋著白布。法醫師方靜儀站在旁邊。', next: 'A6.exec.194' },
+  { id: 'A6.exec.194', if: is('run', 'done'), cam: 'prGuard', who: 'expert_fang', law: ['執行死刑規則§8Ⅰ'], text: '已經超過二十分鐘。我和檢察官一起覆驗，確認死亡。', next: 'A6.exec.196' },
+  { id: 'A6.exec.196', if: is('run', 'done'), cam: 'prDoor', law: ['執行死刑規則§8Ⅲ', '執行死刑規則§8Ⅳ'], text: '監獄會馬上通知他的太太。七天之內，她可以來領回遺體。', next: 'A6.exec.200' },
+  { id: 'A6.exec.200', if: is('run', 'done'), fade: true, cam: 'prClock', date: '2028-11-16 20:50', stage: [{ remove: 'expert_fang' }, { lay: null, at: 'floor' }], law: ['刑訴§464Ⅰ', '刑訴§464Ⅱ'], text: '八點五十分。執行完畢。', next: 'A6.exec.205' },
+  { id: 'A6.exec.205', if: is('run', 'done'), cam: 'prTop', stage: [{ lay: 'execRecord', at: 'interview' }], law: ['刑訴§464Ⅰ', '刑訴§464Ⅱ'], text: '你在執行筆錄上簽了名。簽完以後，手停了很久。', next: 'A6.exec.210' },
+  { id: 'A6.exec.210', if: is('run', 'done'), fade: true, scene: 'office', cam: 'deskLeft', light: 'day', step: '羅以恩的問題', date: '2028-11-20 14:00', stage: kin, who: 'daughter', law: ['執行死刑規則§4Ⅳ', '執行死刑規則§4Ⅴ'], text: '我看到新聞了。他最後……說了什麼？有沒有承認？', next: 'A6.exec.300',
+    choices: [
+      { id: 'keep', text: '對不起，他最後的話，只能交給他指定的人。', verdict: 'ok', law: ['執行死刑規則§4Ⅴ', '執行死刑規則§4Ⅳ'],
+        why: '最後的留言，除了他指定的家屬或親友，不能公開。你可以陪她談，但是不能說出內容。', set: [set('share', 'keep')], next: 'A6.exec.230' },
+      { id: 'tell', text: '告訴她：他到最後都沒有承認。', verdict: 'flaw', law: ['執行死刑規則§4Ⅴ'],
+        why: '這是他留給太太的話，依規則不公開。告訴了她，也不會讓她比較好過。', set: [set('share', 'tell')], next: 'A6.exec.220' },
+    ] },
+  { id: 'A6.exec.220', if: is('share', 'tell'), cam: 'deskRight', who: 'clerk_inv', law: ['執行死刑規則§4Ⅴ'], text: '檢察官……那段留言，依規定不能公開。', next: 'A6.exec.230' },
+  { id: 'A6.exec.230', if: is('run', 'done'), cam: 'deskLeft', who: 'daughter', text: '我一直以為，到了這一天，我就會知道答案。', next: 'A6.exec.300' },
+  { id: 'A6.exec.300', if: is('run', 'stop'), fade: true, cam: 'deskLeft', step: '羅以恩的問題', date: '2028-11-20 14:00', stage: kin, who: 'daughter', text: '新聞說，執行停下來了。……是你決定的嗎？', next: 'A6.exec.310' },
+  { id: 'A6.exec.310', if: is('run', 'stop'), cam: 'deskLeft', who: 'prosecutor', law: ['刑訴§461'], text: '是。有一件事還沒有查清楚。查清楚以前，我不能簽這個名。', next: 'A6.exec.320' },
+  { id: 'A6.exec.320', if: is('run', 'stop'), cam: 'deskLeft', who: 'daughter', text: '……好。我也想知道，到底是不是他。', next: 'A6.exec.400' },
+  // 死刑該不該存在：兩邊的理由都說，不下結論
+  { id: 'A6.exec.400', if: is('end', 'death'), fade: true, cam: 'deskRight', step: '那天傍晚', stage: office, who: 'clerk_inv', text: '有人說，奪走兩條人命，就該用最重的刑罰。不這樣，對被害人和家屬不公平。', next: 'A6.exec.410' },
+  { id: 'A6.exec.410', if: is('end', 'death'), cam: 'deskRight', who: 'clerk_inv', text: '也有人說，國家不該奪走人命。而且只要判錯一次，就沒有辦法還給他。', next: 'A6.exec.420' },
+  { id: 'A6.exec.420', if: is('end', 'death'), cam: 'desk', law: ['憲判8'], text: '憲法法庭說，最嚴重的案件才可以判死刑，程序也要最嚴格。走到這裡，你怎麼想？', next: 'A6.last.200',
+    choices: [
+      { id: 'keep', text: '有些罪，只有這個刑罰才配得上。', verdict: 'discretion', law: ['憲判8'], why: WHY, set: [set('think', 'keep')], next: 'A6.last.200' },
+      { id: 'end', text: '國家不應該有這個權力。', verdict: 'discretion', law: ['憲判8'], why: WHY, set: [set('think', 'end')], next: 'A6.last.200' },
+      { id: 'open', text: '我還說不清楚。', verdict: 'discretion', law: ['憲判8'], why: WHY, set: [set('think', 'open')], next: 'A6.last.200' },
+    ] },
 
   // ── 無罪確定：發還、還沒有答案的案子 ──
   { id: 'A6.free.010', if: is('end', 'free'), cam: 'deskTop', fade: true, step: '確定之後', stage: [...office, { lay: 'caseFile', at: 'desk' }], next: 'A6.free.012' },
@@ -260,12 +368,13 @@ export const nodes: Node[] = [
   { id: 'A6.free.020', cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§317'], text: '無罪確定了。扣押的東西還在贓物庫：外套、扳手、影本。要怎麼處理？',
     choices: [
       { id: 'give', text: '沒有要沒收的，發還給原來的主人。', verdict: 'ok', law: ['刑訴§317', '刑訴§142Ⅰ'],
-        why: '判決沒有宣告沒收，扣押物就應該發還。還需要當證據的，要另外依法處理，並說明理由。', set: [set('back', 'give')], next: 'A6.free.040' },
+        why: '判決沒有宣告沒收，扣押物就應該發還。還需要當證據的，要另外依法處理，並說明理由。', set: [set('back', 'give')], next: 'A6.free.035' },
       { id: 'keep', text: '先不要還，誰來要再說。', verdict: 'flaw', law: ['刑訴§317'],
         why: '沒有宣告沒收的扣押物應該馬上發還，不用等當事人來要。', set: [set('back', 'keep')], next: 'A6.free.030' },
     ] },
-  { id: 'A6.free.030', if: is('back', 'keep'), cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§317'], text: '法律寫的是「應即發還」。我先通知他們來領。', next: 'A6.free.040' },
-  { id: 'A6.free.040', cam: 'deskTop', law: ['刑訴§228Ⅰ', '刑法§80Ⅰ①'], text: '卷還攤在桌上。兩個人死了，沒有人被定罪。這件案子怎麼辦？',
+  { id: 'A6.free.030', if: is('back', 'keep'), cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§317'], text: '法律寫的是「應即發還」。我先通知他們來領。', next: 'A6.free.035' },
+  { id: 'A6.free.035', cam: 'deskTop', text: '東西處理好了，卷還攤在桌上。', next: 'A6.free.040' },
+  { id: 'A6.free.040', cam: 'deskTop', law: ['刑訴§228Ⅰ', '刑法§80Ⅰ①'], text: '兩個人死了，沒有人被定罪。這件案子怎麼辦？',
     choices: [
       { id: 'open', text: '重新分案，從還沒查清楚的地方繼續查。', verdict: 'ok', law: ['刑訴§228Ⅰ', '刑法§80Ⅰ①'],
         why: '知道有犯罪嫌疑，就應該繼續偵查。有人死亡的殺人案，沒有追訴期限。', set: [set('cold', 'open')], next: 'A6.free.060' },
@@ -294,6 +403,8 @@ export const ending: Ending = {
   truth: j5ending.truth,
   // 由上往下，第一個成立的就顯示
   match: [
+    { if: both(truth('C'), is('run', 'done')), text: '沈柏舟已經被執行。動手的是別人。這件事，沒有任何程序可以挽回。' },
+    { if: both(truth('C'), is('run', 'stop')), text: '法院判他死刑，動手的卻是別人。你在最後三天把執行停了下來，他還活著。' },
     { if: both(guilty, truth('C')), text: '法院判他有罪。證據看起來都指向他，動手的卻是別人。' },
     { if: both(guilty, truth('B')), text: '法院判他有罪，人沒有判錯。只是動手的那一刻他在想什麼，法庭上沒有人能確定。' },
     { if: guilty, text: '法院判他有罪，和事實相符。不過在法庭上，沒有人能確定這件事。' },
