@@ -143,6 +143,34 @@ export const STATION_CAMS = {
   stTop: { from: [0, 1.42, -0.52], to: [0, TOP, 0.0], fov: [36, 48], lift: true }, stWall: { from: [-0.27, 1.95, 0.75], to: [-0.27, 2.17, 2.4], fov: [46, 60], lift: true },
 } as const;
 
+// ── 看守所的律師接見室（P12c，辯護人線）。玩家坐在 (0, 0, −0.95) 往 +Z 看，沈柏舟坐對面。右後方的牆是一大片玻璃，管理員站在外面的走廊：看得到，聽不到（羈押法 §65Ⅰ）──
+export const JAIL: Record<string, Place> = {
+  jvDefendant: { at: [-0.3, 0, 1.0], turn: PI, face: 1.3 }, jvDoor: { at: [1.35, 0, 0.75], turn: PI + 0.5, face: 1.6 }, jvGuard: { at: [1.15, 0, 3.05], turn: PI + 0.18, face: 1.6 },
+};
+export function jailVisit(b: Builder, k: Parts) {
+  const left = -2.1, right = 2.1, back = -2.3, front = 2.2, far = 4.1, h = 2.7, w = right - left, d = front - back, cz = (front + back) / 2, x0 = 0.35, x1 = 1.95, y0 = 0.95, y1 = 2.15;
+  b.plane('concrete', w, far - back, 0, 0, (far + back) / 2, { x: -PI / 2 }); b.plane('ceiling', w, far - back, 0, h, (far + back) / 2, { x: PI / 2 });
+  b.plane('wall', w, h, 0, h / 2, back); b.plane('wall', far - back, h, left, h / 2, (far + back) / 2, { y: PI / 2 }); b.plane('wall', far - back, h, right, h / 2, (far + back) / 2, { y: -PI / 2 }); b.plane('wall', w, h, 0, h / 2, far, { y: PI });
+  // 前面的牆留一個窗洞
+  b.box('wall', x0 - left, h, 0.1, (left + x0) / 2, h / 2, front); b.box('wall', right - x1, h, 0.1, (right + x1) / 2, h / 2, front); b.box('wall', x1 - x0, y0, 0.1, (x0 + x1) / 2, y0 / 2, front); b.box('wall', x1 - x0, h - y1, 0.1, (x0 + x1) / 2, (h + y1) / 2, front);
+  for (const y of [y0, y1]) b.box('metal', x1 - x0 + 0.08, 0.06, 0.16, (x0 + x1) / 2, y, front); for (const x of [x0, (x0 + x1) / 2, x1]) b.box('metal', x === x0 || x === x1 ? 0.06 : 0.035, y1 - y0, 0.16, x, (y0 + y1) / 2, front);
+  b.box('glass', x1 - x0, y1 - y0, 0.02, (x0 + x1) / 2, (y0 + y1) / 2, front);
+  // 牆的下半截漆成灰藍色，走廊也是
+  b.box('blue', w, 0.85, 0.02, 0, 0.425, front - 0.06); for (const s of [-1, 1]) b.box('blue', 0.02, 0.85, d, s * (right - 0.01), 0.425, cz); b.box('blue', w, 0.85, 0.02, 0, 0.425, far - 0.01);
+  b.box('lamp', 1.4, 0.03, 0.28, -0.2, h - 0.012, 0.3); b.box('metal', 1.46, 0.02, 0.34, -0.2, h - 0.008, 0.3); b.box('lamp', 1.2, 0.03, 0.2, 0.9, h - 0.012, 3.2);
+  // 左邊的門，牆上一塊告示
+  b.at(-1.5, 0, front - 0.08, PI, () => { b.box('steel', 0.86, 2.05, 0.05, 0, 1.025, 0.02); for (const s of [-1, 1]) b.box('metal', 0.06, 2.12, 0.09, s * 0.46, 1.06, 0.02); b.box('metal', 0.98, 0.06, 0.09, 0, 2.1, 0.02); b.box('black', 0.2, 0.28, 0.01, 0, 1.55, 0.05); b.cylinder('metal', 0.016, 0.13, 0.32, 1.02, 0.09, { z: PI / 2 }); });
+  b.at(-0.5, 1.72, front - 0.07, PI, () => { b.box('metal', 0.5, 0.36, 0.015, 0, 0, 0); b.box('paper', 0.46, 0.32, 0.01, 0, 0, 0.01); for (let i = 0; i < 5; i++) b.box('steel', i ? 0.36 : 0.2, i ? 0.012 : 0.024, 0.004, 0, 0.1 - i * 0.05, 0.017); });
+  // 桌子、對面的椅子
+  b.at(-0.05, 0, 0.12, PI, () => { k.desk(b, 1.5, 0.72); k.shadow(b, 1.5, 0.72); });
+  const p = JAIL.jvDefendant!; b.at(p.at[0], 0, p.at[2], p.turn, () => k.chair(b, false));
+}
+export const JAIL_CAMS = {
+  jail: { from: [-0.55, 1.8, -2.05], to: [0.35, 1.05, 1.3], fov: [52, 68] },
+  jvDefendant: { from: [0.0, 1.5, -1.42], to: 'jvDefendant', fov: [36, 46], lift: true }, jvDoor: { from: [0.35, 1.55, -1.35], to: 'jvDoor', fov: [36, 46], lift: true },
+  jvWindow: { from: [0.55, 1.6, -0.2], to: 'jvGuard', fov: [36, 48], lift: true }, jvTop: { from: [0, 1.42, -0.52], to: [0, TOP, 0.0], fov: [36, 48], lift: true },
+} as const;
+
 // ── 監獄裡確認身分的房間（P10g，檢察官線）。玩家坐在 (0, 0, −0.95) 往 +Z 看。執行的當下不演，門後面沒有做；覆驗時只有蓋著白布的推床 ──
 export const PRISON: Record<string, Place> = {
   prInmate: { at: [0.1, 0, 1.0], turn: PI, face: 1.3 }, prGuard: { at: [-0.85, 0, 1.75], turn: PI - 0.2, face: 1.6 },

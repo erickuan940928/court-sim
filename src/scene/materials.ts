@@ -12,7 +12,7 @@ export const TILE: Record<string, { size: number; grain?: 'u' | 'v' }> = {
 };
 
 export type MaterialId = 'oak' | 'walnut' | 'wall' | 'ceiling' | 'floor' | 'leather' | 'metal' | 'black' | 'plastic' | 'lamp' | 'screen'
-  | 'paper' | 'pink' | 'blue' | 'shade' | 'sky' | 'concrete' | 'press' | 'green' | 'yellow' | 'red' | 'steel' | 'cash' | 'led';
+  | 'paper' | 'pink' | 'blue' | 'shade' | 'sky' | 'concrete' | 'press' | 'green' | 'yellow' | 'red' | 'steel' | 'cash' | 'led' | 'glass';
 
 export interface MaterialSet {
   get: (id: MaterialId) => THREE.Material;
@@ -76,6 +76,7 @@ export function createMaterials(quality: Quality, anisotropy: number): MaterialS
     red: new THREE.MeshStandardMaterial({ color: '#a8382e', roughness: 0.55 }),
     steel: new THREE.MeshStandardMaterial({ color: '#4c5358', roughness: 0.5, metalness: 0.3 }),
     led: new THREE.MeshBasicMaterial({ color: '#ff3b2a' }),
+    glass: new THREE.MeshStandardMaterial({ color: '#d5e6ea', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.17, depthWrite: false }),
     cash: new THREE.MeshStandardMaterial({ color: '#7f97ad', roughness: 0.8 }),
   };
   return {

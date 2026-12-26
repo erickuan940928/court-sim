@@ -93,6 +93,8 @@
 **分局詢問室**（`station`，P12a，辯護人線）：同一個檔案的 `station`。玩家坐在桌子這一側，沈柏舟 `stDefendant` 坐對面，警察 `stPolice` 站在門邊。牆上的攝影機亮紅燈，掛鐘照劇本的時刻走（`setClock`）。沒有警徽和機關標誌。鏡位：`station` 全景、`stDefendant`、`stPolice`；看東西的 `stTop`（桌面，東西放在 `interview`）、`stWall`（攝影機和掛鐘）。
 **偵查庭，辯護人的位子**（`inquiryDefense`，P12a）：和 `inquiry` 同一個房間，檢察官坐 `inqProsecutor`，用 `inqProsecutor` 鏡位看。首頁「參觀偵查庭」（`#dev-inquiry`）和參觀法庭共用 `src/ui/dev-court.ts`。物件 `aidPhone` 是法律扶助派案的來電。
 
+**看守所的律師接見室**（`jailVisit`，P12c）：`rooms-inv.ts` 的 `jailVisit`。玩家坐在桌子這一側，沈柏舟 `jvDefendant` 坐對面。右後方的牆是一大片玻璃（材質 `glass`），管理員檢查文件時在室內 `jvDoor`，接見時站在外面的走廊 `jvGuard`，用 `jvWindow` 看。桌上放 `interview`，鏡位 `jvTop`。物件 `letters`（兩封信）、`requestPaper`（調查證據聲請狀）。
+
 **閱卷室**（P12b）：沿用會議室 `briefing`，沒有人，只用 `tableTop` 看桌上的卷。物件 `flightPaper`（訂位紀錄和住宿登記）、`threatPaper`（高啟仁的簡訊翻拍）、`appealPaper`（抗告狀）、`wifePhone`（沈太太來電）。
 
 光線分日夜（`light`），數值在 `rooms.ts` 的 `LIGHT`：夜裡環境光變暗、窗外變黑、檯燈亮起來。其他場景都用 `day` 那一組。

@@ -30,7 +30,7 @@ export interface Room {
   dispose: () => void;
 }
 /** 玩家不在畫面裡的場景，眼睛在哪裡 */
-export const EYES: Partial<Record<SceneId, Vec3>> = { detentionCourt: [0, 1.7, -7.88], office: [0, 1.45, -1.5], selection: [...citizen.EYES.selection], briefing: [...citizen.EYES.briefing], plant: [...inv.PLANT_EYES], inquiry: [...inv.INQUIRY_EYES], inquiryWitness: [...inv.INQUIRY_EYES], inquiryDefense: [...inv.DEFENSE_EYES], station: [...inv.STATION_EYES], prison: [...inv.STATION_EYES], chamber: [...inv.CHAMBER_EYES] };
+export const EYES: Partial<Record<SceneId, Vec3>> = { detentionCourt: [0, 1.7, -7.88], office: [0, 1.45, -1.5], selection: [...citizen.EYES.selection], briefing: [...citizen.EYES.briefing], plant: [...inv.PLANT_EYES], inquiry: [...inv.INQUIRY_EYES], inquiryWitness: [...inv.INQUIRY_EYES], inquiryDefense: [...inv.DEFENSE_EYES], station: [...inv.STATION_EYES], prison: [...inv.STATION_EYES], chamber: [...inv.CHAMBER_EYES], jailVisit: [...inv.STATION_EYES] };
 export const DESK_LAMP: Vec3 = [0.72, 1.3, -0.35];
 
 /** 時針、分針要轉的弧度 */
@@ -87,7 +87,7 @@ const plain = (build: (b: Builder, p: Parts) => void, own?: (b: Builder, p: Part
 /** 刑事法庭以外的場景 */
 export const ROOMS: Partial<Record<SceneId, (materials: MaterialSet) => Room>> = {
   detentionCourt: createDetentionCourt, office: createOffice,
-  selection: plain(citizen.selection), courtCitizen: plain(citizen.courtCitizen, citizen.courtCitizenChief, { build: citizen.courtCitizenGavel, at: citizen.GAVEL_AT }), briefing: plain(citizen.briefing), plant: plain(inv.plant), inquiry: plain(inv.inquiry), inquiryWitness: plain(inv.inquiryWitness), inquiryDefense: plain(inv.inquiry), station: clocked(inv.station, inv.STATION_CLOCK), prison: clocked(inv.prison, inv.PRISON_CLOCK), chamber: plain(inv.chamber),
+  selection: plain(citizen.selection), courtCitizen: plain(citizen.courtCitizen, citizen.courtCitizenChief, { build: citizen.courtCitizenGavel, at: citizen.GAVEL_AT }), briefing: plain(citizen.briefing), plant: plain(inv.plant), inquiry: plain(inv.inquiry), inquiryWitness: plain(inv.inquiryWitness), inquiryDefense: plain(inv.inquiry), station: clocked(inv.station, inv.STATION_CLOCK), prison: clocked(inv.prison, inv.PRISON_CLOCK), chamber: plain(inv.chamber), jailVisit: plain(inv.jailVisit),
 };
 
 const PI = Math.PI, TOP = 0.75;

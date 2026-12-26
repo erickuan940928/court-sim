@@ -1,7 +1,7 @@
 // 鏡位表（docs/SCENES.md S7）。只算數字，不碰 three，方便測試。
 import type { CamId } from '../engine/types.ts';
 import { CAMS } from './rooms-citizen.ts';
-import { CHAMBER_CAMS, INQUIRY_CAMS, PLANT_CAMS, PRISON_CAMS, STATION_CAMS } from './rooms-inv.ts';
+import { CHAMBER_CAMS, INQUIRY_CAMS, JAIL_CAMS, PLANT_CAMS, PRISON_CAMS, STATION_CAMS } from './rooms-inv.ts';
 import { facePoint, type SeatId, type Vec3 } from './layout.ts';
 
 export type ShotId = CamId;
@@ -17,7 +17,7 @@ interface Shot {
 }
 
 export const SHOTS: Record<ShotId, Shot> = {
-  ...PLANT_CAMS, ...INQUIRY_CAMS, ...STATION_CAMS, ...PRISON_CAMS, ...CHAMBER_CAMS, // 檢察官線的印刷廠（P10a）、偵查庭（P10b）
+  ...PLANT_CAMS, ...INQUIRY_CAMS, ...STATION_CAMS, ...PRISON_CAMS, ...CHAMBER_CAMS, ...JAIL_CAMS, // 檢察官線的印刷廠（P10a）、偵查庭（P10b）
   ...CAMS, // 國民法官路線的三個場景（P8a）
   bench: { from: [0, 1.95, -9.2], to: [0, 0.95, -2.5], fov: [50, 62] },
   judges: { from: [0, 1.7, -3.2], to: [0, 1.35, -7.9], fov: [42, 60] },
@@ -49,7 +49,7 @@ export const SHOTS: Record<ShotId, Shot> = {
 /** 會議室說話的人。文字特大時對話框較高，人坐著托腮也不能被蓋到臉 */
 const MEET_RISE = Object.fromEntries((['meet1', 'meet2', 'meet3', 'meet4', 'meet5', 'meet6', 'meetJudgeA', 'meetJudgeB'] as const).map((id) => [id, 0.045]));
 /** 橫式時整個畫面往上移多少（畫面高度的比例，負的是往下），桌上的東西才不會被對話框或上方列蓋住。鏡位的座標不變 */
-export const RISE: Partial<Record<ShotId, number>> = { asked: 0.185, askedTop: -0.045, cDefendant: 0.06, deskLeft: 0.1, deskRight: 0.1, plantLeft: 0.05, plantRight: 0.05, inqDefendant: 0.05, inqDefender: 0.05, inqClerk: 0.05, inqProsecutor: 0.05, stDefendant: 0.05, stPolice: 0.05, prInmate: 0.05, prGuard: 0.05, chInmate: 0.05, chDoctor: 0.05, chGuard: 0.05, chClerk: 0.05, ...MEET_RISE };
+export const RISE: Partial<Record<ShotId, number>> = { asked: 0.185, askedTop: -0.045, cDefendant: 0.06, deskLeft: 0.1, deskRight: 0.1, plantLeft: 0.05, plantRight: 0.05, inqDefendant: 0.05, inqDefender: 0.05, inqClerk: 0.05, inqProsecutor: 0.05, stDefendant: 0.05, stPolice: 0.05, prInmate: 0.05, prGuard: 0.05, chInmate: 0.05, chDoctor: 0.05, chGuard: 0.05, chClerk: 0.05, jvDefendant: 0.05, jvDoor: 0.05, jvWindow: 0.05, ...MEET_RISE };
 /** 候選人站起來時鏡頭跟著臉抬高，號碼牌會掉到畫面下面，所以再多移一些。臉和號碼牌放不下時，保住號碼牌 */
 const STANDING = { low: 1.4, high: 1.6, more: 0.24 };
 export function riseOf(id: ShotId, face?: Vec3): number {

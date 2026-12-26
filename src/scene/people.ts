@@ -236,6 +236,8 @@ export class People {
       head.getWorldPosition(cloth.position).lerp(eyes, 0.4);
       cloth.position.y += 0.01;
       head.scale.setScalar(0.55);
+      // 睫毛、馬尾這些透明的髮片在頸後會露出來，戴頭罩時不畫
+      body.traverse((o) => { if (o instanceof THREE.Mesh && !Array.isArray(o.material) && /opacity/.test(o.material.name)) o.visible = false; });
       body.add(cloth);
       cloth.position.applyMatrix4(body.matrixWorld.clone().invert());
     }

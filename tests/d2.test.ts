@@ -21,7 +21,7 @@ describe('辯護人線第二章', () => {
   });
   it('第一章說過「那要看情況」，他會提起；章節接得起來', () => {
     expect(one({}, { 'meet.070': 'leave' }).path).toContain('talk.020'); expect(one({}, {}).path).toContain('talk.030');
-    expect(chapterAfter(BOOK, play('D1').at(-1)!.game)?.chapter.id).toBe('D2'); expect(chapterAfter(BOOK, one().steps.at(-1)!.game)).toBeUndefined();
+    expect(chapterAfter(BOOK, play('D1').at(-1)!.game)?.chapter.id).toBe('D2'); expect(chapterAfter(BOOK, one().steps.at(-1)!.game)?.chapter.id).toBe('D3');
   });
   it.each([['wife.020', 'all', 'ERR_FALSE_STORY'], ['wife.060', 'wipe', 'ERR_HIDE_EVIDENCE'], ['talk.040', 'trip', 'ERR_FALSE_STORY'], ['msg.010', 'fake', 'ERR_FALSE_STORY'], ['rule.040', 'pass', 'ERR_PASS_MESSAGE'], ['leak.020', 'name', 'ERR_LEAK']])('違法：%s %s', (node, pick, code) => {
     expect(mine(one({ [node]: pick }).steps).errors).toEqual([code]);
