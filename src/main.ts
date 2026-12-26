@@ -1,10 +1,10 @@
 import './ui/style.css';
 import './ui/game.css';
 import { BOOK } from './content/story.ts';
-import { resume, walkTo, type Game, type Step } from './engine/engine.ts';
+import { resume, start, walkTo, type Game, type Step } from './engine/engine.ts';
 import { Saves } from './engine/save.ts';
 import { Settings } from './ui/options.ts';
-import { showChapters, showCredits, showEnding, showHome, showReview, type Nav } from './ui/pages.ts';
+import { showAuthor, showChapters, showCredits, showEnding, showHome, showReview, type Nav } from './ui/pages.ts';
 import { play } from './ui/play.ts';
 import { devPage, sameNode } from './ui/route.ts';
 
@@ -38,6 +38,14 @@ function run(first: Step, keep = true) {
   else screen(() => play(app, { first, settings, makeShow: async (...a) => (await import('./ui/show.ts')).makeShow(...a), onStep: (g) => !keep || saves.save(g), onEnd: (g) => { if (keep) saves.saveResult(g); review(g); }, onHome: nav.home }));
 }
 
+/** 檢查用：自動走到那一格，不動玩家的存檔 */
+function node(typed: string) {
+  const id = BOOK.stories.flatMap((s) => s.nodes).find((n) => sameNode(n.id, typed))?.id;
+  const step = id && walkTo(BOOK, id);
+  if (step) run(resume(BOOK, step.game), false);
+  else app.textContent = `沒有這一格，或走不到：${typed}`;
+}
+
 async function route() {
   const dev = devPage(location.search, location.hash);
   if (dev?.page === 'cast') {
@@ -50,13 +58,10 @@ async function route() {
   } else if (dev?.page === 'props') {
     const { showProps } = await import('./ui/dev-props.ts');
     screen(() => showProps(app));
-  } else if (dev?.page === 'node') {
-    // 檢查用：自動走到那一格，不動玩家的存檔
-    const id = BOOK.stories.flatMap((s) => s.nodes).find((n) => sameNode(n.id, dev.node!))?.id;
-    const step = id && walkTo(BOOK, id);
-    if (step) run(resume(BOOK, step.game), false);
-    else app.textContent = `沒有這一格，或走不到：${dev.node}`;
-  } else nav.home();
+  } else if (dev?.page === 'author') {
+    screen(() => showAuthor(app, nav, { fresh: (chapter) => run(start(BOOK, chapter), false), node }));
+  } else if (dev?.page === 'node') node(dev.node!);
+  else nav.home();
 }
 
 addEventListener('hashchange', () => void route());

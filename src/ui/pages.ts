@@ -29,6 +29,25 @@ function page(root: HTMLElement, cls: string, ...children: (Node | false | undef
 }
 const note = (text = DISCLAIMER) => h('p', { class: 'note' }, text);
 
+/** 作者的入口：三秒內按標題七下。畫面上不提示，一般玩家不會發現 */
+function secret(title: HTMLElement) {
+  let taps: number[] = [];
+  title.addEventListener('click', () => {
+    const now = performance.now();
+    taps = [...taps.filter((t) => now - t < 3000), now];
+    if (taps.length >= 7) location.hash = 'dev-author';
+  });
+  return title;
+}
+
+/** 作者工具（#dev-author）：從預設狀態試玩，不讀也不蓋掉存檔 */
+export function showAuthor(root: HTMLElement, nav: Nav, tools: { fresh: (chapter: string) => void; node: (id: string) => void }) {
+  page(root, '', h('h1', {}, '作者工具'), note('從預設狀態開始，不會動到你的存檔。玩到一半離開，進度不會留下來。玩完按「下一章」，就回到一般的玩法，會存檔。'),
+    h('section', { class: 'menu' }, h('h2', {}, '死刑執行'), button('從收到執行令開始', () => tools.node('A6.exec.010'), 'go'), button('直接到刑場', () => tools.node('A6.exec.174')), button('從求刑開始', () => tools.node('A6.pen.020'))),
+    ...LINES.map((x) => h('section', { class: 'menu' }, h('h2', {}, `${x.name}：從預設狀態開始`), ...BOOK.stories.map((s) => s.chapter).filter((c) => c.order >= 1 && c.line === x.line).map((c) => button(c.title, () => tools.fresh(c.id))))),
+    h('div', { class: 'menu' }, button('回首頁', nav.home)));
+}
+
 export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Settings) {
   const saved: Loaded = saves.load();
   const first = BOOK.stories.find((s) => s.chapter.order >= 1 && !s.chapter.line)!.chapter;
@@ -41,7 +60,7 @@ export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Se
   const role = (text: string, brief: string, id: string, cls?: string) => { const b = button(text, () => nav.begin(id), cls); b.classList.add('role'); b.append(h('small', {}, brief)); return b; };
   const game = page(root, 'home',
     h('img', { class: 'hero', src: `${import.meta.env.BASE_URL}ui/home.webp`, alt: '從審判長的位子看出去：法庭裡的人都站著，等你開庭。' }),
-    h('h1', {}, '刑事法庭模擬器'),
+    secret(h('h1', {}, '刑事法庭模擬器')),
     h('p', {}, '同一件殺人案，選一個人，從他的位子走一遍。每個決定都會留下紀錄。'),
     !old && saved.problem === 'broken' && h('p', { class: 'note', role: 'alert' }, '之前的存檔和現在的版本不合，請重新開始。'),
     h('div', { class: 'menu two' },
