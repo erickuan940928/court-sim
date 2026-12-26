@@ -24,6 +24,8 @@ export const CAST: CastMember[] = [
   { id: 'interp_vi', name: '黎明珠', title: '越南語特約通譯' },
   { id: 'defendant', name: '沈柏舟', title: '被告' },
   { id: 'bailiff', name: '石志堅', title: '法警' },
+  { id: 'victim_luo', name: '羅永峻', title: '印刷廠負責人' },
+  { id: 'victim_he', name: '何素雲', title: '羅永峻的太太' },
   { id: 'witness_ruan', name: '阮氏秋', title: '證人，印刷技術員' },
   { id: 'witness_cai', name: '蔡萬壽', title: '證人，五金行老闆' },
   { id: 'witness_gao', name: '高啟仁', title: '證人' },

@@ -231,6 +231,25 @@
    "look": {
     "hair": "keep"
    }
+  },
+  "victim_luo": {
+   "src": "Professions/Construction_Male_02",
+   "look": {
+    "hair": "keep",
+    "drop": [
+     "helmet"
+    ]
+   }
+  },
+  "victim_he": {
+   "src": "Professions/Medical_Female_01",
+   "look": {
+    "tint": [
+     0.6,
+     0.42,
+     0.4
+    ]
+   }
   }
  },
  "animations": {

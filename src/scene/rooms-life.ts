@@ -1,0 +1,106 @@
+// 被告線的場景（P13a）：五金行、還在營業的印刷廠、車上、旅館房間。用法和 rooms-inv.ts 一樣。
+// 玩家就是沈柏舟，鏡頭是他的眼睛，往 +Z 看。遺體不出現。
+import * as THREE from 'three';
+import type { Builder } from './builder.ts';
+import type { Parts } from './rooms.ts';
+import { PLANT_CAMS, plant } from './rooms-inv.ts';
+const PI = Math.PI;
+type Place = { at: [number, number, number]; turn: number; face: number };
+const TOP = 0.75;
+
+function shell(b: Builder, left: number, right: number, back: number, front: number, h: number, floor: string) {
+  const w = right - left, d = front - back, cx = (left + right) / 2, cz = (front + back) / 2;
+  b.plane(floor, w, d, cx, 0, cz, { x: -PI / 2 }); b.plane('ceiling', w, d, cx, h, cz, { x: PI / 2 });
+  b.plane('wall', w, h, cx, h / 2, back); b.plane('wall', w, h, cx, h / 2, front, { y: PI }); b.plane('wall', d, h, left, h / 2, cz, { y: PI / 2 }); b.plane('wall', d, h, right, h / 2, cz, { y: -PI / 2 });
+}
+
+// ── 五金行 ──
+export const SHOP: Record<string, Place> = { shCai: { at: [0.1, 0, 1.15], turn: PI, face: 1.6 } };
+export const SHOP_TABLE = [-0.05, 0.96, 0.3] as const;
+export function shop(b: Builder, k: Parts) {
+  const left = -2.7, right = 2.7, back = -2.4, front = 2.6, h = 2.9;
+  shell(b, left, right, back, front, h, 'concrete');
+  for (const x of [-1.2, 1.2]) { b.box('lamp', 0.16, 0.05, 1.5, x, h - 0.1, 0.2); b.box('metal', 0.24, 0.05, 1.56, x, h - 0.05, 0.2); }
+  // 櫃檯、收銀機
+  b.at(0, 0, 0.32, 0, () => { b.box('oak', 2.7, 0.04, 0.62, 0, 0.94, 0); b.box('walnut', 2.6, 0.92, 0.52, 0, 0.46, 0); k.shadow(b, 2.7, 0.62); });
+  b.at(-0.95, 0.96, 0.38, PI, () => { b.box('plastic', 0.34, 0.12, 0.34, 0, 0.06, 0); b.box('black', 0.3, 0.02, 0.2, 0, 0.13, -0.05, { x: 0.25 }); b.box('black', 0.2, 0.13, 0.02, 0, 0.23, 0.1, { x: 0.2 }); });
+  // 後面的層架：盒子、罐子
+  let seed = 11; const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  b.at(0, 0, front - 0.22, PI, () => {
+    b.box('steel', 5.1, 2.35, 0.02, 0, 1.18, -0.18); for (let i = 0; i <= 5; i++) b.box('metal', 5.1, 0.03, 0.4, 0, 0.06 + i * 0.46, 0); for (let i = 0; i <= 4; i++) b.box('metal', 0.04, 2.36, 0.4, -2.53 + i * 1.265, 1.18, 0);
+    for (let r = 0; r < 5; r++) { let x = -2.45; while (x < 2.35) { const w = 0.1 + random() * 0.17, t = 0.12 + random() * 0.24; if (random() < 0.9) { const c = ['paper', 'blue', 'red', 'yellow', 'green', 'plastic', 'cash'][Math.floor(random() * 7)]!; if (random() < 0.24) b.cylinder(c, w * 0.42, t, x + w / 2, 0.08 + r * 0.46 + t / 2, 0.04); else b.box(c, w - 0.015, t, 0.24, x + w / 2, 0.08 + r * 0.46 + t / 2, 0.03); } x += w; } }
+  });
+  // 兩側：工具板、一捆一捆的線材
+  for (const s of [-1, 1]) b.at(s * (right - 0.04), 1.5, 0.1, -s * PI / 2, () => {
+    b.box('oak', 2.6, 1.3, 0.03, 0, 0, 0);
+    for (let i = 0; i < 9; i++) for (const y of [0.36, -0.2]) { const x = -1.12 + i * 0.28; if ((i + (y > 0 ? 0 : 1)) % 3 === 0) b.add(['yellow', 'red', 'black'][i % 3]!, new THREE.TorusGeometry(0.09, 0.024, 6, 18), x, y, 0.05); else { b.box('metal', 0.03, 0.24, 0.016, x, y + 0.03, 0.03); b.box(i % 2 ? 'red' : 'black', 0.045, 0.13, 0.03, x, y - 0.14, 0.035); } }
+  });
+  for (const [x, z, c] of [[-2.2, -0.9, 'blue'], [-2.25, -0.55, 'green'], [2.2, -0.8, 'plastic']] as const) b.cylinder(c, 0.17, 0.42, x, 0.21, z);
+}
+export const SHOP_CAMS = {
+  shop: { from: [0.1, 1.7, -2.05], to: [0, 1.12, 1.3], fov: [54, 66] }, shCai: { from: [0.0, 1.55, -0.85], to: 'shCai', fov: [36, 46], lift: true },
+  shTop: { from: [-0.05, 1.72, -0.35], to: [-0.05, 0.96, 0.28], fov: [38, 76], lift: true },
+} as const;
+
+// ── 還在營業的印刷廠：沒有屏風、沒有警方的標示，保險箱關著，架上的帳冊是滿的。lit 是晚上收工以後的樣子，保險箱開著、少一本 ──
+export const WORKS: Record<string, Place> = {
+  wkLuo: { at: [0.5, 0, 0.35], turn: PI, face: 1.6 }, wkHe: { at: [-0.62, 0, 0.75], turn: PI - 0.12, face: 1.5 }, wkRuan: { at: [0.98, 0, 2.55], turn: PI + 0.25, face: 1.5 },
+};
+export const works = (b: Builder, k: Parts) => plant(b, k, 'day');
+export const worksAfter = (b: Builder, k: Parts) => plant(b, k, 'after');
+export const WORKS_CAMS = {
+  works: PLANT_CAMS.plant, wkLuo: { from: [0.08, 1.55, -1.65], to: 'wkLuo', fov: [36, 46], lift: true }, wkHe: { from: [-0.05, 1.5, -1.3], to: 'wkHe', fov: [36, 46], lift: true }, wkRuan: { from: [0.35, 1.55, 0.55], to: 'wkRuan', fov: [38, 48], lift: true },
+  wkDoor: PLANT_CAMS.plantDoor, wkSafe: { ...PLANT_CAMS.plantSafe, fov: [36, 74] }, wkTop: PLANT_CAMS.plantTop,
+} as const;
+
+// ── 車上。駕駛座在左邊，畫面上也在左邊（+X）。擋風玻璃外面是巷子，盡頭是印刷廠 ──
+export const CAR_SEAT = [-0.38, 0.62, 0.02] as const;
+export function car(b: Builder, _k: Parts) {
+  // 車內：儀表板、方向盤、座椅、車頂、兩側的柱子
+  b.box('black', 1.5, 0.22, 0.42, 0, 0.86, 0.86); b.box('black', 1.5, 0.05, 0.5, 0, 0.985, 0.92, { x: 0.12 }); b.box('steel', 0.4, 0.14, 0.03, 0.37, 0.94, 0.655, { x: 0.25 }); for (const s of [-1, 1]) b.cylinder('plastic', 0.045, 0.006, 0.37 + s * 0.08, 0.945, 0.636, { x: PI / 2 + 0.25 });
+  b.box('screen', 0.24, 0.14, 0.02, 0, 0.93, 0.645); b.box('metal', 0.26, 0.16, 0.012, 0, 0.93, 0.652); b.box('led', 0.012, 0.012, 0.01, 0.09, 0.83, 0.645);
+  b.add('black', new THREE.TorusGeometry(0.185, 0.017, 10, 36), 0.37, 0.93, 0.44, { x: -0.38 }); b.box('black', 0.35, 0.045, 0.02, 0.37, 0.93, 0.44, { x: -0.38 }); b.cylinder('black', 0.055, 0.03, 0.37, 0.93, 0.435, { x: PI / 2 - 0.38 });
+  for (const s of [-1, 1]) { b.box('leather', 0.52, 0.16, 0.54, s * 0.38, 0.53, 0.0); b.box('leather', 0.5, 0.66, 0.14, s * 0.38, 0.88, -0.34, { x: -0.18 }); b.box('black', 0.07, 0.75, 0.07, s * 0.76, 1.22, 0.92, { x: -0.62 }); b.box('black', 0.05, 0.62, 1.7, s * 0.8, 0.66, 0.1); }
+  b.box('black', 0.2, 0.24, 0.6, 0, 0.55, 0.12); b.cylinder('metal', 0.012, 0.14, 0, 0.74, 0.25, { x: 0.2 }); b.cylinder('black', 0.026, 0.04, 0, 0.815, 0.265);
+  b.box('steel', 1.56, 0.04, 1.7, 0, 1.5, -0.1); b.box('black', 1.64, 0.03, 2.4, 0, 0.3, 0.1); b.box('black', 1.6, 0.6, 0.05, 0, 0.55, 1.02); b.box('black', 1.56, 0.05, 0.08, 0, 1.485, 0.72); b.box('black', 0.24, 0.07, 0.03, 0, 1.4, 0.7); b.box('sky', 0.22, 0.052, 0.006, 0, 1.4, 0.682);
+  b.box('blue', 1.6, 0.05, 1.05, 0, 0.93, 1.75, { x: 0.05 });   // 引擎蓋
+  // 巷子：路面、兩邊的牆、鐵捲門、電線桿
+  b.plane('concrete', 14, 26, 0, 0, 11, { x: -PI / 2 }); b.plane('sky', 60, 24, 0, 10, 26, { y: PI });
+  for (const s of [-1, 1]) { b.box('wall', 0.3, 3.1, 19, s * 3.9, 1.55, 12); b.box('green', 0.32, 1.0, 19, s * 3.88, 0.5, 12); for (let i = 0; i < 4; i++) { b.box('metal', 0.04, 2.4, 2.4, s * 3.72, 1.25, 6 + i * 4.2); for (let y = 0; y < 8; y++) b.box('steel', 0.02, 0.02, 2.36, s * 3.695, 0.3 + y * 0.29, 6 + i * 4.2); } }
+  b.cylinder('concrete', 0.12, 6, 2.9, 3, 7.5); b.box('metal', 0.9, 0.05, 0.08, 2.5, 5.2, 7.5); b.box('lamp', 0.4, 0.06, 0.16, 2.15, 5.16, 7.5);
+  // 盡頭：印刷廠的門面，門上一盞燈，窗戶亮著
+  b.box('wall', 8, 3.7, 0.3, 0, 1.85, 21); b.box('green', 8, 1.1, 0.32, 0, 0.55, 20.98); b.box('steel', 1.3, 2.3, 0.1, -0.9, 1.15, 20.82); b.box('metal', 1.44, 2.4, 0.06, -0.9, 1.2, 20.84); b.box('lamp', 0.44, 0.12, 0.12, -0.9, 2.66, 20.76);
+  for (const x of [0.7, 2.1]) { b.box('lamp', 1.05, 0.7, 0.04, x, 2.05, 20.84); for (const t of [-0.54, 0, 0.54]) b.box('metal', 0.05, 0.8, 0.06, x + t, 2.05, 20.8); for (const y of [-0.38, 0.38]) b.box('metal', 1.13, 0.05, 0.06, x, 2.05 + y, 20.8); }
+}
+export const CAR_EYES = [0.36, 1.2, -0.12] as const;
+export const CAR_CAMS = {
+  car: { from: [0.33, 1.24, -0.3], to: [0.08, 1.2, 4], fov: [58, 78] }, carSeat: { from: [0.12, 1.3, -0.3], to: [-0.38, 0.62, 0.02], fov: [33, 46], lift: true },
+} as const;
+
+// ── 旅館房間。玩家坐在床邊，正面是門 ──
+export const HOTEL: Record<string, Place> = { hoPolice: { at: [0.35, 0, 0.75], turn: PI, face: 1.6 } };
+export const HOTEL_TABLE = [-1.7, TOP, -0.5] as const;
+const DOOR = 0.75;
+export function hotel(b: Builder, k: Parts) {
+  const left = -2.1, right = 2.1, back = -2.5, front = 2.4, h = 2.6;
+  shell(b, left, right, back, front, h, 'oak');
+  for (const s of [-1, 1]) b.box('walnut', 0.03, 0.12, front - back, s * (right - 0.015), 0.06, (front + back) / 2); b.box('walnut', right - left, 0.12, 0.03, 0, 0.06, front - 0.015);
+  b.at(DOOR, 0, front - 0.03, PI, () => { k.door(b, 0.9, 2.1, 1); b.box('metal', 0.012, 0.16, 0.02, -0.34, 1.28, 0.06); b.box('paper', 0.2, 0.28, 0.006, 0, 1.55, 0.045); for (let i = 0; i < 4; i++) b.box('steel', 0.15, 0.008, 0.004, 0, 1.62 - i * 0.04, 0.05); });
+  b.box('lamp', 0.36, 0.05, 0.36, 0.2, h - 0.03, 0.4); b.box('metal', 0.42, 0.03, 0.42, 0.2, h - 0.015, 0.4);
+  // 床在右邊（畫面左側是 +X）
+  b.at(1.18, 0, -0.75, 0, () => { b.box('walnut', 1.5, 0.3, 2.05, 0, 0.16, 0); b.box('plastic', 1.46, 0.24, 2.0, 0, 0.42, 0); b.box('paper', 1.5, 0.07, 1.5, 0, 0.55, 0.26); b.box('blue', 1.52, 0.03, 0.5, 0, 0.6, 0.66); for (const s of [-1, 1]) b.box('plastic', 0.6, 0.13, 0.38, s * 0.35, 0.6, -0.75, { x: -0.18 }); b.box('walnut', 1.6, 1.0, 0.06, 0, 0.5, -1.05); k.shadow(b, 1.5, 2.05); });
+  // 書桌靠左邊的牆：檯燈、電視、鏡子
+  b.at(-1.72, 0, -0.55, PI / 2, () => { k.desk(b, 1.7, 0.66); });
+  b.at(-1.86, TOP, -1.12, 0, () => { b.cylinder('metal', 0.07, 0.02, 0, 0.01, 0); b.cylinder('metal', 0.01, 0.26, 0, 0.14, 0); b.cylinder('shade', 0.12, 0.16, 0, 0.33, 0, {}, 0.08); });
+  b.box('black', 0.04, 0.5, 0.86, left + 0.04, 1.45, -0.5); b.box('screen', 0.012, 0.46, 0.82, left + 0.064, 1.45, -0.5);
+  // 窗戶在左邊的前半段，窗簾拉上一半
+  b.at(left + 0.02, 1.5, 1.35, PI / 2, () => { b.box('sky', 1.2, 1.2, 0.01, 0, 0, 0); for (const s of [-1, 1]) { b.box('oak', 0.05, 1.3, 0.05, s * 0.62, 0, 0.02); b.box('oak', 1.3, 0.05, 0.05, 0, s * 0.62, 0.02); } b.box('metal', 1.5, 0.02, 0.02, 0, 0.74, 0.1); for (let i = 0; i < 9; i++) b.cylinder('cash', 0.045, 1.5, 0.62 - i * 0.075, -0.02, 0.1); });
+  // 行李
+  b.at(-0.75, 0, 1.75, 0.3, () => { b.box('black', 0.42, 0.6, 0.24, 0, 0.34, 0); for (const s of [-1, 1]) b.box('metal', 0.014, 0.36, 0.014, s * 0.1, 0.8, -0.08); b.box('black', 0.24, 0.03, 0.03, 0, 0.98, -0.08); for (const y of [0.2, 0.34, 0.48]) b.box('steel', 0.4, 0.012, 0.25, 0, y, 0); k.shadow(b, 0.42, 0.24); });
+}
+export const HOTEL_EYES = [0.1, 1.3, -1.35] as const;
+export const HOTEL_CAMS = {
+  hotel: { from: [-0.05, 1.6, -2.2], to: [-0.05, 1.0, 1.4], fov: [58, 72] }, hoPolice: { from: [0.12, 1.5, -1.35], to: 'hoPolice', fov: [36, 46], lift: true },
+  hoDoor: { from: [0.15, 1.45, -1.2], to: [DOOR, 1.25, 2.4], fov: [42, 56], lift: true }, hoTop: { from: [-1.28, 1.62, -0.5], to: [-1.7, TOP, -0.5], fov: [34, 46], lift: true },
+  hoWindow: { from: [0.2, 1.5, 0.1], to: [-2.1, 1.45, 1.35], fov: [44, 58], lift: true },
+} as const;

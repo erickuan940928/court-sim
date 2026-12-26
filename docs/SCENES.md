@@ -325,3 +325,11 @@ P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`scr
 **P9 新增**：會議室的 `table` 可以放 `slips`（一疊折起來的紙條，打開的那張寫著「如果判錯了，怎麼辦？」）；國民法官法庭多一個位置 `defendant`（被告面前的桌面，放具保的文件）；螢幕畫面 `flow`（評議的順序）、`terms`（殺人罪可以判多重）；會議室的鏡位 `meet1`、`meet4`，看得到同名的位子。
 
 拿走東西時呼叫 `free()`，把貼圖一起釋放；共用的材質它會留著。國民法官路線（P8）沿用這一套。
+
+**被告線的場景**（P13a，`src/scene/rooms-life.ts`）：鏡頭是沈柏舟的眼睛。
+- `shop` 五金行；`works` 還在營業的印刷廠；`worksAfter` 案發以後，保險箱開著、帳冊少一本；`car` 車上，擋風玻璃外是巷子和印刷廠；`hotel` 旅館房間。
+- `works`、`worksAfter` 和檢察官線的 `plant` 是同一個函式 `plant(b, k, state)`，不寫 `state` 就是警方勘察的樣子。
+- `works`、`worksAfter`、`car`、`hotel` 分日夜；車上的晚上用 `LIGHT.street`，比較暗。
+- 位子 `shCai`、`wkLuo`、`wkHe`、`wkRuan`、`hoPolice`；看物件的鏡位 `shTop`、`wkTop`、`carSeat`、`hoTop`。
+- 物件 `goods`、`ledger`、`talkPhone`、`dialPhone`、`ticketPhone`、`homePhone`、`carKey`。
+- 人物多了 `victim_luo`（Construction_Male_02，拿掉安全帽）、`victim_he`（Medical_Female_01，衣服改色）。

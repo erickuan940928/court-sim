@@ -83,13 +83,13 @@ export class Rig {
       this.screens = screens(SCREENS[scene as keyof typeof SCREENS]);
       this.stage.scene.add(this.screens.group);
     }
-    // 只有辦公室分日夜
-    const v = LIGHT[scene === 'office' ? light : 'day'];
+    // 只有辦公室和被告線的場景（P13a）分日夜
+    const v = LIGHT[['office', 'works', 'worksAfter', 'car', 'hotel'].includes(scene) ? (scene === 'car' && light === 'night' ? 'street' : light) : 'day'];
     this.stage.setLight(v);
     (this.materials.get('sky') as THREE.MeshBasicMaterial).color.set(v.sky);
     (this.materials.get('lamp') as THREE.MeshBasicMaterial).color.set(v.lamp);
     (this.materials.get('shade') as THREE.MeshStandardMaterial).emissiveIntensity = v.shade;
-    if (this.deskLamp) this.deskLamp.intensity = v.deskLamp;
+    if (this.deskLamp) this.deskLamp.intensity = scene === 'office' ? v.deskLamp : 0;
     this.rooms.get(scene)?.setClock(date);
   }
 

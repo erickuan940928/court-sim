@@ -10,6 +10,7 @@ import type { Vec3 } from './layout.ts';
 import type { MaterialSet } from './materials.ts';
 import * as citizen from './rooms-citizen.ts';
 import * as inv from './rooms-inv.ts';
+import * as own from './rooms-life.ts';
 
 /** 範例檔用的家具名稱對到法庭現有的函式 */
 const k = {
@@ -30,7 +31,7 @@ export interface Room {
   dispose: () => void;
 }
 /** 玩家不在畫面裡的場景，眼睛在哪裡 */
-export const EYES: Partial<Record<SceneId, Vec3>> = { detentionCourt: [0, 1.7, -7.88], office: [0, 1.45, -1.5], selection: [...citizen.EYES.selection], briefing: [...citizen.EYES.briefing], plant: [...inv.PLANT_EYES], inquiry: [...inv.INQUIRY_EYES], inquiryWitness: [...inv.INQUIRY_EYES], inquiryDefense: [...inv.DEFENSE_EYES], station: [...inv.STATION_EYES], prison: [...inv.STATION_EYES], chamber: [...inv.CHAMBER_EYES], jailVisit: [...inv.STATION_EYES] };
+export const EYES: Partial<Record<SceneId, Vec3>> = { detentionCourt: [0, 1.7, -7.88], office: [0, 1.45, -1.5], selection: [...citizen.EYES.selection], briefing: [...citizen.EYES.briefing], plant: [...inv.PLANT_EYES], inquiry: [...inv.INQUIRY_EYES], inquiryWitness: [...inv.INQUIRY_EYES], inquiryDefense: [...inv.DEFENSE_EYES], station: [...inv.STATION_EYES], prison: [...inv.STATION_EYES], chamber: [...inv.CHAMBER_EYES], jailVisit: [...inv.STATION_EYES], shop: [0, 1.6, -0.9], works: [...inv.PLANT_EYES], worksAfter: [...inv.PLANT_EYES], car: [...own.CAR_EYES], hotel: [...own.HOTEL_EYES] };
 export const DESK_LAMP: Vec3 = [0.72, 1.3, -0.35];
 
 /** 時針、分針要轉的弧度 */
@@ -87,7 +88,7 @@ const plain = (build: (b: Builder, p: Parts) => void, own?: (b: Builder, p: Part
 /** 刑事法庭以外的場景 */
 export const ROOMS: Partial<Record<SceneId, (materials: MaterialSet) => Room>> = {
   detentionCourt: createDetentionCourt, office: createOffice,
-  selection: plain(citizen.selection), courtCitizen: plain(citizen.courtCitizen, citizen.courtCitizenChief, { build: citizen.courtCitizenGavel, at: citizen.GAVEL_AT }), briefing: plain(citizen.briefing), plant: plain(inv.plant), inquiry: plain(inv.inquiry), inquiryWitness: plain(inv.inquiryWitness), inquiryDefense: plain(inv.inquiry), station: clocked(inv.station, inv.STATION_CLOCK), prison: clocked(inv.prison, inv.PRISON_CLOCK), chamber: plain(inv.chamber), jailVisit: plain(inv.jailVisit),
+  selection: plain(citizen.selection), courtCitizen: plain(citizen.courtCitizen, citizen.courtCitizenChief, { build: citizen.courtCitizenGavel, at: citizen.GAVEL_AT }), briefing: plain(citizen.briefing), plant: plain(inv.plant), inquiry: plain(inv.inquiry), inquiryWitness: plain(inv.inquiryWitness), inquiryDefense: plain(inv.inquiry), station: clocked(inv.station, inv.STATION_CLOCK), prison: clocked(inv.prison, inv.PRISON_CLOCK), chamber: plain(inv.chamber), jailVisit: plain(inv.jailVisit), shop: plain(own.shop), works: plain(own.works), worksAfter: plain(own.worksAfter), car: plain(own.car), hotel: plain(own.hotel),
 };
 
 const PI = Math.PI, TOP = 0.75;
@@ -169,5 +170,7 @@ function office(b: Builder) {
 /** 辦公室的日夜。白天就是法庭的燈光；審查庭沒有窗戶，不分日夜 */
 export const LIGHT = {
   day: { environment: 0.6, hemisphere: 1.2, sun: 0.5, sky: '#dfe9f2', shade: 0, lamp: '#fffaf0', deskLamp: 0 },
+  /** 晚上的巷子，只剩路燈和工廠的窗（P13a） */
+  street: { environment: 0.14, hemisphere: 0.32, sun: 0, sky: '#0a101b', shade: 1.6, lamp: '#ffe3ae', deskLamp: 0 },
   night: { environment: 0.32, hemisphere: 0.55, sun: 0, sky: '#0d1420', shade: 1.6, lamp: '#fff1d8', deskLamp: 2.2 },     // deskLamp：PointLight('#ffd6a0', 強度, 0, 2)，位置 (0.72, 1.3, −0.35)，不投影
 };

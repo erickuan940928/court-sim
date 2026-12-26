@@ -19,11 +19,12 @@ export const SEES: Record<CamId, readonly SeatId[]> = {
   jail: [], jvDefendant: ['jvDefendant'], jvDoor: ['jvDoor'], jvWindow: ['jvGuard'], jvTop: [],
   chamber: [], chInmate: ['chInmate'], chDoctor: ['chDoctor'], chGuard: ['chGuard'], chClerk: ['chClerk'], chMat: [], chShot: [],
   inquiry: [], inqDefendant: ['inqDefendant'], inqDefender: ['inqDefender'], inqClerk: ['inqClerk'], inqWall: [],
+  shop: [], shCai: ['shCai'], shTop: [], works: [], wkLuo: ['wkLuo'], wkHe: ['wkHe'], wkRuan: ['wkRuan'], wkDoor: [], wkSafe: [], wkTop: [], car: [], carSeat: [], hotel: [], hoPolice: ['hoPolice'], hoDoor: [], hoTop: [], hoWindow: [],
   room: [], desk: ['deskLeft', 'deskRight'], deskLeft: ['deskLeft'], deskRight: ['deskRight'],
 };
 
 /** 看物件用的鏡位，不拍說話的人（P7b）；後面是一定要有東西的位置，任一個就可以 */
-export const LOOKS: Partial<Record<CamId, readonly SpotId[]>> = { exhibit: ['exhibit'], benchTop: ['bench', 'slip'], deskTop: ['desk'], screen: [], crowd: [], askedTop: ['asked'], wall: [], cScreen: [], cCrowd: [], cBenchTop: ['bench', 'slip'], tableTop: ['table'], plantDoor: [], plantSafe: [], plantTop: ['work'], stTop: ['interview'], jvTop: ['interview'], stWall: [], prTop: ['interview'], prDoor: [], prClock: [], chMat: ['floor'], chShot: ['floor'] };
+export const LOOKS: Partial<Record<CamId, readonly SpotId[]>> = { exhibit: ['exhibit'], benchTop: ['bench', 'slip'], deskTop: ['desk'], screen: [], crowd: [], askedTop: ['asked'], wall: [], cScreen: [], cCrowd: [], cBenchTop: ['bench', 'slip'], tableTop: ['table'], plantDoor: [], plantSafe: [], plantTop: ['work'], stTop: ['interview'], jvTop: ['interview'], stWall: [], prTop: ['interview'], prDoor: [], prClock: [], chMat: ['floor'], chShot: ['floor'], shTop: ['table'], wkTop: ['work'], wkDoor: [], wkSafe: [], carSeat: ['table'], hoDoor: [], hoTop: ['table'], hoWindow: [] };
 /** 拍螢幕的鏡位，螢幕一定要開著 */
 export const SCREEN_CAMS: readonly CamId[] = ['screen', 'wall', 'cScreen'];
 
@@ -43,11 +44,13 @@ const CHAMBER: readonly CamId[] = ['chamber', 'chInmate', 'chDoctor', 'chGuard',
 /** 看守所的律師接見室（P12c，辯護人線）。位置在 src/scene/rooms-inv.ts */
 const JAIL: readonly CamId[] = ['jail', 'jvDefendant', 'jvDoor', 'jvWindow', 'jvTop'];
 const STATION: readonly CamId[] = ['station', 'stDefendant', 'stPolice', 'stTop', 'stWall'];
+/** 被告線（P13a）。位置在 src/scene/rooms-life.ts */
+const SHOP: readonly CamId[] = ['shop', 'shCai', 'shTop'], WORKS: readonly CamId[] = ['works', 'wkLuo', 'wkHe', 'wkRuan', 'wkDoor', 'wkSafe', 'wkTop'], CAR: readonly CamId[] = ['car', 'carSeat'], HOTEL: readonly CamId[] = ['hotel', 'hoPolice', 'hoDoor', 'hoTop', 'hoWindow'];
 const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 /** 每個場景有哪些鏡位和位子。還沒做的場景不列 */
 export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: readonly SeatId[] }>> = {
   court: {
-    cams: (Object.keys(SEES) as CamId[]).filter((c) => ![...OFFICE, ...HALL, ...NINE, ...MEET, ...PLANT, ...INQUIRY, ...STATION, ...JAIL, ...PRISON, ...CHAMBER, 'room'].includes(c)),
+    cams: (Object.keys(SEES) as CamId[]).filter((c) => ![...OFFICE, ...HALL, ...NINE, ...MEET, ...PLANT, ...INQUIRY, ...STATION, ...JAIL, ...PRISON, ...CHAMBER, ...SHOP, ...WORKS, ...CAR, ...HOTEL, 'room'].includes(c)),
     seats: ['presiding', 'judgeLeft', 'judgeRight', 'clerk', 'interpreter', 'prosecutor', 'participant', 'companion', 'defender', 'defendant', 'witness', 'specialInterpreter', 'waiting', 'bailiff'],
   },
   detentionCourt: { cams: ['room', 'screen', 'bench', 'defense', 'prosecutor', 'defender', 'defendant', 'clerk', 'bailiff', 'presiding'], seats: ['presiding', 'clerk', 'prosecutor', 'defender', 'defendant', 'bailiff'] },
@@ -61,6 +64,7 @@ export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: re
   inquiryWitness: { cams: ['inquiry', 'inqDefendant', 'inqClerk', 'inqWall'], seats: ['inqClerk', 'inqDefendant', 'inqBailiff'] },
   chamber: { cams: CHAMBER, seats: ['chInmate', 'chDoctor', 'chGuard', 'chClerk'] },
   prison: { cams: PRISON, seats: ['prInmate', 'prGuard'] },
+  shop: { cams: SHOP, seats: ['shCai'] }, works: { cams: WORKS, seats: ['wkLuo', 'wkHe', 'wkRuan'] }, worksAfter: { cams: ['works', 'wkDoor', 'wkSafe', 'wkTop'], seats: [] }, car: { cams: CAR, seats: [] }, hotel: { cams: HOTEL, seats: ['hoPolice'] },
   jailVisit: { cams: JAIL, seats: ['jvDefendant', 'jvDoor', 'jvGuard'] },
   station: { cams: STATION, seats: ['stDefendant', 'stPolice'] },
   inquiryDefense: { cams: ['inquiry', 'inqDefendant', 'inqClerk', 'inqWall', 'inqProsecutor'], seats: ['inqClerk', 'inqDefendant', 'inqProsecutor', 'inqBailiff'] },

@@ -2,10 +2,11 @@
 // 名稱、位置、鏡位的說明在 docs/SCENES.md S11。尺寸單位是公尺。
 // 整份來自 docs/samples/props.ts，造型、尺寸、字、位置都不要改；只多了最後的 sweep。
 import { INTERVIEW, WORK } from './rooms-inv.ts';
+import { CAR_SEAT, HOTEL_TABLE, SHOP_TABLE } from './rooms-life.ts';
 import * as THREE from 'three';
 import type { HeldId, ItemId, PictureId, SpotId } from '../engine/types.ts';
 
-type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | 'lunches' | 'webPost' | 'slips' | 'shoe' | 'hushPhone' | 'callPhone' | 'pressPhone' | 'aidPhone' | 'wifePhone' | 'letters' | 'stretcher' | 'lying' | 'hooded' | 'recorder' | `drawn${number}` | `no${number}`>;
+type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | 'lunches' | 'webPost' | 'slips' | 'shoe' | 'hushPhone' | 'callPhone' | 'pressPhone' | 'aidPhone' | 'wifePhone' | 'letters' | 'goods' | 'ledger' | 'talkPhone' | 'dialPhone' | 'ticketPhone' | 'homePhone' | 'carKey' | 'stretcher' | 'lying' | 'hooded' | 'recorder' | `drawn${number}` | `no${number}`>;
 
 const PI = Math.PI, V = THREE.Vector3;
 const mat = (color: string, roughness = 0.7, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
@@ -231,15 +232,42 @@ function recorder() {
   part(g, new THREE.PlaneGeometry(0.056, 0.04), new THREE.MeshBasicMaterial({ map: canvas(280, 200, c => { c.fillStyle = '#c9d6c4'; c.fillRect(0, 0, 280, 200); text(c, '錄音中', 140, 70, 60, '#1d2a1d', { weight: 700, align: 'center' }); text(c, '05:58', 140, 145, 60, '#1d2a1d', { align: 'center' }); }) }), 0, 0.0225, -0.03, -PI / 2);
   part(g, new THREE.CylinderGeometry(0.007, 0.007, 0.003, 14), new THREE.MeshBasicMaterial({ color: '#ff3b2a' }), 0.024, 0.023, 0.015); part(g, new THREE.CylinderGeometry(0.013, 0.013, 0.004, 18), M.chrome, 0, 0.023, 0.04); g.scale.setScalar(1.5); return g;
 }
-export const item = (id: ItemId): THREE.Group => id === 'recorder' ? recorder() : id === 'lying' || id === 'hooded' ? lying() : id === 'stretcher' ? stretcher() : id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'lunches' ? lunches() : id === 'webPost' ? webPost() : id === 'slips' ? slips() : id === 'shoe' ? shoe() : id === 'hushPhone' ? hushPhone() : id === 'callPhone' ? callPhone() : id === 'aidPhone' ? callPhone('律師派案', '法律扶助') : id === 'letters' ? letters() : id === 'wifePhone' ? callPhone('沈太太', '來電') : id === 'pressPhone' ? callPhone('報社記者', '澄安新聞') : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
+/** 五金行買的東西：一打手套、摺好的帆布、一捆麻繩，還有收據（P13a） */
+function goods() {
+  const g = new THREE.Group(), rope = mat('#c2a472', 0.95), tarp = mat('#3f6fa3', 0.45);
+  for (let i = 0; i < 4; i++) part(g, box(0.27, 0.022, 0.32), tarp, -0.24, 0.012 + i * 0.023, 0.02, 0, i % 2 * 0.02);
+  for (let i = 0; i < 6; i++) { const o = new THREE.Group(); part(o, box(0.1, 0.014, 0.13), M.cloth, 0, 0, 0); part(o, box(0.1, 0.016, 0.025), M.navy, 0, 0, 0.075); for (let f = 0; f < 4; f++) part(o, box(0.02, 0.013, 0.07), M.cloth, -0.037 + f * 0.025, 0, -0.095); part(o, box(0.02, 0.013, 0.055), M.cloth, 0.062, 0, -0.03, 0, -0.6); o.position.set(0.03, 0.009 + i * 0.015, 0.03); o.rotation.y = (i % 3 - 1) * 0.07; g.add(o); }
+  for (let i = 0; i < 6; i++) part(g, new THREE.TorusGeometry(0.075 + (i % 2) * 0.008, 0.011, 7, 26), rope, 0.26, 0.012 + i * 0.017, 0.02, PI / 2);
+  part(g, box(0.17, 0.02, 0.022), rope, 0.26, 0.112, 0.02);
+  const face = canvas(300, 420, c => { c.fillStyle = '#fbf7ea'; c.fillRect(0, 0, 300, 420); text(c, '收據', 150, 50, 54, '#1d1c1a', { font: SERIF, weight: 700, align: 'center' }); ['手套　一打', '帆布　麻繩'].forEach((l, i) => text(c, l, 24, 140 + i * 62, 44, '#1d1c1a', { font: SERIF })); text(c, '統編　公司', 24, 300, 40, '#b3372c', { font: SERIF }); bar(c, 24, 360, 200); });
+  part(g, new THREE.PlaneGeometry(0.105, 0.147), new THREE.MeshStandardMaterial({ map: face, roughness: 0.85 }), 0.02, 0.003, 0.225, -PI / 2, 0, 0.06); return g;
+}
+/** 帳冊：硬殼、書背在左邊 */
+function ledger() {
+  const g = new THREE.Group(), skin = mat('#4a2f25', 0.75), face = canvas(480, 640, c => { c.fillStyle = '#4a2f25'; c.fillRect(0, 0, 480, 640); c.fillStyle = '#efe6cf'; c.fillRect(90, 130, 300, 210); text(c, '總帳', 240, 200, 84, '#1d1c1a', { font: SERIF, weight: 700, align: 'center' }); text(c, '永峻印刷廠', 240, 290, 44, '#1d1c1a', { font: SERIF, align: 'center' }); });
+  part(g, box(0.235, 0.034, 0.315), M.paper, 0.004, 0.022, 0); part(g, box(0.25, 0.005, 0.33), skin, 0, 0.0025, 0); part(g, box(0.25, 0.005, 0.33), skin, 0, 0.0415, 0); part(g, box(0.008, 0.044, 0.33), skin, -0.124, 0.022, 0);
+  part(g, new THREE.PlaneGeometry(0.25, 0.33), new THREE.MeshStandardMaterial({ map: face, roughness: 0.75 }), 0, 0.0447, 0, -PI / 2); part(g, box(0.03, 0.002, 0.07), M.flag, 0.128, 0.03, -0.06); return g;
+}
+/** 車鑰匙 */
+function carKey() {
+  const g = new THREE.Group(); part(g, box(0.042, 0.014, 0.075), M.black, 0, 0.008, 0); for (let i = 0; i < 2; i++) part(g, box(0.02, 0.003, 0.014), M.steel, 0, 0.0155, -0.012 + i * 0.022); part(g, box(0.009, 0.003, 0.05), M.chrome, 0, 0.008, -0.06);
+  part(g, new THREE.TorusGeometry(0.017, 0.0016, 8, 26), M.chrome, 0, 0.003, 0.055, PI / 2); part(g, box(0.034, 0.004, 0.05), M.red, 0.012, 0.004, 0.096, 0, 0.4); g.scale.setScalar(1.7); return g;
+}
+/** 手機：傳給羅永峻的訊息、還沒撥出去的 119、訂位成功 */
+const talkPhone = () => handset(c => note(c, '羅永峻', '16:08', ['今天晚上一定', '要講清楚，不然', '大家都不好過']));
+const ticketPhone = () => handset(c => note(c, '訂位成功', '沈柏舟', ['10 月 18 日', '10:20', '飛　馬尼拉']));
+const dialPhone = () => handset(c => { const W = c.canvas.width, H = c.canvas.height; c.fillStyle = '#0f1420'; c.fillRect(0, 0, W, H); text(c, '119', W / 2, H * 0.24, W * 0.34, '#ffffff', { weight: 600, align: 'center' }); for (let i = 0; i < 9; i++) { c.fillStyle = '#273044'; c.beginPath(); c.arc(W * (0.24 + (i % 3) * 0.26), H * (0.43 + Math.floor(i / 3) * 0.125), W * 0.095, 0, PI * 2); c.fill(); text(c, String(i + 1), W * (0.24 + (i % 3) * 0.26), H * (0.43 + Math.floor(i / 3) * 0.125), W * 0.1, '#e8ecf4', { align: 'center' }); } c.fillStyle = '#2f9e55'; c.beginPath(); c.arc(W / 2, H * 0.85, W * 0.12, 0, PI * 2); c.fill(); });
+function note(c: Pen, name: string, sub: string, lines: string[]) { const W = c.canvas.width, H = c.canvas.height; c.fillStyle = '#eef1f5'; c.fillRect(0, 0, W, H); c.fillStyle = '#26324a'; c.fillRect(0, 0, W, H * 0.2); text(c, name, W / 2, H * 0.08, W * 0.13, '#ffffff', { weight: 700, align: 'center' }); text(c, sub, W / 2, H * 0.155, W * 0.085, '#c8d2e4', { align: 'center' }); c.fillStyle = '#cfe6c4'; c.fillRect(W * 0.05, H * 0.27, W * 0.9, H * 0.1 * lines.length + H * 0.06); lines.forEach((l, i) => text(c, l, W * 0.1, H * 0.35 + i * H * 0.1, W * 0.118, '#1d1c1a', { weight: 600 })); }
+export const item = (id: ItemId): THREE.Group => id === 'goods' ? goods() : id === 'ledger' ? ledger() : id === 'carKey' ? carKey() : id === 'talkPhone' ? talkPhone() : id === 'ticketPhone' ? ticketPhone() : id === 'dialPhone' ? dialPhone() : id === 'homePhone' ? callPhone('沈太太', '通話中') : id === 'recorder' ? recorder() : id === 'lying' || id === 'hooded' ? lying() : id === 'stretcher' ? stretcher() : id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'lunches' ? lunches() : id === 'webPost' ? webPost() : id === 'slips' ? slips() : id === 'shoe' ? shoe() : id === 'hushPhone' ? hushPhone() : id === 'callPhone' ? callPhone() : id === 'aidPhone' ? callPhone('律師派案', '法律扶助') : id === 'letters' ? letters() : id === 'wifePhone' ? callPhone('沈太太', '來電') : id === 'pressPhone' ? callPhone('報社記者', '澄安新聞') : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
 
 /** 每個場景裡，東西放在哪裡：位置、轉向。boxes 直接放地上，不放桌子 */
-export const SPOTS: Record<'court' | 'detentionCourt' | 'office' | 'selection' | 'courtCitizen' | 'briefing' | 'plant' | 'station' | 'prison' | 'chamber' | 'jailVisit', Partial<Record<SpotId, { at: [number, number, number]; turn: number }>>> = {
+export const SPOTS: Record<'court' | 'detentionCourt' | 'office' | 'selection' | 'courtCitizen' | 'briefing' | 'plant' | 'station' | 'prison' | 'chamber' | 'jailVisit' | 'shop' | 'works' | 'worksAfter' | 'car' | 'hotel', Partial<Record<SpotId, { at: [number, number, number]; turn: number }>>> = {
   court: { exhibit: { at: [0, 0.804, -4.5], turn: 0 }, bench: { at: [-0.16, 1.15, -7.42], turn: PI }, slip: { at: [0.045, 1.15, -7.44], turn: PI }, defender: { at: [-3.2, 0.75, -4.02], turn: -PI / 2 }, defendant: { at: [-3.2, 0.75, -2.85], turn: -PI / 2 } },
   detentionCourt: { defender: { at: [-3.2, 0.75, -4.02], turn: -PI / 2 } },
   office: { desk: { at: [-0.25, 0.75, -0.68], turn: PI }, floor: { at: [-0.78, 0, 1.75], turn: PI } },
   selection: { asked: { at: [0, 0.75, -1.4], turn: PI } }, courtCitizen: { defendant: { at: [-4.0, 0.75, -2.85], turn: -PI / 2 }, exhibit: { at: [0, 0.804, -4.5], turn: 0 }, bench: { at: [-0.16, 1.15, -8.02], turn: PI }, slip: { at: [0.045, 1.15, -8.04], turn: PI } }, briefing: { table: { at: [0, 0.75, -1.25], turn: PI } }, plant: { work: { at: [...WORK], turn: PI } },
   station: { interview: { at: [...INTERVIEW], turn: PI } }, prison: { interview: { at: [...INTERVIEW], turn: PI }, floor: { at: [-1.62, 0, 0.95], turn: 0 } }, chamber: { floor: { at: [0, 0.1, 1.4], turn: PI / 2 } }, jailVisit: { interview: { at: [...INTERVIEW], turn: PI } },
+  shop: { table: { at: [...SHOP_TABLE], turn: PI } }, works: { work: { at: [...WORK], turn: PI } }, worksAfter: { work: { at: [...WORK], turn: PI } }, car: { table: { at: [...CAR_SEAT], turn: PI - 1.0 } }, hotel: { table: { at: [...HOTEL_TABLE], turn: PI / 2 } },
 };
 
 // ── 手上、身上的東西 ──
