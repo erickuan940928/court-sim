@@ -191,5 +191,5 @@ export const CHAMBER_CAMS = {
   chamber: { from: [0.25, 1.75, -2.2], to: [0, 0.85, 1.5], fov: [52, 66] },
   chInmate: { from: [0.3, 1.6, -1.6], to: 'chInmate', fov: [36, 46], lift: true }, chDoctor: { from: [-0.35, 1.6, -1.35], to: 'chDoctor', fov: [36, 46], lift: true }, chGuard: { from: [0.05, 1.7, 0.1], to: 'chGuard', fov: [36, 46], lift: true },
   chClerk: { from: [0.85, 1.6, -2.15], to: 'chClerk', fov: [36, 46], lift: true },
-  chMat: { from: [0.1, 1.75, -0.95], to: [0, 0.2, 1.4], fov: [44, 62], lift: true }, chShot: { from: [-1.35, 1.62, -1.35], to: [0.12, 0.98, 1.9], fov: [52, 66], lift: true },
+  chMat: { from: [0.1, 1.75, -0.95], to: [0, 0.2, 1.4], fov: [44, 80], lift: true }, chShot: { from: [-1.35, 1.62, -1.35], to: [0.12, 0.98, 1.9], fov: [52, 66], lift: true },
 } as const;

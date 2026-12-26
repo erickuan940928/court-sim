@@ -68,7 +68,7 @@
 | `briefing` | 會議室（P8a） | 審前說明，法官不穿法袍：用 `judge_a_plain`、`judge_b_plain`。大家圍著長桌，玩家坐在桌頭。`rooms-citizen.ts` 的 `briefing`、`MEETING` |
 | `policeRoom`、`detentionCenter`、`prison`、`printShop`、`lawFirm` | 後續角色線用 | P10 以後再做。偵查庭已經做好（P10b，見下面） |
 
-不做成 3D 的內容：命案被害人的遺體、傷口、血跡、相驗與解剖過程。死刑執行是例外（P10g，見 CASE C22），遺體一律蓋著。需要說明時用人形線條圖或文字。
+不做成 3D 的內容：命案被害人的遺體、傷口、血跡、相驗與解剖過程。死刑執行是例外（P10g，見 CASE C22）：開槍以後臉一律用頭罩蓋著，沒有傷口和血。需要說明時用人形線條圖或文字。
 
 ### 羈押審查庭與法官辦公室（P4）
 兩個場景的家具都已寫好：`docs/samples/rooms.ts`，沿用 P1 的零件收集器和家具函式，已放進 P3 成品用實際角色看過。**尺寸和位置不要改。** 只做這一章用到的房間，和法庭放在同一個原點，一次只顯示一個。
@@ -89,7 +89,7 @@
 
 **偵查庭**（`inquiry`，P10b，檢察官線）：同一個檔案的 `inquiry`。玩家坐檢察官的位子，被告 `inqDefendant` 和辯護人 `inqDefender` 並排坐在對面，書記官 `inqClerk` 在旁邊，法警 `inqBailiff` 站在門邊；牆上的攝影機亮紅燈，沒有旁聽席。檢察官後面的牆中間掛法務部標誌（使用者提供的圖檔），書記官那一側立一面國旗（P10e），用 `inqWall` 鏡位看。鏡位：`inquiry` 全景、`inqDefendant`、`inqDefender`、`inqClerk`。物件 `detainPaper` 羈押聲請書放在辦公桌上。羈押審查庭多了 `presiding` 的位子和鏡位，坐值班法官 `judge_duty`。訊問證人時用 `inquiryWitness`（P10c）：同一個房間，對面只有一個人，坐 `inqDefendant` 的位子，名牌換成「證人」。物件：`pressPhone` 記者來電、`policyPaper` 保險單、`chargePaper` 起訴書、`dropPaper` 不起訴處分書。橫式的 `deskLeft`、`deskRight` 往上移一些，「特大」字時人物手上的紙才看得到。
 **監獄**（`prison`，P10g，檢察官線）：確認身分的房間。`prInmate` 坐對面，`prGuard` 站門邊；鐵門、掛鐘（照劇本時刻走）。鏡位 `prison`、`prInmate`、`prGuard`、`prDoor`、`prTop`、`prClock`。推床 `stretcher` 放 `floor`。
-**刑場**（`chamber`，P10g）：沙地、墊子、一盞燈。`chInmate`、`chDoctor`、`chGuard` 都站著。鏡位 `chamber`、`chMat`、`chShot`（槍響那一刻）。`lying` 是蓋毯子、戴頭罩的人，放 `floor`。「一聲槍響。」那一格（`A6.exec.1792`）有一聲槍響，和字幕同時出現，比法槌大很多（`sound-cues.ts` 的 `shot`）。手上的東西：`gun`、`syringe`、`phone`；桌上：`recorder`、`execRecord`。不做傷口、血。
+**刑場**（`chamber`，P10g）：沙地、墊子、一盞燈。`chInmate`、`chDoctor`、`chGuard` 都站著。鏡位 `chamber`、`chMat`、`chShot`（槍響那一刻）。`lying`（還沒戴頭罩）、`hooded`（戴頭罩）是沈柏舟本人的模型趴著，穿原來的衣服，放 `floor`；由 `people.lying()` 擺姿勢，模型沒載入才用 `props.ts` 的簡單造型。「一聲槍響。」那一格（`A6.exec.1792`）有一聲槍響，和字幕同時出現，比法槌大很多（`sound-cues.ts` 的 `shot`）。手上的東西：`gun`、`syringe`、`phone`；桌上：`recorder`、`execRecord`。不做傷口、血。
 **分局詢問室**（`station`，P12a，辯護人線）：同一個檔案的 `station`。玩家坐在桌子這一側，沈柏舟 `stDefendant` 坐對面，警察 `stPolice` 站在門邊。牆上的攝影機亮紅燈，掛鐘照劇本的時刻走（`setClock`）。沒有警徽和機關標誌。鏡位：`station` 全景、`stDefendant`、`stPolice`；看東西的 `stTop`（桌面，東西放在 `interview`）、`stWall`（攝影機和掛鐘）。
 **偵查庭，辯護人的位子**（`inquiryDefense`，P12a）：和 `inquiry` 同一個房間，檢察官坐 `inqProsecutor`，用 `inqProsecutor` 鏡位看。首頁「參觀偵查庭」（`#dev-inquiry`）和參觀法庭共用 `src/ui/dev-court.ts`。物件 `aidPhone` 是法律扶助派案的來電。
 

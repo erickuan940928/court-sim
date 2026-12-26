@@ -259,7 +259,7 @@ export const nodes: Node[] = [
   { id: 'A6.dead.020', if: is('send', 'date'), cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§460', '刑訴§461'], text: '這不是我們能排的。要先把卷送到法務部，由他們審核。', next: 'A6.dead.030' },
   { id: 'A6.dead.030', if: is('end', 'death'), cam: 'deskRight', text: '姜以澄把卷裝箱，一箱一箱對過編號。剩下的，要等法務部審核。', next: 'A6.exec.010' },
 
-  // ── 執行令。執行檢察官由高等檢察署指派，在監獄執行。先提醒玩家，可以跳過。照執行死刑規則的順序走；槍響和遺體都在畫面裡，蓋著毯子和頭罩；槍看得到，沒有傷口、沒有血 ──
+  // ── 執行令。執行檢察官由高等檢察署指派，在監獄執行。先提醒玩家，可以跳過。照執行死刑規則的順序走；槍響和遺體都在畫面裡，臉用頭罩蓋著；槍看得到，沒有傷口、沒有血 ──
   { id: 'A6.exec.010', if: is('end', 'death'), fade: true, cam: 'deskTop', step: '執行令', date: '2028-11-14 10:00', stage: [...office, { lay: 'execPaper', at: 'desk' }], text: '五個月後，法務部的執行令送到了。', next: 'A6.exec.020' },
   { id: 'A6.exec.020', if: is('end', 'death'), cam: 'deskTop', law: ['執行死刑規則§3Ⅰ', '刑訴§461'], text: '執行檢察官由高等檢察署指派。這一段，你就是那位檢察官。你有三天。', next: 'A6.exec.030' },
   { id: 'A6.exec.030', if: is('end', 'death'), cam: 'deskRight', law: ['執行死刑規則§3Ⅲ', '執行死刑規則§11Ⅰ', '刑訴§465Ⅰ'], text: '姜以澄打開紀錄本。執行以前，你要他查清楚哪些事？', next: 'A6.exec.050',
@@ -327,12 +327,13 @@ export const nodes: Node[] = [
         why: '規則沒有規定要在最後一刻再確認。要不要多問一次，由你決定。', set: [set('phone', 'start')], next: 'A6.exec.179' },
     ] },
   { id: 'A6.exec.178', if: is('phone', 'call'), cam: 'chClerk', text: '電話響了很久。對方說：「沒有。」', next: 'A6.exec.179' },
-  { id: 'A6.exec.179', if: seeing, fade: true, cam: 'chMat', date: '2028-11-16 20:15', stage: [{ remove: 'defendant' }, { remove: 'expert_fang' }, { lay: 'lying', at: 'floor' }], law: ['執行死刑規則§6Ⅱ', '執行死刑規則§6Ⅲ'], text: '麻醉之後，他沒有了知覺。頭罩蓋住了他的臉。', next: 'A6.exec.17905' },
+  { id: 'A6.exec.179', if: seeing, fade: true, cam: 'chMat', date: '2028-11-16 20:15', stage: [{ remove: 'defendant' }, { remove: 'expert_fang' }, { lay: 'lying', at: 'floor' }], law: ['執行死刑規則§6Ⅱ', '執行死刑規則§6Ⅲ'], text: '麻醉之後，他趴在墊子上，閉著眼睛，沒有了知覺。', next: 'A6.exec.17902' },
+  { id: 'A6.exec.17902', if: seeing, cam: 'chMat', stage: [{ lay: 'hooded', at: 'floor' }], law: ['執行死刑規則§6Ⅲ'], text: '依規定，要用頭罩蓋住他的臉。', next: 'A6.exec.17905' },
   { id: 'A6.exec.17905', if: seeing, cam: 'chGuard', stage: [{ hold: 'gun', who: 'bailiff' }], law: ['執行死刑規則§6Ⅲ'], text: '執行的是法警。他低頭站了一會兒。', next: 'A6.exec.1791' },
   { id: 'A6.exec.1791', if: seeing, cam: 'chShot', law: ['執行死刑規則§7Ⅰ', '執行死刑規則§7Ⅱ'], text: '他握著槍，站到墊子後面。規則寫著：不超過兩公尺。', next: 'A6.exec.1792' },
-  { id: 'A6.exec.1792', if: seeing, cam: 'chShot', stage: [{ lay: 'lying', at: 'floor' }], text: '一聲槍響。', next: 'A6.exec.1793' },
-  { id: 'A6.exec.1793', if: seeing, cam: 'chShot', text: '毯子底下的人沒有動。法警退後一步，低著頭。沒有人說話。', next: 'A6.exec.1794' },
-  { id: 'A6.exec.1794', if: seeing, fade: true, cam: 'chShot', date: '2028-11-16 20:38', stage: [{ remove: 'bailiff' }, { put: 'expert_fang', seat: 'chGuard' }, { lay: 'lying', at: 'floor' }], law: ['執行死刑規則§8Ⅰ'], text: '依規定，要等二十分鐘以後才能覆驗。方靜儀站在遺體旁邊，安靜地等。', next: 'A6.exec.180' },
+  { id: 'A6.exec.1792', if: seeing, cam: 'chShot', stage: [{ lay: 'hooded', at: 'floor' }], text: '一聲槍響。', next: 'A6.exec.1793' },
+  { id: 'A6.exec.1793', if: seeing, cam: 'chShot', text: '他趴在那裡，沒有動。法警退後一步，低著頭。沒有人說話。', next: 'A6.exec.1794' },
+  { id: 'A6.exec.1794', if: seeing, fade: true, cam: 'chShot', date: '2028-11-16 20:38', stage: [{ remove: 'bailiff' }, { put: 'expert_fang', seat: 'chGuard' }, { lay: 'hooded', at: 'floor' }], law: ['執行死刑規則§8Ⅰ'], text: '依規定，要等二十分鐘以後才能覆驗。方靜儀站在遺體旁邊，安靜地等。', next: 'A6.exec.180' },
   { id: 'A6.exec.180', if: { eq: ['f.a6.see', false] }, fade: true, cam: 'prDoor', stage: [{ remove: 'defendant' }, { remove: 'bailiff' }], text: '鐵門打開，又關上了。', next: 'A6.exec.190' },
   { id: 'A6.exec.190', if: { eq: ['f.a6.see', false] }, cam: 'prison', text: '房間裡只剩下你和書記官。對面的椅子空著。', next: 'A6.exec.192' },
   { id: 'A6.exec.192', if: is('run', 'done'), fade: true, scene: 'prison', cam: 'prison', step: '覆驗', date: '2028-11-16 20:40', stage: [{ clear: true }, { lay: 'stretcher', at: 'floor' }, { put: 'expert_fang', seat: 'prGuard' }], law: ['執行死刑規則§8Ⅰ'], text: '門再打開的時候，推床上蓋著白布。法醫師方靜儀站在旁邊。', next: 'A6.exec.194' },

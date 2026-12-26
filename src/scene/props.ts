@@ -5,7 +5,7 @@ import { INTERVIEW, WORK } from './rooms-inv.ts';
 import * as THREE from 'three';
 import type { HeldId, ItemId, PictureId, SpotId } from '../engine/types.ts';
 
-type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | 'lunches' | 'webPost' | 'slips' | 'shoe' | 'hushPhone' | 'callPhone' | 'pressPhone' | 'aidPhone' | 'wifePhone' | 'stretcher' | 'lying' | 'recorder' | `drawn${number}` | `no${number}`>;
+type DocId = Exclude<ItemId, 'wrench' | 'coat' | 'boxes' | 'lunch' | 'drawBox' | 'lunches' | 'webPost' | 'slips' | 'shoe' | 'hushPhone' | 'callPhone' | 'pressPhone' | 'aidPhone' | 'wifePhone' | 'stretcher' | 'lying' | 'hooded' | 'recorder' | `drawn${number}` | `no${number}`>;
 
 const PI = Math.PI, V = THREE.Vector3;
 const mat = (color: string, roughness = 0.7, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
@@ -205,13 +205,21 @@ function lying() {
   part(g, new THREE.SphereGeometry(0.115, 24, 18), hood, 0, 0.1, -0.97).scale.set(0.92, 0.85, 1.25); part(g, new THREE.SphereGeometry(0.2, 24, 16), hood, 0, 0.08, -0.77).scale.set(1.05, 0.6, 0.6);
   return g;
 }
+/** 布做的頭罩，套住整個頭，到脖子收口（P10g3）。原點在頭的中心，y 軸朝頭頂 */
+export function hood() {
+  const profile: [number, number][] = [[0.001, 0.2], [0.05, 0.194], [0.095, 0.165], [0.124, 0.11], [0.136, 0.04], [0.138, -0.03], [0.128, -0.09], [0.12, -0.13], [0.122, -0.16], [0.126, -0.185]];
+  const geo = new THREE.LatheGeometry(profile.reverse().map(([x, y]) => new THREE.Vector2(x, y)), 48), at = geo.getAttribute('position');
+  for (let i = 0; i < at.count; i++) { const x = at.getX(i), y = at.getY(i), z = at.getZ(i), a = Math.atan2(z, x), k = 1 + 0.035 * Math.sin(a * 5 + y * 26) + 0.025 * Math.sin(a * 9 - y * 40) * (y < -0.05 ? 1.5 : 1); at.setXYZ(i, x * k * 0.95, y, z * k * 1.08); }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#8d877a', roughness: 0.96, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; return m;
+}
 /** 錄音機，紅燈亮著（P10g） */
 function recorder() {
   const g = new THREE.Group(); part(g, box(0.075, 0.022, 0.15), M.black, 0, 0.011, 0);
   part(g, new THREE.PlaneGeometry(0.056, 0.04), new THREE.MeshBasicMaterial({ map: canvas(280, 200, c => { c.fillStyle = '#c9d6c4'; c.fillRect(0, 0, 280, 200); text(c, '錄音中', 140, 70, 60, '#1d2a1d', { weight: 700, align: 'center' }); text(c, '05:58', 140, 145, 60, '#1d2a1d', { align: 'center' }); }) }), 0, 0.0225, -0.03, -PI / 2);
   part(g, new THREE.CylinderGeometry(0.007, 0.007, 0.003, 14), new THREE.MeshBasicMaterial({ color: '#ff3b2a' }), 0.024, 0.023, 0.015); part(g, new THREE.CylinderGeometry(0.013, 0.013, 0.004, 18), M.chrome, 0, 0.023, 0.04); g.scale.setScalar(1.5); return g;
 }
-export const item = (id: ItemId): THREE.Group => id === 'recorder' ? recorder() : id === 'lying' ? lying() : id === 'stretcher' ? stretcher() : id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'lunches' ? lunches() : id === 'webPost' ? webPost() : id === 'slips' ? slips() : id === 'shoe' ? shoe() : id === 'hushPhone' ? hushPhone() : id === 'callPhone' ? callPhone() : id === 'aidPhone' ? callPhone('律師派案', '法律扶助') : id === 'wifePhone' ? callPhone('沈太太', '來電') : id === 'pressPhone' ? callPhone('報社記者', '澄安新聞') : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
+export const item = (id: ItemId): THREE.Group => id === 'recorder' ? recorder() : id === 'lying' || id === 'hooded' ? lying() : id === 'stretcher' ? stretcher() : id === 'wrench' ? wrench() : id === 'coat' ? coat() : id === 'boxes' ? boxes() : id === 'lunch' ? lunch() : id === 'lunches' ? lunches() : id === 'webPost' ? webPost() : id === 'slips' ? slips() : id === 'shoe' ? shoe() : id === 'hushPhone' ? hushPhone() : id === 'callPhone' ? callPhone() : id === 'aidPhone' ? callPhone('律師派案', '法律扶助') : id === 'wifePhone' ? callPhone('沈太太', '來電') : id === 'pressPhone' ? callPhone('報社記者', '澄安新聞') : id === 'drawBox' ? drawBox() : id === 'drawn3' ? drawn(3) : id === 'drawn6' ? drawn(6) : id === 'drawn8' ? drawn(8) : /^no\d/.test(id) ? code(id.slice(2)) : doc(id as DocId);
 
 /** 每個場景裡，東西放在哪裡：位置、轉向。boxes 直接放地上，不放桌子 */
 export const SPOTS: Record<'court' | 'detentionCourt' | 'office' | 'selection' | 'courtCitizen' | 'briefing' | 'plant' | 'station' | 'prison' | 'chamber', Partial<Record<SpotId, { at: [number, number, number]; turn: number }>>> = {

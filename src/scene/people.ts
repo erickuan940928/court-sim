@@ -5,7 +5,8 @@ import { homePosture, type Posture } from '../engine/state.ts';
 import { Actor, type Mood, type Seat as SeatKind } from './actor.ts';
 import { GALLERY_SEATS, ROUTES, seatOf, type SeatId, type Vec3 } from './layout.ts';
 import type { AnimId, DoorId, HeldId } from '../engine/types.ts';
-import { free, held, type Held } from './props.ts';
+import { free, held, hood, type Held } from './props.ts';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { animPrefix, disposeModel, loadAvatar, loadClip, type Quality } from './models.ts';
 
 interface Spot { at: Vec3; turn: number; kind: SeatKind; seat?: SeatId }
@@ -200,6 +201,52 @@ export class People {
     p.actor.hold(p.thing?.held);
     p.awake = p.brisk = this.now + CHANGE;
   }
+  /** 這個人趴著的樣子（刑場，P10g3）：同一個模型、同一套衣服，閉著眼睛。頭朝 −z，原點在身體中間的地上。模型沒載入就回傳 undefined */
+  lying(id: string, hooded: boolean): THREE.Group | undefined {
+    const p = this.persons.get(id);
+    if (!p) return undefined;
+    const { root } = p.actor, at = root.position.clone(), spin = root.rotation.y;
+    p.actor.lookAt(undefined);
+    p.actor.place('stand');
+    root.position.set(0, 0, 0);
+    root.rotation.y = 0;
+    p.actor.update(0);
+    const body = clone(root), group = new THREE.Group();
+    root.position.copy(at);
+    root.rotation.y = spin;
+    this.settle(p);
+    body.visible = true;
+    body.updateMatrixWorld(true);
+    const bone = (name: string) => body.getObjectByName(`Bip01_${name}`);
+    for (const eye of ['LEyeBlinkTop', 'REyeBlinkTop']) { const b = bone(eye); if (b) b.position.x -= 0.0165; }
+    // 頭轉向一邊，腳背放平，手收在身體兩側
+    for (const [name, axis, angle] of LIE) { const b = bone(name); if (b) { spinWorld(b, axis, angle); body.updateMatrixWorld(true); } }
+    for (const s of ['L', 'R']) {
+      const arm = bone(`${s}_UpperArm`), hand = bone(`${s}_Hand`);
+      if (!arm || !hand) continue;
+      const from = arm.getWorldPosition(new THREE.Vector3()), now = hand.getWorldPosition(new THREE.Vector3()).sub(from).normalize();
+      const turnTo = new THREE.Quaternion().setFromUnitVectors(now, new THREE.Vector3(Math.sign(from.x) * 0.2, -1, 0.1).normalize()), parent = arm.parent!.getWorldQuaternion(new THREE.Quaternion());
+      arm.quaternion.premultiply(parent.clone().invert().multiply(turnTo).multiply(parent));
+      body.updateMatrixWorld(true);
+    }
+    if (hooded) {
+      const head = bone('Head')!, cloth = hood();
+      // 布裡面的頭縮小一點，臉和頭髮才不會穿出來
+      const eyes = bone('LEyeBlinkTop')!.getWorldPosition(new THREE.Vector3()).add(bone('REyeBlinkTop')!.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5);
+      head.getWorldPosition(cloth.position).lerp(eyes, 0.4);
+      cloth.position.y += 0.01;
+      head.scale.setScalar(0.55);
+      body.add(cloth);
+      cloth.position.applyMatrix4(body.matrixWorld.clone().invert());
+    }
+    body.rotation.set(Math.PI / 2, 0, 0);
+    body.position.set(0, LIE_UP, -0.86);
+    const turned = new THREE.Group();
+    turned.rotation.y = Math.PI;
+    turned.add(body);
+    group.add(turned);
+    return group;
+  }
   perform(id: string, anim: AnimId) { void this.get(id)?.perform(anim); }
 
   /** 說話；其他人看向說話的人，說話的人看審判長（審判長看應訊台）。沒有這個人時，當成玩家在說話 */
@@ -303,6 +350,18 @@ export class People {
     const chair = chief ? this.get(chief)?.face() : this.eyes;
     for (const [id, p] of this.persons) p.actor.lookAt(id !== focus ? target : id === chief ? undefined : chair);
   }
+}
+
+const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
+/** 趴著時，在站姿上再轉多少（世界座標的軸，弧度） */
+const LIE: [string, THREE.Vector3, number][] = [['Neck', X, 0.3], ['Neck', Y, -0.45], ['Head', Y, -0.85], ['L_Foot', X, 1.05], ['R_Foot', X, 1.05]];
+/** 胸口離地多高 */
+const LIE_UP = 0.115;
+const spinQ = new THREE.Quaternion(), parentQ = new THREE.Quaternion();
+function spinWorld(bone: THREE.Object3D, axis: THREE.Vector3, angle: number) {
+  bone.parent!.getWorldQuaternion(parentQ);
+  spinQ.setFromAxisAngle(axis, angle);
+  bone.quaternion.premultiply(spinQ.multiply(parentQ).premultiply(parentQ.clone().invert()));
 }
 
 const frustum = new THREE.Frustum();

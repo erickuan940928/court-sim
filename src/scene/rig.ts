@@ -100,7 +100,7 @@ export class Rig {
     for (const at of Object.keys(items) as SpotId[]) {
       const spot = spots[at], id = items[at];
       if (!spot || !id || this.things.has(at)) continue;
-      const object = item(id);
+      const object = ((id === 'lying' || id === 'hooded') && this.people.lying('defendant', id === 'hooded')) || item(id);
       const [x, y, z] = spot.at;
       object.position.set(x, id === 'boxes' ? 0 : y, z); // 卷證箱自己有推車，放地上
       object.rotation.y = spot.turn;
