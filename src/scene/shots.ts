@@ -60,14 +60,17 @@ export const SHOT_IDS = Object.keys(SHOTS) as ShotId[];
 
 export interface Pose { from: Vec3; to: Vec3; fov: number }
 
+/** 手機橫放又開「特大」字時，對話框佔掉半個畫面。看法庭螢幕的鏡位拉遠，並讓螢幕往上，最下面幾行才不會被擋住（P12d） */
+const roomy = (id: ShotId, portrait: boolean) => !portrait && (id === 'screen' || id === 'cScreen') && typeof window !== 'undefined' && window.innerHeight < 480 && document.documentElement.dataset['size'] === 'xl';
+
 /** face：人物實際的臉部位置；沒有人物時用座位表的預設臉高 */
 export function shotPose(id: ShotId, portrait: boolean, face?: Vec3): Pose {
-  const shot = SHOTS[id];
-  const fov = shot.fov[portrait ? 1 : 0];
+  const shot = SHOTS[id], wide = roomy(id, portrait);
+  const fov = shot.fov[portrait ? 1 : 0] * (wide ? 1.36 : 1);
   const to: Vec3 = typeof shot.to === 'string' ? [...(face ?? facePoint(shot.to))] : [...shot.to];
   if (shot.lift) {
     const distance = Math.hypot(to[0] - shot.from[0], to[1] - shot.from[1], to[2] - shot.from[2]);
-    to[1] -= distance * Math.tan((fov * Math.PI) / 360) * (portrait ? 0.42 : 0.22);
+    to[1] -= distance * Math.tan((fov * Math.PI) / 360) * (portrait ? 0.42 : wide ? 0.37 : 0.22);
   }
   return { from: [...shot.from], to, fov };
 }

@@ -29,8 +29,8 @@ describe('辯護人線第三章', () => {
   it.each([['letter.020', 'both', 'ERR_PASS_MESSAGE'], ['gao.020', 'news', 'ERR_LEAK'], ['cai.020', 'coach', 'ERR_COACH']])('違法：%s %s', (node, pick, code) => {
     expect(mine(one({ [node]: pick }).steps).errors).toEqual([code]);
   });
-  it('接在第二章後面，後面還沒有章節；隨機玩 500 次都走得完', () => {
-    expect(chapterAfter(BOOK, one().steps.at(-1)!.game)).toBeUndefined();
+  it('接在第二章後面，後面接第四章；隨機玩 500 次都走得完', () => {
+    expect(chapterAfter(BOOK, one().steps.at(-1)!.game)?.chapter.id).toBe('D4');
     randomPlays('D3', 500, [from(), from({ 'meet.070': 'leave', 'keep.010': 'part' }, { 'leak.020': 'name' })], 20261228);
   });
 });
