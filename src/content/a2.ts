@@ -48,13 +48,14 @@ export const nodes: Node[] = [
       { id: 'hide', text: '把這份筆錄抽掉，當作沒有問過。', verdict: 'illegal', err: 'ERR_HIDE_EVIDENCE', law: ['刑法§138', '刑訴§2Ⅰ'],
         why: '筆錄是公務員職務上掌管的文書，隱匿、銷毀都是犯罪。警方做錯的事，也要讓法院看得到。', set: [set('e5', 'hide')], next: 'A2.paper.090' },
     ] },
-  { id: 'A2.paper.070', if: is('e5', 'aside'), cam: 'deskLeft', who: 'police_jiang', text: '……好。幾點開始問、律師幾點到、為什麼沒有等，我寫一份報告給你。', next: 'A2.ask.010' },
-  { id: 'A2.paper.080', if: is('e5', 'use'), cam: 'deskLeft', who: 'police_jiang', text: '我就說嘛，這樣就破案了。', next: 'A2.ask.010' },
+  { id: 'A2.paper.070', if: is('e5', 'aside'), cam: 'deskLeft', who: 'police_jiang', text: '……好。幾點開始問、律師幾點到、為什麼沒有等，我寫一份報告給你。', next: 'A2.ask.005' },
+  { id: 'A2.paper.080', if: is('e5', 'use'), cam: 'deskLeft', who: 'police_jiang', text: '我就說嘛，這樣就破案了。', next: 'A2.ask.005' },
   { id: 'A2.paper.090', if: is('e5', 'hide'), cam: 'deskLeft', who: 'police_jiang', text: '檢座，錄音錄影都在，律師也看到了。這個不能抽掉。', next: 'A2.paper.095' },
-  { id: 'A2.paper.095', if: is('e5', 'hide'), cam: 'deskTop', text: '你把筆錄放回卷裡。剛才那個念頭，你自己也嚇了一跳。', next: 'A2.ask.010' },
+  { id: 'A2.paper.095', if: is('e5', 'hide'), cam: 'deskTop', text: '你把筆錄放回卷裡。剛才那個念頭，你自己也嚇了一跳。', next: 'A2.ask.005' },
 
   // ── 什麼時候訊問 ──
-  { id: 'A2.ask.010', fade: true, scene: 'inquiry', cam: 'inquiry', step: '偵查庭', date: '2026-10-18 00:50', stage: room, law: ['刑訴§100-1Ⅰ', '刑訴§245Ⅰ'], text: '地檢署的偵查庭。沈柏舟坐在你的對面，牆上的攝影機亮著紅燈。', next: 'A2.ask.020' },
+  { id: 'A2.ask.005', fade: true, scene: 'inquiry', cam: 'inqWall', step: '偵查庭', date: '2026-10-18 00:50', stage: room, text: '地檢署的偵查庭。書記官姜以澄已經坐好了，旁邊的椅子是你的。', next: 'A2.ask.010' },
+  { id: 'A2.ask.010', cam: 'inquiry', law: ['刑訴§100-1Ⅰ', '刑訴§245Ⅰ'], text: '沈柏舟坐在你的對面，牆上的攝影機亮著紅燈。', next: 'A2.ask.020' },
   { id: 'A2.ask.020', cam: 'inqDefender', who: 'defender', law: ['刑訴§98'], text: '檢察官，我是辯護人溫若瑾。他從昨天早上到現在，都沒有睡。',
     choices: [
       { id: 'rest', text: '先讓他休息，早上八點半再開始訊問。', verdict: 'ok', law: ['刑訴§98'],

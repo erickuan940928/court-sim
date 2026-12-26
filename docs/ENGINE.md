@@ -46,9 +46,9 @@ export type CamId =             // SCENES.md S7
   | 'exhibit' | 'screen' | 'crowd' | 'benchTop' | 'deskTop'   // P7b：看物件用。證物、法庭螢幕、旁聽席近景、法檯桌面、書桌桌面
   | 'hall' | 'hallTwo' | 'hallTen' | 'asked' | 'askedTop' | 'hallClerk' | 'hallProsecutor' | 'hallDefender' | 'hallJudgeB'    // P8a：選任會場
   | 'nine' | 'nineLeft' | 'nineRight' | 'nineBench' | 'meeting' | 'meet2' | 'meet3' | 'meet5' | 'meetJudgeA' | 'meetJudgeB' | 'wall'   // P8a：國民法官法庭、會議室
-  | 'judgeA' | 'judgeB' | 'citizen1' | 'citizen2' | 'citizen3' | 'citizen4' | 'citizen5' | 'citizen6' | 'cProsecutor' | 'cDefender' | 'cDefendant' | 'cDefense' | 'cVictim'
+  | 'chief' | 'judgeA' | 'judgeB' | 'citizen1' | 'citizen2' | 'citizen3' | 'citizen4' | 'citizen5' | 'citizen6' | 'cProsecutor' | 'cDefender' | 'cDefendant' | 'cDefense' | 'cVictim'
   | 'cScreen' | 'cCrowd' | 'cBenchTop' | 'meet1' | 'meet4' | 'meet6' | 'tableTop'
-  | 'plant' | 'plantLeft' | 'plantRight' | 'plantDoor' | 'plantSafe' | 'plantTop' | 'inquiry' | 'inqDefendant' | 'inqDefender' | 'inqClerk';   // P8b：國民法官法庭的近景和看物件的鏡位、會議室的 6 號和桌面
+  | 'plant' | 'plantLeft' | 'plantRight' | 'plantDoor' | 'plantSafe' | 'plantTop' | 'inquiry' | 'inqDefendant' | 'inqDefender' | 'inqClerk' | 'inqWall';   // P8b：國民法官法庭的近景和看物件的鏡位、會議室的 6 號和桌面
 export type HeldId = 'cuffs' | 'phone' | 'paper' | 'oath';   // P7b：戴著、拿著的東西。oath（P8a）＝舉右手，手上沒有東西
 export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defendant' | 'floor' | 'asked' | 'table' | 'work';   // P7b：東西放在哪裡，SCENES S11
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'

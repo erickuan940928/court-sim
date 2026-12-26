@@ -232,7 +232,8 @@ export const nodes: Node[] = [
         why: '告訴人收到處分書之後，十日內可以聲請再議。說沒有辦法，她可能就錯過期間了。', next: 'A3.drop.035' },
     ] },
   { id: 'A3.drop.035', if: is('decide', 'drop'), cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§256Ⅰ'], text: '羅小姐，可以聲請再議。處分書最後一段有寫，要在十日內提出。', next: 'A3.drop.040' },
-  { id: 'A3.drop.040', if: is('decide', 'drop'), fade: true, cam: 'deskRight', step: '高檢署的決定', date: '2027-03-02 10:00', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], set: [set('ordered', true)], who: 'clerk_inv', law: ['刑訴§258②'], text: '再議有結果了。高等檢察署撤銷了不起訴，認為該查的都查了，命令我們起訴。', next: 'A3.drop.050' },
+  { id: 'A3.drop.040', if: is('decide', 'drop'), fade: true, cam: 'deskRight', step: '高檢署的決定', date: '2027-03-02 10:00', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], set: [set('ordered', true)], who: 'clerk_inv', text: '再議有結果了。', next: 'A3.drop.045' },
+  { id: 'A3.drop.045', if: is('decide', 'drop'), cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§258②'], text: '高等檢察署撤銷了不起訴，認為該查的都查了，命令我們起訴。', next: 'A3.drop.050' },
   { id: 'A3.drop.050', if: is('decide', 'drop'), cam: 'deskRight', stage: [{ hold: null, who: 'clerk_inv' }], who: 'clerk_inv', law: ['刑訴§258②', '法組§63Ⅲ', '法組§64'], text: '檢察官，你原本認為證據不夠。現在怎麼辦？', next: 'A3.drop.070',
     choices: [
       { id: 'obey', text: '依命令起訴，沒有查清楚的地方照樣寫在卷裡。', verdict: 'ok', law: ['刑訴§258②', '法組§63Ⅲ', '刑訴§2Ⅰ'],

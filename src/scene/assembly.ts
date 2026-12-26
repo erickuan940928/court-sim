@@ -1,6 +1,7 @@
 // 把零件收集器做成網格。每個場景一組；名牌與接觸陰影的貼圖也在這裡。
 import * as THREE from 'three';
 import { Builder } from './builder.ts';
+import { createEmblemTexture } from './emblems.ts';
 import { createLabelTexture } from './labels.ts';
 import type { MaterialId, MaterialSet } from './materials.ts';
 
@@ -13,11 +14,14 @@ export function assembly(materials: MaterialSet) {
   const contactTexture = softSquare();
   const label = new THREE.MeshStandardMaterial({ map: labelTexture, roughness: 0.5 });
   const contact = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, depthWrite: false, toneMapped: false });
-  const material = (key: string) => (key === 'label' ? label : key === 'contact' ? contact : materials.get(key as MaterialId));
+  // 有國旗、標誌的房間才畫這張貼圖。旗子兩面都看得到
+  let emblemMaterial: THREE.MeshStandardMaterial | undefined;
+  const emblem = () => (emblemMaterial ??= new THREE.MeshStandardMaterial({ map: createEmblemTexture(), roughness: 0.75, side: THREE.DoubleSide }));
+  const material = (key: string) => (key === 'label' ? label : key === 'emblem' ? emblem() : key === 'contact' ? contact : materials.get(key as MaterialId));
 
   function finish<T extends THREE.Mesh>(mesh: T, key: string): T {
     mesh.name = key;
-    mesh.castShadow = !['wall', 'ceiling', 'floor', 'lamp', 'contact', 'label', 'shade', 'sky'].includes(key); // 天花板不能擋住主光
+    mesh.castShadow = !['wall', 'ceiling', 'floor', 'lamp', 'contact', 'label', 'emblem', 'shade', 'sky'].includes(key); // 天花板不能擋住主光
     mesh.receiveShadow = !['lamp', 'contact', 'shade', 'sky'].includes(key);
     return mesh;
   }
@@ -44,6 +48,7 @@ export function assembly(materials: MaterialSet) {
       if (o instanceof THREE.InstancedMesh) o.dispose();
     });
     for (const x of [label, contact, labelTexture, contactTexture]) x.dispose();
+    emblemMaterial?.map?.dispose(); emblemMaterial?.dispose();
   }
   return { group, meshes, instances, dispose };
 }

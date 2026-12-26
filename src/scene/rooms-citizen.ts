@@ -37,6 +37,7 @@ export function courtCitizen(b: Builder, k: Parts) {
   const back = -10, front = 7;
   shell(b, { left: -7, right: 7, back, front, h: 3.6 }, 'floor', [-4.6, 0, 4.6].flatMap(x => [-8.2, -5, -1.8, 1.8, 4.8].map(z => [x, z, 1.5, 0.32] as [number, number, number, number])));
   b.box('walnut', 9.8, 3.2, 0.04, 0, 1.6, back + 0.03); for (let i = 0; i < 70; i++) b.box('oak', 0.09, 3.16, 0.045, -4.83 + i * 0.14, 1.6, back + 0.07); b.box('walnut', 9.9, 0.07, 0.14, 0, 3.23, back + 0.07);
+  k.seal(b, 'court', 0, 2.52, back + 0.11, 0.3); for (const x of [-4.6, 3.88]) k.flag(b, x, 0, back + 0.22);
   b.at(6, 0, back + 0.01, 0, () => k.door(b, 0.9, 2.1, 1)); b.at(-6, 0, back + 0.01, 0, () => k.door(b, 0.9, 2.1, 1)); b.at(-6.99, 0, -5.5, PI / 2, () => k.door(b, 0.9, 2.1, 1)); b.at(0, 0, front - 0.01, PI, () => k.door(b, 1.7, 2.2, 2));
   for (const s of [-1, 1]) wallScreen(b, s * 6.94, 2.1, -3.7, -s * PI / 2);
   // 弧形法檯：平台和桌子都是一段一段接起來
@@ -116,7 +117,7 @@ export const CAMS = {
   hallProsecutor: { from: [1.7, 1.45, -2.3], to: 'hallProsecutor', fov: [36, 46], lift: true }, hallDefender: { from: [-1.7, 1.45, -2.3], to: 'hallDefender', fov: [36, 46], lift: true }, hallClerk: { from: [2.9, 1.45, -1.9], to: 'hallClerk', fov: [36, 46], lift: true }, hallJudgeB: { from: [0.8, 1.45, -1.9], to: 'hallJudgeB', fov: [36, 46], lift: true },
   meeting: { from: [0, 1.62, -2.75], to: [0, 0.9, 1.1], fov: [54, 64] }, meet2: { from: [-0.75, 1.4, -1.6], to: 'meet2', fov: [38, 48], lift: true }, meet3: { from: [0.8, 1.4, -0.9], to: 'meet3', fov: [38, 48], lift: true }, meet5: { from: [0.8, 1.4, 0], to: 'meet5', fov: [38, 48], lift: true }, meetJudgeA: { from: [0.1, 1.45, 0.4], to: 'meetJudgeA', fov: [38, 48], lift: true }, meetJudgeB: { from: [-0.1, 1.45, 0.4], to: 'meetJudgeB', fov: [38, 48], lift: true }, wall: { from: [0, 1.95, 0.9], to: [0, 1.98, 3.62], fov: [34, 58], lift: true },
   // P8b：國民法官法庭的近景。名字和位子一樣的，看向那個位子的臉
-  judgeA: { from: [-1.9, 1.9, -4.9], to: 'judgeA', fov: [36, 46], lift: true }, judgeB: { from: [1.9, 1.9, -4.9], to: 'judgeB', fov: [36, 46], lift: true },
+  chief: { from: [0, 1.95, -4.9], to: 'chief', fov: [36, 46], lift: true }, judgeA: { from: [-1.9, 1.9, -4.9], to: 'judgeA', fov: [36, 46], lift: true }, judgeB: { from: [1.9, 1.9, -4.9], to: 'judgeB', fov: [36, 46], lift: true },
   citizen1: { from: [-1.7, 1.9, -5.0], to: 'citizen1', fov: [36, 46], lift: true }, citizen3: { from: [-2.4, 1.9, -4.8], to: 'citizen3', fov: [36, 46], lift: true }, citizen5: { from: [-3.2, 1.9, -4.5], to: 'citizen5', fov: [36, 46], lift: true },
   citizen2: { from: [1.7, 1.9, -5.0], to: 'citizen2', fov: [36, 46], lift: true }, citizen4: { from: [2.4, 1.9, -4.8], to: 'citizen4', fov: [36, 46], lift: true }, citizen6: { from: [3.2, 1.9, -4.5], to: 'citizen6', fov: [36, 46], lift: true },
   cProsecutor: { from: [1.5, 1.5, -4.5], to: 'cProsecutor', fov: [36, 46], lift: true }, cDefender: { from: [-1.5, 1.5, -4.5], to: 'cDefender', fov: [36, 46], lift: true }, cDefendant: { from: [-1.5, 1.5, -3.2], to: 'cDefendant', fov: [36, 46], lift: true },

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { assembly, type Place } from './assembly.ts';
 import { Builder } from './builder.ts';
 import * as F from './furniture.ts';
+import { flagStand, seal } from './emblems.ts';
 import { plate, sign } from './labels.ts';
 import { DESK_TOP, DESKS, PLATFORM, PODIUM, ROOM, SEATS, type Desk, type Seat } from './layout.ts';
 import type { MaterialSet } from './materials.ts';
@@ -101,10 +102,12 @@ function room(b: Builder) {
     b.box('metal', 1.56, 0.02, 0.38, x, height - 0.008, at);
   }
 
-  // 法檯後方：素面直條木牆，不放任何徽記
+  // 法檯後方：直條木牆，中間掛標誌，兩側各一面國旗（P10e）
   b.box('walnut', 8.4, 3.2, 0.04, 0, 1.6, back + 0.03);
   for (let i = 0; i < 60; i++) b.box('oak', 0.09, 3.16, 0.045, -4.13 + i * 0.14, 1.6, back + 0.07);
   b.box('walnut', 8.5, 0.07, 0.14, 0, 3.23, back + 0.07);
+  seal(b, 'court', 0, 2.52, back + 0.11, 0.3);
+  for (const x of [-3.75, 3.03]) flagStand(b, x, 0, back + 0.22);
 
   // 三條分開的動線：法官後側門、在押被告左側門、旁聽門
   b.at(4.85, 0, back + 0.01, 0, () => F.door(b, 0.9, 2.1, 1));

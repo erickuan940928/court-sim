@@ -11,10 +11,10 @@ export const SEES: Record<CamId, readonly SeatId[]> = {
   hall: [], hallTwo: ['hall2'], hallTen: ['hall10'], asked: ['asked'], askedTop: [], hallClerk: ['hallClerk'], hallProsecutor: ['hallProsecutor'], hallDefender: ['hallDefender'], hallJudgeB: ['hallJudgeB'],
   nine: [], nineLeft: ['citizen1', 'citizen3', 'citizen5'], nineRight: ['citizen2', 'citizen4', 'citizen6'], nineBench: [],
   meeting: [], meet1: ['meet1'], meet2: ['meet2'], meet3: ['meet3'], meet4: ['meet4'], meet5: ['meet5'], meetJudgeA: ['meetJudgeA'], meetJudgeB: ['meetJudgeB'], wall: [], meet6: ['meet6'], tableTop: [],
-  judgeA: ['judgeA'], judgeB: ['judgeB'], citizen1: ['citizen1'], citizen2: ['citizen2'], citizen3: ['citizen3'], citizen4: ['citizen4'], citizen5: ['citizen5'], citizen6: ['citizen6'],
+  chief: ['chief'], judgeA: ['judgeA'], judgeB: ['judgeB'], citizen1: ['citizen1'], citizen2: ['citizen2'], citizen3: ['citizen3'], citizen4: ['citizen4'], citizen5: ['citizen5'], citizen6: ['citizen6'],
   cProsecutor: ['cProsecutor'], cDefender: ['cDefender'], cDefendant: ['cDefendant'], cDefense: ['cDefender', 'cDefendant'], cVictim: ['cParticipant'], cScreen: [], cCrowd: [], cBenchTop: [],
   plant: [], plantLeft: ['plantLeft'], plantRight: ['plantRight'], plantDoor: [], plantSafe: [], plantTop: [],
-  inquiry: [], inqDefendant: ['inqDefendant'], inqDefender: ['inqDefender'], inqClerk: ['inqClerk'],
+  inquiry: [], inqDefendant: ['inqDefendant'], inqDefender: ['inqDefender'], inqClerk: ['inqClerk'], inqWall: [],
   room: [], desk: ['deskLeft', 'deskRight'], deskLeft: ['deskLeft'], deskRight: ['deskRight'],
 };
 
@@ -26,12 +26,12 @@ export const SCREEN_CAMS: readonly CamId[] = ['screen', 'wall', 'cScreen'];
 const OFFICE: readonly CamId[] = ['desk', 'deskLeft', 'deskRight', 'deskTop'];
 // 國民法官路線（P8a、P8b）。位置在 src/scene/rooms-citizen.ts
 const HALL: readonly CamId[] = ['hall', 'hallTwo', 'hallTen', 'asked', 'askedTop', 'hallClerk', 'hallProsecutor', 'hallDefender', 'hallJudgeB'];
-const NINE: readonly CamId[] = ['nine', 'nineLeft', 'nineRight', 'nineBench', 'judgeA', 'judgeB', 'citizen1', 'citizen2', 'citizen3', 'citizen4', 'citizen5', 'citizen6',
+const NINE: readonly CamId[] = ['nine', 'nineLeft', 'nineRight', 'nineBench', 'chief', 'judgeA', 'judgeB', 'citizen1', 'citizen2', 'citizen3', 'citizen4', 'citizen5', 'citizen6',
   'cProsecutor', 'cDefender', 'cDefendant', 'cDefense', 'cVictim', 'cScreen', 'cCrowd', 'cBenchTop'];
 const MEET: readonly CamId[] = ['meeting', 'meet1', 'meet2', 'meet3', 'meet4', 'meet5', 'meetJudgeA', 'meetJudgeB', 'wall', 'meet6', 'tableTop'];
 /** 檢察官線的印刷廠（P10a）。位置在 src/scene/rooms-inv.ts */
 const PLANT: readonly CamId[] = ['plant', 'plantLeft', 'plantRight', 'plantDoor', 'plantSafe', 'plantTop'];
-const INQUIRY: readonly CamId[] = ['inquiry', 'inqDefendant', 'inqDefender', 'inqClerk'];
+const INQUIRY: readonly CamId[] = ['inquiry', 'inqDefendant', 'inqDefender', 'inqClerk', 'inqWall'];
 const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 /** 每個場景有哪些鏡位和位子。還沒做的場景不列 */
 export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: readonly SeatId[] }>> = {
@@ -47,7 +47,7 @@ export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: re
     seats: ['chief', 'judgeA', 'judgeB', ...count(6).map((i): SeatId => `citizen${i}`), 'reserve1', 'reserve2', 'cProsecutor', 'cParticipant', 'cCompanion', 'cDefender', 'cDefendant', 'cBailiff', 'clerk', 'interpreter', 'witness', 'specialInterpreter', ...count(6).map((i): SeatId => `guest${i}`)],
   },
   plant: { cams: PLANT, seats: ['plantLeft', 'plantRight'] },
-  inquiryWitness: { cams: ['inquiry', 'inqDefendant', 'inqClerk'], seats: ['inqClerk', 'inqDefendant', 'inqBailiff'] },
+  inquiryWitness: { cams: ['inquiry', 'inqDefendant', 'inqClerk', 'inqWall'], seats: ['inqClerk', 'inqDefendant', 'inqBailiff'] },
   inquiry: { cams: INQUIRY, seats: ['inqClerk', 'inqDefendant', 'inqDefender', 'inqBailiff'] },
   briefing: { cams: MEET, seats: [...count(8).map((i): SeatId => `meet${i}`), 'meetJudgeA', 'meetJudgeB'] },
 };
