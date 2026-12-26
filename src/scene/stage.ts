@@ -38,6 +38,7 @@ export class Stage {
   private environment: THREE.WebGLRenderTarget;
   private sun = sunLight();
   private observer: ResizeObserver;
+  private size: string | undefined;
   private shot: ShotId;
   private face: Vec3 | undefined;
   private chasing = false;
@@ -196,6 +197,8 @@ export class Stage {
       if (t >= 1) this.snap();
       else this.pose = blendPose(this.move.from, target, t);
     }
+    const size = document.documentElement.dataset['size'];
+    if (size !== this.size) { this.size = size; if (!this.move) this.snap(); } // 看到一半才換字級，鏡位也要馬上跟著換
     this.slide(dt * 1000);
     this.onFrame(dt);
     this.follow(dt);

@@ -60,17 +60,21 @@ export const SHOT_IDS = Object.keys(SHOTS) as ShotId[];
 
 export interface Pose { from: Vec3; to: Vec3; fov: number }
 
-/** 手機橫放又開「特大」字時，對話框佔掉半個畫面。看法庭螢幕的鏡位拉遠，並讓螢幕往上，最下面幾行才不會被擋住（P12d） */
-const roomy = (id: ShotId, portrait: boolean) => !portrait && (id === 'screen' || id === 'cScreen') && typeof window !== 'undefined' && window.innerHeight < 480 && document.documentElement.dataset['size'] === 'xl';
+/** 開「特大」字時對話框比較高。看法庭螢幕、候選人號碼牌的鏡位拉遠一些、往上一些，才不會被擋住（P12d、P12e）。[視角的倍數, 往上移的比例] */
+const ROOMY: Partial<Record<ShotId, { land: readonly [number, number]; port?: readonly [number, number] }>> = { screen: { land: [1.52, 0.37] }, cScreen: { land: [1.52, 0.37] }, asked: { land: [1.42, 0.22], port: [1.1, 0.6] } };
+const roomy = (id: ShotId, portrait: boolean) => {
+  if (!ROOMY[id] || typeof window === 'undefined' || document.documentElement.dataset['size'] !== 'xl') return undefined;
+  return portrait ? ROOMY[id].port : window.innerHeight < 480 ? ROOMY[id].land : undefined; // 橫放只有手機需要
+};
 
 /** face：人物實際的臉部位置；沒有人物時用座位表的預設臉高 */
 export function shotPose(id: ShotId, portrait: boolean, face?: Vec3): Pose {
   const shot = SHOTS[id], wide = roomy(id, portrait);
-  const fov = shot.fov[portrait ? 1 : 0] * (wide ? 1.36 : 1);
+  const fov = shot.fov[portrait ? 1 : 0] * (wide?.[0] ?? 1);
   const to: Vec3 = typeof shot.to === 'string' ? [...(face ?? facePoint(shot.to))] : [...shot.to];
   if (shot.lift) {
     const distance = Math.hypot(to[0] - shot.from[0], to[1] - shot.from[1], to[2] - shot.from[2]);
-    to[1] -= distance * Math.tan((fov * Math.PI) / 360) * (portrait ? 0.42 : wide ? 0.37 : 0.22);
+    to[1] -= distance * Math.tan((fov * Math.PI) / 360) * (wide?.[1] ?? (portrait ? 0.42 : 0.22));
   }
   return { from: [...shot.from], to, fov };
 }

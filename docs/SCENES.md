@@ -95,7 +95,7 @@
 
 **看守所的律師接見室**（`jailVisit`，P12c）：`rooms-inv.ts` 的 `jailVisit`。玩家坐在桌子這一側，沈柏舟 `jvDefendant` 坐對面。右後方的牆是一大片玻璃（材質 `glass`），管理員檢查文件時在室內 `jvDoor`，接見時站在外面的走廊 `jvGuard`，用 `jvWindow` 看。桌上放 `interview`，鏡位 `jvTop`。物件 `letters`（兩封信）、`requestPaper`（調查證據聲請狀）。
 
-**法庭螢幕的鏡位**（P12d）：手機橫放又開「特大」字時，`screen`、`cScreen` 會自動拉遠（`shots.ts` 的 `roomy`），整塊螢幕才不會被對話框蓋住。物件 `visitNote` 是後巷住戶的訪查紀錄。
+**法庭螢幕的鏡位**（P12d）：手機橫放又開「特大」字時，`screen`、`cScreen` 會自動拉遠（`shots.ts` 的 `ROOMY`），螢幕上的字才不會被對話框蓋住。候選人的 `asked` 也一樣，直放、橫放都有（P12e）。看到一半才換字級，鏡位會馬上跟著換。物件 `visitNote` 是後巷住戶的訪查紀錄。
 
 **閱卷室**（P12b）：沿用會議室 `briefing`，沒有人，只用 `tableTop` 看桌上的卷。物件 `flightPaper`（訂位紀錄和住宿登記）、`threatPaper`（高啟仁的簡訊翻拍）、`appealPaper`（抗告狀）、`wifePhone`（沈太太來電）。
 

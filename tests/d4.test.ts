@@ -28,8 +28,8 @@ describe('辯護人線第四章', () => {
     expect(one({}, from({ 'cai.020': 'coach' })).path).toContain('pre.160'); expect(one({}, from({ 'kin.050': 'tell' })).path).toContain('pre.026');
   });
   it.each([['pre.030', 'beat'], ['pre.110', 'plant']])('違法：%s %s', (node, pick) => { expect(mine(one({ [node]: pick }).steps).errors).toEqual(['ERR_FALSE_STORY']); });
-  it('接在第三章後面，後面還沒有章節；隨機玩 500 次都走得完', () => {
-    expect(chapterAfter(BOOK, one().steps.at(-1)!.game)).toBeUndefined();
+  it('接在第三章後面，後面接第五章；隨機玩 500 次都走得完', () => {
+    expect(chapterAfter(BOOK, one().steps.at(-1)!.game)?.chapter.id).toBe('D5');
     randomPlays('D4', 500, [from(), from({ 'cai.020': 'coach', 'kin.050': 'tell' })], 20261229);
   });
 });
