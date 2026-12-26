@@ -16,7 +16,7 @@ export function assembly(materials: MaterialSet) {
   const contact = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, depthWrite: false, toneMapped: false });
   // 有國旗、標誌的房間才畫這張貼圖。旗子兩面都看得到
   let emblemMaterial: THREE.MeshStandardMaterial | undefined;
-  const emblem = () => (emblemMaterial ??= new THREE.MeshStandardMaterial({ map: createEmblemTexture(), roughness: 0.75, side: THREE.DoubleSide }));
+  const emblem = () => (emblemMaterial ??= new THREE.MeshStandardMaterial({ map: createEmblemTexture(), roughness: 0.75, side: THREE.DoubleSide, transparent: true }));
   const material = (key: string) => (key === 'label' ? label : key === 'emblem' ? emblem() : key === 'contact' ? contact : materials.get(key as MaterialId));
 
   function finish<T extends THREE.Mesh>(mesh: T, key: string): T {

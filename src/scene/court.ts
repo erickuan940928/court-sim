@@ -106,7 +106,7 @@ function room(b: Builder) {
   b.box('walnut', 8.4, 3.2, 0.04, 0, 1.6, back + 0.03);
   for (let i = 0; i < 60; i++) b.box('oak', 0.09, 3.16, 0.045, -4.13 + i * 0.14, 1.6, back + 0.07);
   b.box('walnut', 8.5, 0.07, 0.14, 0, 3.23, back + 0.07);
-  seal(b, 'court', 0, 2.52, back + 0.11, 0.3);
+  seal(b, 'court', 0, 2.4, back + 0.11, 0.3);
   for (const x of [-3.75, 3.03]) flagStand(b, x, 0, back + 0.22);
 
   // 三條分開的動線：法官後側門、在押被告左側門、旁聽門

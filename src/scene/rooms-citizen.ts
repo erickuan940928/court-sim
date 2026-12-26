@@ -37,7 +37,7 @@ export function courtCitizen(b: Builder, k: Parts) {
   const back = -10, front = 7;
   shell(b, { left: -7, right: 7, back, front, h: 3.6 }, 'floor', [-4.6, 0, 4.6].flatMap(x => [-8.2, -5, -1.8, 1.8, 4.8].map(z => [x, z, 1.5, 0.32] as [number, number, number, number])));
   b.box('walnut', 9.8, 3.2, 0.04, 0, 1.6, back + 0.03); for (let i = 0; i < 70; i++) b.box('oak', 0.09, 3.16, 0.045, -4.83 + i * 0.14, 1.6, back + 0.07); b.box('walnut', 9.9, 0.07, 0.14, 0, 3.23, back + 0.07);
-  k.seal(b, 'court', 0, 2.52, back + 0.11, 0.3); for (const x of [-4.6, 3.88]) k.flag(b, x, 0, back + 0.22);
+  k.seal(b, 'court', 0, 2.4, back + 0.11, 0.3); for (const x of [-4.6, 3.88]) k.flag(b, x, 0, back + 0.22);
   b.at(6, 0, back + 0.01, 0, () => k.door(b, 0.9, 2.1, 1)); b.at(-6, 0, back + 0.01, 0, () => k.door(b, 0.9, 2.1, 1)); b.at(-6.99, 0, -5.5, PI / 2, () => k.door(b, 0.9, 2.1, 1)); b.at(0, 0, front - 0.01, PI, () => k.door(b, 1.7, 2.2, 2));
   for (const s of [-1, 1]) wallScreen(b, s * 6.94, 2.1, -3.7, -s * PI / 2);
   // 弧形法檯：平台和桌子都是一段一段接起來

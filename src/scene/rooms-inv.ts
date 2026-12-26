@@ -94,7 +94,7 @@ function room(b: Builder, k: Parts, witness: boolean) {
   b.at(0.6, 0.2, -2.1, 0, () => { k.desk(b, 3.5, 0.7); k.plate(b, '檢察官', -0.6, TOP, 0.26); k.plate(b, '書記官', 0.95, TOP, 0.26); k.monitor(b, 1.42, 0.02, TOP, -0.35); });
   b.at(1.55, 0.2, -2.75, 0, () => k.chair(b, false)); b.at(0, 0.2, -2.75, 0, () => k.chair(b, true));
   // 檢察官後面的牆：中間是標誌，書記官這一側立一面國旗（P10e）
-  k.seal(b, 'prosecution', 0, 2.25, back + 0.02, 0.27); k.flag(b, 1.95, 0.2, back + 0.17);
+  k.seal(b, 'prosecution', 0, 2.25, back + 0.02, 0.38); k.flag(b, 1.95, 0.2, back + 0.17);
   // 對面的桌子
   b.at(0.06, 0, 0.5, PI, () => { k.desk(b, 2.3, 0.6); k.plate(b, witness ? '證人' : '被告', 0.56, TOP, 0.18); k.mic(b, 0.24, 0.1); if (!witness) { k.plate(b, '辯護人', -0.56, TOP, 0.18); k.mic(b, -0.86, 0.1); } });
   for (const p of [INQUIRY.inqDefendant!, INQUIRY.inqDefender!]) b.at(p.at[0], 0, p.at[2], p.turn, () => k.chair(b, false));

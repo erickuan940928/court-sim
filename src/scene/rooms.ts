@@ -99,7 +99,7 @@ function detentionCourt(b: Builder) {
   for (const s of [-1, 1]) { b.box('oak', 0.03, 0.08, front - back, s * 5.485, 3.56, (front + back) / 2); b.box('oak', 11, 0.08, 0.03, 0, 3.56, s > 0 ? front - 0.015 : back + 0.015); }
   // 法檯後方的直條木牆
   b.box('walnut', 5.6, 3.2, 0.04, 0, 1.6, back + 0.03); for (let i = 0; i < 40; i++) b.box('oak', 0.09, 3.16, 0.045, -2.73 + i * 0.14, 1.6, back + 0.07); b.box('walnut', 5.7, 0.07, 0.14, 0, 3.23, back + 0.07);
-  k.seal(b, 'court', 0, 2.52, back + 0.11, 0.3); for (const x of [-2.75, 2.03]) k.flag(b, x, 0, back + 0.22);
+  k.seal(b, 'court', 0, 2.4, back + 0.11, 0.3); for (const x of [-2.75, 2.03]) k.flag(b, x, 0, back + 0.22);
   // 門：法官、在押通道、對面牆的出入口
   b.at(4.85, 0, back + 0.01, 0, () => k.door(b, 0.9, 2.1, 1)); b.at(-5.49, 0, -5.5, PI / 2, () => k.door(b, 0.9, 2.1, 1)); b.at(3.4, 0, front - 0.01, PI, () => k.door(b, 0.9, 2.1, 1));
   for (const s of [-1, 1]) { b.box('black', 0.05, 0.96, 1.66, s * 5.43, 2.1, -4.1); b.box('screen', 0.012, 0.9, 1.6, s * 5.404, 2.1, -4.1); }

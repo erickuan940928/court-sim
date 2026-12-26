@@ -111,6 +111,7 @@ export function showEnding(root: HTMLElement, nav: Nav, game: Game) {
 export function showCredits(root: HTMLElement, nav: Nav) {
   const license = h('pre', { tabindex: '0' });
   page(root, '', h('h1', {}, '製作名單與授權'),
+    h('p', {}, '法庭牆上的司法院標誌、偵查庭牆上的法務部標誌，只用來呈現場景。本遊戲不是這兩個機關製作的，和它們沒有關係。'),
     h('p', {}, '人物模型與動作：Microsoft Rocketbox，MIT 授權，Copyright (c) 2020 Microsoft。'),
     h('p', {}, '法庭貼圖：Poly Haven，CC0。'),
     h('p', {}, '法條原文：全國法規資料庫。'),

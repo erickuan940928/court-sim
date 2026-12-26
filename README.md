@@ -77,6 +77,7 @@
 | 人物模型與動作（`public/models`） | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)，經過轉檔、簡化，部分人物換上法袍 | MIT，Copyright (c) 2020 Microsoft，全文見 [LICENSE-Rocketbox.md](public/models/LICENSE-Rocketbox.md) |
 | 貼圖（`public/textures`） | [Poly Haven](https://polyhaven.com/)：American Walnut Veneer、Beige Wall 001、Fabric Leather 01、Marble 01、Oak Veneer 01，經過縮小和轉檔 | [CC0](https://polyhaven.com/license) |
 | 法條原文（`src/rules/law-text.json`） | [全國法規資料庫](https://law.moj.gov.tw/) | 政府公布的法律條文 |
+| 法庭和偵查庭牆上的標誌（`public/ui/seal-*.webp`） | 司法院、法務部的標誌 | 屬於各該機關，只用來呈現場景，不在本專案的授權範圍內。本遊戲和這兩個機關無關 |
 | 3D 程式庫 | [three.js](https://threejs.org/) | MIT |
 
 - 遊戲使用裝置內建的字型，這裡沒有附字型檔。
