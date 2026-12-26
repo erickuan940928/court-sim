@@ -54,7 +54,7 @@ export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defen
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
   | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal'
   | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8' | 'lunches' | 'webPost' | 'slips'
-  | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper' | 'orderPaper' | 'aidPhone' | 'execPaper' | 'stretcher' | 'lying' | 'recorder' | 'execRecord';       // P7b：放在桌上的東西
+  | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper' | 'orderPaper' | 'aidPhone' | 'execPaper' | 'stretcher' | 'lying' | 'recorder' | 'execRecord' | 'wifePhone' | 'flightPaper' | 'threatPaper' | 'appealPaper';       // P7b：放在桌上的東西
 export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule' | 'openP' | 'openD' | 'issues' | 'flow' | 'terms';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
@@ -269,12 +269,12 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 | `ERR_PREJUDICE`、`ERR_EXCLUDED_MENTION` | 國民法官可能受不當影響，二審撤銷，自為判決 |
 | `ERR_CITIZEN_SHORTAGE` | 法院組織不合法（§379①），二審撤銷，應發回 |
 | `ERR_RIGHTS` | 檢察官線（P10a）。要警方趁律師還沒到先問。這一章只列在檢討，後面的章節再決定警詢筆錄怎麼處理 |
-| `ERR_HIDE_EVIDENCE` | 檢察官線（P10b）。想把有問題的警詢筆錄抽掉。只列在檢討 |
+| `ERR_HIDE_EVIDENCE` | 檢察官線（P10b）想把有問題的警詢筆錄抽掉；辯護人線（P12b）請家屬刪掉電腦資料。只列在檢討 |
 | `ERR_CONTACT` | 檢察官線（P10f）。評議的時候，向國民法官打聽他們的想法。書記官當場擋下來，只列在檢討 |
-| `ERR_FALSE_STORY` | 辯護人線（P12a）。教當事人說謊，或自己編造事實。只列在檢討 |
-| `ERR_PASS_MESSAGE` | 辯護人線（P12a）。答應替當事人叫證人湮滅證據（當場收回）。只列在檢討 |
+| `ERR_FALSE_STORY` | 辯護人線（P12a、P12b）。教當事人或證人說謊，或自己編造事實。只列在檢討 |
+| `ERR_PASS_MESSAGE` | 辯護人線（P12a、P12b）。答應替當事人叫證人湮滅證據（當場收回）。只列在檢討 |
 | `ERR_COACH` | 檢察官線（P10d）。教證人說他沒有看到的事。只列在檢討 |
-| `ERR_LEAK` | 檢察官線（P10c）。把偵查中的內容告訴記者。只列在檢討 |
+| `ERR_LEAK` | 檢察官線（P10c）把偵查中的內容告訴記者；辯護人線（P12b）把卷裡的內容告訴家屬。只列在檢討 |
 | `ERR_COERCION` | 檢察官線（P10b）。疲勞訊問、用釋放換取開口。只列在檢討 |
 | `ERR_FALSE_RECORD` | 檢察官線（P10a）。要警方把沒有同意的搜索寫成同意 |
 | `ERR_DEATH_*` | `INTENT` 故意的種類寫錯或沒寫；`GRAVITY` 沒說明情節最嚴重。`UNANIMOUS`、`NO_EXPERT`、`COUNSEL` 兩條路線都不會發生（條件不足，兩位陪席法官就不會同意） |

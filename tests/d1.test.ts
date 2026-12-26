@@ -20,8 +20,8 @@ describe('辯護人線第一章', () => {
     expect(mine(one({ 'meet.120': 'pass' }).steps).errors).toEqual(['ERR_PASS_MESSAGE']); expect(one({ 'meet.120': 'pass' }).path).toContain('meet.130');
     expect(mine(one({ 'sick.050': 'lie' }).steps).errors).toEqual(['ERR_FALSE_STORY']);
   });
-  it('是這條線的第一章，後面還沒有章節；隨機玩 500 次都走得完', () => {
-    expect(BOOK.story('D1').chapter.after).toBeUndefined(); expect(chapterAfter(BOOK, one().steps.at(-1)!.game)).toBeUndefined();
+  it('是這條線的第一章，後面接第二章；隨機玩 500 次都走得完', () => {
+    expect(BOOK.story('D1').chapter.after).toBeUndefined(); expect(chapterAfter(BOOK, one().steps.at(-1)!.game)?.chapter.id).toBe('D2');
     randomPlays('D1', 500, [endOf(one().steps)], 20261226);
   });
 });

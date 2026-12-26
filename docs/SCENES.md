@@ -68,7 +68,7 @@
 | `briefing` | 會議室（P8a） | 審前說明，法官不穿法袍：用 `judge_a_plain`、`judge_b_plain`。大家圍著長桌，玩家坐在桌頭。`rooms-citizen.ts` 的 `briefing`、`MEETING` |
 | `policeRoom`、`detentionCenter`、`prison`、`printShop`、`lawFirm` | 後續角色線用 | P10 以後再做。偵查庭已經做好（P10b，見下面） |
 
-不做成 3D 的內容：屍體、傷口、血跡、相驗與解剖過程、死刑執行。需要說明時用人形線條圖或文字。
+不做成 3D 的內容：命案被害人的遺體、傷口、血跡、相驗與解剖過程。死刑執行是例外（P10g，見 CASE C22），遺體一律蓋著。需要說明時用人形線條圖或文字。
 
 ### 羈押審查庭與法官辦公室（P4）
 兩個場景的家具都已寫好：`docs/samples/rooms.ts`，沿用 P1 的零件收集器和家具函式，已放進 P3 成品用實際角色看過。**尺寸和位置不要改。** 只做這一章用到的房間，和法庭放在同一個原點，一次只顯示一個。
@@ -92,6 +92,8 @@
 **刑場**（`chamber`，P10g）：沙地、墊子、一盞燈。`chInmate`、`chDoctor`、`chGuard` 都站著。鏡位 `chamber`、`chMat`、`chShot`（槍響那一刻）。`lying` 是蓋毯子、戴頭罩的人，放 `floor`。進 `chShot` 時有一聲槍響（`sound-cues.ts` 的 `shot`）。手上的東西：`gun`、`syringe`、`phone`；桌上：`recorder`、`execRecord`。不做傷口、血。
 **分局詢問室**（`station`，P12a，辯護人線）：同一個檔案的 `station`。玩家坐在桌子這一側，沈柏舟 `stDefendant` 坐對面，警察 `stPolice` 站在門邊。牆上的攝影機亮紅燈，掛鐘照劇本的時刻走（`setClock`）。沒有警徽和機關標誌。鏡位：`station` 全景、`stDefendant`、`stPolice`；看東西的 `stTop`（桌面，東西放在 `interview`）、`stWall`（攝影機和掛鐘）。
 **偵查庭，辯護人的位子**（`inquiryDefense`，P12a）：和 `inquiry` 同一個房間，檢察官坐 `inqProsecutor`，用 `inqProsecutor` 鏡位看。首頁「參觀偵查庭」（`#dev-inquiry`）和參觀法庭共用 `src/ui/dev-court.ts`。物件 `aidPhone` 是法律扶助派案的來電。
+
+**閱卷室**（P12b）：沿用會議室 `briefing`，沒有人，只用 `tableTop` 看桌上的卷。物件 `flightPaper`（訂位紀錄和住宿登記）、`threatPaper`（高啟仁的簡訊翻拍）、`appealPaper`（抗告狀）、`wifePhone`（沈太太來電）。
 
 光線分日夜（`light`），數值在 `rooms.ts` 的 `LIGHT`：夜裡環境光變暗、窗外變黑、檯燈亮起來。其他場景都用 `day` 那一組。
 玩家眼睛的位置（ENGINE G8 第 12 點）：審查庭 (0, 1.7, −7.88)，辦公室 (0, 1.45, −1.5)；選任會場和會議室在 `rooms-citizen.ts` 的 `EYES`（P8a，這兩個場景也沒有審判長的人物）。
