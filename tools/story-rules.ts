@@ -163,7 +163,7 @@ function checkWalks(s: Story): Problem[] {
   const seats = new Map<RoleId, Set<SeatId>>();
   const sit = (role: RoleId, seat: SeatId) => seats.set(role, (seats.get(role) ?? new Set()).add(seat));
   for (const [role, seat] of Object.entries(s.chapter.cast)) if (seat) sit(role as RoleId, seat);
-  for (const n of s.nodes) for (const c of n.stage ?? []) if ('seat' in c) { if (!/^(pr|st|ch|jv)[A-Z]/.test(c.seat)) sit('enter' in c ? c.enter : c.put, c.seat); } // 監獄、詢問室不用走位
+  for (const n of s.nodes) for (const c of n.stage ?? []) if ('seat' in c) { if (!/^(pr|st|ch|jv)[A-Z]/.test(c.seat)) if (!('put' in c && c.put === 'defendant' && c.seat === 'deskLeft')) sit('enter' in c ? c.enter : c.put, c.seat); } // 監獄、詢問室不用走位；沈柏舟無罪以後去辦公室，也不用走法庭的門
   const need = (n: Node, role: RoleId, door: DoorId, list: Iterable<SeatId>) => { for (const seat of list) if (!ROUTES[door][seat]) out.push({ where: n.id, what: `走位表沒有 ${role} 從 ${door} 到 ${seat} 的路線` }); };
   for (const n of s.nodes) for (const c of n.stage ?? []) {
     if ('enter' in c) need(n, c.enter, c.door, [c.seat]);
@@ -229,6 +229,7 @@ const ENDINGS: Record<string, (s: State) => string[]> = {
   ],
   J5: decided,
   K5: decided,
+  D6: (s) => [...decided(s), ...(test({ flag: 'f.j5.up' }, s) ? [] : ['沒有上級審的結果'])],
   A6: (s) => [...decided(s), ...(test({ flag: 'f.a6.end' }, s) ? [] : ['沒有判決確定後的結果'])],
 };
 

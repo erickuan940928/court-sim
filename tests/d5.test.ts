@@ -29,8 +29,8 @@ describe('辯護人線第五章', () => {
     expect(mine(one({ 'out.020': 'lie' }).steps).errors).toEqual(['ERR_FALSE_STORY']); expect(mine(one({ 'talk.010': 'tale' }).steps).errors).toEqual(['ERR_FALSE_STORY']);
     expect(mine(one({ 'ev.070': 'fake' }, from(COAT)).steps).errors).toEqual(['ERR_FALSE_STORY']);
   });
-  it('接在第四章後面，後面還沒有章節；隨機玩 500 次都走得完', () => {
-    expect(chapterAfter(BOOK, play('D4').at(-1)!.game)?.chapter.id).toBe('D5'); expect(chapterAfter(BOOK, one().steps.at(-1)!.game)).toBeUndefined();
+  it('接在第四章後面，後面接第六章；隨機玩 500 次都走得完', () => {
+    expect(chapterAfter(BOOK, play('D4').at(-1)!.game)?.chapter.id).toBe('D5'); expect(chapterAfter(BOOK, one().steps.at(-1)!.game)?.chapter.id).toBe('D6');
     randomPlays('D5', 500, [from(), from(COAT), from({}, COACH)], 20261230);
   });
 });

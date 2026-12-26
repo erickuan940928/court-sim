@@ -54,7 +54,8 @@ export const RISE: Partial<Record<ShotId, number>> = { asked: 0.185, askedTop: -
 const STANDING = { low: 1.4, high: 1.6, more: 0.24 };
 export function riseOf(id: ShotId, face?: Vec3): number {
   const up = id === 'asked' && face ? Math.max(0, Math.min(1, (face[1] - STANDING.low) / (STANDING.high - STANDING.low))) : 0;
-  return (RISE[id] ?? 0) + STANDING.more * up;
+  const more = up === 1 && roomy(id, false) ? 0.03 : STANDING.more; // 鏡位已經拉遠，人站直了還往上移，臉會跑到上方列後面（P12f）
+  return (RISE[id] ?? 0) + more * up;
 }
 export const SHOT_IDS = Object.keys(SHOTS) as ShotId[];
 

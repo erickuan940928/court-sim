@@ -62,7 +62,7 @@ export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nerv
 // 同一個物件寫了好幾個鍵，就是全部都要成立。路徑用點分隔，例：'ev.E4.admitted'
 export interface Cond { all?: Cond[]; any?: Cond[]; not?: Cond; flag?: string; eq?: [string, unknown]; gte?: [string, number] }
 export interface Effect { set?: [string, unknown]; add?: [string, number]; log?: string; run?: RuleId }   // log＝寫一行進紀錄；run（P7）＝呼叫 src/rules/verdict.ts 的 run[名稱](state)，再套用它回傳的 Effect
-export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final';   // P7；最後兩個是檢察官線（P10f）
+export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final' | 'trialD';   // P7；trial、final 是檢察官線（P10f），trialD 是辯護人線（P12f）
 export type VoteId = 'luo' | 'he' | 'penLuo' | 'penHe' | 'death' | 'total';   // P7：表決的題目
 
 export type StageCue =
@@ -252,6 +252,8 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 
 **檢察官線**（P10f）：走國民法官路線的規則，用 `f.a6` 分辨。第一審判決由 `trial` 算（CASE C22）；`final` 把確定的結果寫進 `f.a6.end`。只有第五、六章的瑕疵算審理的瑕疵；判無罪時，`ERR_EXCLUDED_MENTION` 不會讓判決被撤銷。結局頁的審級用 `epilogueA`。
 
+**辯護人線**（P12f）：走國民法官路線的規則，用 `f.d6` 分辨。第一審判決由 `trialD` 算（CASE C28），和 `trial` 共用 `decide`。辯護人的瑕疵不算審理的瑕疵。結局頁的審級用 `epilogueD`。
+
 ### 錯誤代碼對照
 
 | 代碼 | 發生後怎麼處理 |
@@ -271,7 +273,7 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 | `ERR_RIGHTS` | 檢察官線（P10a）。要警方趁律師還沒到先問。這一章只列在檢討，後面的章節再決定警詢筆錄怎麼處理 |
 | `ERR_HIDE_EVIDENCE` | 檢察官線（P10b）想把有問題的警詢筆錄抽掉；辯護人線（P12b）請家屬刪掉電腦資料。只列在檢討 |
 | `ERR_CONTACT` | 檢察官線（P10f）。評議的時候，向國民法官打聽他們的想法。書記官當場擋下來，只列在檢討 |
-| `ERR_FALSE_STORY` | 辯護人線（P12a、P12b、P12d、P12e）。教當事人或證人說謊、對法院說謊，或自己編造事實。只列在檢討 |
+| `ERR_FALSE_STORY` | 辯護人線（P12a、P12b、P12d～P12f）。教當事人或證人說謊、對法院說謊，或自己編造事實。只列在檢討 |
 | `ERR_PASS_MESSAGE` | 辯護人線（P12a～P12c）。答應替當事人叫證人湮滅證據（當場收回）。只列在檢討 |
 | `ERR_COACH` | 檢察官線（P10d）、辯護人線（P12c）。教證人說他沒有看到的事。只列在檢討 |
 | `ERR_LEAK` | 檢察官線（P10c）把偵查中的內容告訴記者；辯護人線（P12b、P12c）把卷裡的內容告訴家屬或記者。只列在檢討 |
