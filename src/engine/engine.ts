@@ -51,7 +51,7 @@ export function start(book: Book, id: string, o: { carry?: State; random?: () =>
   if (!fits(chapter, state)) apply(chapter.path!.set, state, say);
   const { view } = state;
   Object.assign(view, { date: chapter.date, light: 'day', seats: { ...chapter.cast }, posture: {}, mood: {}, held: {}, items: {} });
-  delete view.screen;
+  delete view.screen; delete view.record;
   state.stance = { fixed: {}, quiet: {} };
   for (const role of Object.keys(chapter.cast) as RoleId[]) view.posture[role] = homePosture(chapter.cast[role]);
   for (let i = 1; i <= chapter.audience; i++) view.posture[`citizen_${i}`] = 'sit';
@@ -203,6 +203,7 @@ function direct(node: Node, state: State, cues: Cue[]) {
     if ('hold' in cue) { if (cue.hold) view.held[cue.who] = cue.hold; else delete view.held[cue.who]; continue; }
     if ('lay' in cue) { if (cue.lay) view.items[cue.at] = cue.lay; else delete view.items[cue.at]; continue; }
     if ('screen' in cue) { if (cue.screen) view.screen = cue.screen; else delete view.screen; continue; }
+    if ('write' in cue) { if (cue.write === null) delete view.record; else view.record = [...(view.record ?? []), cue.write].slice(-6); continue; }
     if ('clear' in cue) {
       for (const role of Object.keys(view.posture) as RoleId[]) forget(role);
       cues.length = 0; // 這一步之前還沒演的走位也不用演了

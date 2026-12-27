@@ -54,6 +54,7 @@ export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Se
   const inquiry = BOOK.stories.find((s) => s.chapter.order >= 1 && s.chapter.line === 'prosecutor')!.chapter;
   const counsel = BOOK.stories.find((s) => s.chapter.order >= 1 && s.chapter.line === 'defender')!.chapter;
   const accused = BOOK.stories.find((s) => s.chapter.order >= 1 && s.chapter.line === 'defendant')!.chapter;
+  const recorder = BOOK.stories.find((s) => s.chapter.order >= 1 && s.chapter.line === 'clerk')!.chapter;
   const practice = BOOK.stories.find((s) => s.chapter.order === 0)!.chapter;
   const old = saved.ok;
   const title = old && BOOK.story(old.chapter).chapter.title;
@@ -70,6 +71,7 @@ export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Se
       role(`${old ? '從頭開始' : '開始'}：當檢察官`, '偵辦、起訴、出庭。玩得到結局。', inquiry.id),
       role(`${old ? '從頭開始' : '開始'}：當辯護人`, '接見、開庭、辯論，一直到判決確定。', counsel.id),
       role(`${old ? '從頭開始' : '開始'}：當被告`, '只有你知道那天晚上發生了什麼。玩得到結局。', accused.id),
+      role(`${old ? '從頭開始' : '開始'}：當書記官`, '不能決定結果，但是要寫下一切。目前玩得到第一章。', recorder.id),
       button('章節', nav.chapters),
       button('參觀法庭', () => { location.hash = 'dev-court'; }),
       button('參觀偵查庭', () => { location.hash = 'dev-inquiry'; }),
@@ -85,6 +87,7 @@ const LINES = [
   { line: 'prosecutor', name: '檢察官', about: '共六章，玩得到結局', groups: [[undefined, '']] },
   { line: 'defender', name: '辯護人', about: '共六章，玩得到結局', groups: [[undefined, '']] },
   { line: 'defendant', name: '被告', about: '共六章，玩得到結局', groups: [[undefined, '']] },
+  { line: 'clerk', name: '書記官', about: '目前玩得到第一章', groups: [[undefined, '']] },
 ] as const;
 
 export function showChapters(root: HTMLElement, nav: Nav, saves: Saves) {

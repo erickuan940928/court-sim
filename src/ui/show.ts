@@ -65,7 +65,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
   /** 手上、桌上、螢幕上的東西，和現在的比對。要在人就位之前做，換場時手才會直接到位 */
   function furnish(v: View) {
     for (const { id } of cast as { id: RoleId }[]) people.hold(id, v.held[id]);
-    rig.lay(v.items, v.screen);
+    rig.lay(v.items, v.screen, v.record);
   }
   function speak({ node }: Step) {
     if (node?.who && node.text && !node.voice) people.talk(node.who, Math.max(1000, [...node.text].length * 160));

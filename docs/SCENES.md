@@ -354,3 +354,9 @@ P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`scr
 - 刑場沿用 `chamber`，多一個看燈的鏡位 `chLamp`。`lying`、`hooded` 會自動載入沈柏舟的模型（`rolesIn`）。槍響的那一格是 `S6.cham.110`（`sound-cues.ts` 的 `SHOTS`）。
 - 作者工具多了兩個按鈕：「被告：從執行那天開始」「被告：直接到刑場」。
 - `ROOMY` 加了 `stDefendant`、`jsSeat`：手機橫放「特大」字，辯護人第一章看得到手銬，被告第四章看得到律師手上的紙。
+
+**書記官線第一章的場景**（P14a，`src/scene/rooms-life.ts`）：
+- `clerkRoom` 書記官辦公室：自己的桌子、服務櫃檯、卷宗架、月曆、掛鐘。來的人站在櫃檯外 `crVisitor`，`crTop` 看桌面。分日夜。
+- `recView` 從法庭書記官的位子看出去，`recTop` 看桌上的螢幕；`court`、`courtCitizen` 都能用。玩家就是書記官，這兩個鏡位不要放 `clerk`。
+- 物件 `deskPhone`、`twoCharges`、`servePaper`、`noticePaper`、`summonsPaper`。
+- `ROOMY` 加了 `crTop`、`recTop`、`chGuard`，`stDefendant` 再拉遠：手機橫放「特大」字，手銬和槍看得到。

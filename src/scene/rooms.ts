@@ -31,7 +31,7 @@ export interface Room {
   dispose: () => void;
 }
 /** 玩家不在畫面裡的場景，眼睛在哪裡 */
-export const EYES: Partial<Record<SceneId, Vec3>> = { detentionCourt: [0, 1.7, -7.88], office: [0, 1.45, -1.5], selection: [...citizen.EYES.selection], briefing: [...citizen.EYES.briefing], plant: [...inv.PLANT_EYES], inquiry: [...inv.INQUIRY_EYES], inquiryWitness: [...inv.INQUIRY_EYES], inquiryDefense: [...inv.DEFENSE_EYES], station: [...inv.STATION_EYES], prison: [...inv.STATION_EYES], chamber: [...inv.CHAMBER_EYES], jailVisit: [...inv.STATION_EYES], shop: [0, 1.6, -0.9], works: [...inv.PLANT_EYES], worksAfter: [...inv.PLANT_EYES], car: [...own.CAR_EYES], hotel: [...own.HOTEL_EYES], stationSuspect: [...inv.STATION_EYES], inquirySuspect: [...own.SUSPECT_EYES], holding: [...own.HOLDING_EYES], intake: [...own.INTAKE_EYES], cell: [...own.CELL_EYES], jailMeet: [...inv.STATION_EYES], visitRoom: [...own.VISIT_EYES], prisonMeet: [...inv.STATION_EYES] };
+export const EYES: Partial<Record<SceneId, Vec3>> = { detentionCourt: [0, 1.7, -7.88], office: [0, 1.45, -1.5], selection: [...citizen.EYES.selection], briefing: [...citizen.EYES.briefing], plant: [...inv.PLANT_EYES], inquiry: [...inv.INQUIRY_EYES], inquiryWitness: [...inv.INQUIRY_EYES], inquiryDefense: [...inv.DEFENSE_EYES], station: [...inv.STATION_EYES], prison: [...inv.STATION_EYES], chamber: [...inv.CHAMBER_EYES], jailVisit: [...inv.STATION_EYES], shop: [0, 1.6, -0.9], works: [...inv.PLANT_EYES], worksAfter: [...inv.PLANT_EYES], car: [...own.CAR_EYES], hotel: [...own.HOTEL_EYES], stationSuspect: [...inv.STATION_EYES], inquirySuspect: [...own.SUSPECT_EYES], holding: [...own.HOLDING_EYES], intake: [...own.INTAKE_EYES], cell: [...own.CELL_EYES], jailMeet: [...inv.STATION_EYES], visitRoom: [...own.VISIT_EYES], prisonMeet: [...inv.STATION_EYES], clerkRoom: [0, 1.45, -1.5] };
 export const DESK_LAMP: Vec3 = [0.72, 1.3, -0.35];
 
 /** 時針、分針要轉的弧度 */
@@ -89,7 +89,7 @@ const plain = (build: (b: Builder, p: Parts) => void, own?: (b: Builder, p: Part
 export const ROOMS: Partial<Record<SceneId, (materials: MaterialSet) => Room>> = {
   detentionCourt: createDetentionCourt, office: createOffice,
   selection: plain(citizen.selection), courtCitizen: plain(citizen.courtCitizen, citizen.courtCitizenChief, { build: citizen.courtCitizenGavel, at: citizen.GAVEL_AT }), briefing: plain(citizen.briefing), plant: plain(inv.plant), inquiry: plain(inv.inquiry), inquiryWitness: plain(inv.inquiryWitness), inquiryDefense: plain(inv.inquiry), station: clocked(inv.station, inv.STATION_CLOCK), prison: clocked(inv.prison, inv.PRISON_CLOCK), chamber: plain(inv.chamber), jailVisit: plain(inv.jailVisit), shop: plain(own.shop), works: plain(own.works), worksAfter: plain(own.worksAfter), car: plain(own.car), hotel: plain(own.hotel),
-  stationSuspect: clocked(inv.station, inv.STATION_CLOCK), inquirySuspect: plain(inv.inquiry), holding: plain(own.holding), intake: plain(own.intake), cell: plain(own.cell), jailMeet: plain(inv.jailVisit), visitRoom: plain(own.visitRoom), prisonMeet: clocked(inv.prison, inv.PRISON_CLOCK),
+  stationSuspect: clocked(inv.station, inv.STATION_CLOCK), inquirySuspect: plain(inv.inquiry), holding: plain(own.holding), intake: plain(own.intake), cell: plain(own.cell), jailMeet: plain(inv.jailVisit), visitRoom: plain(own.visitRoom), prisonMeet: clocked(inv.prison, inv.PRISON_CLOCK), clerkRoom: clocked(own.clerkRoom, own.CLERK_CLOCK),
 };
 
 const PI = Math.PI, TOP = 0.75;

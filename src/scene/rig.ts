@@ -4,7 +4,7 @@ import type { ItemId, PictureId, SceneId, SpotId } from '../engine/types.ts';
 import { createCourt, type Court } from './court.ts';
 import { createMaterials, type MaterialSet } from './materials.ts';
 import { People } from './people.ts';
-import { exhibitTable, free, item, screens, SPOTS, sweep } from './props.ts';
+import { exhibitTable, free, item, recordScreen, screens, SPOTS, sweep } from './props.ts';
 import { SCREENS } from './rooms-citizen.ts';
 import { DESK_LAMP, EYES, LIGHT, ROOMS, type Room } from './rooms.ts';
 import { SHOTS, type ShotId } from './shots.ts';
@@ -28,6 +28,8 @@ export class Rig {
   private table: THREE.Group | undefined;
   private screens = screens();
   private picture: PictureId | undefined;
+  /** 書記官桌上的螢幕（P14a） */
+  private readonly notes = recordScreen();
 
   constructor(host: HTMLElement, shot: ShotId, mobile: boolean, scenes: readonly SceneId[] = ['court']) {
     const stage = this.stage = new Stage(host, shot, mobile);
@@ -42,7 +44,7 @@ export class Rig {
     const { people } = this;
     if (court) stage.scene.add(court.group);
     for (const room of this.rooms.values()) stage.scene.add(room.group);
-    stage.scene.add(people.group);
+    stage.scene.add(people.group, this.notes.group);
     this.enter(scenes[0]!, 'day', '');
     stage.faceOf = (id) => {
       const { to } = SHOTS[id];
@@ -84,7 +86,7 @@ export class Rig {
       this.stage.scene.add(this.screens.group);
     }
     // 只有辦公室和被告線的場景（P13a）分日夜
-    const v = LIGHT[['office', 'works', 'worksAfter', 'car', 'hotel', 'cell'].includes(scene) ? (scene === 'car' && light === 'night' ? 'street' : light) : 'day'];
+    const v = LIGHT[['office', 'works', 'worksAfter', 'car', 'hotel', 'cell', 'clerkRoom'].includes(scene) ? (scene === 'car' && light === 'night' ? 'street' : light) : 'day'];
     this.stage.setLight(v);
     (this.materials.get('sky') as THREE.MeshBasicMaterial).color.set(v.sky);
     (this.materials.get('lamp') as THREE.MeshBasicMaterial).color.set(v.lamp);
@@ -94,7 +96,8 @@ export class Rig {
   }
 
   /** 桌上的東西和螢幕，和現在的比對，只換有變的。先 enter 換好場景 */
-  lay(items: Partial<Record<SpotId, ItemId>>, picture?: PictureId) {
+  lay(items: Partial<Record<SpotId, ItemId>>, picture?: PictureId, record?: readonly string[]) {
+    this.notes.show(this.scene === 'court' || this.scene === 'courtCitizen' ? record : undefined);
     const spots = SPOTS[this.scene as keyof typeof SPOTS] ?? {};
     for (const [at, old] of this.things) if (items[at] !== old.id || !spots[at]) { free(old.object); this.things.delete(at); }
     for (const at of Object.keys(items) as SpotId[]) {

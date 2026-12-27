@@ -225,3 +225,39 @@ export const VISIT_CAMS = {
 // ── 監獄，從他的位子看出去（P13f）：檢察官坐在對面，和 prison 同一個房間 ──
 export const PRISON_MEET: Record<string, Place> = { pmSeat: { at: [0.1, 0, 1.0], turn: PI, face: 1.3 } };
 export const PRISON_MEET_CAMS = { pmSeat: { from: [-0.14, 1.5, -1.42], to: 'pmSeat', fov: [36, 46], lift: true } } as const;
+
+// ── 法院的書記官辦公室（P14a）。玩家坐在自己的桌子後面，正面是服務櫃檯，來的人站在櫃檯外面；右邊（畫面左側）是同事的桌子和卷宗架 ──
+export const CLERK_ROOM: Record<string, Place> = { crVisitor: { at: [0.12, 0, 1.42], turn: PI, face: 1.6 } };
+export const CLERK_CLOCK = [-0.55, 2.25, 2.97] as const;
+export function clerkRoom(b: Builder, k: Parts) {
+  const left = -3.0, right = 3.0, back = -2.2, front = 3.0, h = 2.8;
+  shell(b, left, right, back, front, h, 'floor');
+  for (const s of [-1, 1]) b.box('plastic', 0.02, 0.1, front - back, s * (right - 0.01), 0.05, 0.4); b.box('plastic', right * 2, 0.1, 0.02, 0, 0.05, front - 0.01);
+  for (const x of [-1.5, 1.5]) for (const z of [-0.7, 1.6]) { b.box('lamp', 1.3, 0.03, 0.3, x, h - 0.012, z); b.box('metal', 1.36, 0.02, 0.36, x, h - 0.008, z); }
+  // 自己的桌子：螢幕背面朝外、卷宗、筆筒、釘卷的工具
+  b.at(0, 0, -0.55, PI, () => k.desk(b, 1.9, 0.8)); b.at(0, 0, -1.2, 0, () => k.chair(b, false));
+  b.at(-0.74, TOP, -0.52, PI - 0.5, () => { b.box('black', 0.2, 0.012, 0.15, 0, 0.006, 0); b.box('black', 0.04, 0.1, 0.02, 0, 0.05, -0.02); b.box('black', 0.46, 0.28, 0.022, 0, 0.2, -0.02); });
+  for (const [x, z, n] of [[0.42, -0.4, 6], [0.72, -0.44, 4]] as const) b.at(x, TOP, z, 0.06, () => { for (let i = 0; i < n; i++) b.box(i % 3 === 1 ? 'pink' : 'paper', 0.23, 0.03, 0.31, (i % 2) * 0.01, 0.016 + i * 0.031, (i % 3) * 0.008); });
+  b.at(0.14, TOP, -0.3, 0.4, () => { b.cylinder('blue', 0.04, 0.09, 0, 0.045, 0); for (let i = 0; i < 3; i++) b.cylinder('black', 0.005, 0.15, -0.012 + i * 0.012, 0.11, (i % 2) * 0.012, { z: (i - 1) * 0.14 }); });
+  // 服務櫃檯，左右各留一點空；右邊可以推推車進來
+  b.at(0.75, 0, 0.72, 0, () => { b.box('oak', 2.9, 0.04, 0.5, 0, 1.0, 0); b.box('plastic', 2.8, 0.98, 0.4, 0, 0.49, 0); b.box('walnut', 2.9, 0.08, 0.42, 0, 0.04, 0); k.shadow(b, 2.9, 0.5); });
+  b.at(1.05, 1.02, 0.72, PI, () => { b.box('steel', 0.24, 0.1, 0.3, 0, 0.05, 0); for (let i = 0; i < 3; i++) b.box('paper', 0.21, 0.006, 0.28, 0, 0.104 + i * 0.007, 0, { y: i * 0.03 }); });
+  // 門、掛鐘、月曆、公告
+  b.at(-1.75, 0, front - 0.02, PI, () => k.door(b, 0.95, 2.1, 1));
+  b.at(CLERK_CLOCK[0], CLERK_CLOCK[1], CLERK_CLOCK[2], PI, () => { b.cylinder('black', 0.2, 0.05, 0, 0, 0, { x: PI / 2 }); b.cylinder('plastic', 0.18, 0.02, 0, 0, 0.022, { x: PI / 2 }); for (let i = 0; i < 12; i++) { const t = i * PI / 6; b.box('black', 0.012, i % 3 ? 0.02 : 0.04, 0.004, Math.sin(t) * 0.155, Math.cos(t) * 0.155, 0.034, { z: -t }); } });
+  b.at(-0.55, 1.5, front - 0.02, PI, () => { b.box('paper', 0.52, 0.66, 0.012, 0, 0, 0); b.box('red', 0.52, 0.12, 0.016, 0, 0.27, 0); for (let r = 0; r < 5; r++) for (let i = 0; i < 7; i++) b.box(r === 2 && i === 1 ? 'red' : 'steel', 0.036, 0.03, 0.004, -0.21 + i * 0.07, 0.13 - r * 0.085, 0.009); });
+  // 牆邊的卷宗架，一格一格的卷
+  b.at(1.45, 0, front - 0.22, PI, () => {
+    const W = 2.7, H = 2.15; b.box('steel', W, H, 0.02, 0, H / 2, -0.17); for (let i = 0; i <= 3; i++) b.box('metal', 0.03, H, 0.36, (i / 3 - 0.5) * (W - 0.03), H / 2, 0); for (let i = 0; i <= 5; i++) b.box('metal', W, 0.03, 0.36, 0, 0.06 + i * (H - 0.09) / 5, 0);
+    let seed = 23; const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) { let x = (c / 3 - 0.5) * W + 0.05; const end = ((c + 1) / 3 - 0.5) * W - 0.05, y = 0.075 + r * (H - 0.09) / 5; while (x < end - 0.06) { const t = 0.05 + random() * 0.06, q = 0.27 + random() * 0.05; if (random() < 0.92 && x + t < end) b.box(['paper', 'pink', 'paper', 'pink', 'blue'][Math.floor(random() * 5)]!, t - 0.004, q, 0.24, x + t / 2, y + q / 2, 0.03); x += t; } }
+  });
+  // 兩側：同事的桌子和一疊疊的卷；窗戶
+  for (const s of [-1, 1]) b.at(s * 2.45, 0, -0.75, -s * PI / 2, () => { k.desk(b, 1.5, 0.7); k.monitor(b, 0.35, 0.02, TOP, -0.2); for (let n = 0; n < 2; n++) for (let i = 0; i < 5 + n * 3; i++) b.box(i % 4 === 2 ? 'pink' : 'paper', 0.23, 0.03, 0.31, -0.2 - n * 0.28 + (i % 2) * 0.01, TOP + 0.016 + i * 0.031, 0); });
+  b.at(right - 0.02, 1.6, 0.9, -PI / 2, () => { b.box('sky', 1.5, 1.1, 0.01, 0, 0, 0); for (const s of [-1, 1]) { b.box('metal', 0.05, 1.2, 0.05, s * 0.77, 0, 0.02); b.box('metal', 1.58, 0.05, 0.05, 0, s * 0.57, 0.02); } b.box('metal', 0.04, 1.1, 0.04, 0, 0, 0.02); });
+}
+export const CLERK_CAMS = {
+  clerkRoom: { from: [0.1, 1.6, -1.85], to: [-0.15, 1.12, 1.2], fov: [54, 68] }, crVisitor: { from: [-0.12, 1.5, -1.15], to: 'crVisitor', fov: [36, 46], lift: true }, crTop: { from: [-0.24, 1.42, -1.18], to: [-0.24, 0.75, -0.67], fov: [36, 48], lift: true },
+  // 開庭時從書記官的位子看出去、看自己的螢幕。通常的法庭和國民法官法庭，書記官坐同一個位子
+  recView: { from: [-0.72, 1.36, -6.15], to: [0.05, 1.08, -1.6], fov: [54, 68] }, recTop: { from: [-1.3, 1.14, -6.26], to: [-1.12, 0.975, -5.645], fov: [31, 68], lift: true },
+} as const;

@@ -15,6 +15,8 @@ export interface View {
   held: Partial<Record<RoleId, HeldId>>;
   items: Partial<Record<SpotId, ItemId>>;
   screen?: PictureId;
+  /** 書記官螢幕上的筆錄，最多六行（P14a） */
+  record?: string[];
 }
 export interface State {
   role: string | null; route: 'ordinary' | 'citizen' | null; truth: 'A' | 'B' | 'C'; detention: string | null;
@@ -78,7 +80,7 @@ export function apply(effects: Effect[] | undefined, state: State, log: (text: s
 
 export const JUDGES: readonly RoleId[] = ['presiding', 'judge_a', 'judge_b', 'judge_a_plain', 'judge_b_plain', 'judge_warrant', 'judge_duty'];
 /** 這些位子沒有椅子，只能站著 */
-export const STANDING_SEATS: readonly SeatId[] = ['witness', 'specialInterpreter', 'bailiff', 'cBailiff', 'deskLeft', 'deskRight', 'plantLeft', 'plantRight', 'inqBailiff', 'stPolice', 'prGuard', 'chInmate', 'chDoctor', 'chGuard', 'chClerk', 'jvDoor', 'jvGuard', 'shCai', 'wkLuo', 'wkHe', 'wkRuan', 'hoPolice', 'ssDoor', 'hdBailiff', 'inGuard', 'ceGuard'];
+export const STANDING_SEATS: readonly SeatId[] = ['witness', 'specialInterpreter', 'bailiff', 'cBailiff', 'deskLeft', 'deskRight', 'plantLeft', 'plantRight', 'inqBailiff', 'stPolice', 'prGuard', 'chInmate', 'chDoctor', 'chGuard', 'chClerk', 'jvDoor', 'jvGuard', 'shCai', 'wkLuo', 'wkHe', 'wkRuan', 'hoPolice', 'ssDoor', 'hdBailiff', 'inGuard', 'ceGuard', 'crVisitor'];
 /** 法檯上的國民法官和備位，說話、舉手都坐著，和法官一樣（ENGINE G8 第 5 點） */
 const isJuror = (seat: SeatId | undefined) => /^(citizen|reserve)\d$/.test(seat ?? '');
 /** 說話時不用起立的人 */
