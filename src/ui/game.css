@@ -165,3 +165,5 @@ html:not(.hints) .choices small{display:none}
 /* 個別詢問：名單縮成一小張，桌子後面的候選人和號碼牌才看得到。名單可以往上捲 */
 .bottom.form.beside{top:auto} .beside .say{flex:0 1 auto!important;max-height:21dvh!important} .beside .slip{min-height:0;padding-top:8px} .beside .slip h3,.beside .slip dl{display:none}
 @media (orientation:landscape) and (max-height:480px){ .bottom.pick.form.beside{top:calc(56px + env(safe-area-inset-top));align-items:end} .bottom.pick.form.beside .say{height:auto;max-height:36dvh!important} }
+.record ol{display:grid;gap:14px;padding:0;list-style:none} .record li{padding:12px 14px;border-left:3px solid var(--line)} .record li.other{border-color:var(--accent)} .record h3{display:flex;justify-content:space-between;gap:12px} .record h3 span{font-weight:400;font-size:.84em;color:var(--soft)} .record li.other h3 span{color:inherit;font-weight:700}
+.record li>div{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px} .record small{display:block;color:var(--soft);font-size:.84em} @media (max-width:560px){.record li>div{grid-template-columns:1fr}}

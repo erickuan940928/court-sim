@@ -55,7 +55,7 @@ export const nodes: Node[] = [
     ] },
   { id: 'C1.duty.020', if: is('duty', 'desk'), cam: 'crVisitor', who: 'clerk_inv', law: ['國法細則§86Ⅲ'], text: '等一下，信封上寫「處理強制處分之法官」。這個不是給你們審判長的吧？', next: 'C1.duty.040' },
   { id: 'C1.duty.030', if: is('duty', 'back'), cam: 'crVisitor', who: 'clerk_inv', law: ['國法細則§86Ⅰ'], text: '這包真的要收啦。人還關著，今天就要有法官看。你問一下分案的同事？', next: 'C1.duty.040' },
-  { id: 'C1.duty.040', cam: 'clerkRoom', stage: [{ hold: null, who: 'clerk_inv' }], law: ['國法細則§93'], text: '你把那一包另外登記，送去給別的法官。三箱卷證推走了，你的桌上只剩下起訴書。', next: 'C1.copy.010' },
+  { id: 'C1.duty.040', cam: 'clerkRoom', fade: true, stage: [...room], law: ['國法細則§93'], text: '你把那一包另外登記，送去給別的法官。三箱卷證推走了，你的桌上只剩下起訴書。', next: 'C1.copy.010' },
 
   // ── 2/3 兩個版本、記者 ──
   { id: 'C1.copy.010', fade: true, cam: 'crTop', step: '編卷', date: '2027-02-03 10:00', stage: [...room, { lay: 'twoCharges', at: 'desk' }], law: ['國法§43Ⅳ', '刑訴§54Ⅰ'], text: '檢察官送來更正後的起訴書，刪掉了一句話。現在你桌上有兩份。',
@@ -222,7 +222,7 @@ export const docs: Doc[] = [
   { id: 'c1.dates', title: '期限表（你自己做的）', for: ME, body: ['選任期日：六月七日。三十日以前通知候選國民法官；調查表在十日以前送回來。', '第一次審判期日：六月八日。被告的傳票，七日以前送達。', '證人的傳票：到場期日二十四小時以前送達。', '審判筆錄：每次開庭後三日內整理好。'] },
   { id: 'c1.charge', title: '起訴書（節本）', for: ME, body: ['被告：沈柏舟。', '犯罪事實：被告於民國一一五年十月十六日晚間，在澄安市永峻印刷廠內，持鈍器殺害羅永峻、何素雲。', '所犯法條：刑法第二百七十一條第一項，兩罪。', { if: is('copy', 'both'), text: '卷內註記：二月一日收到原本，二月三日收到更正後的版本，兩份都編在卷內。' }, { if: is('copy', 'shred'), text: '卷內註記：二月一日收到的那一份已經銷毀，由地檢署補送影本。' }, { if: is('copy', 'swap'), text: '卷內註記：收文日期曾經誤寫，已經改回二月三日。' }] },
   { id: 'c1.prep', title: '三月十六日準備程序筆錄（節本）', for: ME, if: { any: [is('line', 'full'), is('line', 'short'), is('line', 'mine')] }, body: [
-    { if: any(is('box', 'sign'), is('box', 'open')), text: '辯護人：偵查卷證一度留在法院，請記明。' }, '審判長問：檢察官起訴你殺害羅永峻和何素雲。你承認嗎？',
+    { if: any(is('box', 'sign'), is('box', 'open')), text: '辯護人：偵查卷證一度留在法院，請記明。' }, '審判長問：你承認嗎？',
     { if: is('line', 'full'), text: '被告答：不承認。我進去的時候，他們已經倒在地上了。' }, { if: is('line', 'short'), text: '被告答：否認犯罪。' }, { if: is('line', 'mine'), text: '被告答：承認到過現場，但否認殺人。' },
     { if: any(is('fix', 'note'), is('fix', 'change'), is('fix', 'refuse')), text: '被告答：我挪用公司的錢，怕被發現，拿了帳冊就走。沒有報警，是我不對。' }, { if: any(is('fix', 'note'), is('fix', 'change'), is('fix', 'refuse')), text: '被告及辯護人補充：怕被發現的是挪用公款。' }] },
 ];

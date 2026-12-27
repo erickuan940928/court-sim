@@ -25,8 +25,8 @@ describe('書記官線第一章', () => {
     const text = (picks: Picks) => { const { state } = run(picks).steps.at(-1)!.game; return docBody(visibleDocs(BOOK.story('C1'), state).find((d) => d.id === 'c1.prep')!, state).join(''); };
     expect(text({})).toContain('他們已經倒在地上了'); expect(text({ 'first.070': 'short' })).not.toContain('倒在地上'); expect(text(WORST)).toContain('偵查卷證一度留在法院');
   });
-  it('書記官不知道真相；第二章還沒做；隨機玩 500 次', () => {
-    expect(JSON.stringify(BOOK.story('C1').nodes)).not.toContain('"truth"'); expect(chapterAfter(BOOK, run().steps.at(-1)!.game)).toBeUndefined();
+  it('書記官不知道真相；接第二章；隨機玩 500 次', () => {
+    expect(JSON.stringify(BOOK.story('C1').nodes)).not.toContain('"truth"'); expect(chapterAfter(BOOK, run().steps.at(-1)!.game)?.chapter.id).toBe('C2');
     randomPlays('C1', 500, [endOf(run().steps), endOf(run(WORST).steps)], 20270201);
   });
 });

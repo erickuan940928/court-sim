@@ -360,3 +360,5 @@ P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`scr
 - `recView` 從法庭書記官的位子看出去，`recTop` 看桌上的螢幕；`court`、`courtCitizen` 都能用。玩家就是書記官，這兩個鏡位不要放 `clerk`。
 - 物件 `deskPhone`、`twoCharges`、`servePaper`、`noticePaper`、`summonsPaper`。
 - `ROOMY` 加了 `crTop`、`recTop`、`chGuard`，`stDefendant` 再拉遠：手機橫放「特大」字，手銬和槍看得到。
+
+**書記官線第二、三章**（P14b、P14c）：場景都沿用。法庭用 `courtCitizen`，把 `nine()` 裡的 `clerk` 拿掉。螢幕的字照實際寬度斷行，標點不放行首，最多七列，放不下時從最舊的整行拿掉。物件 `minutesBook`、`verdictCopy`、`appealForm`、`petition`、`audioPlayer`。結局頁的對照樣式是 `game.css` 的 `.record`。

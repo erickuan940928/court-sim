@@ -1,6 +1,7 @@
 // 結局頁（來自 docs/samples/widgets.ts，規則在 ENGINE G6）。放在整頁的 <main class="page ending"> 裡
 import type { State } from '../engine/state.ts';
 import type { Choice, Cond, Ending } from '../engine/types.ts';
+import { fill } from '../engine/state.ts';
 import { epilogue, live } from '../rules/verdict.ts';
 import { h } from './dom.ts';
 
@@ -34,6 +35,11 @@ export function endingPage({ state, ending, test, chapters, choiceOf, cite, day,
     night.focus({ preventScroll: true });
   } }, '看那天晚上發生了什麼事');
 
+  // 書記官線：法庭上說的，和玩家寫的（P14c）
+  const record = ending.record && h('section', { class: 'record' }, h('h2', {}, '你寫的筆錄'), h('p', { class: 'note' }, '先列法庭上說的話，再列你當時打進去的字。後來更正過的，也列出原來寫的。'),
+    h('ol', {}, ...ending.record.map((r) => h('li', { class: test(r.same) ? 'same' : 'other' }, h('h3', {}, r.who, h('span', {}, test(r.same) ? '有記到' : '不一樣')),
+      h('div', {}, h('p', {}, h('small', {}, '說的'), r.said), h('p', {}, h('small', {}, '寫的'), fill(r.wrote, state)))))));
+
   const review = chapters.map(({ id, title }) => {
     const mine = state.choices.filter((c) => c.node.startsWith(`${id}.`));
     if (!mine.length) return h('p', { class: 'note' }, `${title}：這次沒有玩，用的是預設狀態。`);
@@ -55,6 +61,7 @@ export function endingPage({ state, ending, test, chapters, choiceOf, cite, day,
 
   return [h('h1', {}, '判決之後'),
     h('section', { 'aria-label': '判決與上級審' }, courts, ...story.notes.map((n) => h('p', { class: 'note' }, n)), story.law.length > 0 && h('p', { class: 'note' }, story.law.map(cite).join('、'))),
+    ...(record ? [record] : []),
     h('section', { class: 'truth' }, h('h2', {}, '真相'), show),
     h('section', {}, h('h2', {}, '程序檢討'), ...review),
     h('section', {}, h('h2', {}, '再玩一次'), menu)];

@@ -7,6 +7,8 @@ import * as a4 from './a4.ts';
 import * as a5 from './a5.ts';
 import * as a6 from './a6.ts';
 import * as c1 from './c1.ts';
+import * as c2 from './c2.ts';
+import * as c3 from './c3.ts';
 import * as d1 from './d1.ts';
 import * as d2 from './d2.ts';
 import * as d3 from './d3.ts';
@@ -31,4 +33,4 @@ import * as s4 from './s4.ts';
 import * as s5 from './s5.ts';
 import * as s6 from './s6.ts';
 
-export const BOOK = new Book([demo, j1, j2, j3, j4, j5, k1, k2, k3, k4, k5, a1, a2, a3, a4, a5, a6, d1, d2, d3, d4, d5, d6, s1, s2, s3, s4, s5, s6, c1]);
+export const BOOK = new Book([demo, j1, j2, j3, j4, j5, k1, k2, k3, k4, k5, a1, a2, a3, a4, a5, a6, d1, d2, d3, d4, d5, d6, s1, s2, s3, s4, s5, s6, c1, c2, c3]);

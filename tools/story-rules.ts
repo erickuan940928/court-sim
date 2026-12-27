@@ -45,6 +45,7 @@ export function checkStory(book: Book, law: LawText, codes: ReadonlySet<string>,
     if (s.ending) {
       const { truth, match, close } = s.ending;
       for (const t of [close, ...match.map((m) => m.text), ...Object.values(truth).flatMap((x) => [x.title, ...x.body])]) out.push(...checkText('結局頁', t));
+      for (const r of s.ending.record ?? []) for (const t of [r.who, r.said]) out.push(...checkText('筆錄對照', t));
       if (JSON.stringify(match.at(-1)?.if) !== '{}') out.push({ where: '結局頁', what: 'match 的最後一條不能有條件' });
     }
     for (const d of s.docs) for (const t of [d.title, ...(typeof d.mark === 'string' ? [d.mark] : (d.mark ?? []).map((m) => m.text)), ...d.body.map((b) => (typeof b === 'string' ? b : b.text))]) out.push(...checkText(`文件 ${d.id}`, t));

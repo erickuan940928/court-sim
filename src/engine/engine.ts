@@ -203,7 +203,7 @@ function direct(node: Node, state: State, cues: Cue[]) {
     if ('hold' in cue) { if (cue.hold) view.held[cue.who] = cue.hold; else delete view.held[cue.who]; continue; }
     if ('lay' in cue) { if (cue.lay) view.items[cue.at] = cue.lay; else delete view.items[cue.at]; continue; }
     if ('screen' in cue) { if (cue.screen) view.screen = cue.screen; else delete view.screen; continue; }
-    if ('write' in cue) { if (cue.write === null) delete view.record; else view.record = [...(view.record ?? []), cue.write].slice(-6); continue; }
+    if ('write' in cue) { if (cue.write === null) delete view.record; else view.record = [...(view.record ?? []).slice(0, cue.over ? -1 : undefined), fill(cue.write, state)].slice(-6); continue; }
     if ('clear' in cue) {
       for (const role of Object.keys(view.posture) as RoleId[]) forget(role);
       cues.length = 0; // 這一步之前還沒演的走位也不用演了
@@ -286,7 +286,8 @@ function playBefore(book: Book, story: Story, random: () => number, loose: numbe
   const before = chapterBefore(book, story.chapter);
   if (!before) return undefined;
   const carry = playBefore(book, before, random, loose);
-  let step = start(book, before.chapter.id, { random: () => 0, ...(carry && { carry }) });
+  let step = start(book, before.chapter.id, { random: before.chapter.line === 'clerk' ? random : () => 0, // 書記官線的判決看這一章的亂數（P14c）
+    ...(carry && { carry }) });
   for (let k = 0; k < LIMIT && step.node; k++) {
     const pick = wander(step, random, loose);
     step = pick === null ? next(book, step.game) : choose(book, step.game, pick);
