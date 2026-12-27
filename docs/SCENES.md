@@ -333,3 +333,10 @@ P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`scr
 - 位子 `shCai`、`wkLuo`、`wkHe`、`wkRuan`、`hoPolice`；看物件的鏡位 `shTop`、`wkTop`、`carSeat`、`hoTop`。
 - 物件 `goods`、`ledger`、`talkPhone`、`dialPhone`、`ticketPhone`、`homePhone`、`carKey`。
 - 人物多了 `victim_luo`（Construction_Male_02，拿掉安全帽）、`victim_he`（Medical_Female_01，衣服改色）。
+
+**被告線第二章的場景**（P13b，`src/scene/rooms-life.ts`）：
+- `stationSuspect` 分局、`inquirySuspect` 偵查庭：和 `station`、`inquiry` 同一個房間，換成沈柏舟的位子看出去。`ssPolice`、`ssLawyer` 是對面同一張椅子，先後坐警察和律師；`ssDoor` 站在門口；`isLawyer` 是坐在旁邊的律師。
+- `holding` 候審室：長椅、鐵條，法警站在外面（`hdBailiff`），`hdBench` 看長椅上的東西。
+- `intake` 看守所的報到處：櫃檯、保管袋的層架、右邊的鐵門和舍房走廊。管理員站 `inGuard`（用法警的模型，不顯示名牌），`inTop` 看櫃檯，`inGate` 看鐵門。
+- 物件 `belongings`（保管的東西）、`uniform`（號碼 2613）、`custodyPaper`（押票）。
+- `ROOMY` 加了看物件的鏡位：手機橫放「特大」字，選項不會再蓋住車鑰匙、帳冊、手套帆布麻繩。

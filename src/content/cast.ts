@@ -18,6 +18,7 @@ export const CAST: CastMember[] = [
   { id: 'prosecutor', name: '梁書瑜', title: '公訴檢察官', duty: 'prosecutor' },
   { id: 'prosecutor_inv', name: '顧衡之', title: '偵查檢察官', duty: 'prosecutor' },
   { id: 'defender', name: '溫若瑾', title: '辯護人', duty: 'lawyer' },
+  { id: 'defender_plain', name: '溫若瑾', title: '辯護人' },
   { id: 'clerk', name: '鄒雅雯', title: '書記官', duty: 'clerk' },
   { id: 'clerk_plain', name: '鄒雅雯', title: '書記官' },
   { id: 'interpreter', name: '庭內通譯', title: '點呼、傳遞卷證', duty: 'interpreter' },

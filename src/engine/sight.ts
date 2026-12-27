@@ -20,11 +20,12 @@ export const SEES: Record<CamId, readonly SeatId[]> = {
   chamber: [], chInmate: ['chInmate'], chDoctor: ['chDoctor'], chGuard: ['chGuard'], chClerk: ['chClerk'], chMat: [], chShot: [],
   inquiry: [], inqDefendant: ['inqDefendant'], inqDefender: ['inqDefender'], inqClerk: ['inqClerk'], inqWall: [],
   shop: [], shCai: ['shCai'], shTop: [], works: [], wkLuo: ['wkLuo'], wkHe: ['wkHe'], wkRuan: ['wkRuan'], wkDoor: [], wkSafe: [], wkTop: [], car: [], carSeat: [], hotel: [], hoPolice: ['hoPolice'], hoDoor: [], hoTop: [], hoWindow: [],
+  ssPolice: ['ssPolice'], ssLawyer: ['ssLawyer'], ssDoor: ['ssDoor'], isLawyer: ['inqDefender'], holding: [], hdBailiff: ['hdBailiff'], hdBench: [], intake: [], inGuard: ['inGuard'], inTop: [], inGate: [],
   room: [], desk: ['deskLeft', 'deskRight'], deskLeft: ['deskLeft'], deskRight: ['deskRight'],
 };
 
 /** 看物件用的鏡位，不拍說話的人（P7b）；後面是一定要有東西的位置，任一個就可以 */
-export const LOOKS: Partial<Record<CamId, readonly SpotId[]>> = { exhibit: ['exhibit'], benchTop: ['bench', 'slip'], deskTop: ['desk'], screen: [], crowd: [], askedTop: ['asked'], wall: [], cScreen: [], cCrowd: [], cBenchTop: ['bench', 'slip'], tableTop: ['table'], plantDoor: [], plantSafe: [], plantTop: ['work'], stTop: ['interview'], jvTop: ['interview'], stWall: [], prTop: ['interview'], prDoor: [], prClock: [], chMat: ['floor'], chShot: ['floor'], shTop: ['table'], wkTop: ['work'], wkDoor: [], wkSafe: [], carSeat: ['table'], hoDoor: [], hoTop: ['table'], hoWindow: [] };
+export const LOOKS: Partial<Record<CamId, readonly SpotId[]>> = { exhibit: ['exhibit'], benchTop: ['bench', 'slip'], deskTop: ['desk'], screen: [], crowd: [], askedTop: ['asked'], wall: [], cScreen: [], cCrowd: [], cBenchTop: ['bench', 'slip'], tableTop: ['table'], plantDoor: [], plantSafe: [], plantTop: ['work'], stTop: ['interview'], jvTop: ['interview'], stWall: [], prTop: ['interview'], prDoor: [], prClock: [], chMat: ['floor'], chShot: ['floor'], shTop: ['table'], wkTop: ['work'], wkDoor: [], wkSafe: [], carSeat: ['table'], hoDoor: [], hoTop: ['table'], hoWindow: [], hdBench: ['table'], inTop: ['table'], inGate: [] };
 /** 拍螢幕的鏡位，螢幕一定要開著 */
 export const SCREEN_CAMS: readonly CamId[] = ['screen', 'wall', 'cScreen'];
 
@@ -65,6 +66,8 @@ export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: re
   chamber: { cams: CHAMBER, seats: ['chInmate', 'chDoctor', 'chGuard', 'chClerk'] },
   prison: { cams: PRISON, seats: ['prInmate', 'prGuard'] },
   shop: { cams: SHOP, seats: ['shCai'] }, works: { cams: WORKS, seats: ['wkLuo', 'wkHe', 'wkRuan'] }, worksAfter: { cams: ['works', 'wkDoor', 'wkSafe', 'wkTop'], seats: [] }, car: { cams: CAR, seats: [] }, hotel: { cams: HOTEL, seats: ['hoPolice'] },
+  stationSuspect: { cams: ['station', 'ssPolice', 'ssLawyer', 'ssDoor', 'stTop', 'stWall'], seats: ['ssPolice', 'ssLawyer', 'ssDoor'] }, inquirySuspect: { cams: ['inqWall', 'inqProsecutor', 'inqClerk', 'isLawyer'], seats: ['inqProsecutor', 'inqClerk', 'inqDefender', 'inqBailiff'] },
+  holding: { cams: ['holding', 'hdBailiff', 'hdBench'], seats: ['hdBailiff'] }, intake: { cams: ['intake', 'inGuard', 'inTop', 'inGate'], seats: ['inGuard'] },
   jailVisit: { cams: JAIL, seats: ['jvDefendant', 'jvDoor', 'jvGuard'] },
   station: { cams: STATION, seats: ['stDefendant', 'stPolice'] },
   inquiryDefense: { cams: ['inquiry', 'inqDefendant', 'inqClerk', 'inqWall', 'inqProsecutor'], seats: ['inqClerk', 'inqDefendant', 'inqProsecutor', 'inqBailiff'] },

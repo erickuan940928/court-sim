@@ -19,7 +19,7 @@ const TITLE: Partial<Record<RoleId, string>> = {
   witness_ruan: '證人', witness_cai: '證人', witness_gao: '證人', police_jiang: '證人，偵查佐', expert_fang: '鑑定人，法醫師', expert_qiu: '鑑定人，精神科醫師',
 };
 /** 只有一位，筆錄直接寫職稱 */
-const BY_TITLE: RoleId[] = ['prosecutor', 'prosecutor_inv', 'defender', 'defendant', 'clerk', 'clerk_plain', 'bailiff', 'daughter', 'interpreter'];
+const BY_TITLE: RoleId[] = ['prosecutor', 'prosecutor_inv', 'defender', 'defender_plain', 'defendant', 'clerk', 'clerk_plain', 'bailiff', 'daughter', 'interpreter'];
 
 /** me：這個人是不是玩家自己；titles：這一章另外指定的職稱 */
 export function person(id: RoleId, me = false, titles: Partial<Record<RoleId, string>> = {}): Person {

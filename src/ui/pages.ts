@@ -69,7 +69,7 @@ export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Se
       role(`${old ? '從頭開始' : '開始'}：當法官`, '開庭、評議、寫判決。玩得到結局。', first.id, old ? undefined : 'go'),
       role(`${old ? '從頭開始' : '開始'}：當檢察官`, '偵辦、起訴、出庭。玩得到結局。', inquiry.id),
       role(`${old ? '從頭開始' : '開始'}：當辯護人`, '接見、開庭、辯論，一直到判決確定。', counsel.id),
-      role(`${old ? '從頭開始' : '開始'}：當被告`, '只有你知道那天晚上發生了什麼。目前玩得到第一章。', accused.id),
+      role(`${old ? '從頭開始' : '開始'}：當被告`, '只有你知道那天晚上發生了什麼。目前玩得到第二章。', accused.id),
       button('章節', nav.chapters),
       button('參觀法庭', () => { location.hash = 'dev-court'; }),
       button('參觀偵查庭', () => { location.hash = 'dev-inquiry'; }),
@@ -84,7 +84,7 @@ const LINES = [
   { line: undefined, name: '法官', about: '三位法官、國民法官兩條路線，都玩得到結局', groups: [[undefined, '共同的章節'], ['ordinary', '由三位法官審理'], ['citizen', '由國民法官一起審判']] },
   { line: 'prosecutor', name: '檢察官', about: '共六章，玩得到結局', groups: [[undefined, '']] },
   { line: 'defender', name: '辯護人', about: '共六章，玩得到結局', groups: [[undefined, '']] },
-  { line: 'defendant', name: '被告', about: '目前玩得到第一章', groups: [[undefined, '']] },
+  { line: 'defendant', name: '被告', about: '目前玩得到第二章', groups: [[undefined, '']] },
 ] as const;
 
 export function showChapters(root: HTMLElement, nav: Nav, saves: Saves) {

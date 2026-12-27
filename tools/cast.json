@@ -42,6 +42,9 @@
    "src": "Adults/Female_Adult_05",
    "robe": true
   },
+  "defender_plain": {
+   "src": "Adults/Female_Adult_05"
+  },
   "clerk": {
    "src": "Adults/Female_Adult_09",
    "robe": true

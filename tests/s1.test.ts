@@ -22,7 +22,7 @@ describe('被告線第一章', () => {
     const page = (t: State['truth']) => { const { steps } = one(t); const g = steps.at(-1)!.game; const d = visibleDocs(BOOK.story('S1'), g.state).find((x) => x.id === 's1.mind')!; return docBody(d, g.state).join(''); };
     expect(new Set((['A', 'B', 'C'] as const).map(page)).size).toBe(3); expect(page('C')).toContain('不是你做的');
   });
-  it('後面還沒有章節；隨機玩 500 次都走得完', () => {
-    expect(chapterAfter(BOOK, one('A').steps.at(-1)!.game)).toBeUndefined(); randomPlays('S1', 500, [freshState('A'), freshState('B'), freshState('C')], 20270101);
+  it('後面接第二章；隨機玩 500 次都走得完', () => {
+    expect(chapterAfter(BOOK, one('A').steps.at(-1)!.game)?.chapter.id).toBe('S2'); randomPlays('S1', 500, [freshState('A'), freshState('B'), freshState('C')], 20270101);
   });
 });
