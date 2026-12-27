@@ -3,8 +3,8 @@
 每完成一個小項就更新。下次開工只要讀這份檔案，就要能知道從哪裡接。
 
 ## 目前做到哪
-- 目前階段：P13b 被告線二「二十四小時」，做完（已合併回本機的 `main`，成品已更新），等使用者試玩。**P13b 還沒有推送到 GitHub**；GitHub 和公開網址目前是 P13a（`9c8aa43`）
-- 下一步：使用者說可以，才 `git push origin main`（不要強制推送），等檢查和 Pages 通過後核對公開網址。不要先做被告第三章（P13c）。`D6.wait.010` 沈太太來電那一格先不要改（使用者決定）。舊存檔在槍響後沒有頭罩，不用修（使用者決定）
+- 目前階段：P13b 被告線二「二十四小時」，做完，已推送到 GitHub（`2627003`），成品和公開網址都已更新
+- 下一步：等使用者指示，不要先做被告第三章（P13c）。P13b 驗收段落最後列的小問題先不要改，下一包會一起修（使用者決定）。`D6.wait.010` 沈太太來電那一格先不要改（使用者決定）。舊存檔在槍響後沒有頭罩，不用修（使用者決定）
 - **GitHub**：2026-12-25 上傳到公開的 https://github.com/erickuan940928/court-sim ，程式在 `main`。推送用 `git push origin main`，不要強制推送，不要推其他階段的分支。登入工具在 `~/.local/gh/bin/gh`（登入由使用者自己做）。commit 的名字和 email 維持原樣、README 寫保留所有權利且不加授權檔，都是使用者決定的
 - **GitHub Pages**：2026-12-25 使用者同意開啟，網址 https://erickuan940928.github.io/court-sim/ ，外人也看得到 3D 人物。由 `.github/workflows/pages.yml` 自動發布：推送 `main` 後先跑 `npm run check`，全部通過才發布 `dist`（含 Rocketbox 授權檔），沒過就維持舊版。所以推送 `main` 等於更新這個網址，要等使用者說可以才推送。claude.ai 的成品頁面是分開的，照舊另外更新
 - **換檔時不要蓋掉**（使用者 2026-12-25 指定保留）：`src/content/j4.ts` 的 `J4.exh.140` 有 `stage: [{ screen: null }]`；手機橫放且有物件時「繼續」排在文字右邊（`src/ui/play.ts` 的 `look`、`src/ui/game.css` 最後一段）；`src/scene/props.ts` 開頭的型別匯入、`Arms` 的建構子、最後的 `sweep()`；`src/scene/shots.ts` 的 `RISE`、`MEET_RISE`、`riseOf`；`src/ui/game.css` 裡 `.ballot.counted` 第四、五列的淡入順序；`src/scene/rooms-citizen.ts` 把法槌拆成 `courtCitizenGavel`（範本裡它和椅子、名牌同一組，不能動）；`src/content/names.ts` 是我們的姓名職稱檔（原名 `people.ts`，P8b 改名），`src/content/people.ts` 是附檔的站位表，不要弄混
@@ -568,6 +568,7 @@ P0
 - 2026-12-25｜審查庭也能用 `screen` 鏡位；開發頁 `?dev=props` 一次看全部物件｜檢查用
 - 2026-12-25｜內容檢查隨機玩 900 次還沒出現的格，改用找路走過去｜`J5.again.120` 很少見；測試檔也拆開平行跑
 - 2026-12-27｜P13b 做在分支 `p13b-prep`，合併回 `main`，等使用者說可以才推送｜patch 從 `9c8aa43` 後的本機 `main` 直接套用成功，沒有手動合併，劇本、場景、模型沒有自己改，也沒有重跑 `build-models.mjs`
+- 2026-12-27｜P13b 推送到 GitHub（`2627003`，一般 push）｜檢查和 Pages 都通過，公開網址 164 個檔案和本機打包檔相同，被告第二章在公開網址從選單玩到檢討頁，沒有錯誤。這一筆紀錄只在本機，下次一起推送
 
 ## P10 可以直接用的東西
 - 結局頁 `src/ui/ending.ts` 兩條路線共用，列哪幾章看 `route`；評議、上級審全部在 `src/rules/verdict.ts`。
