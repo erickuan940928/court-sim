@@ -347,3 +347,10 @@ P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`scr
 - `visitRoom` 家屬接見室：隔著玻璃，太太坐 `vwWife`，`vwTop` 看話筒。
 - 物件 `meal`、`noteSlip`、`newspaper`、`pills`、`handset`。
 - 新人物 `jailer` 管理員、`cellmate` 阿國、`wife` 沈太太。`tools/looks.mjs` 多了 `knit`，把無袖上衣變成長袖。檢察官線、辯護人線的看守所照舊，沒有換人。
+
+**被告線第五、六章的場景**（P13e、P13f）：
+- 法庭沿用 `courtCitizen`，沈柏舟不出現；沈太太坐 `guest2`。
+- `prisonMeet` 監獄確認身分的房間：和 `prison` 同一個房間，檢察官坐對面 `pmSeat`。
+- 刑場沿用 `chamber`，多一個看燈的鏡位 `chLamp`。`lying`、`hooded` 會自動載入沈柏舟的模型（`rolesIn`）。槍響的那一格是 `S6.cham.110`（`sound-cues.ts` 的 `SHOTS`）。
+- 作者工具多了兩個按鈕：「被告：從執行那天開始」「被告：直接到刑場」。
+- `ROOMY` 加了 `stDefendant`、`jsSeat`：手機橫放「特大」字，辯護人第一章看得到手銬，被告第四章看得到律師手上的紙。

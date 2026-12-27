@@ -43,7 +43,7 @@ function secret(title: HTMLElement) {
 /** 作者工具（#dev-author）：從預設狀態試玩，不讀也不蓋掉存檔 */
 export function showAuthor(root: HTMLElement, nav: Nav, tools: { fresh: (chapter: string) => void; node: (id: string) => void }) {
   page(root, '', h('h1', {}, '作者工具'), note('從預設狀態開始，不會動到你的存檔。玩到一半離開，進度不會留下來。玩完按「下一章」，就回到一般的玩法，會存檔。'),
-    h('section', { class: 'menu' }, h('h2', {}, '死刑執行'), button('從收到執行令開始', () => tools.node('A6.exec.010'), 'go'), button('直接到刑場', () => tools.node('A6.exec.174')), button('從求刑開始', () => tools.node('A6.pen.020'))),
+    h('section', { class: 'menu' }, h('h2', {}, '死刑執行'), button('從收到執行令開始', () => tools.node('A6.exec.010'), 'go'), button('直接到刑場', () => tools.node('A6.exec.174')), button('從求刑開始', () => tools.node('A6.pen.020')), button('被告：從執行那天開始', () => tools.node('S6.day.010')), button('被告：直接到刑場', () => tools.node('S6.cham.010'))),
     ...LINES.map((x) => h('section', { class: 'menu' }, h('h2', {}, `${x.name}：從預設狀態開始`), ...BOOK.stories.map((s) => s.chapter).filter((c) => c.order >= 1 && c.line === x.line).map((c) => button(c.title, () => tools.fresh(c.id))))),
     h('div', { class: 'menu' }, button('回首頁', nav.home)));
 }
@@ -69,7 +69,7 @@ export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Se
       role(`${old ? '從頭開始' : '開始'}：當法官`, '開庭、評議、寫判決。玩得到結局。', first.id, old ? undefined : 'go'),
       role(`${old ? '從頭開始' : '開始'}：當檢察官`, '偵辦、起訴、出庭。玩得到結局。', inquiry.id),
       role(`${old ? '從頭開始' : '開始'}：當辯護人`, '接見、開庭、辯論，一直到判決確定。', counsel.id),
-      role(`${old ? '從頭開始' : '開始'}：當被告`, '只有你知道那天晚上發生了什麼。目前玩得到第四章。', accused.id),
+      role(`${old ? '從頭開始' : '開始'}：當被告`, '只有你知道那天晚上發生了什麼。玩得到結局。', accused.id),
       button('章節', nav.chapters),
       button('參觀法庭', () => { location.hash = 'dev-court'; }),
       button('參觀偵查庭', () => { location.hash = 'dev-inquiry'; }),
@@ -84,7 +84,7 @@ const LINES = [
   { line: undefined, name: '法官', about: '三位法官、國民法官兩條路線，都玩得到結局', groups: [[undefined, '共同的章節'], ['ordinary', '由三位法官審理'], ['citizen', '由國民法官一起審判']] },
   { line: 'prosecutor', name: '檢察官', about: '共六章，玩得到結局', groups: [[undefined, '']] },
   { line: 'defender', name: '辯護人', about: '共六章，玩得到結局', groups: [[undefined, '']] },
-  { line: 'defendant', name: '被告', about: '目前玩得到第四章', groups: [[undefined, '']] },
+  { line: 'defendant', name: '被告', about: '共六章，玩得到結局', groups: [[undefined, '']] },
 ] as const;
 
 export function showChapters(root: HTMLElement, nav: Nav, saves: Saves) {

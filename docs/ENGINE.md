@@ -31,7 +31,7 @@ export type RoleId =            // CASE.md C2；presiding 是審判長。citizen
   | 'witness_ruan' | 'witness_cai' | 'witness_gao' | 'police_jiang' | 'expert_fang' | 'expert_qiu'
   | `citizen_${number}` | 'reserve_1' | 'reserve_2'
   | 'candidate_07' | 'candidate_12' | 'candidate_19' | 'candidate_23' | 'candidate_28' | 'candidate_31';   // P8a：候選國民法官，名字顯示「07 號」，職稱「候選國民法官」
-export type SceneId = 'court' | 'courtCitizen' | 'office' | 'detentionCourt' | 'deliberation' | 'selection' | 'briefing' | 'plant' | 'inquiry' | 'inquiryWitness' | 'inquiryDefense' | 'station' | 'prison' | 'chamber' | 'jailVisit' | 'shop' | 'works' | 'worksAfter' | 'car' | 'hotel' | 'stationSuspect' | 'inquirySuspect' | 'holding' | 'intake' | 'cell' | 'jailMeet' | 'visitRoom';   // 最後五個是被告線（P13a），位置在 rooms-life.ts
+export type SceneId = 'court' | 'courtCitizen' | 'office' | 'detentionCourt' | 'deliberation' | 'selection' | 'briefing' | 'plant' | 'inquiry' | 'inquiryWitness' | 'inquiryDefense' | 'station' | 'prison' | 'chamber' | 'jailVisit' | 'shop' | 'works' | 'worksAfter' | 'car' | 'hotel' | 'stationSuspect' | 'inquirySuspect' | 'holding' | 'intake' | 'cell' | 'jailMeet' | 'visitRoom' | 'prisonMeet';   // 最後五個是被告線（P13a），位置在 rooms-life.ts
 export type SeatId =            // SCENES.md S1
   | 'presiding' | 'judgeLeft' | 'judgeRight' | 'clerk' | 'interpreter' | 'prosecutor' | 'participant' | 'companion'
   | 'defender' | 'defendant' | 'witness' | 'specialInterpreter' | 'waiting' | 'bailiff'
@@ -40,7 +40,7 @@ export type SeatId =            // SCENES.md S1
   | `citizen${number}` | 'judgeA' | 'chief' | 'judgeB' | 'reserve1' | 'reserve2' | 'cProsecutor' | 'cParticipant' | 'cCompanion' | 'cDefender' | 'cDefendant' | 'cBailiff'
   | `meet${number}` | 'meetJudgeA' | 'meetJudgeB'
   | `guest${number}`                                // P8b：國民法官法庭的旁聽席，guest1～guest6
-  | 'plantLeft' | 'plantRight' | 'inqClerk' | 'inqDefendant' | 'inqDefender' | 'inqBailiff' | 'inqProsecutor' | 'stDefendant' | 'stPolice' | 'prInmate' | 'prGuard' | 'chInmate' | 'chDoctor' | 'chGuard' | 'chClerk' | 'jvDefendant' | 'jvDoor' | 'jvGuard' | 'shCai' | 'wkLuo' | 'wkHe' | 'wkRuan' | 'hoPolice' | 'ssPolice' | 'ssLawyer' | 'ssDoor' | 'hdBailiff' | 'inGuard' | 'ceMate' | 'ceGuard' | 'jsSeat' | 'vwWife'   // P10a、P10b：印刷廠、偵查庭，位置在 rooms-inv.ts
+  | 'plantLeft' | 'plantRight' | 'inqClerk' | 'inqDefendant' | 'inqDefender' | 'inqBailiff' | 'inqProsecutor' | 'stDefendant' | 'stPolice' | 'prInmate' | 'prGuard' | 'chInmate' | 'chDoctor' | 'chGuard' | 'chClerk' | 'jvDefendant' | 'jvDoor' | 'jvGuard' | 'shCai' | 'wkLuo' | 'wkHe' | 'wkRuan' | 'hoPolice' | 'ssPolice' | 'ssLawyer' | 'ssDoor' | 'hdBailiff' | 'inGuard' | 'ceMate' | 'ceGuard' | 'jsSeat' | 'vwWife' | 'pmSeat'   // P10a、P10b：印刷廠、偵查庭，位置在 rooms-inv.ts
   | 'deskLeft' | 'deskRight';                       // 辦公室裡站在書桌對面，左右是玩家看過去的左右
 export type CamId =             // SCENES.md S7
   | 'bench' | 'judges' | 'gallery' | 'defense' | 'witness' | 'prosecutor' | 'defender' | 'defendant' | 'victim'
@@ -54,7 +54,7 @@ export type CamId =             // SCENES.md S7
   | 'plant' | 'plantLeft' | 'plantRight' | 'plantDoor' | 'plantSafe' | 'plantTop' | 'inquiry' | 'inqDefendant' | 'inqDefender' | 'inqClerk' | 'inqWall' | 'inqProsecutor' | 'station' | 'stDefendant' | 'stPolice' | 'stTop' | 'stWall' | 'prison' | 'prInmate' | 'prGuard' | 'prDoor' | 'prTop' | 'prClock' | 'chamber' | 'chInmate' | 'chDoctor' | 'chGuard' | 'chClerk' | 'chMat' | 'chShot' | 'jail' | 'jvDefendant' | 'jvDoor' | 'jvWindow' | 'jvTop'
   | 'shop' | 'shCai' | 'shTop' | 'works' | 'wkLuo' | 'wkHe' | 'wkRuan' | 'wkDoor' | 'wkSafe' | 'wkTop' | 'car' | 'carSeat' | 'hotel' | 'hoPolice' | 'hoDoor' | 'hoTop' | 'hoWindow'
   | 'ssPolice' | 'ssLawyer' | 'ssDoor' | 'isLawyer' | 'holding' | 'hdBailiff' | 'hdBench' | 'intake' | 'inGuard' | 'inTop' | 'inGate'
-  | 'cell' | 'ceMate' | 'ceGuard' | 'ceTop' | 'ceWindow' | 'jsSeat' | 'visitRoom' | 'vwWife' | 'vwTop';   // P8b：國民法官法庭的近景和看物件的鏡位、會議室的 6 號和桌面
+  | 'cell' | 'ceMate' | 'ceGuard' | 'ceTop' | 'ceWindow' | 'jsSeat' | 'visitRoom' | 'vwWife' | 'vwTop' | 'pmSeat' | 'chLamp';   // P8b：國民法官法庭的近景和看物件的鏡位、會議室的 6 號和桌面
 export type HeldId = 'cuffs' | 'phone' | 'paper' | 'oath' | 'gun' | 'syringe';   // P7b：戴著、拿著的東西。oath（P8a）＝舉右手，手上沒有東西
 export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defendant' | 'floor' | 'asked' | 'table' | 'work' | 'interview';   // P7b：東西放在哪裡，SCENES S11
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
@@ -68,7 +68,7 @@ export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nerv
 // 同一個物件寫了好幾個鍵，就是全部都要成立。路徑用點分隔，例：'ev.E4.admitted'
 export interface Cond { all?: Cond[]; any?: Cond[]; not?: Cond; flag?: string; eq?: [string, unknown]; gte?: [string, number] }
 export interface Effect { set?: [string, unknown]; add?: [string, number]; log?: string; run?: RuleId }   // log＝寫一行進紀錄；run（P7）＝呼叫 src/rules/verdict.ts 的 run[名稱](state)，再套用它回傳的 Effect
-export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final' | 'trialD';   // P7；trial、final 是檢察官線（P10f），trialD 是辯護人線（P12f）
+export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final' | 'trialD' | 'askS' | 'trialS';   // P7；trial、final 是檢察官線（P10f），trialD 是辯護人線（P12f）
 export type VoteId = 'luo' | 'he' | 'penLuo' | 'penHe' | 'death' | 'total';   // P7：表決的題目
 
 export type StageCue =
@@ -259,6 +259,8 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 **檢察官線**（P10f）：走國民法官路線的規則，用 `f.a6` 分辨。第一審判決由 `trial` 算（CASE C22）；`final` 把確定的結果寫進 `f.a6.end`。只有第五、六章的瑕疵算審理的瑕疵；判無罪時，`ERR_EXCLUDED_MENTION` 不會讓判決被撤銷。結局頁的審級用 `epilogueA`。
 
 **辯護人線**（P12f）：走國民法官路線的規則，用 `f.d6` 分辨。第一審判決由 `trialD` 算（CASE C28），和 `trial` 共用 `decide`。辯護人的瑕疵不算審理的瑕疵。結局頁的審級用 `epilogueD`。
+
+**被告線**（P13f）：走國民法官路線的規則，用 `f.s6` 分辨。`askS` 決定檢察官求什麼刑，`trialS` 算第一審判決（CASE C34），和其他兩條線共用 `decide`。被告的瑕疵不算審理的瑕疵。結局頁的審級用 `epilogueS`。
 
 ### 錯誤代碼對照
 

@@ -44,8 +44,8 @@ describe('被告線第四章', () => {
     expect(run('S4', from('A', {}, {}, { wife: 'not' }), { 'first.050': 'deny' }).path).toContain('home.050'); expect(run('S4', from('A', {}, {}, {})).path).not.toContain('home.050');
     expect(run('S4', from('A', {}, {}, {}), { 'gao.030': 'push' }).path).toContain('gao.040'); expect(run('S4', from('A', {}, { say: 'part' }, {}), { 'gao.030': 'push' }).path).toContain('gao.050');
   });
-  it('後面還沒有章節；隨機玩 500 次', () => {
-    expect(chapterAfter(BOOK, run('S4', from('A', {}, {}, {})).steps.at(-1)!.game)).toBeUndefined();
+  it('後面接第五章；隨機玩 500 次', () => {
+    expect(chapterAfter(BOOK, run('S4', from('A', {}, {}, {})).steps.at(-1)!.game)?.chapter.id).toBe('S5');
     randomPlays('S4', 500, [from('A', { car: 'yes', book: 'burn' }, {}, { last: 'admit', wife: 'not' }), from('B', { car: 'hide' }, { say: 'part' }, { last: 'deny' }), from('C', {}, { say: 'part' }, {}), from('C', {}, {}, { last: 'admit' })], 20270404);
   });
 });

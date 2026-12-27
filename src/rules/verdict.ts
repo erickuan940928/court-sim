@@ -253,7 +253,7 @@ export function appeal(s: Facts): Appeal {
   if (any('REASON_CONTRADICTION')) return end('quash', 'reason');
   if (citizen && (guilty || !s.f.a6) && any('PREJUDICE', 'EXCLUDED_MENTION')) return end('quash', 'sway');
   if (!citizen && guilty && weighed) return end('quash', 'thin');               // 通常程序的二審是覆審，可以重新評價證據
-  const trialOnly = s.f.d6 ? [] : s.role?.startsWith('prosecutor') ? s.choices.filter(c => /^A[56]\./.test(c.node ?? '')) : s.choices;   // 檢察官線：偵查中的瑕疵不是審理的瑕疵。辯護人線：辯護人做不好，不是法院的瑕疵
+  const trialOnly = s.f.d6 || s.f.s6 ? [] : s.role?.startsWith('prosecutor') ? s.choices.filter(c => /^A[56]\./.test(c.node ?? '')) : s.choices;   // 檢察官線：偵查中的瑕疵不是審理的瑕疵。辯護人線：辯護人做不好，不是法院的瑕疵
   return end('dismiss', trialOnly.some(c => c.verdict === 'flaw' || c.verdict === 'illegal') ? 'flaw' : 'clean');
 }
 
@@ -297,6 +297,19 @@ export function shiftD(s: Facts): number {
 /** 對刑度表示過意見，審判長主張十五年，否則主張無期徒刑 */
 const trialD = (s: Facts) => decide(s, guiltD(s), shiftD(s), s.f.d6?.mild === 'both' ? 'years' : 'life', false);
 
+// ── 被告線（P13f，CASE C34）：玩家是被告，不參加評議 ──
+/** 妨害追查、叫證人改口、裝病、不肯還錢、在法庭上失控。四件以上而且不認罪，檢察官求處死刑 */
+export const badS = (s: Facts) => { const { s1 = {}, s3 = {}, s4 = {}, s5 = {} } = s.f; return [s3.note === 'yes', s1.door === 'push', s1.book === 'burn', s3.mind === 'act', s4.pay === 'no', s5.ruan === 'shout', s5.gao === 'you'].filter(Boolean).length; };
+export const askOf = (s: Facts): 'death' | 'life' | 'years' => s.f.s6?.guilty ? (s.f.s4?.pay === 'pay' || s.f.s4?.book === 'give' ? 'years' : 'life') : badS(s) >= 4 ? 'death' : 'life';
+/** 認罪而且有其他證據，一定有罪。不認罪：照實回答難堪的問題 −1；外套能用而且說明過怎麼沾到的 −1；說法前後不一、叫證人改口、亂指控，一件 +1（在檢察官面前認過又否認 +2） */
+export function shiftS(s: Facts): number {
+  const { s2 = {}, s3 = {}, s5 = {}, s6 = {} } = s.f;
+  if (s6.guilty) return 9;
+  const lost = [s3.note === 'yes', used(s, 'E4') && (s2.coat === 'lie' || s5.coat === 'deny'), s5.ruan === 'shout', s5.gao === 'you', s5.why === 'other', s6.last === 'blame', s.f.s4?.guilty === true].filter(Boolean).length;
+  return lost + (s3.last === 'admit' ? 2 : 0) - (s5.talk === 'all' && s5.why === 'fear' ? 1 : 0) - (used(s, 'E4') && s5.coat === 'held' ? 1 : 0);
+}
+const trialS = (s: Facts) => decide(s, guiltD(s), shiftS(s), s.f.s6?.ask, true);
+
 /** 確定以後要執行什麼 */
 function finalOf(s: Facts): 'free' | 'years' | 'life' | 'death' {
   const guilty = s.verdict!.luo !== 'none', a = guilty || s.f.a6?.up === 'appeal' ? appeal(s) : null;
@@ -308,6 +321,7 @@ function finalOf(s: Facts): 'free' | 'years' | 'life' | 'death' {
 export function epilogue(s: Facts) {
   if (s.f.a6) return epilogueA(s);
   if (s.f.d6) return epilogueD(s);
+  if (s.f.s6) return epilogueS(s);
   const a = appeal(s), final = a.death && a.how === 'dismiss', upheld = a.how === 'dismiss' && a.crimes.luo === 'none' && a.crimes.he === 'none';
   const courts = [
     { court: '第一審　澄安地方法院', date: s.f.j5.day as string, result: mainText(s).join(''), why: '', law: [] as string[] },
@@ -344,6 +358,17 @@ function epilogueD(s: Facts) {
   courts.push({ court: '第三審　最高法院', date: '2028-04-14', result: '上訴駁回，判決確定。', why: '第三審只審查判決有沒有違背法令，沒有找到這樣的錯誤。', law: ['刑訴§377'] });
   if (s.f.d6.again !== 'wait') courts.push({ court: '聲請再審', date: '2028-07-03', result: '沈柏舟用後巷住戶的陳述書，聲請再審。', why: '法院還沒有決定。故事就說到這裡。', law: ['刑訴§420Ⅰ⑥', '刑訴§427②'] });
   return { courts, notes: s.f.d6.again === 'wait' ? ['判決確定以後，只要發現足以動搖判決的新證據，還是可以聲請再審。'] : [], law: s.f.d6.again === 'wait' ? ['刑訴§420Ⅰ⑥'] : [] as string[] };
+}
+
+/** 被告線：無罪，檢察官上訴，第二審維持就確定；有罪沒有上訴，第一審就確定；死刑一定走到第三審和執行 */
+function epilogueS(s: Facts) {
+  const guilty = s.verdict!.luo !== 'none', first = { court: '第一審　澄安地方法院', date: s.f.j5.day as string, result: mainText(s).join(''), why: '', law: [] as string[] }, death = s.sentence?.total === 'death', none: string[] = [];
+  if (guilty && !death && s.f.s6.up === 'no') return { courts: [first], notes: ['你和檢察官都沒有上訴，判決確定。'], law: ['刑訴§349'] };
+  const a = appeal(s), second = { court: '第二審　高等法院', date: '2027-12-17', result: a.result, why: a.why, law: a.law };
+  if (!guilty) return { courts: [first, second, ...(s.f.s6.door === 'tell' && s.truth !== 'C' ? [{ court: '聲請再審', date: '2028-03-06', result: '檢察官以被告在法庭外承認為理由，聲請再審。', why: '無罪確定以後，被告自己承認犯罪，檢察官可以為他的不利益聲請再審。法院還沒有決定。', law: ['刑訴§422②'] }] : [])], notes: ['第二審維持無罪以後，再上訴的理由限制得更嚴。檢察官沒有再上訴，判決確定。'], law: ['速審法§9Ⅰ'] };
+  if (death) return { courts: [first, second, { court: '第三審　最高法院', date: '2028-06-16', result: '上訴駁回，死刑確定。', why: '死刑案件在第三審也要開庭辯論，法官也要一致同意。案件送到法務部，等待執行。', law: ['刑訴§389Ⅰ', '憲判8'] }, { court: '執行', date: '2028-11-16', result: '法務部令准之後，在監獄執行死刑。', why: '', law: ['刑訴§461', '刑訴§462'] }], notes: ['兩位被害人算不算「情節最嚴重」，實務上還有爭議。遊戲裡的結果只是其中一種可能。'], law: none };
+  return { courts: [first, second, { court: '第三審　最高法院', date: '2028-04-14', result: '上訴駁回，判決確定。', why: '第三審只審查判決有沒有違背法令，沒有找到這樣的錯誤。', law: ['刑訴§377'] },
+    ...(s.f.s6.retry === 'file' ? [{ court: '聲請再審', date: '2028-07-03', result: '用後巷住戶的陳述書，聲請再審。', why: '法院還沒有決定。故事就說到這裡。', law: ['刑訴§420Ⅰ⑥', '刑訴§427②'] }] : [])], notes: [] as string[], law: none };
 }
 
 export const run: Record<RuleId, (s: Facts) => Effect[]> = {
@@ -405,5 +430,8 @@ export const run: Record<RuleId, (s: Facts) => Effect[]> = {
   appeal: s => { const a = appeal(s); return [j5('up', { how: a.how, ground: a.ground, result: a.result, why: a.why, death: a.death && a.how === 'dismiss' })]; },
   trial,
   trialD,
+  /** 被告線：檢察官求什麼刑 */
+  askS: s => [set('f.s6.ask', askOf(s))],
+  trialS,
   final: s => [set('f.a6.end', finalOf(s))],
 };

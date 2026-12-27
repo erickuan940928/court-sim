@@ -145,6 +145,7 @@ export function rolesIn(story: Story): RoleId[] {
   for (const n of story.nodes) for (const c of n.stage ?? []) {
     if ('enter' in c) out.add(c.enter);
     if ('put' in c) out.add(c.put);
+    if ('lay' in c && c.lay === 'lying') out.add('defendant');   // 被告線：他自己不在畫面裡，刑場才看得到（P13f）
     if ('audience' in c) for (let i = 1; i <= c.audience; i++) out.add(`citizen_${i}` as RoleId);
   }
   return [...out];

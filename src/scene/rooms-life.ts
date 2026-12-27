@@ -221,3 +221,7 @@ export const VISIT_EYES = [0, 1.25, -0.75] as const;
 export const VISIT_CAMS = {
   visitRoom: { from: [0.5, 1.5, -1.75], to: [0, 1.15, 1.2], fov: [56, 70] }, vwWife: { from: [0.06, 1.38, -0.75], to: 'vwWife', fov: [38, 48], lift: true }, vwTop: { from: [0.02, 1.5, -0.62], to: [0.02, 0.79, -0.05], fov: [36, 50], lift: true },
 } as const;
+
+// ── 監獄，從他的位子看出去（P13f）：檢察官坐在對面，和 prison 同一個房間 ──
+export const PRISON_MEET: Record<string, Place> = { pmSeat: { at: [0.1, 0, 1.0], turn: PI, face: 1.3 } };
+export const PRISON_MEET_CAMS = { pmSeat: { from: [-0.14, 1.5, -1.42], to: 'pmSeat', fov: [36, 46], lift: true } } as const;
