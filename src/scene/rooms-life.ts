@@ -261,3 +261,51 @@ export const CLERK_CAMS = {
   // 開庭時從書記官的位子看出去、看自己的螢幕。通常的法庭和國民法官法庭，書記官坐同一個位子
   recView: { from: [-0.72, 1.36, -6.15], to: [0.05, 1.08, -1.6], fov: [54, 68] }, recTop: { from: [-1.3, 1.14, -6.26], to: [-1.12, 0.975, -5.645], fov: [31, 68], lift: true },
 } as const;
+
+// ── 國民法官線（P15a）：花店、自己的房間，還有從候選人、備位、5 號的位子看出去 ──
+/** 沒有自己椅子的位子：審判長在選任會場、會議室的位置，法官線是玩家自己 */
+export const JUROR: Record<string, Place> = { fsBoss: { at: [0.42, 0, 1.12], turn: PI, face: 1.6 }, hallChief: { at: [0, 0, -4.2], turn: 0, face: 1.3 }, meetChief: { at: [0, 0, -2.45], turn: 0, face: 1.3 } };
+export const FLOWER_TABLE = [-0.32, 0.92, 0.2] as const, MY_DESK = [-0.12, TOP, 0.5] as const;
+const bud = new THREE.IcosahedronGeometry(1, 1);
+export function flower(b: Builder, k: Parts) {
+  const left = -2.6, right = 2.6, back = -2.4, front = 2.8, h = 2.9; let seed = 31; const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  shell(b, left, right, back, front, h, 'concrete');
+  for (const x of [-1.1, 1.1]) { b.box('lamp', 0.16, 0.05, 1.5, x, h - 0.1, 0.3); b.box('metal', 0.24, 0.05, 1.56, x, h - 0.05, 0.3); }
+  // 工作檯：包裝紙、緞帶、剪刀
+  b.at(0, 0, 0.22, 0, () => { b.box('oak', 2.5, 0.05, 0.72, 0, 0.895, 0); b.box('green', 2.4, 0.87, 0.6, 0, 0.435, 0); k.shadow(b, 2.5, 0.72); });
+  for (const [x, c] of [[0.86, 'pink'], [0.86, 'paper'], [0.86, 'cash']] as const) { const i = c === 'pink' ? 0 : c === 'paper' ? 1 : 2; b.cylinder(c, 0.035, 0.52, x, 0.955 + (i === 2 ? 0.06 : 0), 0.2 + (i === 2 ? 0.035 : i * 0.075), { z: PI / 2 }); }
+  for (const [x, c] of [[-0.92, 'red'], [-1.02, 'yellow'], [-0.97, 'blue']] as const) b.cylinder(c, 0.04, 0.03, x, 0.935, 0.05 + (c === 'yellow' ? 0.1 : c === 'blue' ? 0.2 : 0), {});
+  // 一桶一桶的花
+  const bucket = (x: number, y: number, z: number, color: string, n: number, tall: number) => { b.cylinder('metal', 0.11, 0.26, x, y + 0.13, z); for (let i = 0; i < n; i++) { const t = i * 2.4, r = 0.03 + 0.1 * Math.sqrt(i / n), fx = x + Math.cos(t) * r, fz = z + Math.sin(t) * r, fy = y + 0.26 + tall * (0.8 + random() * 0.35), s = 0.034 + random() * 0.014; b.cylinder('green', 0.005, fy - y - 0.2, (fx + x) / 2, (fy + y + 0.2) / 2, (fz + z) / 2); b.add(color, bud.clone().scale(s, s * 0.85, s), fx, fy, fz); } for (let i = 0; i < 5; i++) b.box('green', 0.035, 0.12, 0.006, x + Math.cos(i * 1.26) * 0.09, y + 0.32, z + Math.sin(i * 1.26) * 0.09, { y: i, z: 0.5 }); };
+  // 後面三層的花架
+  for (const [y, z] of [[0.12, 2.1], [0.55, 2.38], [1.0, 2.6]] as const) { b.box('oak', 3.5, 0.04, 0.32, 0.72, y, z); for (const s of [-1, 0, 1]) b.box('walnut', 0.05, y, 0.28, 0.72 + s * 1.65, y / 2, z); [-0.75, -0.25, 0.25, 0.75, 1.25, 1.75, 2.2].forEach((x, i) => bucket(x, y + 0.02, z, ['pink', 'red', 'paper', 'pink', 'yellow', 'red', 'paper'][(i + Math.round(y * 5)) % 7]!, 11, 0.2)); }
+  for (const [x, z, c] of [[-2.2, 0.1, 'pink'], [-2.25, 0.55, 'red'], [-2.2, -0.4, 'yellow'], [2.25, 0.5, 'paper'], [2.2, 0.95, 'pink']] as const) bucket(x, 0, z, c, 14, 0.32);
+  // 玻璃門和店面的窗在畫面右側
+  b.at(-1.62, 0, front - 0.02, PI, () => { b.box('sky', 1.3, 2.2, 0.01, 0, 1.12, 0); for (const s of [-1, 0, 1]) b.box('metal', 0.05, 2.3, 0.06, s * 0.66, 1.15, 0.02); for (const y of [0.05, 2.28]) b.box('metal', 1.38, 0.06, 0.06, 0, y, 0.02); b.box('metal', 0.03, 0.4, 0.05, 0.09, 1.05, 0.06); });
+}
+export function myRoom(b: Builder, k: Parts) {
+  const left = -1.9, right = 1.9, back = -2.0, front = 1.35, h = 2.6;
+  shell(b, left, right, back, front, h, 'oak');
+  for (const s of [-1, 1]) b.box('oak', 0.03, 0.1, front - back, s * (right - 0.015), 0.05, (front + back) / 2); b.box('oak', right - left, 0.1, 0.03, 0, 0.05, front - 0.015);
+  b.box('lamp', 0.34, 0.05, 0.34, 0, h - 0.03, -0.6); b.box('metal', 0.4, 0.03, 0.4, 0, h - 0.015, -0.6);
+  // 靠窗的書桌
+  b.at(0, 0, 0.62, PI, () => k.desk(b, 1.6, 0.7));
+  b.at(0.62, TOP, 0.72, 0, () => { b.cylinder('metal', 0.08, 0.02, 0, 0.01, 0); b.cylinder('metal', 0.01, 0.34, 0, 0.18, 0); b.cylinder('shade', 0.13, 0.15, 0, 0.4, 0, {}, 0.08); });
+  b.at(-0.62, TOP, 0.75, 0, () => { b.cylinder('glass', 0.045, 0.2, 0, 0.1, 0); for (let i = 0; i < 5; i++) { const x = Math.cos(i * 1.3) * 0.05, z = Math.sin(i * 1.3) * 0.05; b.cylinder('green', 0.004, 0.24, x * 0.6, 0.2, z * 0.6); b.add('pink', bud.clone().scale(0.036, 0.03, 0.036), x, 0.33 + i % 2 * 0.03, z); } });
+  for (let i = 0; i < 5; i++) b.box(['blue', 'paper', 'red', 'cash', 'green'][i]!, 0.028, 0.2 - i % 3 * 0.02, 0.15, 0.36 + i * 0.032, TOP + 0.1, 0.84);
+  // 窗
+  b.at(0, 1.62, front - 0.01, PI, () => { b.box('sky', 1.5, 1.05, 0.01, 0, 0, 0); for (const s of [-1, 0, 1]) b.box('oak', 0.05, 1.15, 0.05, s * 0.76, 0, 0.02); for (const s of [-1, 1]) b.box('oak', 1.57, 0.05, 0.05, 0, s * 0.55, 0.02); b.box('metal', 2.1, 0.02, 0.02, 0, 0.66, 0.1); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) b.cylinder('cash', 0.04, 1.36, s * (0.72 + i * 0.062), -0.02, 0.1); });
+  // 對面大樓的燈，晚上看得到
+  // 床在畫面左側、衣櫃在右側；門後掛著明天的衣服
+  b.at(1.3, 0, -0.6, 0, () => { b.box('oak', 1.0, 0.3, 1.95, 0, 0.16, 0); b.box('plastic', 0.98, 0.2, 1.9, 0, 0.4, 0); b.box('blue', 1.02, 0.07, 1.35, 0, 0.52, 0.25); b.box('paper', 0.6, 0.12, 0.36, 0, 0.55, -0.72); k.shadow(b, 1.0, 1.95); });
+  b.at(-1.6, 0, -0.45, PI / 2, () => { b.box('oak', 1.2, 2.0, 0.55, 0, 1.0, 0); b.box('walnut', 0.01, 1.9, 0.01, 0, 1.0, 0.28); for (const s of [-1, 1]) b.box('metal', 0.02, 0.16, 0.03, s * 0.06, 1.0, 0.29); });
+}
+export const JUROR_CAMS = {
+  flower: { from: [0.1, 1.62, -2.1], to: [0.05, 1.0, 1.6], fov: [54, 68] }, fsBoss: { from: [0.12, 1.55, -1.0], to: 'fsBoss', fov: [36, 46], lift: true }, fsTop: { from: [-0.32, 1.62, -0.36], to: [-0.32, 0.92, 0.21], fov: [36, 52], lift: true },
+  myRoom: { from: [-0.3, 1.5, -1.85], to: [0.1, 0.95, 0.9], fov: [58, 72] }, myTop: { from: [-0.12, 1.36, 0.02], to: [-0.12, TOP, 0.51], fov: [38, 50], lift: true }, myWindow: { from: [0.05, 1.35, -0.95], to: [0, 1.45, 1.35], fov: [44, 58], lift: true },
+  hlView: { from: [0.62, 1.62, 4.0], to: [0.1, 1.05, -4.2], fov: [44, 58] }, hlChief: { from: [0.45, 1.45, -1.9], to: 'hallChief', fov: [36, 46], lift: true },
+  mtView: { from: [-1.3, 1.5, 2.1], to: [0.15, 0.95, -1.9], fov: [50, 62] }, mtChief: { from: [-0.42, 1.42, -0.45], to: 'meetChief', fov: [36, 46], lift: true },
+  // 備位 1 號、5 號：坐著往法庭中間看、低頭看筆記本
+  rvView: { from: [-5.62, 1.74, -7.2], to: [0.1, 0.5, -3.2], fov: [50, 64] }, rvTop: { from: [-5.74, 1.8, -7.15], to: [-5.55, 1.15, -6.73], fov: [36, 52], lift: true },
+  c5View: { from: [-4.34, 1.74, -7.78], to: [0.1, 0.5, -2.9], fov: [50, 64] }, c5Top: { from: [-4.45, 1.8, -7.76], to: [-4.29, 1.15, -7.31], fov: [36, 52], lift: true },
+} as const;

@@ -23,11 +23,12 @@ export const SEES: Record<CamId, readonly SeatId[]> = {
   ssPolice: ['ssPolice'], ssLawyer: ['ssLawyer'], ssDoor: ['ssDoor'], isLawyer: ['inqDefender'], holding: [], hdBailiff: ['hdBailiff'], hdBench: [], intake: [], inGuard: ['inGuard'], inTop: [], inGate: [],
   cell: [], ceMate: ['ceMate'], ceGuard: ['ceGuard'], ceTop: [], ceWindow: [], jsSeat: ['jsSeat'], visitRoom: [], vwWife: ['vwWife'], vwTop: [], pmSeat: ['pmSeat'], chLamp: [],
   clerkRoom: [], crVisitor: ['crVisitor'], crTop: [], recView: [], recTop: [],
+  flower: [], fsBoss: ['fsBoss'], fsTop: [], myRoom: [], myTop: [], myWindow: [], hlView: [], hlChief: ['hallChief'], mtView: [], mtChief: ['meetChief'], rvView: [], rvTop: [], c5View: [], c5Top: [],
   room: [], desk: ['deskLeft', 'deskRight'], deskLeft: ['deskLeft'], deskRight: ['deskRight'],
 };
 
 /** 看物件用的鏡位，不拍說話的人（P7b）；後面是一定要有東西的位置，任一個就可以 */
-export const LOOKS: Partial<Record<CamId, readonly SpotId[]>> = { exhibit: ['exhibit'], benchTop: ['bench', 'slip'], deskTop: ['desk'], screen: [], crowd: [], askedTop: ['asked'], wall: [], cScreen: [], cCrowd: [], cBenchTop: ['bench', 'slip'], tableTop: ['table'], plantDoor: [], plantSafe: [], plantTop: ['work'], stTop: ['interview'], jvTop: ['interview'], stWall: [], prTop: ['interview'], prDoor: [], prClock: [], chMat: ['floor'], chShot: ['floor'], shTop: ['table'], wkTop: ['work'], wkDoor: [], wkSafe: [], carSeat: ['table'], hoDoor: [], hoTop: ['table'], hoWindow: [], hdBench: ['table'], inTop: ['table'], inGate: [], ceTop: ['table'], ceWindow: [], vwTop: ['table'], chLamp: [], crTop: ['desk'], recTop: [] };
+export const LOOKS: Partial<Record<CamId, readonly SpotId[]>> = { exhibit: ['exhibit'], benchTop: ['bench', 'slip'], deskTop: ['desk'], screen: [], crowd: [], askedTop: ['asked'], wall: [], cScreen: [], cCrowd: [], cBenchTop: ['bench', 'slip'], tableTop: ['table'], plantDoor: [], plantSafe: [], plantTop: ['work'], stTop: ['interview'], jvTop: ['interview'], stWall: [], prTop: ['interview'], prDoor: [], prClock: [], chMat: ['floor'], chShot: ['floor'], shTop: ['table'], wkTop: ['work'], wkDoor: [], wkSafe: [], carSeat: ['table'], hoDoor: [], hoTop: ['table'], hoWindow: [], hdBench: ['table'], inTop: ['table'], inGate: [], ceTop: ['table'], ceWindow: [], vwTop: ['table'], chLamp: [], crTop: ['desk'], recTop: [], fsTop: ['table'], myTop: ['desk'], myWindow: [], rvTop: ['seatR'], c5Top: ['seat5'] };
 /** 拍螢幕的鏡位，螢幕一定要開著 */
 export const SCREEN_CAMS: readonly CamId[] = ['screen', 'wall', 'cScreen'];
 
@@ -53,14 +54,14 @@ const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 /** 每個場景有哪些鏡位和位子。還沒做的場景不列 */
 export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: readonly SeatId[] }>> = {
   court: {
-    cams: (Object.keys(SEES) as CamId[]).filter((c) => ![...OFFICE, ...HALL, ...NINE, ...MEET, ...PLANT, ...INQUIRY, ...STATION, ...JAIL, ...PRISON, ...CHAMBER, ...SHOP, ...WORKS, ...CAR, ...HOTEL, 'room', 'clerkRoom', 'crVisitor', 'crTop'].includes(c)),
+    cams: (Object.keys(SEES) as CamId[]).filter((c) => ![...OFFICE, ...HALL, ...NINE, ...MEET, ...PLANT, ...INQUIRY, ...STATION, ...JAIL, ...PRISON, ...CHAMBER, ...SHOP, ...WORKS, ...CAR, ...HOTEL, 'room', 'clerkRoom', 'crVisitor', 'crTop', 'flower', 'fsBoss', 'fsTop', 'myRoom', 'myTop', 'myWindow', 'hlView', 'hlChief', 'mtView', 'mtChief', 'rvView', 'rvTop', 'c5View', 'c5Top'].includes(c)),
     seats: ['presiding', 'judgeLeft', 'judgeRight', 'clerk', 'interpreter', 'prosecutor', 'participant', 'companion', 'defender', 'defendant', 'witness', 'specialInterpreter', 'waiting', 'bailiff'],
   },
   detentionCourt: { cams: ['room', 'screen', 'bench', 'defense', 'prosecutor', 'defender', 'defendant', 'clerk', 'bailiff', 'presiding'], seats: ['presiding', 'clerk', 'prosecutor', 'defender', 'defendant', 'bailiff'] },
   office: { cams: OFFICE, seats: ['deskLeft', 'deskRight'] },
-  selection: { cams: HALL, seats: ['hallJudgeA', 'hallJudgeB', 'hallClerk', 'hallProsecutor', 'hallDefender', 'asked', ...count(15).map((i): SeatId => `hall${i}`)] },
+  selection: { cams: [...HALL, 'hlView', 'hlChief'], seats: ['hallChief', 'hallJudgeA', 'hallJudgeB', 'hallClerk', 'hallProsecutor', 'hallDefender', 'asked', ...count(15).map((i): SeatId => `hall${i}`)] },
   courtCitizen: {
-    cams: [...NINE, 'clerk', 'interpreter', 'witness', 'testimony', 'exhibit', 'recView', 'recTop'],
+    cams: [...NINE, 'clerk', 'interpreter', 'witness', 'testimony', 'exhibit', 'recView', 'recTop', 'rvView', 'rvTop', 'c5View', 'c5Top'],
     seats: ['chief', 'judgeA', 'judgeB', ...count(6).map((i): SeatId => `citizen${i}`), 'reserve1', 'reserve2', 'cProsecutor', 'cParticipant', 'cCompanion', 'cDefender', 'cDefendant', 'cBailiff', 'clerk', 'interpreter', 'witness', 'specialInterpreter', ...count(6).map((i): SeatId => `guest${i}`)],
   },
   plant: { cams: PLANT, seats: ['plantLeft', 'plantRight'] },
@@ -69,6 +70,7 @@ export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: re
   prison: { cams: PRISON, seats: ['prInmate', 'prGuard'] },
   shop: { cams: SHOP, seats: ['shCai'] }, works: { cams: WORKS, seats: ['wkLuo', 'wkHe', 'wkRuan'] }, worksAfter: { cams: ['works', 'wkDoor', 'wkSafe', 'wkTop'], seats: [] }, car: { cams: CAR, seats: [] }, hotel: { cams: HOTEL, seats: ['hoPolice'] },
   stationSuspect: { cams: ['station', 'ssPolice', 'ssLawyer', 'ssDoor', 'stTop', 'stWall'], seats: ['ssPolice', 'ssLawyer', 'ssDoor'] }, inquirySuspect: { cams: ['inqWall', 'inqProsecutor', 'inqClerk', 'isLawyer'], seats: ['inqProsecutor', 'inqClerk', 'inqDefender', 'inqBailiff'] },
+  flower: { cams: ['flower', 'fsBoss', 'fsTop'], seats: ['fsBoss'] }, myRoom: { cams: ['myRoom', 'myTop', 'myWindow'], seats: [] },
   clerkRoom: { cams: ['clerkRoom', 'crVisitor', 'crTop'], seats: ['crVisitor'] },
   prisonMeet: { cams: ['prison', 'pmSeat', 'prGuard', 'prDoor', 'prTop', 'prClock'], seats: ['pmSeat', 'prGuard'] },
   cell: { cams: ['cell', 'ceMate', 'ceGuard', 'ceTop', 'ceWindow'], seats: ['ceMate', 'ceGuard'] }, jailMeet: { cams: ['jail', 'jsSeat', 'jvWindow', 'jvTop'], seats: ['jsSeat', 'jvGuard'] }, visitRoom: { cams: ['visitRoom', 'vwWife', 'vwTop'], seats: ['vwWife'] },
@@ -77,5 +79,5 @@ export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: re
   station: { cams: STATION, seats: ['stDefendant', 'stPolice'] },
   inquiryDefense: { cams: ['inquiry', 'inqDefendant', 'inqClerk', 'inqWall', 'inqProsecutor'], seats: ['inqClerk', 'inqDefendant', 'inqProsecutor', 'inqBailiff'] },
   inquiry: { cams: INQUIRY.filter((c) => c !== 'inqProsecutor'), seats: ['inqClerk', 'inqDefendant', 'inqDefender', 'inqBailiff'] },
-  briefing: { cams: MEET, seats: [...count(8).map((i): SeatId => `meet${i}`), 'meetJudgeA', 'meetJudgeB'] },
+  briefing: { cams: [...MEET, 'mtView', 'mtChief'], seats: ['meetChief', ...count(8).map((i): SeatId => `meet${i}`), 'meetJudgeA', 'meetJudgeB'] },
 };

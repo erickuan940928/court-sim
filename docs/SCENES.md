@@ -361,4 +361,11 @@ P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`scr
 - 物件 `deskPhone`、`twoCharges`、`servePaper`、`noticePaper`、`summonsPaper`。
 - `ROOMY` 加了 `crTop`、`recTop`、`chGuard`，`stDefendant` 再拉遠：手機橫放「特大」字，手銬和槍看得到。
 
-**書記官線第二、三章**（P14b、P14c）：場景都沿用。法庭用 `courtCitizen`，把 `nine()` 裡的 `clerk` 拿掉。螢幕的字照實際寬度斷行，標點不放行首，最多七列，放不下時從最舊的整行拿掉。物件 `minutesBook`、`verdictCopy`、`appealForm`、`petition`、`audioPlayer`。結局頁的對照樣式是 `game.css` 的 `.record`。
+**書記官線第二、三章**（P14b、P14c）：場景都沿用。法庭用 `courtCitizen`，把 `nine()` 裡的 `clerk` 拿掉。螢幕的字照實際寬度斷行，標點不放行首，最多五列（選項出現時最新一行才不會被蓋住，P15a 改），放不下時從最舊的整行拿掉。物件 `minutesBook`、`verdictCopy`、`appealForm`、`petition`、`audioPlayer`。結局頁的對照樣式是 `game.css` 的 `.record`。
+
+**國民法官線的場景**（P15a，`src/scene/rooms-life.ts`）：
+- `flower` 花店：工作檯、三層花架、玻璃門。阿蘭姐站 `fsBoss`，`fsTop` 看檯面。
+- `myRoom` 玩家的房間：書桌、窗、床。`myTop` 看桌面，`myWindow` 看窗外。分日夜。
+- 選任會場多 `hlView`（第三排看出去）、`hlChief`；審判長坐 `hallChief`。會議室多 `mtView`（桌尾看出去）、`mtChief`；審判長坐 `meetChief`，用便服模型 `presiding_plain`。這兩個位子沒有放椅子，法官線的畫面不變。
+- 國民法官法庭多 `rvView`、`rvTop`（備位 1 號）、`c5View`、`c5Top`（5 號）；筆記本放 `seatR`、`seat5`。
+- 物件 `surveyForm`、`friendPhone`、`groupPhone`、`searchPhone`、`motherPhone`、`courtPhone`、`notebook`。`notebook` 的字來自 `view.record`，由 `rig.lay` 更新。

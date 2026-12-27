@@ -15,7 +15,7 @@ export const STRIKE = 0.4;
 export const STRIKE_GAP = 0.5;
 /** 刑場槍響的那一格，聲音和「一聲槍響。」的字幕一起出現。看格的代號，不看鏡位，因為前後幾格用同一個鏡位 */
 export const SHOT = 'A6.exec.1792', SHOTS = [SHOT, 'S6.cham.110'];
-const HARD: readonly ItemId[] = ['wrench', 'boxes', 'lunch', 'lunches', 'drawBox', 'webPost', 'hushPhone', 'callPhone', 'deskPhone', 'audioPlayer'];
+const HARD: readonly ItemId[] = ['wrench', 'boxes', 'lunch', 'lunches', 'drawBox', 'webPost', 'hushPhone', 'callPhone', 'deskPhone', 'audioPlayer', 'friendPhone', 'groupPhone', 'searchPhone', 'motherPhone', 'courtPhone'];
 
 export function noises(before: View, { game, cues, fade }: Pick<Step, 'game' | 'cues' | 'fade'>, calm = false): Noise[] {
   const { view } = game.state, list: Noise[] = [], t0 = fade && !calm ? FADE : 0;

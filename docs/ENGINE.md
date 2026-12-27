@@ -20,6 +20,7 @@
 export type Verdict = 'ok' | 'flaw' | 'illegal' | 'discretion';
 export type RoleId =            // CASE.md C2；presiding 是審判長。citizen_1～6 在通常程序當旁聽人，在國民法官法庭是國民法官
   | 'judge_warrant'             // 第一章的玩家，強制處分庭法官。只有第一人稱，沒有模型，不放進 cast 和 stage
+  | 'presiding_plain' | 'florist'      // P15a：審判長的便服模型（會議室用，算法官）、花店老闆阿蘭姐
   | 'jailer' | 'cellmate' | 'wife'   // 看守所管理員、同房的阿國、沈柏舟的太太（P13c）
   | 'defender_plain'            // 溫若瑾的便服模型（P13b），分局、偵查庭用
   | 'clerk_plain'               // 書記官的便服模型，辦公室用。姓名、職稱、名牌都和 clerk 一樣
@@ -31,7 +32,7 @@ export type RoleId =            // CASE.md C2；presiding 是審判長。citizen
   | 'witness_ruan' | 'witness_cai' | 'witness_gao' | 'police_jiang' | 'expert_fang' | 'expert_qiu'
   | `citizen_${number}` | 'reserve_1' | 'reserve_2'
   | 'candidate_07' | 'candidate_12' | 'candidate_19' | 'candidate_23' | 'candidate_28' | 'candidate_31';   // P8a：候選國民法官，名字顯示「07 號」，職稱「候選國民法官」
-export type SceneId = 'court' | 'courtCitizen' | 'office' | 'detentionCourt' | 'deliberation' | 'selection' | 'briefing' | 'plant' | 'inquiry' | 'inquiryWitness' | 'inquiryDefense' | 'station' | 'prison' | 'chamber' | 'jailVisit' | 'shop' | 'works' | 'worksAfter' | 'car' | 'hotel' | 'stationSuspect' | 'inquirySuspect' | 'holding' | 'intake' | 'cell' | 'jailMeet' | 'visitRoom' | 'prisonMeet' | 'clerkRoom';   // 最後五個是被告線（P13a），位置在 rooms-life.ts
+export type SceneId = 'court' | 'courtCitizen' | 'office' | 'detentionCourt' | 'deliberation' | 'selection' | 'briefing' | 'plant' | 'inquiry' | 'inquiryWitness' | 'inquiryDefense' | 'station' | 'prison' | 'chamber' | 'jailVisit' | 'shop' | 'works' | 'worksAfter' | 'car' | 'hotel' | 'stationSuspect' | 'inquirySuspect' | 'holding' | 'intake' | 'cell' | 'jailMeet' | 'visitRoom' | 'prisonMeet' | 'clerkRoom' | 'flower' | 'myRoom';   // 最後五個是被告線（P13a），位置在 rooms-life.ts
 export type SeatId =            // SCENES.md S1
   | 'presiding' | 'judgeLeft' | 'judgeRight' | 'clerk' | 'interpreter' | 'prosecutor' | 'participant' | 'companion'
   | 'defender' | 'defendant' | 'witness' | 'specialInterpreter' | 'waiting' | 'bailiff'
@@ -40,7 +41,7 @@ export type SeatId =            // SCENES.md S1
   | `citizen${number}` | 'judgeA' | 'chief' | 'judgeB' | 'reserve1' | 'reserve2' | 'cProsecutor' | 'cParticipant' | 'cCompanion' | 'cDefender' | 'cDefendant' | 'cBailiff'
   | `meet${number}` | 'meetJudgeA' | 'meetJudgeB'
   | `guest${number}`                                // P8b：國民法官法庭的旁聽席，guest1～guest6
-  | 'plantLeft' | 'plantRight' | 'inqClerk' | 'inqDefendant' | 'inqDefender' | 'inqBailiff' | 'inqProsecutor' | 'stDefendant' | 'stPolice' | 'prInmate' | 'prGuard' | 'chInmate' | 'chDoctor' | 'chGuard' | 'chClerk' | 'jvDefendant' | 'jvDoor' | 'jvGuard' | 'shCai' | 'wkLuo' | 'wkHe' | 'wkRuan' | 'hoPolice' | 'ssPolice' | 'ssLawyer' | 'ssDoor' | 'hdBailiff' | 'inGuard' | 'ceMate' | 'ceGuard' | 'jsSeat' | 'vwWife' | 'pmSeat' | 'crVisitor'   // P10a、P10b：印刷廠、偵查庭，位置在 rooms-inv.ts
+  | 'plantLeft' | 'plantRight' | 'inqClerk' | 'inqDefendant' | 'inqDefender' | 'inqBailiff' | 'inqProsecutor' | 'stDefendant' | 'stPolice' | 'prInmate' | 'prGuard' | 'chInmate' | 'chDoctor' | 'chGuard' | 'chClerk' | 'jvDefendant' | 'jvDoor' | 'jvGuard' | 'shCai' | 'wkLuo' | 'wkHe' | 'wkRuan' | 'hoPolice' | 'ssPolice' | 'ssLawyer' | 'ssDoor' | 'hdBailiff' | 'inGuard' | 'ceMate' | 'ceGuard' | 'jsSeat' | 'vwWife' | 'pmSeat' | 'crVisitor' | 'fsBoss' | 'hallChief' | 'meetChief'   // P10a、P10b：印刷廠、偵查庭，位置在 rooms-inv.ts
   | 'deskLeft' | 'deskRight';                       // 辦公室裡站在書桌對面，左右是玩家看過去的左右
 export type CamId =             // SCENES.md S7
   | 'bench' | 'judges' | 'gallery' | 'defense' | 'witness' | 'prosecutor' | 'defender' | 'defendant' | 'victim'
@@ -55,13 +56,14 @@ export type CamId =             // SCENES.md S7
   | 'shop' | 'shCai' | 'shTop' | 'works' | 'wkLuo' | 'wkHe' | 'wkRuan' | 'wkDoor' | 'wkSafe' | 'wkTop' | 'car' | 'carSeat' | 'hotel' | 'hoPolice' | 'hoDoor' | 'hoTop' | 'hoWindow'
   | 'ssPolice' | 'ssLawyer' | 'ssDoor' | 'isLawyer' | 'holding' | 'hdBailiff' | 'hdBench' | 'intake' | 'inGuard' | 'inTop' | 'inGate'
   | 'cell' | 'ceMate' | 'ceGuard' | 'ceTop' | 'ceWindow' | 'jsSeat' | 'visitRoom' | 'vwWife' | 'vwTop' | 'pmSeat' | 'chLamp'
-  | 'clerkRoom' | 'crVisitor' | 'crTop' | 'recView' | 'recTop';   // P8b：國民法官法庭的近景和看物件的鏡位、會議室的 6 號和桌面
+  | 'clerkRoom' | 'crVisitor' | 'crTop' | 'recView' | 'recTop'
+  | 'flower' | 'fsBoss' | 'fsTop' | 'myRoom' | 'myTop' | 'myWindow' | 'hlView' | 'hlChief' | 'mtView' | 'mtChief' | 'rvView' | 'rvTop' | 'c5View' | 'c5Top';   // P8b：國民法官法庭的近景和看物件的鏡位、會議室的 6 號和桌面
 export type HeldId = 'cuffs' | 'phone' | 'paper' | 'oath' | 'gun' | 'syringe';   // P7b：戴著、拿著的東西。oath（P8a）＝舉右手，手上沒有東西
-export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defendant' | 'floor' | 'asked' | 'table' | 'work' | 'interview';   // P7b：東西放在哪裡，SCENES S11
+export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defendant' | 'floor' | 'asked' | 'table' | 'work' | 'interview' | 'seatR' | 'seat5';   // P7b：東西放在哪裡，SCENES S11
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
   | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal'
   | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8' | 'lunches' | 'webPost' | 'slips'
-  | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper' | 'orderPaper' | 'aidPhone' | 'execPaper' | 'stretcher' | 'lying' | 'hooded' | 'recorder' | 'execRecord' | 'wifePhone' | 'flightPaper' | 'threatPaper' | 'appealPaper' | 'letters' | 'requestPaper' | 'visitNote' | 'goods' | 'ledger' | 'talkPhone' | 'dialPhone' | 'ticketPhone' | 'homePhone' | 'carKey' | 'belongings' | 'uniform' | 'custodyPaper' | 'meal' | 'noteSlip' | 'newspaper' | 'pills' | 'handset' | 'deskPhone' | 'twoCharges' | 'servePaper' | 'noticePaper' | 'summonsPaper' | 'minutesBook' | 'verdictCopy' | 'appealForm' | 'petition' | 'audioPlayer';       // P7b：放在桌上的東西
+  | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper' | 'orderPaper' | 'aidPhone' | 'execPaper' | 'stretcher' | 'lying' | 'hooded' | 'recorder' | 'execRecord' | 'wifePhone' | 'flightPaper' | 'threatPaper' | 'appealPaper' | 'letters' | 'requestPaper' | 'visitNote' | 'goods' | 'ledger' | 'talkPhone' | 'dialPhone' | 'ticketPhone' | 'homePhone' | 'carKey' | 'belongings' | 'uniform' | 'custodyPaper' | 'meal' | 'noteSlip' | 'newspaper' | 'pills' | 'handset' | 'deskPhone' | 'twoCharges' | 'servePaper' | 'noticePaper' | 'summonsPaper' | 'minutesBook' | 'verdictCopy' | 'appealForm' | 'petition' | 'audioPlayer' | 'surveyForm' | 'friendPhone' | 'groupPhone' | 'searchPhone' | 'motherPhone' | 'courtPhone' | 'notebook';       // P7b：放在桌上的東西
 export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule' | 'openP' | 'openD' | 'issues' | 'flow' | 'terms';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
@@ -88,7 +90,7 @@ export type StageCue =
 
 export interface Chapter {
   id: string; title: string; order: number;         // order 0 是示範，1 起是正式章節。兩條路線的章節可以有一樣的 order（P8a）
-  line?: 'prosecutor' | 'defender' | 'defendant' | 'clerk';                 // P10：哪一個角色的故事，不寫＝法官
+  line?: 'prosecutor' | 'defender' | 'defendant' | 'clerk' | 'juror';                 // P10：哪一個角色的故事，不寫＝法官
   after?: string; route?: 'ordinary' | 'citizen';   // P8a：接在哪一章後面；只屬於哪一條路線，不寫＝兩條共用。規則在 G8 第 24 點
   brief: string;                                    // 一句話說明玩家是誰、要做什麼。首頁和章節選單用
   me: RoleId;                                       // 玩家扮演誰
@@ -263,7 +265,7 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 
 **辯護人線**（P12f）：走國民法官路線的規則，用 `f.d6` 分辨。第一審判決由 `trialD` 算（CASE C28），和 `trial` 共用 `decide`。辯護人的瑕疵不算審理的瑕疵。結局頁的審級用 `epilogueD`。
 
-**書記官的螢幕**（P14a）：stage 的 `{ write: '一行字' }` 在書記官桌上的螢幕多寫一行，`null` 清空。存在 `view.record`，最多六行，一章開始時是空的。可以寫 `{路徑}`；`over: true` 蓋掉最後一行（P14b）；舊存檔沒有這個欄位也能讀。只有 `court`、`courtCitizen` 會畫出來。
+**書記官的螢幕**（P14a）：stage 的 `{ write: '一行字' }` 在書記官桌上的螢幕多寫一行，`null` 清空。存在 `view.record`，最多六行，一章開始時是空的。可以寫 `{路徑}`；`over: true` 蓋掉最後一行（P14b）；舊存檔沒有這個欄位也能讀。只有 `court`、`courtCitizen` 會畫出來。國民法官線（P15a）桌上有 `notebook` 時，改畫在筆記本上，哪個場景都可以。
 
 **書記官線**（P14c）：用 `f.c2` 分辨。`trialC` 算第一審判決：證據分數固定 4，再加這一章亂數（`state.seed`）決定的 0、2、3，所以三分之一無罪；求刑無期或有期各半，不會有死刑。不看真相，也不看筆錄記得好不好（CASE C37）。和其他線共用 `decide`。結局頁的審級用 `epilogueC`，`Ending.record` 列出「說的」和「寫的」。`playBefore` 遇到書記官線的前一章改用亂數開局，開發頁才跳得到有罪、無罪兩邊。
 
@@ -291,6 +293,7 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 | `ERR_FALSE_STORY` | 辯護人線（P12a、P12b、P12d～P12f）、被告線（P13b、P13d，說警察打他、栽贓）。教當事人或證人說謊、對法院說謊，或自己編造事實。只列在檢討 |
 | `ERR_RESIST` | 被告線（P13a）。警察依法拘提時推開他逃走，妨害公務。只列在檢討 |
 | `ERR_TEAR` | 被告線（P13b）。撕掉警察的筆錄（刑法 §138）。電腦還有檔案，會再印一份。只列在檢討 |
+| `ERR_OUTSIDE` | 國民法官線（P15a）。審判期間上網查案件（國法 §9Ⅰ、§35Ⅰ⑦）。只列在檢討，第三章會有人問起 |
 | `ERR_SMUGGLE` | 被告線（P13c）。禁見期間請同房的人帶紙條，叫證人改口（刑法 §29、§168）。紙條被搜到，延長羈押時檢察官會提出來。只列在檢討 |
 | `ERR_PASS_MESSAGE` | 辯護人線（P12a～P12c）。答應替當事人叫證人湮滅證據（當場收回）。只列在檢討 |
 | `ERR_COACH` | 檢察官線（P10d）、辯護人線（P12c）。教證人說他沒有看到的事。只列在檢討 |

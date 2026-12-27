@@ -26,6 +26,8 @@ import * as k2 from './k2.ts';
 import * as k3 from './k3.ts';
 import * as k4 from './k4.ts';
 import * as k5 from './k5.ts';
+import * as n1 from './n1.ts';
+import * as n2 from './n2.ts';
 import * as s1 from './s1.ts';
 import * as s2 from './s2.ts';
 import * as s3 from './s3.ts';
@@ -33,4 +35,4 @@ import * as s4 from './s4.ts';
 import * as s5 from './s5.ts';
 import * as s6 from './s6.ts';
 
-export const BOOK = new Book([demo, j1, j2, j3, j4, j5, k1, k2, k3, k4, k5, a1, a2, a3, a4, a5, a6, d1, d2, d3, d4, d5, d6, s1, s2, s3, s4, s5, s6, c1, c2, c3]);
+export const BOOK = new Book([demo, j1, j2, j3, j4, j5, k1, k2, k3, k4, k5, a1, a2, a3, a4, a5, a6, d1, d2, d3, d4, d5, d6, s1, s2, s3, s4, s5, s6, c1, c2, c3, n1, n2]);

@@ -36,8 +36,8 @@ describe('法庭上的人', () => {
   });
   it('每個場景的位子都有座標；選任會場的候選人用沒有桌子的坐姿', () => {
     for (const [scene, { seats }] of Object.entries(PLACES)) for (const seat of seats) expect(() => seatOf(seat), `${scene} ${seat}`).not.toThrow();
-    expect([...PLACES.selection!.seats].sort()).toEqual(Object.keys(HALL).sort());
-    expect([...PLACES.briefing!.seats].sort()).toEqual(Object.keys(MEETING).sort());
+    expect([...PLACES.selection!.seats].sort()).toEqual([...Object.keys(HALL), 'hallChief'].sort());
+    expect([...PLACES.briefing!.seats].sort()).toEqual([...Object.keys(MEETING), 'meetChief'].sort());
     for (const seat of [...Object.keys(BENCH), ...Object.keys(OUTER)]) expect(PLACES.courtCitizen!.seats, seat).toContain(seat);
     expect((['hall1', 'hall15', 'asked', 'waiting'] as const).map(kindOf)).toEqual(['chair', 'chair', 'chair', 'chair']);
     expect((['hallProsecutor', 'hallJudgeA', 'meet1', 'citizen1', 'reserve2', 'defender'] as const).map(kindOf)).toEqual(Array(6).fill('table'));

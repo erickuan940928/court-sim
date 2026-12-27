@@ -14,7 +14,7 @@ const screen = (r: ReturnType<typeof run>, node: string) => r.steps.find((x) => 
 
 describe('書記官線第二章', () => {
   it('照原話記：沒有瑕疵，螢幕和案卷都一樣', () => {
-    const r = run('C2', from('C2', 'A')); expect(mine(r.steps)).toEqual({ errors: [], flaws: 0 }); expect(screen(r, 'C2.cai.030').at(-1)).toBe('十點出頭，隔壁有人吵架，還有「鏗」一聲'); expect(screen(r, 'C2.end.100').at(-1)).toContain('我沒有殺人');
+    const r = run('C2', from('C2', 'A')); expect(mine(r.steps)).toEqual({ errors: [], flaws: 0 }); expect(r.path).toContain('favor.030'); expect(run('C2', from('C2', 'A'), { 'open.090': 'cut' }).path).toContain('favor.035'); expect(screen(r, 'C2.cai.030').at(-1)).toBe('十點出頭，隔壁有人吵架，還有「鏗」一聲'); expect(screen(r, 'C2.end.100').at(-1)).toContain('我沒有殺人');
     const docs = visibleDocs(BOOK.story('C2'), r.s).map((d) => d.id); expect(docs).toEqual(expect.arrayContaining(['c1.prep', 'c2.d1', 'c2.d2', 'c2.d3', 'c2.d4'])); expect(JSON.stringify(r.s.view.record)).not.toContain('{');
   });
   it('記錯：螢幕照你選的字；蓋掉的那一行不見了；造假會被當場擋下來', () => {

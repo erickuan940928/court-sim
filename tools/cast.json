@@ -255,6 +255,12 @@
     ]
    }
   },
+  "presiding_plain": {
+   "src": "Professions/Business_Male_03"
+  },
+  "florist": {
+   "src": "Professions/Sports_Female_02"
+  },
   "cellmate": {
    "src": "Adults/Male_Adult_06"
   },

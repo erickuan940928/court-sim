@@ -86,7 +86,7 @@ export class Rig {
       this.stage.scene.add(this.screens.group);
     }
     // 只有辦公室和被告線的場景（P13a）分日夜
-    const v = LIGHT[['office', 'works', 'worksAfter', 'car', 'hotel', 'cell', 'clerkRoom'].includes(scene) ? (scene === 'car' && light === 'night' ? 'street' : light) : 'day'];
+    const v = LIGHT[['office', 'works', 'worksAfter', 'car', 'hotel', 'cell', 'clerkRoom', 'myRoom'].includes(scene) ? (scene === 'car' && light === 'night' ? 'street' : light) : 'day'];
     this.stage.setLight(v);
     (this.materials.get('sky') as THREE.MeshBasicMaterial).color.set(v.sky);
     (this.materials.get('lamp') as THREE.MeshBasicMaterial).color.set(v.lamp);
@@ -97,7 +97,8 @@ export class Rig {
 
   /** 桌上的東西和螢幕，和現在的比對，只換有變的。先 enter 換好場景 */
   lay(items: Partial<Record<SpotId, ItemId>>, picture?: PictureId, record?: readonly string[]) {
-    this.notes.show(this.scene === 'court' || this.scene === 'courtCitizen' ? record : undefined);
+    const book = Object.values(items).includes('notebook');                    // 國民法官線：寫在自己的筆記本上（P15a）
+    this.notes.show(!book && (this.scene === 'court' || this.scene === 'courtCitizen') ? record : undefined);
     const spots = SPOTS[this.scene as keyof typeof SPOTS] ?? {};
     for (const [at, old] of this.things) if (items[at] !== old.id || !spots[at]) { free(old.object); this.things.delete(at); }
     for (const at of Object.keys(items) as SpotId[]) {
@@ -110,6 +111,7 @@ export class Rig {
       this.things.set(at, { id, object });
       this.stage.scene.add(object);
     }
+    for (const { id, object } of this.things.values()) if (id === 'notebook') (object.userData['write'] as (lines?: readonly string[]) => void)(record);
     const exhibit = this.things.get('exhibit');
     if (exhibit && exhibit.id !== 'boxes' && !this.table) {
       this.table = exhibitTable();
