@@ -1,5 +1,5 @@
 // 書記官線　第二章：法庭上。玩家是書記官鄒雅雯，2027 年 6 月 8 日到 11 日。
-// 證人說的話沿用法官線、檢察官線、辯護人線、被告線的證詞，三種真相都說得通。書記官不知道真相；評議的內容她也不會知道。
+// 證人說的話沿用法官線、檢察官線、辯護人線、被告線的證詞，三種真相都說得通。書記官不知道真相；評議的內容他也不會知道。
 // 對白、評價、條號都已核對並用引擎跑過，內容照搬，不要改字。設定見 docs/CASE.md C36。
 //
 // 記筆錄的那幾格：選項就是要打進去的字，選了以後寫進 f.c2.t.名稱，下一格用 { write: '{f.c2.t.名稱}' } 顯示在螢幕上。
@@ -61,7 +61,7 @@ export const nodes: Node[] = [
       { id: 'tail', text: '只記審判長要大家不要拿來判斷。', verdict: 'flaw', law: ['刑訴§44Ⅰ⑪', '刑訴§47'],
         why: '看筆錄的人會問：不要拿什麼來判斷？前面那一句沒有記，後面這一句就沒有意思了。', set: [set('strike', 'tail'), set('t.strike', '審判長諭知不得作為判斷依據')], next: 'C2.open.100' },
       { id: 'cut', text: '都不記。審判長說了，那不是證據。', verdict: 'flaw', law: ['刑訴§44Ⅰ⑪', '刑訴§47'],
-        why: '她是請國民法官不要考慮，不是請你刪掉。審判期日發生過什麼，以後只看筆錄。', set: [set('strike', 'cut'), set('t.strike', '檢察官陳述完畢')], next: 'C2.open.100' },
+        why: '他是請國民法官不要考慮，不是請你刪掉。審判期日發生過什麼，以後只看筆錄。', set: [set('strike', 'cut'), set('t.strike', '檢察官陳述完畢')], next: 'C2.open.100' },
     ] },
   { id: 'C2.open.100', cam: 'recTop', stage: [{ write: '{f.c2.t.strike}' }], text: '後面的人已經開始說話了。你沒有時間回頭看。', next: 'C2.open.110' },
   { id: 'C2.open.110', cam: 'cScreen', stage: [{ screen: 'openD' }], who: 'defender', law: ['國法§70Ⅱ'], text: '他到過工廠，也拿走帳冊，我們不爭執。要證明是他殺的，是檢察官的責任。', next: 'C2.favor.010' },
@@ -69,14 +69,14 @@ export const nodes: Node[] = [
   { id: 'C2.favor.020', cam: 'cProsecutor', who: 'prosecutor', law: ['刑訴§44-1Ⅱ', '刑法§213'], text: '只是一句話。國民法官也都說好，不會去想了。',
     choices: [
       { id: 'no', text: '「我只能照記。您認為有錯，可以聲請核對錄音。」', verdict: 'ok', law: ['刑訴§44-1Ⅱ', '刑訴§47'],
-        why: '有錯就依程序更正，沒有錯就不能拿掉。這樣回答，你和她都不用覺得為難。', set: [set('favor', 'no')], next: 'C2.favor.030' },
+        why: '有錯就依程序更正，沒有錯就不能拿掉。這樣回答，你和他都不用覺得為難。', set: [set('favor', 'no')], next: 'C2.favor.030' },
       { id: 'soft', text: '「那我寫得模糊一點，不要那麼明顯。」', verdict: 'flaw', law: ['刑訴§44Ⅰ⑪', '刑訴§47'],
         why: '寫得讓人看不出來，和沒有寫是一樣的。辯護人剛才就在場，他會看筆錄。', set: [set('favor', 'soft')], next: 'C2.favor.040' },
       { id: 'cut', text: '「好，我把那一段刪掉。」', verdict: 'illegal', err: 'ERR_FALSE_RECORD', law: ['刑法§213', '刑訴§47'],
         why: '明知道發生過，卻讓筆錄看起來沒有發生，可能構成公務員登載不實。錄音裡也都還在。', set: [set('favor', 'cut'), set('strike', 'cut'), set('t.strike', '檢察官陳述完畢')], next: 'C2.favor.050' },
     ] },
   { id: 'C2.favor.030', if: { all: [is('favor', 'no'), is('strike', 'keep')] }, cam: 'cProsecutor', who: 'prosecutor', text: '……也對。是我說的，就該留在那裡。', next: 'C2.favor.035' },
-  { id: 'C2.favor.035', if: { all: [is('favor', 'no'), no(is('strike', 'keep'))] }, cam: 'recTop', law: ['刑訴§47'], text: '她點點頭走了。你看著螢幕，才想起來：那一段，你自己早上就沒有完整記下來。', next: 'C2.item.010' },
+  { id: 'C2.favor.035', if: { all: [is('favor', 'no'), no(is('strike', 'keep'))] }, cam: 'recTop', law: ['刑訴§47'], text: '他點點頭走了。你看著螢幕，才想起來：那一段，你自己早上就沒有完整記下來。', next: 'C2.item.010' },
   { id: 'C2.favor.040', if: is('favor', 'soft'), cam: 'recTop', law: ['刑訴§47'], text: '你改了兩次，怎麼寫都像在藏什麼。最後你把原來的字打回去。', next: 'C2.item.010' },
   { id: 'C2.favor.050', if: is('favor', 'cut'), cam: 'recTop', stage: [{ write: null }, { write: '審判筆錄　116 年 6 月 8 日' }, { write: '國民法官 1 號至 6 號、備位 1、2 號到庭' }, { write: '{f.c2.t.strike}' }], text: '你按住刪除鍵。那幾行字，從後面往前面，一個一個不見了。', next: 'C2.item.010' },
   { id: 'C2.item.010', fade: true, cam: 'exhibit', step: '證物', date: '2027-06-08 10:30', stage: [...nine, { lay: 'wrench', at: 'exhibit' }], who: 'prosecutor', law: ['刑訴§44Ⅰ⑨'], text: '這是工廠裡的扳手。握柄上有被告、羅永峻、阮氏秋三個人的 DNA。', next: 'C2.item.020' },
@@ -84,38 +84,38 @@ export const nodes: Node[] = [
   { id: 'C2.item.030', cam: 'recTop', stage: [{ write: '當庭提示扳手。被告：我用過，大家都用過。' }], law: ['刑訴§44Ⅰ⑨', '刑訴§44Ⅰ⑧'], text: '給被告看過的證物、唸過的文書，一件都不能漏。你記到中午，手腕開始酸了。', next: 'C2.ruan.010' },
 
   // ── 6/9 第二天 ──
-  { id: 'C2.ruan.010', fade: true, cam: 'testimony', step: '阮氏秋', date: '2027-06-09 09:30', stage: [...nine, { put: 'defendant', seat: 'cDefendant' }, { put: 'witness_ruan', seat: 'witness' }, { put: 'interp_vi', seat: 'specialInterpreter' }, { write: null }, { write: '審判筆錄　116 年 6 月 9 日' }], law: ['刑訴§186Ⅰ', '法組§98'], text: '第二天。阮氏秋和通譯黎明珠都具結了。她說一句，黎明珠翻一句，你打一句。', next: 'C2.ruan.020' },
+  { id: 'C2.ruan.010', fade: true, cam: 'testimony', step: '阮氏秋', date: '2027-06-09 09:30', stage: [...nine, { put: 'defendant', seat: 'cDefendant' }, { put: 'witness_ruan', seat: 'witness' }, { put: 'interp_vi', seat: 'specialInterpreter' }, { write: null }, { write: '審判筆錄　116 年 6 月 9 日' }], law: ['刑訴§186Ⅰ', '法組§98'], text: '第二天。阮氏秋和通譯黎明珠都具結了。他說一句，黎明珠翻一句，你打一句。', next: 'C2.ruan.020' },
   { id: 'C2.ruan.020', cam: 'testimony', who: 'witness_ruan', native: 'Khoảng 5 giờ 40, anh Thẩm cãi nhau với ông chủ. Anh ấy nói: “Đừng ép tôi.”', text: '大概五點四十分，沈先生和老闆在吵架。他說：「你不要逼我。」', next: 'C2.ruan.030' },
   { id: 'C2.ruan.030', cam: 'recTop', stage: [{ write: '證人阮氏秋：約五點四十分，沈先生和老闆吵架' }], law: ['刑訴§41Ⅰ①', '刑訴§44Ⅰ⑦'], text: '最後那一句，要怎麼打？',
     choices: write('ruan', '', 'C2.ruan.040', [
       ['word', '他說：「你不要逼我。」', 'ok', ['刑訴§41Ⅰ①', '刑訴§44Ⅰ⑦'], '這句話可以有很多種意思。照原話記，讓法庭上的人自己判斷。'],
-      ['threat', '他出言威脅老闆。', 'flaw', ['刑訴§41Ⅰ①', '刑訴§44Ⅰ⑦'], '她沒有說「威脅」，那是你的解釋。這兩個字進了筆錄，就會變成證人說的。'],
+      ['threat', '他出言威脅老闆。', 'flaw', ['刑訴§41Ⅰ①', '刑訴§44Ⅰ⑦'], '他沒有說「威脅」，那是你的解釋。這兩個字進了筆錄，就會變成證人說的。'],
       ['row', '兩人發生口角。', 'flaw', ['刑訴§41Ⅰ①', '刑訴§44Ⅰ⑦'], '吵架記到了，那句話不見了。檢察官和辯護人等一下要爭的，就是那一句。'],
     ]) },
   { id: 'C2.ruan.040', cam: 'recTop', stage: [{ write: '{f.c2.t.ruan}' }], text: '你按下換行的時候，背後有人在翻紙。國民法官也在寫。', next: 'C2.ruan.050' },
   { id: 'C2.ruan.050', cam: 'testimony', step: '通譯更正', who: 'witness_ruan', native: 'Thứ Tư, anh Cao đến đòi tiền, la còn to hơn.', text: '星期三，高先生也來要錢，打得更兇。', next: 'C2.ruan.060' },
-  { id: 'C2.ruan.060', cam: 'testimony', who: 'interp_vi', law: ['法組§98'], text: '對不起，我更正。她說的是「罵得更大聲」，不是「打得更兇」。', next: 'C2.ruan.070' },
+  { id: 'C2.ruan.060', cam: 'testimony', who: 'interp_vi', law: ['法組§98'], text: '對不起，我更正。他說的是「罵得更大聲」，不是「打得更兇」。', next: 'C2.ruan.070' },
   { id: 'C2.ruan.070', cam: 'recTop', stage: [{ write: '證人：星期三高先生來要錢，打得更兇' }], law: ['刑訴§44Ⅰ⑦', '刑訴§41Ⅲ'], text: '「打得更兇」你已經打進去了。',
     choices: [
       { id: 'both', text: '留著原來那句，下面記通譯更正為「罵得更大聲」。', verdict: 'ok', law: ['刑訴§41Ⅲ', '刑訴§44Ⅰ⑦'],
         why: '國民法官兩句都聽到了。筆錄寫出先說什麼、後來怎麼更正，和錄音對起來才一樣。', set: [set('fix', 'both'), set('t.fix', '通譯更正：應為「罵得更大聲」')], next: 'C2.ruan.080' },
       { id: 'after', text: '把那句蓋掉，直接改成「罵得更大聲」。', verdict: 'flaw', law: ['刑訴§41Ⅲ', '刑訴§44-1Ⅱ'],
-        why: '結果是對的，過程不見了。如果以後有人說通譯翻錯，沒有人知道她當場更正過。', set: [set('fix', 'after'), set('t.fix', '證人：是罵得更大聲')], next: 'C2.ruan.080' },
+        why: '結果是對的，過程不見了。如果以後有人說通譯翻錯，沒有人知道他當場更正過。', set: [set('fix', 'after'), set('t.fix', '證人：是罵得更大聲')], next: 'C2.ruan.080' },
       { id: 'first', text: '已經打了就不改，反正意思差不多。', verdict: 'flaw', law: ['法組§98', '刑訴§44Ⅰ⑦'],
         why: '罵人和打人差很多。這句話說的是高啟仁，對這件案子可能很重要。', set: [set('fix', 'first'), set('t.fix', '（通譯補充說明）')], next: 'C2.ruan.080' },
     ] },
   { id: 'C2.ruan.080', if: no(is('fix', 'after')), cam: 'recTop', stage: [{ write: '{f.c2.t.fix}' }], text: '黎明珠朝你點點頭，像是在確認你有聽到。', next: 'C2.ruan.085' },
-  { id: 'C2.ruan.085', if: is('fix', 'after'), cam: 'recTop', stage: [{ write: '{f.c2.t.fix}', over: true }], text: '「打得更兇」不見了。黎明珠朝你點點頭，她不知道你蓋掉了什麼。', next: 'C2.ruan.090' },
-  { id: 'C2.ruan.090', cam: 'cProsecutor', step: '搖頭', who: 'prosecutor', text: '他傳訊息，要妳說沒聽到吵架。妳有沒有回他？', next: 'C2.ruan.100' },
+  { id: 'C2.ruan.085', if: is('fix', 'after'), cam: 'recTop', stage: [{ write: '{f.c2.t.fix}', over: true }], text: '「打得更兇」不見了。黎明珠朝你點點頭，他不知道你蓋掉了什麼。', next: 'C2.ruan.090' },
+  { id: 'C2.ruan.090', cam: 'cProsecutor', step: '搖頭', who: 'prosecutor', text: '他傳訊息，要你說沒聽到吵架。你有沒有回他？', next: 'C2.ruan.100' },
   { id: 'C2.ruan.100', cam: 'testimony', anim: { witness_ruan: 'nervous' }, text: '阮氏秋看著地上，搖了搖頭。沒有人出聲。錄音機只錄到冷氣的聲音。', next: 'C2.ruan.110' },
-  { id: 'C2.ruan.110', cam: 'recTop', stage: [{ write: '檢察官問：妳有沒有回他？' }], law: ['刑訴§41Ⅰ①', '刑訴§44-1Ⅰ'], text: '她沒有說話，但是她回答了。',
+  { id: 'C2.ruan.110', cam: 'recTop', stage: [{ write: '檢察官問：你有沒有回他？' }], law: ['刑訴§41Ⅰ①', '刑訴§44-1Ⅰ'], text: '他沒有說話，但是他回答了。',
     choices: [
-      { id: 'act', text: '記「（證人搖頭）」，再請審判長請她用說的。', verdict: 'ok', law: ['刑訴§41Ⅰ①', '刑訴§44-1Ⅰ'],
-        why: '動作錄不到，要用文字記下來。請她說出來，就不會有人猜她搖頭是什麼意思。', set: [set('nod', 'act'), set('t.nod', '（證人搖頭）')], next: 'C2.ruan.120' },
+      { id: 'act', text: '記「（證人搖頭）」，再請審判長請他用說的。', verdict: 'ok', law: ['刑訴§41Ⅰ①', '刑訴§44-1Ⅰ'],
+        why: '動作錄不到，要用文字記下來。請他說出來，就不會有人猜他搖頭是什麼意思。', set: [set('nod', 'act'), set('t.nod', '（證人搖頭）')], next: 'C2.ruan.120' },
       { id: 'say', text: '記「證人答：沒有。」', verdict: 'flaw', law: ['刑訴§41Ⅰ①', '刑訴§44-1Ⅱ'],
-        why: '她沒有說「沒有」。以後拿錄音來對，這裡只有一段空白，別人會懷疑你其他的地方。', set: [set('nod', 'say'), set('t.nod', '證人答：沒有')], next: 'C2.ruan.120' },
+        why: '他沒有說「沒有」。以後拿錄音來對，這裡只有一段空白，別人會懷疑你其他的地方。', set: [set('nod', 'say'), set('t.nod', '證人答：沒有')], next: 'C2.ruan.120' },
       { id: 'none', text: '沒有聲音，就不用記。', verdict: 'flaw', law: ['刑訴§41Ⅰ①', '刑訴§44Ⅰ⑦'],
-        why: '看筆錄的人會以為她不肯回答。她明明回答了，只是沒有出聲。', set: [set('nod', 'none'), set('t.nod', '（證人未答）')], next: 'C2.ruan.120' },
+        why: '看筆錄的人會以為他不肯回答。他明明回答了，只是沒有出聲。', set: [set('nod', 'none'), set('t.nod', '（證人未答）')], next: 'C2.ruan.120' },
     ] },
   { id: 'C2.ruan.120', cam: 'recTop', stage: [{ write: '{f.c2.t.nod}' }], text: '你抬起頭，和審判長對看了一眼。', next: 'C2.ruan.130' },
   { id: 'C2.ruan.130', if: is('nod', 'act'), cam: 'chief', who: 'presiding', text: '請證人用說的，這樣錄音才聽得到。', next: 'C2.ruan.140' },
@@ -170,9 +170,9 @@ export const nodes: Node[] = [
 
   // ── 6/10 第三天 ──
   { id: 'C2.fang.010', fade: true, scene: 'courtCitizen', cam: 'witness', light: 'day', step: '法醫師', date: '2027-06-10 09:30', stage: [...nine, { put: 'defendant', seat: 'cDefendant' }, { put: 'expert_fang', seat: 'witness' }, { write: null }, { write: '審判筆錄　116 年 6 月 10 日' }], who: 'expert_fang', text: '羅永峻先生頭部有三處傷，造成顱骨凹陷性骨折。何素雲女士是一處。', next: 'C2.fang.020' },
-  { id: 'C2.fang.020', cam: 'recTop', stage: [{ write: '鑑定人方靜儀答：羅永峻頭部三處傷，何素雲一處' }], law: ['刑訴§41Ⅰ①', '刑訴§44Ⅰ⑦'], text: '中間那個名詞你沒有聽清楚。「顱骨……陷性骨折」？她已經要講下一句了。',
+  { id: 'C2.fang.020', cam: 'recTop', stage: [{ write: '鑑定人方靜儀答：羅永峻頭部三處傷，何素雲一處' }], law: ['刑訴§41Ⅰ①', '刑訴§44Ⅰ⑦'], text: '中間那個名詞你沒有聽清楚。「顱骨……陷性骨折」？他已經要講下一句了。',
     choices: [
-      { id: 'ask', text: '舉手，請審判長讓她再說一次，把字寫給你看。', verdict: 'ok', law: ['刑訴§41Ⅰ①', '刑訴§44Ⅰ⑦'],
+      { id: 'ask', text: '舉手，請審判長讓他再說一次，把字寫給你看。', verdict: 'ok', law: ['刑訴§41Ⅰ①', '刑訴§44Ⅰ⑦'],
         why: '你聽不懂，國民法官可能也聽不懂。停三秒鐘，比事後猜一個字好。', set: [set('term', 'ask'), set('t.term', '造成顱骨凹陷性骨折')], next: 'C2.fang.030' },
       { id: 'guess', text: '先打「顱骨粉碎性骨折」，應該差不多。', verdict: 'flaw', law: ['刑訴§41Ⅰ①', '刑訴§44-1Ⅱ'],
         why: '這是不一樣的傷。力氣多大、用什麼打的，專家可能會有不同的判斷。', set: [set('term', 'guess'), set('t.term', '造成顱骨粉碎性骨折')], next: 'C2.fang.030' },
@@ -181,7 +181,7 @@ export const nodes: Node[] = [
     ] },
   { id: 'C2.fang.030', cam: 'recTop', stage: [{ write: '{f.c2.t.term}' }], text: '你把那一行標成黃色。', next: 'C2.fang.040' },
   { id: 'C2.fang.040', if: is('term', 'ask'), cam: 'witness', who: 'expert_fang', text: '凹陷性骨折。骨頭被打的地方，往裡面凹進去。……這樣說，大家比較清楚嗎？', next: 'C2.fang.050' },
-  { id: 'C2.fang.050', cam: 'cVictim', law: ['刑訴§44Ⅰ⑦'], text: '羅以恩把耳朵摀起來，又放下。你沒有把這個記下來，沒有人問她，她也沒有說話。', next: 'C2.hush.010' },
+  { id: 'C2.fang.050', cam: 'cVictim', law: ['刑訴§44Ⅰ⑦'], text: '羅以恩把耳朵摀起來，又放下。你沒有把這個記下來，沒有人問他，他也沒有說話。', next: 'C2.hush.010' },
   { id: 'C2.hush.010', fade: true, cam: 'cProsecutor', step: '沉默', date: '2027-06-10 14:00', stage: [...nine, { put: 'defendant', seat: 'cDefendant' }], who: 'prosecutor', law: ['刑訴§288Ⅲ'], text: '你離開的時候，手機在口袋裡。為什麼沒有打 119？', next: 'C2.hush.020' },
   { id: 'C2.hush.020', cam: 'cDefendant', anim: { defendant: 'nervous' }, text: '沈柏舟張開嘴，又閉上。你看著螢幕右下角的時間，二十秒過去了。', next: 'C2.hush.030' },
   { id: 'C2.hush.030', cam: 'cDefendant', who: 'defendant', text: '……我怕。', next: 'C2.hush.040' },
@@ -196,11 +196,11 @@ export const nodes: Node[] = [
   { id: 'C2.juror.020', cam: 'meet4', who: 'citizen_4', law: ['國法§9Ⅰ', '國法§41Ⅰ'], text: '書記官，你看過那麼多案子。你覺得，是他做的嗎？',
     choices: [
       { id: 'no', text: '「這要由你們決定。有不清楚的，明天可以問審判長。」', verdict: 'ok', law: ['國法§9Ⅰ', '國法§66Ⅱ'],
-        why: '她獨立做決定，不受別人影響。你能幫她的，是告訴她可以問誰。', set: [set('juror', 'no')], next: 'C2.juror.030' },
+        why: '他獨立做決定，不受別人影響。你能幫他的，是告訴他可以問誰。', set: [set('juror', 'no')], next: 'C2.juror.030' },
       { id: 'hint', text: '「我不能說。不過你可以多看看蔡先生的證詞。」', verdict: 'flaw', law: ['國法§9Ⅰ', '國法§41Ⅰ'],
-        why: '你替她挑了證據。法檯上的人都要自己看完全部，再決定哪一個重要。', set: [set('juror', 'hint')], next: 'C2.juror.040' },
+        why: '你替他挑了證據。法檯上的人都要自己看完全部，再決定哪一個重要。', set: [set('juror', 'hint')], next: 'C2.juror.040' },
       { id: 'guess', text: '「我做這行十幾年，看他的樣子就知道了。」', verdict: 'flaw', law: ['國法§9Ⅰ', '國法§41Ⅰ'],
-        why: '你在法院工作，她會覺得你的話很有分量。這句話，她明天評議的時候還會記得。', set: [set('juror', 'guess')], next: 'C2.juror.040' },
+        why: '你在法院工作，他會覺得你的話很有分量。這句話，他明天評議的時候還會記得。', set: [set('juror', 'guess')], next: 'C2.juror.040' },
     ] },
   { id: 'C2.juror.030', if: is('juror', 'no'), cam: 'meet4', who: 'citizen_4', text: '也對。……我只是希望，有人可以告訴我答案。', next: 'C2.end.010' },
   { id: 'C2.juror.040', if: no(is('juror', 'no')), cam: 'meetJudgeB', who: 'judge_b_plain', law: ['國法§9Ⅰ'], text: '雅雯。……4 號，書記官剛才那句話，請你不要放在心上。', next: 'C2.end.010' },
@@ -213,9 +213,9 @@ export const nodes: Node[] = [
     choices: [
       { id: 'tell', text: '馬上站起來，小聲提醒審判長。', verdict: 'ok', law: ['刑訴§290', '刑訴§379⑪'],
         why: '沒有給被告最後陳述的機會，判決當然違背法令。提醒程序，不是干涉審判。', set: [set('end', 'tell')], next: 'C2.end.050' },
-      { id: 'wait', text: '不說話。她怎麼做，你就怎麼記。', verdict: 'flaw', law: ['刑訴§290', '刑訴§379⑪'],
+      { id: 'wait', text: '不說話。他怎麼做，你就怎麼記。', verdict: 'flaw', law: ['刑訴§290', '刑訴§379⑪'],
         why: '照實記沒有錯，但是你看到了。四天的審判可能因為這一分鐘要重來。', set: [set('end', 'wait')], next: 'C2.end.060' },
-      { id: 'fake', text: '不要打斷她，筆錄先寫「被告稱無最後陳述」。', verdict: 'illegal', err: 'ERR_FALSE_RECORD', law: ['刑法§213', '刑訴§47', '刑訴§290'],
+      { id: 'fake', text: '不要打斷他，筆錄先寫「被告稱無最後陳述」。', verdict: 'illegal', err: 'ERR_FALSE_RECORD', law: ['刑法§213', '刑訴§47', '刑訴§290'],
         why: '法庭上沒有發生的事，你寫成發生過。專以筆錄為證，就是因為相信你不會這樣做。', set: [set('end', 'fake')], next: 'C2.end.070' },
     ] },
   { id: 'C2.end.050', if: is('end', 'tell'), cam: 'chief', who: 'presiding', law: ['刑訴§290'], text: '……書記官提醒得對。辯論終結以前，被告還有沒有最後要說的話？', next: 'C2.end.080' },
@@ -241,7 +241,7 @@ const line = (key: string, prefix = ''): { if: Cond; text: string } => ({ if: { 
 export const docs: Doc[] = [
   ...before,
   { id: 'c2.d1', title: '六月八日審判筆錄（節本）', for: ME, if: { flag: 'f.c2.t.strike' }, body: ['國民法官 1 號至 6 號、備位 1、2 號到庭。', '檢察官陳述起訴要旨。', line('strike')] },
-  { id: 'c2.d2', title: '六月九日審判筆錄（節本）', for: ME, if: { flag: 'f.c2.t.ruan' }, body: ['證人阮氏秋：', line('ruan'), line('fix'), line('nod', '檢察官問：妳有沒有回他？　'), { if: { flag: 'f.c2.t.cai' }, text: '證人蔡萬壽：' }, line('cai'), line('face'), line('obj'), { if: { flag: 'f.c2.t.gao' }, text: '證人高啟仁：' }, line('gao')] },
+  { id: 'c2.d2', title: '六月九日審判筆錄（節本）', for: ME, if: { flag: 'f.c2.t.ruan' }, body: ['證人阮氏秋：', line('ruan'), line('fix'), line('nod', '檢察官問：你有沒有回他？　'), { if: { flag: 'f.c2.t.cai' }, text: '證人蔡萬壽：' }, line('cai'), line('face'), line('obj'), { if: { flag: 'f.c2.t.gao' }, text: '證人高啟仁：' }, line('gao')] },
   { id: 'c2.d3', title: '六月十日審判筆錄（節本）', for: ME, if: { flag: 'f.c2.t.term' }, body: ['鑑定人方靜儀：羅永峻頭部三處傷，何素雲一處。', line('term'), line('hush', '檢察官問：為什麼沒有打 119？　')] },
   { id: 'c2.d4', title: '六月十一日審判筆錄（節本）', for: ME, if: { flag: 'f.c2.t.last' }, body: ['檢察官、被告、辯護人依序辯論。', '審判長問：有沒有最後要說的話？', line('last'), '辯論終結。'] },
 ];

@@ -90,10 +90,10 @@ export const nodes: Node[] = [
     choices: [
       { id: 'slips', text: '發紙條，每個人不寫名字，把想法寫下來。', verdict: 'ok', law: ['國法細則§247Ⅰ④', '國法細則§247Ⅱ'],
         why: '不敢說，不等於沒有想法。用不記名的紙條，是可以採取的作法。', set: [set('quiet', 'slips')], next: 'K5.quiet.040' },
-      { id: 'force', text: '請她現在就說，有罪還是無罪。', verdict: 'flaw', law: ['國法細則§247Ⅱ', '國法細則§244Ⅱ'],
-        why: '要尊重她的意願，給她時間想。逼出來的答案，不是她真正的判斷。', set: [set('quiet', 'force')], next: 'K5.quiet.020' },
-      { id: 'pass', text: '跳過她，其他人說就夠了。', verdict: 'flaw', law: ['國法§82Ⅵ', '國法細則§247Ⅰ①'],
-        why: '每一位都要陳述意見。先了解她為什麼不想說，再鼓勵她。', set: [set('quiet', 'pass')], next: 'K5.quiet.020' },
+      { id: 'force', text: '請他現在就說，有罪還是無罪。', verdict: 'flaw', law: ['國法細則§247Ⅱ', '國法細則§244Ⅱ'],
+        why: '要尊重他的意願，給他時間想。逼出來的答案，不是他真正的判斷。', set: [set('quiet', 'force')], next: 'K5.quiet.020' },
+      { id: 'pass', text: '跳過他，其他人說就夠了。', verdict: 'flaw', law: ['國法§82Ⅵ', '國法細則§247Ⅰ①'],
+        why: '每一位都要陳述意見。先了解他為什麼不想說，再鼓勵他。', set: [set('quiet', 'pass')], next: 'K5.quiet.020' },
     ] },
   { id: 'K5.quiet.020', cam: 'meetJudgeA', who: 'judge_a_plain', law: ['國法細則§247Ⅰ④'], text: '不急。要不要用寫的？不寫名字，寫什麼都可以。', next: 'K5.quiet.040' },
   { id: 'K5.quiet.040', cam: 'tableTop', stage: [{ lay: 'slips', at: 'table' }], text: '紙條收回來，倒在桌上。你打開第一張：「如果判錯了，怎麼辦？」', next: 'K5.quiet.050' },
@@ -114,7 +114,7 @@ export const nodes: Node[] = [
 
   // ── 審理時漏掉的程序 ──
   { id: 'K5.miss.010', if: j5has('missAny'), cam: 'meetJudgeA', step: '檢查程序', who: 'judge_a_plain', text: '表決以前，我要先提一件事。這幾天的審判程序，有漏。', next: 'K5.miss.020' },
-  { id: 'K5.miss.020', if: j5has('miss.calls'), cam: 'meetJudgeA', who: 'judge_a_plain', law: ['刑訴§379⑩'], text: '辯護人聲請的通聯紀錄，已經准許調查了，在法庭上卻沒有讓她說明。', next: 'K5.miss.030' },
+  { id: 'K5.miss.020', if: j5has('miss.calls'), cam: 'meetJudgeA', who: 'judge_a_plain', law: ['刑訴§379⑩'], text: '辯護人聲請的通聯紀錄，已經准許調查了，在法庭上卻沒有讓他說明。', next: 'K5.miss.030' },
   { id: 'K5.miss.030', if: j5has('miss.final'), cam: 'meetJudgeA', who: 'judge_a_plain', law: ['刑訴§290', '刑訴§379⑪'], text: '辯論終結以前，沒有讓被告做最後陳述。', next: 'K5.miss.040' },
   { id: 'K5.miss.040', if: j5has('missAny'), cam: 'meeting', law: ['刑訴§291'], text: '八個人都看著你。這件事要怎麼處理？', next: 'K5.view.010',
     choices: [
@@ -184,7 +184,7 @@ export const nodes: Node[] = [
   { id: 'K5.none.012', if: no(j5has('back')), set: [j('day', '2027-06-11'), j('hour', '18:40')], next: 'K5.none.014' },
   { id: 'K5.none.014', if: j5is('back', 'view'), set: [j('day', '2027-06-14'), j('hour', '15:00')], next: 'K5.none.020' },
   { id: 'K5.none.020', cam: 'meet1', who: 'citizen_1', text: '所以他沒有罪。那羅小姐怎麼辦？', next: 'K5.none.030' },
-  { id: 'K5.none.030', cam: 'meetJudgeB', who: 'judge_b_plain', text: '我們沒有說他沒做，是證據還不夠。這句話，等一下要好好說給她聽。', next: 'K5.free.020' },
+  { id: 'K5.none.030', cam: 'meetJudgeB', who: 'judge_b_plain', text: '我們沒有說他沒做，是證據還不夠。這句話，等一下要好好說給羅小姐聽。', next: 'K5.free.020' },
   ...to(table(reuse(j5, 'J5.free.020', 'J5.free.025', 'K5', { 'K5.free.025': { cam: 'meetJudgeB', who: 'judge_b_plain', text: '判了無罪就不能再關他。要不要具保也沒有問過他，當庭釋放吧。' } })), 'K5.free.030', 'K5.say.001'),
 
   // ── 宣判 ──
@@ -193,7 +193,7 @@ export const nodes: Node[] = [
   { id: 'K5.say.010', if: no(out), fade: true, scene: 'courtCitizen', cam: 'nine', light: 'day', step: '宣判', date: '{f.j5.day} {f.j5.hour}', stage: [...nine(in5), present, { all: 'stand' }], law: ['國法§86Ⅰ', '法組§84Ⅳ'], text: '「起立！」法庭裡的人都站了起來。九個人走上法檯，沒有人說話。', next: 'K5.say.020' },
   ...reuse(j5, 'J5.say.020', 'J5.say.114', 'K5', {
     'K5.say.020': { text: '主文已經寫好，放在你的面前。你要怎麼宣示？', law: ['國法§86Ⅱ'] },
-    'K5.say.066': { text: '梁書瑜低聲告訴她，判決書一個月內會寄到。她要的答案，今天沒有人說給她聽。' },
+    'K5.say.066': { text: '梁書瑜低聲告訴他，判決書一個月內會寄到。他要的答案，今天沒有人說給他聽。' },
     'K5.say.114': { next: 'K5.bye.010' },
   }),
 
@@ -220,7 +220,7 @@ export const nodes: Node[] = [
   ...reuse(j5, 'J5.write.240', 'J5.write.400', 'K5', { 'K5.write.400': { law: ['國法§87', '國法細則§288Ⅱ'], text: '你在最後寫上「本件經國民法官全體參與審判」。三位法官簽名，國民法官不用簽。', next: 'K5.up.010' } }),
   { id: 'K5.free.005', if: minor, cam: 'desk', law: ['國法§87'], text: '你投的是有罪。可是判決是九個人一起決定的，理由要照評議的結果寫。', next: 'K5.free.010' },
   ...reuse(j5, 'J5.free.010', 'J5.free.010', 'K5').map(n => ({ ...n, choices: n.choices!.map(c => ({ ...c, next: 'K5.free.030' })) })),
-  { id: 'K5.free.030', cam: 'desk', law: ['國法§87'], text: '這份判決，羅以恩也會看到。你把理由又改了一遍，改到她看得懂。', next: 'K5.up.010' },
+  { id: 'K5.free.030', cam: 'desk', law: ['國法§87'], text: '這份判決，羅以恩也會看到。你把理由又改了一遍，改到他看得懂。', next: 'K5.up.010' },
 
   // ── 上級審 ──
   ...reuse(j5, 'J5.up.010', 'J5.up.090', 'K5'),

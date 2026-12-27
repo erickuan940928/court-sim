@@ -87,8 +87,8 @@ export const nodes: Node[] = [
     choices: [
       { id: 'stop', text: '立刻制止，告訴國民法官：這句話不能拿來判斷。', verdict: 'ok', law: ['國法§46', '國法細則§190Ⅱ'],
         why: '法院沒有准許調查的證據，不能在審判期日提出來。要馬上制止，並且向國民法官說清楚。', set: [set('say', 'stop')], next: 'K2.say.040' },
-      { id: 'later', text: '等她全部說完，再提醒大家不要放在心上。', verdict: 'flaw', law: ['國法細則§190Ⅱ'],
-        why: '要即時制止。等她說完，這句話已經在大家心裡放了很久。', set: [set('say', 'later')], next: 'K2.say.045' },
+      { id: 'later', text: '等他全部說完，再提醒大家不要放在心上。', verdict: 'flaw', law: ['國法細則§190Ⅱ'],
+        why: '要即時制止。等他說完，這句話已經在大家心裡放了很久。', set: [set('say', 'later')], next: 'K2.say.045' },
       { id: 'skip', text: '不處理。特別提醒，大家反而記得更清楚。', verdict: 'illegal', err: 'ERR_EXCLUDED_MENTION', law: ['國法§46', '國法細則§190Ⅱ'],
         why: '這份筆錄已經排除了。審判長不制止也不說明，國民法官可能就用它來判斷。', set: [set('say', 'skip')], next: 'K2.say.048' },
     ] },
@@ -96,7 +96,7 @@ export const nodes: Node[] = [
     choices: [
       { id: 'stop', text: '立刻制止，告訴國民法官：證據可不可信，還沒有到討論的時候。', verdict: 'ok', law: ['國法細則§196', '國法§46'],
         why: '開審陳述只說明要證明什麼、用什麼證據。證據可不可信，要等調查完才辯論。', set: [set('say', 'stop')], next: 'K2.say.040' },
-      { id: 'later', text: '等她全部說完，再提醒大家不要放在心上。', verdict: 'flaw', law: ['國法細則§188Ⅱ'],
+      { id: 'later', text: '等他全部說完，再提醒大家不要放在心上。', verdict: 'flaw', law: ['國法細則§188Ⅱ'],
         why: '會讓國民法官先入為主的話，要即時制止。', set: [set('say', 'later')], next: 'K2.say.045' },
       { id: 'skip', text: '不處理，辯護人等一下可以自己反駁。', verdict: 'flaw', law: ['國法§46', '國法細則§188Ⅱ'],
         why: '注意大家的話會不會造成預斷，是審判長的責任，不能只靠辯護人。', set: [set('say', 'skip')], next: 'K2.say.048' },
@@ -213,7 +213,7 @@ export const nodes: Node[] = [
       { id: 'skip', text: '時間不多了，這一項就不調查了。', verdict: 'illegal', err: 'ERR_NOT_INVESTIGATED', law: ['刑訴§379⑩', '國法§74Ⅰ'],
         why: '應該調查的證據沒有調查，判決會違背法令。這又是對被告有利的證據。', next: 'K2.ev.148' },
       { id: 'court', text: '收下來，由你用一句話告訴大家內容。', verdict: 'flaw', law: ['國法§74Ⅰ'],
-        why: '辯護人聲請的證據，要由辯護人自己說明。審判長替她摘要，重點可能就跑掉了。', set: seen('E12'), next: 'K2.ev.149' },
+        why: '辯護人聲請的證據，要由辯護人自己說明。審判長替他摘要，重點可能就跑掉了。', set: seen('E12'), next: 'K2.ev.149' },
     ] },
   { id: 'K2.ev.148', if: no({ eq: ['ev.E12.investigated', true] }), cam: 'cDefender', stage: [{ hold: null, who: 'defender' }], who: 'defender', law: ['刑訴§379⑩'], text: '這是對被告有利的證據，法院卻不調查。請記明筆錄。', next: 'K2.ev.160' },
   { id: 'K2.ev.149', cam: 'cDefender', who: 'defender', law: ['國法§74Ⅰ'], text: '審判長，這是辯方的證據，請讓我自己說明。', next: 'K2.ev.150' },

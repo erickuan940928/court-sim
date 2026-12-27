@@ -32,6 +32,6 @@ describe('國民法官線第二章', () => {
   });
   it('筆記都是裁量，沒有對錯；不知道真相；隨機玩 500 次', () => {
     for (const id of ['nap.060', 'ruan.060', 'cai.080', 'gao.050']) expect(BOOK.node(`N2.${id}`).choices!.map((c) => c.verdict)).toEqual(['discretion', 'discretion', 'discretion']);
-    expect(JSON.stringify([BOOK.story('N1').nodes, BOOK.story('N2').nodes])).not.toContain('"truth"'); expect(chapterAfter(BOOK, run('N2').steps.at(-1)!.game)).toBeUndefined(); randomPlays('N2', 500, [endOf(run('N1').steps), endOf(run('N1', BAD1).steps)], 20270608);
+    expect(JSON.stringify([BOOK.story('N1').nodes, BOOK.story('N2').nodes])).not.toContain('"truth"'); expect(chapterAfter(BOOK, run('N2').steps.at(-1)!.game)?.chapter.id).toBe('N3'); randomPlays('N2', 500, [endOf(run('N1').steps), endOf(run('N1', BAD1).steps)], 20270608);
   });
 });

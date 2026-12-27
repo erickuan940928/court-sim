@@ -167,7 +167,7 @@ export const nodes: Node[] = [
   // ── 表決罪名 ──
   { id: 'J5.vote.luo', cam: 'desk', law: ['刑法§271Ⅰ', '刑法§277Ⅱ', '法組§105Ⅲ'], text: '羅永峻的部分，你投哪一種？', widget: { kind: 'vote', of: 'luo' }, choices: crimes('luo', 'J5.vote.015') },
   { id: 'J5.vote.015', cam: 'desk', board: 'luo', law: ['法組§105Ⅰ', '法組§105Ⅲ'], text: '{f.j5.say.luo}', next: 'J5.vote.020' },
-  { id: 'J5.vote.020', cam: 'deskRight', who: 'judge_b_plain', text: '何素雲只有一處傷，不過也在頭部。她的部分要另外看。', next: 'J5.vote.he' },
+  { id: 'J5.vote.020', cam: 'deskRight', who: 'judge_b_plain', text: '何素雲只有一處傷，不過也在頭部。他的部分要另外看。', next: 'J5.vote.he' },
   { id: 'J5.vote.he', cam: 'desk', law: ['刑法§271Ⅰ', '刑法§277Ⅱ', '法組§105Ⅲ'], text: '何素雲的部分，你投哪一種？', widget: { kind: 'vote', of: 'he' }, choices: crimes('he', 'J5.vote.035') },
   { id: 'J5.vote.035', cam: 'desk', board: 'he', set: run('kind'), law: ['法組§105Ⅰ', '法組§105Ⅲ'], text: '{f.j5.say.he}', next: 'J5.vote.040' },
   { id: 'J5.vote.040', if: is('kind', 'part'), cam: 'deskLeft', who: 'judge_a_plain', text: '兩個人倒在同一個地方，結論卻不一樣。理由要寫得讓人看得懂。', next: 'J5.vote.050' },
@@ -371,7 +371,7 @@ export const nodes: Node[] = [
         why: '原則上要放人。只有不能具保，又有必要的時候，才可以繼續羈押，檢察官會不會上訴不是理由。', set: [set('custody', 'keep')], next: 'J5.free.025' },
     ] },
   { id: 'J5.free.025', cam: 'desk', text: '隔天，葉沛琪在旁邊寫：「還沒問過他能不能具保。」你改成當庭釋放。', set: [set('custody', 'free')], next: 'J5.free.030' },
-  { id: 'J5.free.030', cam: 'desk', law: ['刑訴§51Ⅱ'], text: '你寫完最後一行。這份判決，羅以恩也會看到。你把理由又改了一遍，改到她看得懂。', next: 'J5.say.010' },
+  { id: 'J5.free.030', cam: 'desk', law: ['刑訴§51Ⅱ'], text: '你寫完最後一行。這份判決，羅以恩也會看到。你把理由又改了一遍，改到他看得懂。', next: 'J5.say.010' },
 
   // ── 宣判 ──
   { id: 'J5.say.010', fade: true, scene: 'court', cam: 'gallery', light: 'day', step: '宣判', date: '{f.j5.day} 10:00', stage: [...court, { all: 'stand' }], law: ['法組§84Ⅳ'], text: '宣判的日子。「起立！」法庭裡的人都站了起來。記者的筆，已經停在紙上。', next: 'J5.say.020' },
@@ -401,13 +401,13 @@ export const nodes: Node[] = [
   { id: 'J5.say.060', if: both(is('how', 'full'), has('guilty')), cam: 'prosecutor', who: 'presiding', text: '理由的重點是：他到過現場，拿走帳冊，沒有報警，事後還要證人說謊。', next: 'J5.say.062' },
   { id: 'J5.say.062', if: both(is('how', 'full'), no('guilty')), cam: 'prosecutor', who: 'presiding', text: '理由的重點是：沒有人看到他動手，後門那天晚上誰都進得去。', next: 'J5.say.064' },
   { id: 'J5.say.064', if: is('how', 'main'), cam: 'victim', who: 'daughter', text: '……所以呢？那天晚上到底發生了什麼事？', next: 'J5.say.066' },
-  { id: 'J5.say.066', if: is('how', 'main'), cam: 'prosecutor', text: '梁書瑜低聲請她回去看判決書。她要的答案，今天沒有人說給她聽。', next: 'J5.say.070' },
+  { id: 'J5.say.066', if: is('how', 'main'), cam: 'prosecutor', text: '梁書瑜低聲請他回去看判決書。他要的答案，今天沒有人說給他聽。', next: 'J5.say.070' },
   // 反應
   { id: 'J5.say.070', if: has('guilty'), cam: 'defendant', text: '沈柏舟低著頭，一動也不動。', next: 'J5.say.072' },
   { id: 'J5.say.072', if: no('guilty'), cam: 'defendant', text: '沈柏舟抬起頭，像是沒有聽懂那兩個字。溫若瑾輕輕按住他的手臂。', next: 'J5.say.074' },
-  { id: 'J5.say.074', if: both(has('guilty'), { not: is('how', 'main') }), cam: 'victim', text: '羅以恩深深吸了一口氣。她沒有哭，也沒有笑。', next: 'J5.say.076' },
+  { id: 'J5.say.074', if: both(has('guilty'), { not: is('how', 'main') }), cam: 'victim', text: '羅以恩深深吸了一口氣。他沒有哭，也沒有笑。', next: 'J5.say.076' },
   { id: 'J5.say.076', if: both(no('guilty'), { not: is('how', 'main') }), cam: 'victim', who: 'daughter', text: '那……是誰做的？', next: 'J5.say.078' },
-  { id: 'J5.say.078', if: both(no('guilty'), { not: is('how', 'main') }), cam: 'gallery', text: '沒有人能回答她。', next: 'J5.say.080' },
+  { id: 'J5.say.078', if: both(no('guilty'), { not: is('how', 'main') }), cam: 'gallery', text: '沒有人能回答他。', next: 'J5.say.080' },
   { id: 'J5.say.080', cam: 'clerk', step: '告知上訴', text: '宣判到最後，還有一件事要告訴當事人。你怎麼說？',
     choices: [
       { id: 'right', text: '收到判決書後二十日內，可以向本院提出上訴狀。', verdict: 'ok', law: ['刑訴§314Ⅰ', '刑訴§349', '刑訴§350Ⅰ'],
@@ -449,7 +449,7 @@ export const docs: Doc[] = [...before,
 export const ending: Ending = {
   truth: {
     A: { title: '沈柏舟是兇手，而且早有計畫', body: ['他挪用六百二十萬元被發現，決定殺人滅口，再靠合夥的保單度過難關。', '那天晚上，他在車上講完電話才走進印刷廠。蔡萬壽聽到聲音的時間，其實記早了大約十分鐘。'] },
-    B: { title: '沈柏舟是兇手，但是沒有預謀', body: ['他本來只想談判。羅永峻揮起扳手，兩個人扭打，他搶下扳手，打倒了羅永峻。何素雲衝進來，他在慌亂中也打了她。', '事情發生在他講完電話以後。蔡萬壽聽到聲音的時間，其實記早了大約十分鐘。'] },
+    B: { title: '沈柏舟是兇手，但是沒有預謀', body: ['他本來只想談判。羅永峻揮起扳手，兩個人扭打，他搶下扳手，打倒了羅永峻。何素雲衝進來，也在慌亂中被他打倒。', '事情發生在他講完電話以後。蔡萬壽聽到聲音的時間，其實記早了大約十分鐘。'] },
     C: { title: '動手的不是沈柏舟', body: ['晚上十點零三分，高啟仁從後門進去討債，起了衝突，打死兩個人，再從後巷離開。', '沈柏舟在車上講完電話才進去，人已經倒在地上。他扶過羅永峻，也動過扳手。怕挪用的事曝光，他拿了帳冊就走。'] },
   },
   // 由上往下，第一個成立的就顯示

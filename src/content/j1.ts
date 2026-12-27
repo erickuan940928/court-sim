@@ -304,7 +304,7 @@ export const nodes: Node[] = [
     text: '裁定羈押二月，禁止接見、通信，但辯護人除外。', next: 'J1.rule.060' },
   { id: 'J1.rule.060', who: 'judge_warrant', law: ['刑訴§404Ⅰ②', '刑訴§406'], text: '不服裁定，可以在十日內抗告。', next: 'J1.rule.070' },
   { id: 'J1.rule.070', stage: [{ exit: 'defendant', door: 'custody' }, { exit: 'bailiff', door: 'custody' }],
-    text: '法警石志堅帶沈柏舟離開。溫若瑾收起卷宗，說她會抗告。', next: 'J1.high.001' },
+    text: '法警石志堅帶沈柏舟離開。溫若瑾收起卷宗，說他會抗告。', next: 'J1.high.001' },
   { id: 'J1.rule.110', cam: 'defense', who: 'judge_warrant', set: [set('said', true)], law: ['刑訴§101-2', '刑訴§116-2Ⅰ', '刑訴§117-1Ⅰ'],
     text: '具保三百萬元，限制住居、出境和出海，接受科技監控，不得接觸證人。', next: 'J1.rule.120' },
   { id: 'J1.rule.120', fade: true, stage: [{ remove: 'defendant' }], law: ['刑訴§404Ⅰ②', '刑訴§409Ⅰ'],

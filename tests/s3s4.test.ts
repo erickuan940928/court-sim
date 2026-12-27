@@ -40,7 +40,7 @@ describe('被告線第四章', () => {
     const back = run('S4', from('C', {}, {}, {}), { 'first.060': 'admit', 'file.040': 'yes' }); expect(back.state.f['s4']).toMatchObject({ guilty: false }); expect(back.path).toContain('pre.030');
     const keep = run('S4', from('C', {}, {}, {}), { 'first.060': 'admit', 'file.040': 'no' }); expect(keep.path).toEqual(expect.arrayContaining(['file.050', 'home.080', 'night.050']));
   });
-  it('騙過太太，才會看到她到處替你說話；律師知道實情就不會說是高啟仁', () => {
+  it('騙過太太，才會看到他到處替你說話；律師知道實情就不會說是高啟仁', () => {
     expect(run('S4', from('A', {}, {}, { wife: 'not' }), { 'first.050': 'deny' }).path).toContain('home.050'); expect(run('S4', from('A', {}, {}, {})).path).not.toContain('home.050');
     expect(run('S4', from('A', {}, {}, {}), { 'gao.030': 'push' }).path).toContain('gao.040'); expect(run('S4', from('A', {}, { say: 'part' }, {}), { 'gao.030': 'push' }).path).toContain('gao.050');
   });

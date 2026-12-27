@@ -9,7 +9,7 @@
 //   book  'give' | 'burn' | 'keep'       帳冊在哪裡              nine  'stay' | 'apply'            要不要由國民法官審
 //   gao   'fair' | 'push'                高啟仁                  beat  'no' | 'lie' | 'mute'       有沒有人打你
 //   coat  'law' | 'plant'                外套                    pay   'pay' | 'wait' | 'no'       賣房子還錢
-//   home  'stop' | 'let'                 太太到處說不是你（只有騙過她才有）
+//   home  'stop' | 'let'                 太太到處說不是你（只有騙過他才有）
 //   stand 'all' | 'part' | 'mute'        開庭時要不要接受訊問    hall  'go' | 'stay'               選任要不要到場
 //   c28   'tell' | 'glare'               28 號
 import type { Chapter, Cond, Doc, Effect, Node, RoleId, StageCue } from '../engine/types';
@@ -49,16 +49,16 @@ export const nodes: Node[] = [
   // ── 2/5 除夕 ──
   { id: 'S4.eve.010', scene: 'cell', cam: 'ceTop', light: 'night', step: '除夕', date: '2027-02-05 17:40', stage: [{ clear: true }, { lay: 'meal', at: 'table' }], set: [{ set: ['role', 'defendant'] }], text: '除夕，看守所加菜。你把飯吃完，連湯也喝了。', next: 'S4.eve.020' },
   { id: 'S4.eve.020', cam: 'ceWindow', text: '外面有鞭炮聲。去年這個時候，你和太太在羅永峻家吃火鍋。何素雲一直夾菜給你。', next: 'S4.eve.030' },
-  { id: 'S4.eve.030', cam: 'ceTop', stage: [{ lay: 'letters', at: 'table' }], law: ['刑訴§105Ⅲ', '刑訴§34Ⅰ'], text: '太太寄了信紙和信封來。你想到羅以恩，今年她一個人過年。',
+  { id: 'S4.eve.030', cam: 'ceTop', stage: [{ lay: 'letters', at: 'table' }], law: ['刑訴§105Ⅲ', '刑訴§34Ⅰ'], text: '太太寄了信紙和信封來。你想到羅以恩，今年他一個人過年。',
     choices: [
-      { id: 'ask', text: '先寫下來，下次問律師可不可以給她。', verdict: 'ok', law: ['刑訴§34Ⅰ', '刑法§57'],
-        why: '她不一定想收到你的信，也可能覺得受傷。先問過律師，再由對方決定要不要看。', set: [set('dear', 'ask')], next: 'S4.eve.040' },
-      { id: 'mail', text: '直接寫她家的地址，寄出去。', verdict: 'flaw', law: ['刑訴§105Ⅲ'],
-        why: '你能通信的只有太太和律師。她在除夕收到被告的信，對她來說可能很可怕。', set: [set('dear', 'mail')], next: 'S4.eve.035' },
-      { id: 'none', text: '不寫。她不會想看到你的字。', verdict: 'discretion', law: ['刑訴§105Ⅲ'],
+      { id: 'ask', text: '先寫下來，下次問律師可不可以給他。', verdict: 'ok', law: ['刑訴§34Ⅰ', '刑法§57'],
+        why: '他不一定想收到你的信，也可能覺得受傷。先問過律師，再由對方決定要不要看。', set: [set('dear', 'ask')], next: 'S4.eve.040' },
+      { id: 'mail', text: '直接寫他家的地址，寄出去。', verdict: 'flaw', law: ['刑訴§105Ⅲ'],
+        why: '你能通信的只有太太和律師。他在除夕收到被告的信，對他來說可能很可怕。', set: [set('dear', 'mail')], next: 'S4.eve.035' },
+      { id: 'none', text: '不寫。他不會想看到你的字。', verdict: 'discretion', law: ['刑訴§105Ⅲ'],
         why: '你也許是對的。不寫，也是一種不打擾。', set: [set('dear', 'none')], next: 'S4.eve.050' },
     ] },
-  { id: 'S4.eve.035', if: is('dear', 'mail'), cam: 'ceGuard', stage: [{ put: 'jailer', seat: 'ceGuard' }], who: 'jailer', law: ['刑訴§105Ⅲ'], text: '2613，這封不能寄，她不在你可以通信的名單上。……新年快樂。', next: 'S4.eve.040' },
+  { id: 'S4.eve.035', if: is('dear', 'mail'), cam: 'ceGuard', stage: [{ put: 'jailer', seat: 'ceGuard' }], who: 'jailer', law: ['刑訴§105Ⅲ'], text: '2613，這封不能寄，他不在你可以通信的名單上。……新年快樂。', next: 'S4.eve.040' },
   { id: 'S4.eve.040', cam: 'ceTop', stage: [{ remove: 'jailer' }], text: '你寫了「以恩」兩個字，停了一個晚上，不知道下一句要寫什麼。', next: 'S4.eve.050' },
   { id: 'S4.eve.050', cam: 'ceWindow', stage: [{ lay: null, at: 'table' }], text: '十二點，遠遠的地方有煙火。你只看得到牆上一閃一閃的光。', next: 'S4.first.010' },
 
@@ -91,39 +91,39 @@ export const nodes: Node[] = [
   { id: 'S4.join.010', cam: 'witness', step: '羅以恩', fade: true, stage: [{ put: 'daughter', seat: 'witness' }], who: 'daughter', law: ['刑訴§455-38Ⅰ①', '刑訴§455-38Ⅱ'], text: '我不想只坐在後面聽。我想聲請參與訴訟。', next: 'S4.join.020' },
   { id: 'S4.join.020', cam: 'presiding', who: 'presiding', law: ['刑訴§455-40Ⅱ'], text: '法院要聽各方的意見。被告，你有沒有意見？',
     choices: [
-      { id: 'yes', text: '「沒有意見。她應該在這裡。」', verdict: 'ok', law: ['刑訴§455-40Ⅱ', '刑訴§455-46Ⅰ'],
-        why: '她是他們的女兒，有權利知道、也有權利說話。她能對證據和量刑表示意見，但是不能詰問證人。', set: [set('join', 'yes')], next: 'S4.join.040' },
-      { id: 'no', text: '「我不要她坐在那裡看著我。」', verdict: 'flaw', law: ['刑訴§455-40Ⅱ'],
-        why: '你可以表示意見，但是「不想看到她」不是理由。法院考慮的是案件的情節，和她跟這件事的關係。', set: [set('join', 'no')], next: 'S4.join.030' },
+      { id: 'yes', text: '「沒有意見。他應該在這裡。」', verdict: 'ok', law: ['刑訴§455-40Ⅱ', '刑訴§455-46Ⅰ'],
+        why: '他是他們的女兒，有權利知道、也有權利說話。他能對證據和量刑表示意見，但是不能詰問證人。', set: [set('join', 'yes')], next: 'S4.join.040' },
+      { id: 'no', text: '「我不要他坐在那裡看著我。」', verdict: 'flaw', law: ['刑訴§455-40Ⅱ'],
+        why: '你可以表示意見，但是「不想看到他」不是理由。法院考慮的是案件的情節，和他跟這件事的關係。', set: [set('join', 'no')], next: 'S4.join.030' },
     ] },
   { id: 'S4.join.030', if: is('join', 'no'), cam: 'witness', who: 'daughter', text: '那你就低著頭。反正，你本來就不敢看我。', next: 'S4.join.040' },
-  { id: 'S4.join.040', cam: 'witness', text: '她轉身走回去的時候，經過你旁邊。你聞到她身上的味道，是何素雲常用的那種洗衣精。', next: 'S4.file.010' },
+  { id: 'S4.join.040', cam: 'witness', text: '他轉身走回去的時候，經過你旁邊。你聞到他身上的味道，是何素雲常用的那種洗衣精。', next: 'S4.file.010' },
 
   // ── 4/1 看證據、收回、帳冊、由誰來審 ──
-  { id: 'S4.file.010', fade: true, scene: 'jailMeet', cam: 'jvTop', step: '卷宗', date: '2027-04-01 14:00', stage: [...meet, { lay: 'files', at: 'interview' }], law: ['國法§53Ⅰ', '刑訴§33Ⅱ'], text: '檢察官的證據，全部都給律師了。兩千多頁，她把重要的貼上標籤，一頁一頁翻給你看。', next: 'S4.file.020' },
+  { id: 'S4.file.010', fade: true, scene: 'jailMeet', cam: 'jvTop', step: '卷宗', date: '2027-04-01 14:00', stage: [...meet, { lay: 'files', at: 'interview' }], law: ['國法§53Ⅰ', '刑訴§33Ⅱ'], text: '檢察官的證據，全部都給律師了。兩千多頁，他把重要的貼上標籤，一頁一頁翻給你看。', next: 'S4.file.020' },
   { id: 'S4.file.020', cam: 'jsSeat', who: 'defender_plain', text: '扳手的握柄上，驗出你、羅永峻，還有阮氏秋的 DNA。三個人平常都會用。', next: 'S4.file.030' },
-  { id: 'S4.file.030', if: both(notMine, no(knows)), cam: 'jsSeat', text: '你這時候才告訴她，那天你移開過扳手，手上也有血。她閉上眼睛，又張開。「你早該說的。」', next: 'S4.file.040' },
+  { id: 'S4.file.030', if: both(notMine, no(knows)), cam: 'jsSeat', text: '你這時候才告訴他，那天你移開過扳手，手上也有血。他閉上眼睛，又張開。「你早該說的。」', next: 'S4.file.040' },
   { id: 'S4.file.040', if: both(notMine, is('plea', 'admit')), cam: 'jsSeat', step: '收回', who: 'defender_plain', law: ['刑訴§156Ⅰ'], text: '我看完全部的卷，還是找不到你做這件事的樣子。沈先生，你為什麼要認？', next: 'S4.file.050',
     choices: [
       { id: 'yes', text: '「我沒有做。我怕會判死刑，才那樣說。」', verdict: 'ok', law: ['刑訴§156Ⅰ', '國法§54Ⅱ'],
         why: '說錯了可以更正。法院不能只憑你認過一次就判你有罪，還要看和事實符不符合。', set: [set('back', 'yes'), set('guilty', false)], next: 'S4.book.010' },
       { id: 'no', text: '「就這樣吧。反正沒有人會相信我。」', verdict: 'flaw', law: ['刑訴§156Ⅰ', '刑訴§156Ⅱ'],
-        why: '有一個人相信你，她就坐在你對面。法院還是要調查，但是你把自己最重要的證人拿掉了：你自己。', set: [set('back', 'no')], next: 'S4.file.050' },
+        why: '有一個人相信你，他就坐在你對面。法院還是要調查，但是你把自己最重要的證人拿掉了：你自己。', set: [set('back', 'no')], next: 'S4.file.050' },
     ] },
   { id: 'S4.file.050', if: is('back', 'no'), cam: 'jsSeat', who: 'defender_plain', law: ['刑訴§156Ⅱ'], text: '……我會繼續查。你什麼時候想改變主意，就告訴我。', next: 'S4.book.010' },
   { id: 'S4.book.010', if: s1('book', 'keep'), cam: 'jsSeat', step: '帳冊', who: 'defender_plain', law: ['律師法§36', '刑法§165'], text: '還有一件事。少掉的那本帳冊，現在在哪裡？', next: 'S4.book.050',
     choices: [
-      { id: 'give', text: '告訴她藏在哪裡，請她處理。', verdict: 'ok', law: ['刑法§57', '律師法§36'],
+      { id: 'give', text: '告訴他藏在哪裡，請他處理。', verdict: 'ok', law: ['刑法§57', '律師法§36'],
         why: '錢的事你已經承認了，帳冊只是證明你說的是真的。交出來，也讓羅以恩算得清楚公司剩下什麼。', set: [set('book', 'give')], next: 'S4.book.020' },
       { id: 'burn', text: '「請我太太去燒掉。」', verdict: 'illegal', err: 'ERR_HIDE_EVIDENCE', law: ['刑法§165', '刑法§167', '律師法§43Ⅱ'],
-        why: '你藏自己案子的證據不會多一條罪，她替你燒掉，就可能犯湮滅證據罪。配偶只是可以減輕或免除其刑。', set: [set('book', 'burn')], next: 'S4.book.030' },
+        why: '你藏自己案子的證據不會多一條罪，他替你燒掉，就可能犯湮滅證據罪。配偶只是可以減輕或免除其刑。', set: [set('book', 'burn')], next: 'S4.book.030' },
       { id: 'keep', text: '「我不想說。」', verdict: 'discretion', law: ['刑訴§95Ⅰ②', '律師法§36'],
         why: '你沒有義務交出對自己不利的東西。不過大家都知道少了一本，不說，別人就會自己猜。', set: [set('book', 'keep')], next: 'S4.book.040' },
     ] },
   { id: 'S4.book.020', if: is('book', 'give'), cam: 'jsSeat', who: 'defender_plain', law: ['刑法§57'], text: '好。我會向檢察官說明是你主動交出來的。', next: 'S4.book.030' },
-  { id: 'S4.book.030', if: is('book', 'burn'), cam: 'jsSeat', who: 'defender_plain', law: ['律師法§43Ⅱ', '刑法§165'], text: '不可能。你要讓她也坐進來這裡嗎？', next: 'S4.book.040' },
-  { id: 'S4.book.040', if: is('book', 'keep'), cam: 'jsSeat', text: '她點點頭，在紙上寫了「帳冊」，後面打了一個問號。', next: 'S4.book.050' },
-  { id: 'S4.book.050', if: s1('book', 'burn'), cam: 'jsSeat', text: '她問起那本帳冊。你說：「燒掉了。」她停了很久，才把那一行字寫下來。', next: 'S4.nine.010' },
+  { id: 'S4.book.030', if: is('book', 'burn'), cam: 'jsSeat', who: 'defender_plain', law: ['律師法§43Ⅱ', '刑法§165'], text: '不可能。你要讓他也坐進來這裡嗎？', next: 'S4.book.040' },
+  { id: 'S4.book.040', if: is('book', 'keep'), cam: 'jsSeat', text: '他點點頭，在紙上寫了「帳冊」，後面打了一個問號。', next: 'S4.book.050' },
+  { id: 'S4.book.050', if: s1('book', 'burn'), cam: 'jsSeat', text: '他問起那本帳冊。你說：「燒掉了。」他停了很久，才把那一行字寫下來。', next: 'S4.nine.010' },
   { id: 'S4.nine.010', cam: 'jsSeat', step: '由誰來審', who: 'defender_plain', law: ['國法§5Ⅰ', '國法§3Ⅰ'], text: '你的案子會由三位法官和六位國民法官一起審。有些人不想這樣，你呢？',
     choices: [
       { id: 'stay', text: '「好。至少他們還不認識我。」', verdict: 'discretion', law: ['國法§5Ⅰ'],
@@ -137,7 +137,7 @@ export const nodes: Node[] = [
   // ── 4/12 高啟仁，和律師意見不同 ──
   { id: 'S4.gao.010', fade: true, scene: 'jailMeet', cam: 'jsSeat', step: '另一個名字', date: '2027-04-12 15:00', stage: meet, who: 'defender_plain', law: ['刑訴§154Ⅱ'], text: '後巷的住戶說，那天晚上十點多聽到機車停下來。我會請高啟仁來作證。', next: 'S4.gao.020' },
   { id: 'S4.gao.020', if: both(mine, knows), cam: 'jsSeat', who: 'defender_plain', law: ['律師法§38'], text: '我會問檢察官為什麼沒有查清楚。但是我不會說是他殺的，因為我知道不是。', next: 'S4.gao.030' },
-  { id: 'S4.gao.030', cam: 'jsSeat', law: ['律師法§38', '刑訴§154Ⅰ'], text: '你想了一下，跟她說：',
+  { id: 'S4.gao.030', cam: 'jsSeat', law: ['律師法§38', '刑訴§154Ⅰ'], text: '你想了一下，跟他說：',
     choices: [
       { id: 'fair', text: '「證據到哪裡，就說到哪裡。」', verdict: 'ok', law: ['刑訴§154Ⅱ', '律師法§38'],
         why: '要證明的人是檢察官，不是你。指出哪裡沒有查清楚就夠了，不用替他找一個兇手。', set: [set('gao', 'fair')], next: 'S4.gao.070' },
@@ -151,7 +151,7 @@ export const nodes: Node[] = [
   { id: 'S4.gao.080', if: notMine, cam: 'jvWindow', text: '你沒有看到他，所以你也只能說：我沒有看到。', next: 'S4.pre.010' },
 
   // ── 4/20 準備程序 ──
-  { id: 'S4.pre.010', fade: true, scene: 'court', cam: 'victim', step: '哪些證據可以用', date: '2027-04-20 09:30', stage: [...court, { put: 'daughter', seat: 'participant' }], law: ['刑訴§455-40Ⅱ', '國法§47Ⅱ⑥'], text: '法院准許羅以恩參與訴訟。她現在坐在檢察官旁邊，正對著你。', next: 'S4.pre.020' },
+  { id: 'S4.pre.010', fade: true, scene: 'court', cam: 'victim', step: '哪些證據可以用', date: '2027-04-20 09:30', stage: [...court, { put: 'daughter', seat: 'participant' }], law: ['刑訴§455-40Ⅱ', '國法§47Ⅱ⑥'], text: '法院准許羅以恩參與訴訟。他現在坐在檢察官旁邊，正對著你。', next: 'S4.pre.020' },
   { id: 'S4.pre.020', if: guilty, cam: 'presiding', who: 'presiding', law: ['刑訴§156Ⅱ', '國法§6Ⅰ④'], text: '被告承認起訴的事實。合議庭認為，還是由國民法官一起審理。其他證據仍然要調查。', next: 'S4.pre.030' },
   { id: 'S4.pre.030', if: no(guilty), cam: 'presiding', who: 'presiding', law: ['國法§47Ⅱ②', '國法§47Ⅱ⑥'], text: '被告沒有承認殺人。今天要決定，哪些證據可以在審判的時候使用。', next: 'S4.pre.040' },
   { id: 'S4.pre.040', cam: 'presiding', who: 'presiding', law: ['刑訴§156Ⅰ', '刑訴§158-2Ⅱ'], text: '警詢筆錄寫著：「後來我有動手。」被告，那天晚上有沒有人打你、罵你？',
@@ -183,40 +183,40 @@ export const nodes: Node[] = [
   { id: 'S4.coat.090', if: both(no(coatOut), s1('car', 'yes')), cam: 'presiding', who: 'presiding', law: ['刑訴§131-1'], text: '搜索經過被告同意，程序合法。外套可以使用。', next: 'S4.coat.100' },
   { id: 'S4.coat.100', if: both(no(coatOut), no(s1('car', 'yes'))), cam: 'presiding', who: 'presiding', law: ['刑訴§158-4'], text: '搜索的程序違法。但是外套是重要的物證，權衡之後，可以使用。', next: 'S4.coat.110' },
   { id: 'S4.coat.110', if: both(coatOut, mine), cam: 'victim', text: '你應該要鬆一口氣。可是你看到羅以恩的手，把紙捏成了一團。', next: 'S4.coat.120' },
-  { id: 'S4.coat.120', if: both(coatOut, notMine), cam: 'victim', text: '那些血，是你扶她爸爸的時候沾到的。現在不會有人問你了，也不會有人知道你扶過他。', next: 'S4.coat.130' },
+  { id: 'S4.coat.120', if: both(coatOut, notMine), cam: 'victim', text: '那些血，是你扶羅永峻的時候沾到的。現在不會有人問你了，也不會有人知道你扶過羅永峻。', next: 'S4.coat.130' },
   { id: 'S4.coat.130', cam: 'presiding', step: '爭點', who: 'presiding', law: ['國法§47Ⅱ③', '國法§47Ⅲ'], set: [...admit(true, 'E1', 'E2', 'E3', 'E4', 'E6', 'E8', 'E9', 'E10', 'E11', 'E12', 'E13'), ...admit(false, 'E5', 'E7'), { set: ['route', 'citizen'] }],
     text: '證據整理完畢。六月七日選任國民法官，八日開庭。', branch: [{ if: coatOut, to: 'S4.coat.140' }], next: 'S4.home.010' },
   { id: 'S4.coat.140', if: coatOut, cam: 'defender', set: admit(false, 'E4'), who: 'defender', text: '外套不會出現在法庭上，國民法官也不會知道有這件東西。我們先回去。', next: 'S4.home.010' },
 
   // ── 5/6 太太 ──
   { id: 'S4.home.010', fade: true, scene: 'visitRoom', cam: 'vwWife', step: '太太', date: '2027-05-06 10:20', stage: [{ clear: true }, { put: 'wife', seat: 'vwWife' }], who: 'wife', text: '我把陽台的花都換過了。……房子的事，我想跟你商量。', next: 'S4.home.020' },
-  { id: 'S4.home.020', cam: 'vwWife', who: 'wife', law: ['刑法§57'], text: '你拿公司的六百二十萬，是以恩的錢了。我想把房子賣掉，先還她一些。',
+  { id: 'S4.home.020', cam: 'vwWife', who: 'wife', law: ['刑法§57'], text: '你拿公司的六百二十萬，是以恩的錢了。我想把房子賣掉，先還他一些。',
     choices: [
       { id: 'pay', text: '「賣吧。那本來就不是我們的。」', verdict: 'ok', law: ['刑法§57'],
         why: '錢的事你已經承認了。還錢不是買原諒，是把不屬於你的東西還回去。量刑的時候，法院也會看犯後的態度。', set: [set('pay', 'pay')], next: 'S4.home.050' },
       { id: 'wait', text: '「等判決出來再說。你還要住。」', verdict: 'discretion', law: ['刑法§57'],
-        why: '你擔心她沒有地方住，這也是真的。只是羅以恩要等的，又多了好幾個月。', set: [set('pay', 'wait')], next: 'S4.home.050' },
+        why: '你擔心他沒有地方住，這也是真的。只是羅以恩要等的，又多了好幾個月。', set: [set('pay', 'wait')], next: 'S4.home.050' },
       { id: 'no', text: '「還了，不就等於承認人是我殺的？」', verdict: 'flaw', law: ['刑法§57'],
         why: '這是兩件事。你一直說錢是你拿的，還錢只是照你說過的話去做。', set: [set('pay', 'no')], next: 'S4.home.030' },
     ] },
   { id: 'S4.home.030', if: is('pay', 'no'), cam: 'vwWife', who: 'wife', text: '……你自己說過，錢是你拿的。', next: 'S4.home.050' },
-  { id: 'S4.home.050', if: both(mine, s3('wife', 'not'), no(guilty)), cam: 'vwWife', step: '她替你說話', who: 'wife', text: '昨天有記者來，我又跟他說了一次：不是你。鄰居問，我也這樣說。', next: 'S4.home.070',
+  { id: 'S4.home.050', if: both(mine, s3('wife', 'not'), no(guilty)), cam: 'vwWife', step: '他替你說話', who: 'wife', text: '昨天有記者來，我又跟他說了一次：不是你。鄰居問，我也這樣說。', next: 'S4.home.070',
     choices: [
       { id: 'stop', text: '「不要再替我說話了。」', verdict: 'ok', law: ['刑訴§180Ⅰ①', '羈押法§62Ⅰ'],
-        why: '你沒有在錄音裡說更多，但是你讓她停下來。她不用再為一句她不知道真假的話，去面對所有人。', set: [set('home', 'stop')], next: 'S4.home.060' },
+        why: '你沒有在錄音裡說更多，但是你讓他停下來。他不用再為一句他不知道真假的話，去面對所有人。', set: [set('home', 'stop')], next: 'S4.home.060' },
       { id: 'let', text: '「謝謝你。」', verdict: 'flaw', law: ['刑訴§180Ⅰ①'],
-        why: '她每說一次，以後就要多收回一次。你可以不告訴她原因，但是可以請她不要再說。', set: [set('home', 'let')], next: 'S4.home.070' },
+        why: '他每說一次，以後就要多收回一次。你可以不告訴他原因，但是可以請他不要再說。', set: [set('home', 'let')], next: 'S4.home.070' },
     ] },
-  { id: 'S4.home.060', if: is('home', 'stop'), cam: 'vwWife', text: '她把話筒握得很緊。過了很久，她說：「……好。我知道了。」', next: 'S4.home.070' },
+  { id: 'S4.home.060', if: is('home', 'stop'), cam: 'vwWife', text: '他把話筒握得很緊。過了很久，他說：「……好。我知道了。」', next: 'S4.home.070' },
   { id: 'S4.home.070', if: both(mine, guilty), cam: 'vwWife', who: 'wife', text: '你認罪的那天，我在新聞上看到的。……我還是會來。我不知道為什麼，但是我會來。', next: 'S4.home.080' },
   { id: 'S4.home.080', if: both(notMine, guilty), cam: 'vwWife', who: 'wife', text: '你跟我說過不是你的。你為什麼要認？你不要這樣，我會怕。', next: 'S4.home.090' },
-  { id: 'S4.home.090', cam: 'visitRoom', stage: [{ remove: 'wife' }], fade: true, text: '她走以前，把手貼在玻璃上。你也把手放上去。玻璃很冷。', next: 'S4.fear.010' },
+  { id: 'S4.home.090', cam: 'visitRoom', stage: [{ remove: 'wife' }], fade: true, text: '他走以前，把手貼在玻璃上。你也把手放上去。玻璃很冷。', next: 'S4.fear.010' },
 
   // ── 5/20 開庭以前 ──
-  { id: 'S4.fear.010', fade: true, scene: 'jailMeet', cam: 'jsSeat', step: '開庭以前', date: '2027-05-20 14:00', stage: meet, text: '你問她：「你老實說，我會不會被判死刑？」', next: 'S4.fear.020' },
+  { id: 'S4.fear.010', fade: true, scene: 'jailMeet', cam: 'jsSeat', step: '開庭以前', date: '2027-05-20 14:00', stage: meet, text: '你問他：「你老實說，我會不會被判死刑？」', next: 'S4.fear.020' },
   { id: 'S4.fear.020', cam: 'jsSeat', who: 'defender_plain', law: ['國法§83Ⅲ', '憲判8'], text: '有可能。要三位法官全部，加上國民法官，九個人裡至少六個人同意。', next: 'S4.fear.030' },
   { id: 'S4.fear.030', if: guilty, cam: 'jsSeat', who: 'defender_plain', law: ['刑法§57', '憲判8'], text: '你認了，審判會花比較多時間在該怎麼判。你是什麼樣的人、做了什麼、之後做了什麼。', next: 'S4.fear.040' },
-  { id: 'S4.fear.040', if: no(guilty), cam: 'jsSeat', who: 'defender_plain', law: ['刑訴§154Ⅱ', '刑訴§161Ⅰ'], text: '前兩天，檢察官要證明是你做的。她證明不了，就不會走到那一步。', next: 'S4.fear.050' },
+  { id: 'S4.fear.040', if: no(guilty), cam: 'jsSeat', who: 'defender_plain', law: ['刑訴§154Ⅱ', '刑訴§161Ⅰ'], text: '前兩天，檢察官要證明是你做的。他證明不了，就不會走到那一步。', next: 'S4.fear.050' },
   { id: 'S4.fear.050', cam: 'jsSeat', step: '要不要開口', who: 'defender_plain', law: ['刑訴§288Ⅲ', '刑訴§95Ⅰ②'], text: '第三天，審判長會問你問題，檢察官也會問。你想回答嗎？現在先想好。',
     choices: [
       { id: 'all', text: '「我想自己說，全部都回答。」', verdict: 'discretion', law: ['刑訴§288Ⅲ'],
@@ -227,7 +227,7 @@ export const nodes: Node[] = [
         why: '緘默是你的權利。最後你還是有一次說話的機會，沒有人可以打斷你。', set: [set('stand', 'mute')], next: 'S4.fear.060' },
     ] },
   { id: 'S4.fear.060', cam: 'jsSeat', who: 'defender_plain', law: ['刑訴§95Ⅰ②'], text: '好。到那天，你還是可以改變主意。', next: 'S4.fear.070' },
-  { id: 'S4.fear.070', if: is('dear', 'ask'), cam: 'jsSeat', who: 'defender_plain', text: '你寫給羅以恩的信，我問過了。她說：「開完庭再說。」信我先替你收著。', next: 'S4.hall.010' },
+  { id: 'S4.fear.070', if: is('dear', 'ask'), cam: 'jsSeat', who: 'defender_plain', text: '你寫給羅以恩的信，我問過了。他說：「開完庭再說。」信我先替你收著。', next: 'S4.hall.010' },
 
   // ── 6/7 選任 ──
   { id: 'S4.hall.010', fade: true, scene: 'cell', cam: 'ceGuard', light: 'day', step: '選任', date: '2027-06-07 07:20', stage: [{ clear: true }, { put: 'jailer', seat: 'ceGuard' }], who: 'jailer', law: ['國法§24Ⅱ'], text: '2613，今天選國民法官。你可以不到場，要不要去？',
@@ -242,7 +242,7 @@ export const nodes: Node[] = [
   { id: 'S4.hall.040', if: is('hall', 'go'), cam: 'hallTen', stage: [{ hold: 'oath', who: 'candidate_28' }], law: ['國法§15⑨', '國法§27Ⅰ'], text: '28 號舉手，舉得很高。他盯著你看，沒有移開。',
     choices: [
       { id: 'tell', text: '小聲告訴律師：「那個人，我怕他不會聽。」', verdict: 'ok', law: ['國法§27Ⅰ', '國法§15⑨'],
-        why: '律師可以附理由聲請不選任他，而且這種聲請不能違反你明白表示的意思。你的感覺，她需要知道。', set: [set('c28', 'tell')], next: 'S4.hall.060' },
+        why: '律師可以附理由聲請不選任他，而且這種聲請不能違反你明白表示的意思。你的感覺，律師需要知道。', set: [set('c28', 'tell')], next: 'S4.hall.060' },
       { id: 'glare', text: '也盯著他看，不移開。', verdict: 'flaw', law: ['國法§24Ⅱ'],
         why: '你很委屈，但是其他三十幾個人也在看你。法院覺得不適當，還可以不讓你在場。', set: [set('c28', 'glare')], next: 'S4.hall.050' },
     ], next: 'S4.hall.050' },
@@ -260,7 +260,7 @@ export const nodes: Node[] = [
 
 const ME: RoleId[] = ['defendant'];
 export const docs: Doc[] = [...before,
-  { id: 's4.plea', title: '我在法庭上的答辯', for: ME, if: { flag: 'f.s4.plea' }, body: [{ if: is('plea', 'admit'), text: '三月十六日：我承認。' }, { if: is('plea', 'deny'), text: '三月十六日：我不承認殺人。' }, { if: is('plea', 'mute'), text: '三月十六日：我沒有回答。' }, { if: is('back', 'yes'), text: '四月，我告訴律師，我沒有做。她會替我更正。' }, { if: is('back', 'no'), text: '四月，律師問我為什麼要認。我沒有收回。' }] },
+  { id: 's4.plea', title: '我在法庭上的答辯', for: ME, if: { flag: 'f.s4.plea' }, body: [{ if: is('plea', 'admit'), text: '三月十六日：我承認。' }, { if: is('plea', 'deny'), text: '三月十六日：我不承認殺人。' }, { if: is('plea', 'mute'), text: '三月十六日：我沒有回答。' }, { if: is('back', 'yes'), text: '四月，我告訴律師，我沒有做。他會替我更正。' }, { if: is('back', 'no'), text: '四月，律師問我為什麼要認。我沒有收回。' }] },
   { id: 's4.list', title: '開庭會用的證據', for: ME, if: { flag: 'route' }, body: ['扳手：握柄有我、羅永峻、阮氏秋的 DNA。', '監視器：我的車 21:52 進、22:41 出。', '通聯：21:55 到 22:12，我和太太講電話。', '五金行的購買紀錄、保單、帳目、精神鑑定。', { if: coatOut, text: '外套：不能用。' }, { if: no(coatOut), text: '外套：可以用。袖口有羅永峻的血。' }, '警詢筆錄：不能用。'] },
   { id: 's4.stand', title: '第三天，要不要回答', for: ME, if: { flag: 'f.s4.stand' }, body: [{ if: is('stand', 'all'), text: '我想全部都回答。' }, { if: is('stand', 'part'), text: '錢的事我說，那天晚上的事不說。' }, { if: is('stand', 'mute'), text: '我不說，請律師替我說。' }, '到那天，還可以改變主意。'] },
 ];

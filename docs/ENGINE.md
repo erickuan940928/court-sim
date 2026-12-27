@@ -63,7 +63,7 @@ export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defen
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
   | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal'
   | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8' | 'lunches' | 'webPost' | 'slips'
-  | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper' | 'orderPaper' | 'aidPhone' | 'execPaper' | 'stretcher' | 'lying' | 'hooded' | 'recorder' | 'execRecord' | 'wifePhone' | 'flightPaper' | 'threatPaper' | 'appealPaper' | 'letters' | 'requestPaper' | 'visitNote' | 'goods' | 'ledger' | 'talkPhone' | 'dialPhone' | 'ticketPhone' | 'homePhone' | 'carKey' | 'belongings' | 'uniform' | 'custodyPaper' | 'meal' | 'noteSlip' | 'newspaper' | 'pills' | 'handset' | 'deskPhone' | 'twoCharges' | 'servePaper' | 'noticePaper' | 'summonsPaper' | 'minutesBook' | 'verdictCopy' | 'appealForm' | 'petition' | 'audioPlayer' | 'surveyForm' | 'friendPhone' | 'groupPhone' | 'searchPhone' | 'motherPhone' | 'courtPhone' | 'notebook';       // P7b：放在桌上的東西
+  | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper' | 'orderPaper' | 'aidPhone' | 'execPaper' | 'stretcher' | 'lying' | 'hooded' | 'recorder' | 'execRecord' | 'wifePhone' | 'flightPaper' | 'threatPaper' | 'appealPaper' | 'letters' | 'requestPaper' | 'visitNote' | 'goods' | 'ledger' | 'talkPhone' | 'dialPhone' | 'ticketPhone' | 'homePhone' | 'carKey' | 'belongings' | 'uniform' | 'custodyPaper' | 'meal' | 'noteSlip' | 'newspaper' | 'pills' | 'handset' | 'deskPhone' | 'twoCharges' | 'servePaper' | 'noticePaper' | 'summonsPaper' | 'minutesBook' | 'verdictCopy' | 'appealForm' | 'petition' | 'audioPlayer' | 'surveyForm' | 'friendPhone' | 'groupPhone' | 'searchPhone' | 'motherPhone' | 'courtPhone' | 'notebook' | 'opinionPaper' | 'deathPaper' | 'newsCourt' | 'newsDeath' | 'lilies';       // P7b：放在桌上的東西
 export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule' | 'openP' | 'openD' | 'issues' | 'flow' | 'terms';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';
 export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nervous' | 'sad';
@@ -71,7 +71,7 @@ export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nerv
 // 同一個物件寫了好幾個鍵，就是全部都要成立。路徑用點分隔，例：'ev.E4.admitted'
 export interface Cond { all?: Cond[]; any?: Cond[]; not?: Cond; flag?: string; eq?: [string, unknown]; gte?: [string, number] }
 export interface Effect { set?: [string, unknown]; add?: [string, number]; log?: string; run?: RuleId }   // log＝寫一行進紀錄；run（P7）＝呼叫 src/rules/verdict.ts 的 run[名稱](state)，再套用它回傳的 Effect
-export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final' | 'trialD' | 'askS' | 'trialS' | 'trialC';   // P7；trial、final 是檢察官線（P10f），trialD 是辯護人線（P12f）
+export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final' | 'trialD' | 'askS' | 'trialS' | 'trialC' | 'askN' | 'trialN' | 'dayN' | 'deathN' | 'sealN';   // P7；trial、final 是檢察官線（P10f），trialD 是辯護人線（P12f）
 export type VoteId = 'luo' | 'he' | 'penLuo' | 'penHe' | 'death' | 'total';   // P7：表決的題目
 
 export type StageCue =
@@ -154,6 +154,7 @@ export interface Ending {                           // P7：結局頁的文字�
   match: { if: Cond; text: string }[];              // 由上往下，第一個成立的就顯示
   close: string;
   record?: { who: string; said: string; wrote: string; same: Cond }[];   // P14c：書記官線，法庭上說的和玩家寫的對照；wrote 可以寫 {路徑}，same＝寫得一樣
+  recordHead?: { title: string; note: string; said: string; wrote: string; same: string; other: string };   // P15d：對照那一段的標題和標籤，不寫＝書記官線的筆錄
 }
 export type ErrCode = `ERR_${string}`;              // 名單見 G5
 ```
@@ -268,6 +269,8 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 **書記官的螢幕**（P14a）：stage 的 `{ write: '一行字' }` 在書記官桌上的螢幕多寫一行，`null` 清空。存在 `view.record`，最多六行，一章開始時是空的。可以寫 `{路徑}`；`over: true` 蓋掉最後一行（P14b）；舊存檔沒有這個欄位也能讀。只有 `court`、`courtCitizen` 會畫出來。國民法官線（P15a）桌上有 `notebook` 時，改畫在筆記本上，哪個場景都可以。
 
 **書記官線**（P14c）：用 `f.c2` 分辨。`trialC` 算第一審判決：證據分數固定 4，再加這一章亂數（`state.seed`）決定的 0、2、3，所以三分之一無罪；求刑無期或有期各半，不會有死刑。不看真相，也不看筆錄記得好不好（CASE C37）。和其他線共用 `decide`。結局頁的審級用 `epilogueC`，`Ending.record` 列出「說的」和「寫的」。`playBefore` 遇到書記官線的前一章改用亂數開局，開發頁才跳得到有罪、無罪兩邊。
+
+**國民法官線**（P15d）：用 `f.n4` 分辨，`nine()` 改用 `nineN`：八個 NPC（1～4、6 號、兩位陪席、審判長）加玩家，玩家排最後，表決板寫「你」，算國民法官的票。投票存在 `f.n4.my`，誰被說動存在 `f.n4.sway`。`askN`（第三章開始）存 `f.n3.ask`、`f.n3.mood`；`trialN`（第四章開始）算分數並清空判決；`dayN` 分類、定宣判日；`deathN` 算死刑表決；`sealN` 定褫奪公權、寫主文。其他沿用 `crime.*`、`pen.*`、`range`、`total`、`appeal`。`Ending.recordHead` 換掉對照那一段的標題和標籤。
 
 **被告線**（P13f）：走國民法官路線的規則，用 `f.s6` 分辨。`askS` 決定檢察官求什麼刑，`trialS` 算第一審判決（CASE C34），和其他兩條線共用 `decide`。被告的瑕疵不算審理的瑕疵。結局頁的審級用 `epilogueS`。
 

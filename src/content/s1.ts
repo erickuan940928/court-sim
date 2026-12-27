@@ -56,7 +56,7 @@ export const nodes: Node[] = [
   // ── 10/15（四）湯、帳 ──
   { id: 'S1.soup.010', fade: true, cam: 'wkHe', step: '星期四', date: '2026-10-15 18:40', stage: [gone, { put: 'victim_he', seat: 'wkHe' }], who: 'victim_he', anim: { victim_he: 'calm' }, text: '柏舟，還沒走啊？我燉了湯，留了一碗給以恩，也幫你裝一碗。', next: 'S1.soup.020' },
   { id: 'S1.soup.020', cam: 'wkHe', who: 'victim_he', text: '你最近瘦好多。永峻也是，兩個人都不說話。到底怎麼了？', next: 'S1.soup.030' },
-  { id: 'S1.soup.030', cam: 'wkHe', text: '你說沒什麼。她看了你一眼，沒有再問，轉身去拿碗。', next: 'S1.debt.010' },
+  { id: 'S1.soup.030', cam: 'wkHe', text: '你說沒什麼。他看了你一眼，沒有再問，轉身去拿碗。', next: 'S1.debt.010' },
   { id: 'S1.debt.010', cam: 'wkSafe', step: '帳冊', stage: [{ remove: 'victim_he' }, { put: 'victim_luo', seat: 'wkLuo' }], fade: true, date: '2026-10-15 19:10', text: '羅永峻從架上抽出一本帳冊，翻到夾著紙條的那一頁。', next: 'S1.debt.020' },
   { id: 'S1.debt.020', cam: 'wkLuo', who: 'victim_luo', law: ['刑法§336Ⅱ'], text: '六百二十萬，都是經過你的手。柏舟，錢呢？',
     choices: [
@@ -64,11 +64,11 @@ export const nodes: Node[] = [
         why: '侵占公司的錢，你自己要負責。先承認、想辦法還，不會讓這件事消失，但是以後看你這個人的時候，會有差別。', set: [set('debt', 'own')], next: 'S1.debt.030' },
       { id: 'wait', text: '「星期五晚上，我們坐下來講清楚。」', verdict: 'discretion', law: ['刑法§336Ⅱ'],
         why: '你沒有說謊，也沒有回答。你把事情往後推了一天。', set: [set('debt', 'wait')], next: 'S1.debt.040' },
-      { id: 'blame', text: '「會不會是阮氏秋？她也進過辦公室。」', verdict: 'flaw', law: ['刑法§336Ⅱ', '刑法§310Ⅰ'],
-        why: '你知道不是她。把自己做的事推給一個沒有人會替她說話的員工，錢不會回來，只是多害了一個人。', set: [set('debt', 'blame')], next: 'S1.debt.035' },
+      { id: 'blame', text: '「會不會是阮氏秋？他也進過辦公室。」', verdict: 'flaw', law: ['刑法§336Ⅱ', '刑法§310Ⅰ'],
+        why: '你知道不是他。把自己做的事推給一個沒有人會替他說話的員工，錢不會回來，只是多害了一個人。', set: [set('debt', 'blame')], next: 'S1.debt.035' },
     ] },
   { id: 'S1.debt.030', if: is('debt', 'own'), cam: 'wkLuo', who: 'victim_luo', anim: { victim_luo: 'sad' }, text: '……我們認識二十幾年。你先不要跟素雲說。', next: 'S1.debt.040' },
-  { id: 'S1.debt.035', if: is('debt', 'blame'), cam: 'wkLuo', who: 'victim_luo', text: '她連帳冊放在哪裡都不知道。你看著我，再說一次。', next: 'S1.debt.040' },
+  { id: 'S1.debt.035', if: is('debt', 'blame'), cam: 'wkLuo', who: 'victim_luo', text: '他連帳冊放在哪裡都不知道。你看著我，再說一次。', next: 'S1.debt.040' },
   { id: 'S1.debt.040', cam: 'wkSafe', text: '他把帳冊放回架上。你記住了它的位置：左邊數過來第五本。', next: 'S1.debt.050' },
   { id: 'S1.debt.050', if: plan, cam: 'works', text: '保單放在同一個架子上。一千五百萬，受益人是公司。你算過很多次了。', next: 'S1.msg.010' },
 
@@ -87,19 +87,19 @@ export const nodes: Node[] = [
   { id: 'S1.fight.020', if: no(is('fight', 'threat')), cam: 'wkLuo', who: 'victim_luo', text: '來不及了！今天就是十六號！你現在就跟我去警察局！', next: 'S1.fight.040' },
   { id: 'S1.fight.030', if: is('fight', 'threat'), cam: 'wkLuo', who: 'victim_luo', text: '好，你自己說的！我現在就打電話！', next: 'S1.fight.040' },
   { id: 'S1.fight.040', cam: 'wkLuo', who: 'defendant', text: '你不要逼我。', next: 'S1.fight.050' },
-  { id: 'S1.fight.050', cam: 'wkRuan', anim: { witness_ruan: 'nervous' }, text: '機器很吵，阮氏秋還是抬起了頭。她聽到的，只有這一句。', next: 'S1.night.010' },
+  { id: 'S1.fight.050', cam: 'wkRuan', anim: { witness_ruan: 'nervous' }, text: '機器很吵，阮氏秋還是抬起了頭。他聽到的，只有這一句。', next: 'S1.night.010' },
 
   // ── 10/16 晚上，車上 ──
   { id: 'S1.night.010', fade: true, scene: 'car', cam: 'car', light: 'night', step: '巷口', date: '2026-10-16 21:52', stage: [gone, { lay: null, at: 'table' }], text: '晚上九點五十二分。你把車開進巷子，熄了火。印刷廠的燈還亮著。', next: 'S1.night.020' },
-  { id: 'S1.night.020', cam: 'carSeat', date: '2026-10-16 21:55', stage: [{ lay: 'homePhone', at: 'table' }], text: '你打電話給你太太。她問你在哪裡，什麼時候回家。',
+  { id: 'S1.night.020', cam: 'carSeat', date: '2026-10-16 21:55', stage: [{ lay: 'homePhone', at: 'table' }], text: '你打電話給你太太。他問你在哪裡，什麼時候回家。',
     choices: [
-      { id: 'true', text: '告訴她：公司的錢，是你拿的。', verdict: 'discretion', law: ['刑訴§180Ⅰ①'],
-        why: '很難開口，也可能是你這幾個月最誠實的十七分鐘。配偶可以拒絕作證，要不要說出來，以後由她決定。', set: [set('wife', 'true')], next: 'S1.night.030' },
-      { id: 'work', text: '說你還在加班，叫她先睡。', verdict: 'discretion', law: ['刑訴§180Ⅰ①'],
-        why: '你不想讓她擔心。只是明天以後，她會從別人那裡聽到所有的事，也會想起這通電話。', set: [set('wife', 'work')], next: 'S1.night.040' },
+      { id: 'true', text: '告訴他：公司的錢，是你拿的。', verdict: 'discretion', law: ['刑訴§180Ⅰ①'],
+        why: '很難開口，也可能是你這幾個月最誠實的十七分鐘。配偶可以拒絕作證，要不要說出來，以後由他決定。', set: [set('wife', 'true')], next: 'S1.night.030' },
+      { id: 'work', text: '說你還在加班，叫他先睡。', verdict: 'discretion', law: ['刑訴§180Ⅰ①'],
+        why: '你不想讓他擔心。只是明天以後，他會從別人那裡聽到所有的事，也會想起這通電話。', set: [set('wife', 'work')], next: 'S1.night.040' },
     ] },
-  { id: 'S1.night.030', if: is('wife', 'true'), cam: 'car', text: '她很久沒有說話，然後說：「你先回來，我們一起想辦法。」', next: 'S1.night.050' },
-  { id: 'S1.night.040', if: is('wife', 'work'), cam: 'car', text: '她說好。可是她沒有掛電話，跟你聊起結婚那一年的事。', next: 'S1.night.050' },
+  { id: 'S1.night.030', if: is('wife', 'true'), cam: 'car', text: '他很久沒有說話，然後說：「你先回來，我們一起想辦法。」', next: 'S1.night.050' },
+  { id: 'S1.night.040', if: is('wife', 'work'), cam: 'car', text: '他說好。可是他沒有掛電話，跟你聊起結婚那一年的事。', next: 'S1.night.050' },
   { id: 'S1.night.050', cam: 'car', date: '2026-10-16 22:12', stage: [{ lay: null, at: 'table' }], text: '十點十二分，你掛了電話，在車上又坐了一會兒。', next: 'S1.night.060' },
   { id: 'S1.night.060', if: plan, cam: 'car', text: '你不是在猶豫。這一步，你想了兩個月。', next: 'S1.night.070' },
   { id: 'S1.night.070', if: T('B'), cam: 'car', text: '你告訴自己：只是去談，談完就回家。', next: 'S1.night.080' },
@@ -108,9 +108,9 @@ export const nodes: Node[] = [
   // ── 之後。動手的過程不演 ──
   { id: 'S1.after.010', fade: true, scene: 'worksAfter', cam: 'wkSafe', light: 'night', step: '那扇門裡面', date: '2026-10-16 22:36', stage: [gone], text: '十點三十六分。工廠裡很安靜，你聽得到自己的呼吸。', next: 'S1.after.020' },
   { id: 'S1.after.020', if: plan, cam: 'wkSafe', text: '羅永峻倒在你後面。是你做的，你準備了很久。', next: 'S1.after.022' },
-  { id: 'S1.after.022', if: plan, cam: 'wkDoor', text: '何素雲不在計畫裡。她聽到聲音跑過來，叫了你的名字。你沒有停下來。', next: 'S1.after.030' },
+  { id: 'S1.after.022', if: plan, cam: 'wkDoor', text: '何素雲不在計畫裡。他聽到聲音跑過來，叫了你的名字。你沒有停下來。', next: 'S1.after.030' },
   { id: 'S1.after.030', if: T('B'), cam: 'wkSafe', text: '先拿起扳手的是他。你搶過來以後的事，只剩下聲音。他倒在你後面。', next: 'S1.after.032' },
-  { id: 'S1.after.032', if: T('B'), cam: 'wkDoor', text: '何素雲衝進來，抓住你的手。你慌了，也打了她。你沒有想過會這樣。', next: 'S1.after.040' },
+  { id: 'S1.after.032', if: T('B'), cam: 'wkDoor', text: '何素雲衝進來，抓住你的手。你慌了，也打了他。你沒有想過會這樣。', next: 'S1.after.040' },
   { id: 'S1.after.040', if: T('C'), cam: 'wkDoor', text: '你進來的時候，後門沒有關好，兩個人已經倒在地上。你沒有看到是誰。', next: 'S1.after.042' },
   { id: 'S1.after.042', if: T('C'), cam: 'wkSafe', text: '你扶起羅永峻，叫他，他沒有反應。扳手在他旁邊，你把它移開了。', next: 'S1.after.050' },
   { id: 'S1.after.050', cam: 'wkTop', stage: [{ lay: 'dialPhone', at: 'work' }], law: ['刑法§57'], text: '你拿出手機，按了三個數字。手指停在撥出鍵上。', next: 'S1.after.060' },
@@ -127,7 +127,7 @@ export const nodes: Node[] = [
 
   // ── 10/17（六）──
   { id: 'S1.day.010', fade: true, cam: 'carSeat', light: 'day', step: '星期六', date: '2026-10-17 09:12', stage: [{ lay: 'hushPhone', at: 'table' }], text: '早上，新聞已經播了。你傳訊息給阮氏秋：「警察問你就說你沒聽到我們吵架。」', next: 'S1.day.020' },
-  { id: 'S1.day.020', cam: 'carSeat', law: ['刑訴§101Ⅰ②', '刑法§168'], text: '她沒有回。送出去以後你才想到：這句話，看起來像什麼。', next: 'S1.day.030' },
+  { id: 'S1.day.020', cam: 'carSeat', law: ['刑訴§101Ⅰ②', '刑法§168'], text: '他沒有回。送出去以後你才想到：這句話，看起來像什麼。', next: 'S1.day.030' },
   { id: 'S1.day.030', if: T('C'), cam: 'carSeat', text: '你沒有殺人。可是你做的每一件事，都像是殺了人的人會做的。', next: 'S1.day.040' },
   { id: 'S1.day.040', if: no(T('C')), cam: 'carSeat', text: '你一直看後照鏡。每一台車，看起來都像在跟著你。', next: 'S1.inn.010' },
   { id: 'S1.inn.010', fade: true, scene: 'hotel', cam: 'hoTop', step: '旅館', date: '2026-10-17 17:20', stage: [gone, { lay: 'ticketPhone', at: 'table' }], law: ['刑訴§76②', '刑訴§101Ⅰ①'], text: '市區的旅館。你用同事的名字登記，買了明天早上十點二十分飛馬尼拉的機票。', next: 'S1.inn.020' },
@@ -185,7 +185,7 @@ export const nodes: Node[] = [
       { id: 'tell', text: '「我太太。」', verdict: 'ok', law: ['刑訴§89Ⅱ', '刑訴§27Ⅱ'],
         why: '警察要用書面把拘提的原因通知你指定的親友。你太太知道了，也可以替你找律師。', set: [set('kin', 'tell')], next: 'S1.end.010' },
       { id: 'dont', text: '「不用通知。」', verdict: 'discretion', law: ['刑訴§89Ⅱ', '刑訴§27Ⅱ'],
-        why: '這由你決定。你不想讓她看到你這個樣子，可是她會從電視上知道，也沒有辦法早一點幫你。', set: [set('kin', 'dont')], next: 'S1.end.010' },
+        why: '這由你決定。你不想讓他看到你這個樣子，可是他會從電視上知道，也沒有辦法早一點幫你。', set: [set('kin', 'dont')], next: 'S1.end.010' },
     ] },
   { id: 'S1.end.010', cam: 'hoDoor', law: ['刑訴§89-1Ⅰ', '刑訴§89-1Ⅱ'], text: '手銬扣上的聲音很小。他拿一件衣服蓋住你的手，帶你走向門口。', next: 'S1.end.020' },
   { id: 'S1.end.020', if: T('C'), cam: 'hoDoor', text: '你想說「不是我」。可是這三個字，今天晚上聽起來，像每個人都會說的話。', next: 'S1.end.030' },
@@ -196,7 +196,7 @@ const ME: RoleId[] = ['defendant'];
 export const docs: Doc[] = [
   { id: 's1.mind', title: '只有你知道的事', for: ME, if: { flag: 'f.s1.book' }, body: [
     { if: plan, text: '是你做的。你計畫了兩個月：六百二十萬、一千五百萬的保單。何素雲不在計畫裡，你沒有停下來。' },
-    { if: T('B'), text: '是你做的。你本來只想談，他先拿起扳手，你搶了過來。何素雲衝進來，你也打了她。' },
+    { if: T('B'), text: '是你做的。你本來只想談，他先拿起扳手，你搶了過來。何素雲衝進來，你也打了何素雲。' },
     { if: T('C'), text: '不是你做的。你進去的時候，後門沒有關好，他們已經倒在地上。你扶過羅永峻，也動過扳手。' },
     '你沒有打 119，也沒有報警。你拿走了帳冊。', { if: is('book', 'burn'), text: '帳冊已經燒掉了。' }, { if: is('book', 'keep'), text: '帳冊還在，你把它藏了起來。' }, '這一頁，別人都看不到。'] },
   { id: 's1.time', title: '那天晚上的時間', for: ME, if: { flag: 'f.s1.book' }, body: ['21:52　你把車開進巷子。', '21:55 到 22:12　你和太太講電話。', '22:41　你開車離開。', '10 月 17 日 09:12　你傳訊息給阮氏秋。'] },

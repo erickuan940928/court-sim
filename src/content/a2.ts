@@ -34,7 +34,7 @@ export const nodes: Node[] = [
   { id: 'A2.paper.010', scene: 'office', cam: 'deskLeft', light: 'night', step: '警詢筆錄', date: '2026-10-17 23:50', stage: [{ hold: 'paper', who: 'police_jiang' }], text: '快十二點了。江子睿從分局趕過來，手上拿著一份筆錄。', next: 'A2.paper.020' },
   { id: 'A2.paper.020', cam: 'deskLeft', who: 'police_jiang', text: '檢座，沈柏舟開口了！你看這一句：「後來我有動手。」', next: 'A2.paper.030' },
   { id: 'A2.paper.030', cam: 'deskTop', stage: [{ hold: null, who: 'police_jiang' }, { lay: 'statement', at: 'desk' }], text: '你先看時間。開始詢問：22:40。停止詢問：23:25。', next: 'A2.paper.040' },
-  { id: 'A2.paper.040', cam: 'deskLeft', who: 'police_jiang', anim: { police_jiang: 'nervous' }, text: '律師十一點二十五分才到。她一來，就叫我們停了。', next: 'A2.paper.050' },
+  { id: 'A2.paper.040', cam: 'deskLeft', who: 'police_jiang', anim: { police_jiang: 'nervous' }, text: '律師十一點二十五分才到。他一來，就叫我們停了。', next: 'A2.paper.050' },
   { id: 'A2.paper.050', if: pushed, cam: 'deskLeft', who: 'police_jiang', text: '是檢座說的，趁律師還沒到，先問出東西來。', next: 'A2.paper.052' },
   { id: 'A2.paper.052', if: told, cam: 'deskLeft', who: 'prosecutor_inv', law: ['憲判8'], text: '我交代過，他要律師，就等律師到了再問。', next: 'A2.paper.054' },
   { id: 'A2.paper.054', if: told, cam: 'deskLeft', who: 'police_jiang', text: '等了一個多小時……他自己先開口的，我就順著問下去了。', next: 'A2.paper.056' },
@@ -106,7 +106,7 @@ export const nodes: Node[] = [
   { id: 'A2.ask.135', cam: 'inqDefendant', text: '他沒有回答。', next: 'A2.ask.140' },
   { id: 'A2.ask.140', cam: 'inqDefender', who: 'defender', law: ['刑訴§245Ⅱ'], text: '他只請我轉達一句話：他到的時候，兩個人已經倒在地上了。',
     choices: [
-      { id: 'note', text: '記下來。也請妳說明，有什麼可以查證。', verdict: 'ok', law: ['刑訴§2Ⅰ', '刑訴§95Ⅰ④', '刑訴§245Ⅱ'],
+      { id: 'note', text: '記下來。也請你說明，有什麼可以查證。', verdict: 'ok', law: ['刑訴§2Ⅰ', '刑訴§95Ⅰ④', '刑訴§245Ⅱ'],
         why: '辯護人可以在場陳述意見。對他有利的說法，也要記下來，並且去查。', set: [set('claim', 'note')], next: 'A2.ask.150' },
       { id: 'skip', text: '他自己不說，律師說的不用記。', verdict: 'flaw', law: ['刑訴§2Ⅰ', '刑訴§245Ⅱ'],
         why: '辯護人的意見要記明。這句話如果是真的，愈早去查，愈查得到。', set: [set('claim', 'skip')], next: 'A2.ask.145' },

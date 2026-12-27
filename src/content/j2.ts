@@ -122,23 +122,23 @@ export const nodes: Node[] = [
 
   // ── J2-4 訴訟參與 ──
   { id: 'J2.join.010', fade: true, cam: 'witness', step: '訴訟參與', stage: [{ put: 'daughter', seat: 'witness' }], anim: { defendant: 'calm' },
-    text: '羅以恩站到應訊台前。羅永峻和何素雲，是她的父母。', next: 'J2.join.020' },
+    text: '羅以恩站到應訊台前。羅永峻和何素雲，是他的父母。', next: 'J2.join.020' },
   { id: 'J2.join.020', cam: 'witness', who: 'daughter', law: ['刑訴§455-38Ⅰ①', '刑訴§455-38Ⅱ'], text: '我不想只坐在後面聽。我想聲請參與訴訟。', next: 'J2.join.030' },
-  { id: 'J2.join.030', cam: 'prosecutor', who: 'prosecutor', text: '檢方同意。她是最有理由知道真相的人。', next: 'J2.join.040' },
-  { id: 'J2.join.040', cam: 'defender', who: 'defender', law: ['刑訴§455-40Ⅱ'], text: '請依法處理。也請審判長說清楚，她可以做什麼、不可以做什麼。',
+  { id: 'J2.join.030', cam: 'prosecutor', who: 'prosecutor', text: '檢方同意。他是最有理由知道真相的人。', next: 'J2.join.040' },
+  { id: 'J2.join.040', cam: 'defender', who: 'defender', law: ['刑訴§455-40Ⅱ'], text: '請依法處理。也請審判長說清楚，他可以做什麼、不可以做什麼。',
     choices: [
-      { id: 'allow', text: '准許她參與，並告訴她有哪些權利。', verdict: 'ok', law: ['刑訴§455-38Ⅱ', '刑訴§455-40Ⅱ'],
+      { id: 'allow', text: '准許他參與，並告訴他有哪些權利。', verdict: 'ok', law: ['刑訴§455-38Ⅱ', '刑訴§455-40Ⅱ'],
         why: '被害人死亡時，子女可以聲請參與訴訟。法院徵詢檢察官、被告和辯護人的意見後，認為適當就應該准許。', next: 'J2.join.050' },
-      { id: 'cross', text: '准許，並告訴她可以自己詰問證人。', verdict: 'flaw', law: ['刑訴§455-46Ⅰ', '刑訴§455-47'],
+      { id: 'cross', text: '准許，並告訴他可以自己詰問證人。', verdict: 'flaw', law: ['刑訴§455-46Ⅰ', '刑訴§455-47'],
         why: '准許沒有錯，權利說錯了。訴訟參與人可以對證據和量刑表示意見，但不能詰問證人。', next: 'J2.join.060' },
       { id: 'deny', text: '駁回，不用說明理由。', verdict: 'flaw', law: ['刑訴§455-40Ⅱ', '刑訴§223'],
-        why: '她是死者的女兒，聲請也合法。認為不適當才能駁回，而且要說明為什麼。', next: 'J2.join.070' },
+        why: '他是死者的女兒，聲請也合法。認為不適當才能駁回，而且要說明為什麼。', next: 'J2.join.070' },
     ] },
   { id: 'J2.join.050', cam: 'witness', who: 'presiding', law: ['刑訴§455-41Ⅰ', '刑訴§455-46Ⅰ', '刑訴§455-47'], text: '准許參與。你可以到庭，對證據和量刑表示意見，也可以請律師。', next: 'J2.join.080' },
   { id: 'J2.join.060', cam: 'prosecutor', who: 'prosecutor', text: '審判長，依照法律，訴訟參與人不能詰問證人。', next: 'J2.join.065' },
   { id: 'J2.join.065', cam: 'witness', who: 'presiding', law: ['刑訴§455-46Ⅰ', '刑訴§455-47'], text: '我更正。你可以對證據和量刑表示意見，詰問由檢察官進行。', next: 'J2.join.080' },
-  { id: 'J2.join.070', cam: 'witness', text: '羅以恩等了一下，沒有等到理由。她把聲請書摺好，收進包包。', next: 'J2.join.075' },
-  { id: 'J2.join.075', fade: true, cam: 'defense', stage: [{ remove: 'daughter' }], text: '她離開應訊台。沈柏舟一直低著頭，沒有看她。', next: 'J2.route.010' },
+  { id: 'J2.join.070', cam: 'witness', text: '羅以恩等了一下，沒有等到理由。他把聲請書摺好，收進包包。', next: 'J2.join.075' },
+  { id: 'J2.join.075', fade: true, cam: 'defense', stage: [{ remove: 'daughter' }], text: '他離開應訊台。沈柏舟一直低著頭，沒有看他。', next: 'J2.route.010' },
   { id: 'J2.join.080', fade: true, cam: 'victim', stage: [seated], set: [set('join', true)], text: '羅以恩坐到訴訟參與人席，就在檢察官這一側。', next: 'J2.route.010' },
 
   // ── J2-5 由誰來審 ──
@@ -178,7 +178,7 @@ export const nodes: Node[] = [
       { id: 'appeal', text: '寫「不服可以在十日內抗告」。', verdict: 'flaw', law: ['國法§6Ⅳ'],
         why: '能不能抗告由法律決定，裁定書寫錯也不會變成可以抗告。辯護人照著抗告，只會白跑一趟。', set: [set('order', true), set('high', 'late')], next: 'J2.route.230' },
     ] },
-  { id: 'J2.route.220', fade: true, cam: 'deskLeft', step: '裁定之後', date: '2027-03-24 10:00', stage: clerkRoom, who: 'clerk_plain', text: '裁定都送達了。辯護人說她知道不能抗告，會在選任的時候好好問。', next: 'J2.route.600' },
+  { id: 'J2.route.220', fade: true, cam: 'deskLeft', step: '裁定之後', date: '2027-03-24 10:00', stage: clerkRoom, who: 'clerk_plain', text: '裁定都送達了。辯護人說他知道不能抗告，會在選任的時候好好問。', next: 'J2.route.600' },
   { id: 'J2.route.230', fade: true, cam: 'deskLeft', step: '高等法院裁定', date: '2027-04-02 10:00', stage: clerkRoom, who: 'clerk_plain', law: ['國法§6Ⅳ'], text: '辯護人照裁定書寫的抗告了。高等法院駁回：這種裁定本來就不能抗告。', next: 'J2.route.600' },
   // 准許聲請：檢察官抗告
   { id: 'J2.route.300', cam: 'deskLeft', who: 'judge_a_plain', law: ['國法§6Ⅰ'], text: '要准許，得寫出法律規定的理由。你要寫哪一個？',

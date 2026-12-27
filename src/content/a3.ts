@@ -73,7 +73,7 @@ export const nodes: Node[] = [
       { id: 'grab', text: '他很可疑，直接簽拘票把他帶來。', verdict: 'flaw', law: ['刑訴§175Ⅰ', '刑訴§178Ⅰ'],
         why: '證人要先傳喚。合法傳喚之後，沒有正當理由不來，才能拘提。', set: [set('gao', 'call'), set('grab', true)], next: 'A3.gao.030' },
     ] },
-  { id: 'A3.gao.020', if: is('gao', 'skip'), cam: 'deskRight', who: 'clerk_inv', text: '那我就回覆辯護人，目前沒有調查的必要。……她應該會再問。', next: 'A3.money.010' },
+  { id: 'A3.gao.020', if: is('gao', 'skip'), cam: 'deskRight', who: 'clerk_inv', text: '那我就回覆辯護人，目前沒有調查的必要。……他應該會再問。', next: 'A3.money.010' },
   { id: 'A3.gao.030', if: { flag: 'f.a3.grab' }, cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§178Ⅰ'], text: '他還沒有被傳喚過，不能直接拘提。我先寄傳票。', next: 'A3.gao.100' },
   { id: 'A3.gao.100', if: is('gao', 'call'), fade: true, scene: 'inquiryWitness', cam: 'inqDefendant', date: '2026-11-12 10:00', stage: witness('witness_gao'), who: 'witness_gao', text: '我只是來討債的，怎麼坐到這裡來了？我說的話，會不會害到我自己？', next: 'A3.money.010',
     choices: [
@@ -118,7 +118,7 @@ export const nodes: Node[] = [
   { id: 'A3.money.040', if: is('money', 'half'), cam: 'deskRight', who: 'clerk_inv', text: '檢察官，受益人那一欄寫的是公司，不是他本人。', next: 'A3.psych.005' },
 
   // ── 精神鑑定 ──
-  { id: 'A3.psych.005', fade: true, cam: 'deskRight', step: '精神鑑定', date: '2026-12-02 09:30', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], who: 'clerk_inv', text: '辯護人請求做精神鑑定。她說沈柏舟有憂鬱症的病史，看過好幾年醫生。', next: 'A3.psych.010' },
+  { id: 'A3.psych.005', fade: true, cam: 'deskRight', step: '精神鑑定', date: '2026-12-02 09:30', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], who: 'clerk_inv', text: '辯護人請求做精神鑑定。他說沈柏舟有憂鬱症的病史，看過好幾年醫生。', next: 'A3.psych.010' },
   { id: 'A3.psych.010', cam: 'deskRight', stage: [{ hold: null, who: 'clerk_inv' }], who: 'clerk_inv', law: ['刑訴§198-1Ⅰ', '刑法§19'], text: '要做鑑定嗎？',
     choices: [
       { id: 'do', text: '選任邱彥衡醫師，病歷和相關卷證都交給他。', verdict: 'ok', law: ['刑訴§198Ⅰ', '刑訴§203Ⅱ', '刑訴§198-1Ⅰ'],
@@ -168,12 +168,12 @@ export const nodes: Node[] = [
   // ── 羅以恩 ──
   { id: 'A3.kin.010', fade: true, cam: 'deskLeft', light: 'day', step: '被害人的女兒', date: '2027-01-15 16:00', stage: visit('daughter'), who: 'daughter', text: '三個月了，我還是只能看新聞。是不是他？你可不可以告訴我？',
     choices: [
-      { id: 'honest', text: '現在還不能回答妳。偵查結束，我會讓妳知道結果和理由。', verdict: 'ok', law: ['刑訴§245Ⅰ', '刑訴§233Ⅱ', '刑訴§255Ⅱ'],
-        why: '還沒有答案，就老實說沒有。也要告訴她，她可以提出告訴，之後會收到書面的結果。', set: [set('kin', 'honest')], next: 'A3.kin.020' },
-      { id: 'promise', text: '妳放心，我一定讓他判死刑。', verdict: 'flaw', law: ['刑訴§2Ⅰ', '憲判8'],
-        why: '有沒有罪、判多重，都由法院決定。現在說得愈滿，以後對她的傷害愈大。', set: [set('kin', 'promise')], next: 'A3.kin.020' },
-      { id: 'cold', text: '偵查不公開。請妳回去等通知。', verdict: 'flaw', law: ['刑訴§245Ⅰ', '刑訴§233Ⅱ'],
-        why: '內容不能說，程序可以說。她能做什麼、什麼時候會有結果，應該讓她知道。', set: [set('kin', 'cold')], next: 'A3.kin.020' },
+      { id: 'honest', text: '現在還不能回答你。偵查結束，我會讓你知道結果和理由。', verdict: 'ok', law: ['刑訴§245Ⅰ', '刑訴§233Ⅱ', '刑訴§255Ⅱ'],
+        why: '還沒有答案，就老實說沒有。也要告訴他，他可以提出告訴，之後會收到書面的結果。', set: [set('kin', 'honest')], next: 'A3.kin.020' },
+      { id: 'promise', text: '你放心，我一定讓他判死刑。', verdict: 'flaw', law: ['刑訴§2Ⅰ', '憲判8'],
+        why: '有沒有罪、判多重，都由法院決定。現在說得愈滿，以後對他的傷害愈大。', set: [set('kin', 'promise')], next: 'A3.kin.020' },
+      { id: 'cold', text: '偵查不公開。請你回去等通知。', verdict: 'flaw', law: ['刑訴§245Ⅰ', '刑訴§233Ⅱ'],
+        why: '內容不能說，程序可以說。他能做什麼、什麼時候會有結果，應該讓他知道。', set: [set('kin', 'cold')], next: 'A3.kin.020' },
     ] },
   { id: 'A3.kin.020', cam: 'deskLeft', who: 'daughter', law: ['刑訴§233Ⅱ', '刑訴§255Ⅱ'], text: '我要提出告訴。這樣不管你怎麼決定，都要給我一個理由，對不對？', next: 'A3.kin.030' },
   { id: 'A3.kin.030', cam: 'deskLeft', who: 'prosecutor_inv', text: '對。我會寫清楚。', next: 'A3.last.010' },
@@ -212,8 +212,8 @@ export const nodes: Node[] = [
 
   // ── 起訴 ──
   { id: 'A3.charge.010', if: is('decide', 'charge'), fade: true, cam: 'deskTop', light: 'day', step: '起訴', date: '2027-01-29 11:00', stage: [...office, { lay: 'chargePaper', at: 'desk' }], law: ['刑訴§251Ⅰ', '國法§5Ⅰ', '國法§43Ⅰ'], text: '你在起訴書上簽名。這種案件會由國民法官審判，起訴時只能送起訴書，卷證留在檢方。', next: 'A3.charge.020' },
-  { id: 'A3.charge.020', cam: 'deskRight', who: 'clerk_inv', text: '接下來交給公訴檢察官梁書瑜。卷很厚，她說要先看三天。', next: 'A3.charge.030' },
-  { id: 'A3.charge.030', cam: 'deskRight', who: 'prosecutor_inv', text: '跟她說，沒有查清楚的地方，我都寫在最前面。', next: 'END' },
+  { id: 'A3.charge.020', cam: 'deskRight', who: 'clerk_inv', text: '接下來交給公訴檢察官梁書瑜。卷很厚，他說要先看三天。', next: 'A3.charge.030' },
+  { id: 'A3.charge.030', cam: 'deskRight', who: 'prosecutor_inv', text: '跟他說，沒有查清楚的地方，我都寫在最前面。', next: 'END' },
 
   // ── 不起訴 ──
   { id: 'A3.drop.010', if: is('decide', 'drop'), fade: true, cam: 'deskTop', light: 'day', step: '不起訴', date: '2027-01-29 11:00', stage: [...office, { lay: 'dropPaper', at: 'desk' }], law: ['刑訴§252⑩', '刑訴§255Ⅰ', '刑訴§259Ⅰ'], text: '你在不起訴處分書上簽名。沈柏舟還關在看守所，怎麼辦？', next: 'A3.drop.030',
@@ -226,10 +226,10 @@ export const nodes: Node[] = [
   { id: 'A3.drop.020', cam: 'deskRight', who: 'clerk_inv', set: [{ set: ['detention', 'released'] }], law: ['刑訴§259Ⅰ'], text: '不行，不起訴就視為撤銷羈押。我現在就通知看守所放人。', next: 'A3.drop.030' },
   { id: 'A3.drop.030', if: is('decide', 'drop'), fade: true, cam: 'deskLeft', step: '不服', date: '2027-02-05 10:00', stage: [...visit('daughter'), { hold: 'paper', who: 'daughter' }], who: 'daughter', anim: { daughter: 'sad' }, text: '他的袖子上有我爸的血。你跟我說，證據不夠？', next: 'A3.drop.040',
     choices: [
-      { id: 'tell', text: '理由都寫在裡面。妳不服，可以在十日內聲請再議。', verdict: 'ok', law: ['刑訴§256Ⅰ', '刑訴§255Ⅱ'],
-        why: '你的決定可能是錯的，所以法律讓上級檢察署再看一次。把這條路清楚告訴她。', next: 'A3.drop.040' },
+      { id: 'tell', text: '理由都寫在裡面。你不服，可以在十日內聲請再議。', verdict: 'ok', law: ['刑訴§256Ⅰ', '刑訴§255Ⅱ'],
+        why: '你的決定可能是錯的，所以法律讓上級檢察署再看一次。把這條路清楚告訴他。', next: 'A3.drop.040' },
       { id: 'end', text: '處分已經做了，沒有辦法改變。', verdict: 'flaw', law: ['刑訴§256Ⅰ'],
-        why: '告訴人收到處分書之後，十日內可以聲請再議。說沒有辦法，她可能就錯過期間了。', next: 'A3.drop.035' },
+        why: '告訴人收到處分書之後，十日內可以聲請再議。說沒有辦法，他可能就錯過期間了。', next: 'A3.drop.035' },
     ] },
   { id: 'A3.drop.035', if: is('decide', 'drop'), cam: 'deskRight', who: 'clerk_inv', law: ['刑訴§256Ⅰ'], text: '羅小姐，可以聲請再議。處分書最後一段有寫，要在十日內提出。', next: 'A3.drop.040' },
   { id: 'A3.drop.040', if: is('decide', 'drop'), fade: true, cam: 'deskRight', step: '高檢署的決定', date: '2027-03-02 10:00', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], set: [set('ordered', true)], who: 'clerk_inv', text: '再議有結果了。', next: 'A3.drop.045' },

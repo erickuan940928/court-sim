@@ -36,9 +36,10 @@ export function endingPage({ state, ending, test, chapters, choiceOf, cite, day,
   } }, '看那天晚上發生了什麼事');
 
   // 書記官線：法庭上說的，和玩家寫的（P14c）
-  const record = ending.record && h('section', { class: 'record' }, h('h2', {}, '你寫的筆錄'), h('p', { class: 'note' }, '先列法庭上說的話，再列你當時打進去的字。後來更正過的，也列出原來寫的。'),
-    h('ol', {}, ...ending.record.map((r) => h('li', { class: test(r.same) ? 'same' : 'other' }, h('h3', {}, r.who, h('span', {}, test(r.same) ? '有記到' : '不一樣')),
-      h('div', {}, h('p', {}, h('small', {}, '說的'), r.said), h('p', {}, h('small', {}, '寫的'), fill(r.wrote, state)))))));
+  const head = ending.recordHead ?? { title: '你寫的筆錄', note: '先列法庭上說的話，再列你當時打進去的字。後來更正過的，也列出原來寫的。', said: '說的', wrote: '寫的', same: '有記到', other: '不一樣' };
+  const record = ending.record && h('section', { class: 'record' }, h('h2', {}, head.title), h('p', { class: 'note' }, head.note),
+    h('ol', {}, ...ending.record.map((r) => h('li', { class: test(r.same) ? 'same' : 'other' }, h('h3', {}, r.who, h('span', {}, test(r.same) ? head.same : head.other)),
+      h('div', {}, h('p', {}, h('small', {}, head.said), r.said), h('p', {}, h('small', {}, head.wrote), fill(r.wrote, state)))))));
 
   const review = chapters.map(({ id, title }) => {
     const mine = state.choices.filter((c) => c.node.startsWith(`${id}.`));

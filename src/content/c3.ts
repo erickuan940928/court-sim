@@ -54,22 +54,22 @@ export const nodes: Node[] = [
   { id: 'C3.say.030', if: { flag: 'f.j5.main.b' }, cam: 'chief', who: 'presiding', text: '{f.j5.main.b}', next: 'C3.say.040' },
   { id: 'C3.say.040', cam: 'recTop', stage: [{ write: '主文：{f.j5.main.a}' }], law: ['刑訴§44Ⅰ⑬'], text: '你跟著打。這一次沒有選擇，一個字都不能差。', next: 'C3.say.050' },
   { id: 'C3.say.050', if: found, cam: 'cDefendant', text: '沈柏舟低著頭，沒有動。你的游標停在句點後面，沒有人要你記他的表情。', next: 'C3.say.060' },
-  { id: 'C3.say.060', if: no(found), cam: 'cVictim', text: '羅以恩站起來，又坐下去。你的游標停在句點後面，沒有人要你記她的表情。', next: 'C3.say.070' },
+  { id: 'C3.say.060', if: no(found), cam: 'cVictim', text: '羅以恩站起來，又坐下去。你的游標停在句點後面，沒有人要你記他的表情。', next: 'C3.say.070' },
   { id: 'C3.say.070', cam: 'nine', text: '這是你第一次轉過頭，好好看他們九個人。有人在哭。你不知道是為了誰。', next: 'C3.seal.010' },
 
   // ── 6/15 簽名 ──
-  { id: 'C3.seal.010', fade: true, scene: 'clerkRoom', cam: 'crTop', step: '簽名', date: '2027-06-15 09:30', stage: [...desk, { lay: 'minutesBook', at: 'desk' }], law: ['刑訴§46'], text: '最後一天的筆錄好了，只差審判長簽名。她昨天半夜住院，這個星期都不能來。',
+  { id: 'C3.seal.010', fade: true, scene: 'clerkRoom', cam: 'crTop', step: '簽名', date: '2027-06-15 09:30', stage: [...desk, { lay: 'minutesBook', at: 'desk' }], law: ['刑訴§46'], text: '最後一天的筆錄好了，只差審判長簽名。他昨天半夜住院，這個星期都不能來。',
     choices: [
       { id: 'zhuang', text: '請資深的陪席法官莊惟中簽名，寫明審判長為什麼不能簽。', verdict: 'ok', law: ['刑訴§46'],
-        why: '審判長有事故，由資深陪席法官簽名，並且附記事由。看的人就知道為什麼不是她簽的。', set: [set('seal', 'zhuang')], next: 'C3.seal.020' },
-      { id: 'stamp', text: '她的章在抽屜裡，先幫她蓋上去。', verdict: 'illegal', err: 'ERR_FALSE_RECORD', law: ['刑訴§46', '刑法§213'],
-        why: '簽名代表她看過，也同意這樣記。她沒有看過，這個章就是假的。', set: [set('seal', 'stamp')], next: 'C3.seal.030' },
-      { id: 'hold', text: '先放著，等她回來再簽。', verdict: 'flaw', law: ['刑訴§45', '刑訴§46'],
+        why: '審判長有事故，由資深陪席法官簽名，並且附記事由。看的人就知道為什麼不是他簽的。', set: [set('seal', 'zhuang')], next: 'C3.seal.020' },
+      { id: 'stamp', text: '他的章在抽屜裡，先幫他蓋上去。', verdict: 'illegal', err: 'ERR_FALSE_RECORD', law: ['刑訴§46', '刑法§213'],
+        why: '簽名代表他看過，也同意這樣記。他沒有看過，這個章就是假的。', set: [set('seal', 'stamp')], next: 'C3.seal.030' },
+      { id: 'hold', text: '先放著，等他回來再簽。', verdict: 'flaw', law: ['刑訴§45', '刑訴§46'],
         why: '法律已經想到這種情形了，不用等。雙方也在等著看筆錄，才能決定要不要聲請更正。', set: [set('seal', 'hold')], next: 'C3.seal.040' },
     ] },
   { id: 'C3.seal.020', if: is('seal', 'zhuang'), cam: 'crVisitor', stage: [{ put: 'judge_a_plain', seat: 'crVisitor' }, { hold: 'paper', who: 'judge_a_plain' }], who: 'judge_a_plain', text: '我先看完再簽。……你連蔡先生說「鏗」都記了。', next: 'C3.play.010' },
-  { id: 'C3.seal.030', if: is('seal', 'stamp'), cam: 'crVisitor', stage: [{ put: 'judge_a_plain', seat: 'crVisitor' }, { hold: 'paper', who: 'judge_a_plain' }], who: 'judge_a_plain', law: ['刑訴§46'], text: '她人在醫院，這個章是誰蓋的？作廢，重印一份。我來簽，把事由寫清楚。', next: 'C3.play.010' },
-  { id: 'C3.seal.040', if: is('seal', 'hold'), cam: 'crVisitor', stage: [{ put: 'judge_a_plain', seat: 'crVisitor' }, { hold: 'paper', who: 'judge_a_plain' }], who: 'judge_a_plain', law: ['刑訴§46'], text: '不用等她。這種時候由我來簽，下面註明她住院就可以了。', next: 'C3.play.010' },
+  { id: 'C3.seal.030', if: is('seal', 'stamp'), cam: 'crVisitor', stage: [{ put: 'judge_a_plain', seat: 'crVisitor' }, { hold: 'paper', who: 'judge_a_plain' }], who: 'judge_a_plain', law: ['刑訴§46'], text: '他人在醫院，這個章是誰蓋的？作廢，重印一份。我來簽，把事由寫清楚。', next: 'C3.play.010' },
+  { id: 'C3.seal.040', if: is('seal', 'hold'), cam: 'crVisitor', stage: [{ put: 'judge_a_plain', seat: 'crVisitor' }, { hold: 'paper', who: 'judge_a_plain' }], who: 'judge_a_plain', law: ['刑訴§46'], text: '不用等他。這種時候由我來簽，下面註明他住院就可以了。', next: 'C3.play.010' },
 
   // ── 6/16 核對錄音 ──
   { id: 'C3.play.010', fade: true, cam: 'crTop', step: '核對錄音', date: '2027-06-16 10:00', stage: [...desk, { lay: 'petition', at: 'desk' }], law: ['刑訴§44-1Ⅱ'], text: '一份聲請狀：請求播放審判期日的錄音，核對筆錄。辯論終結到今天是第五天。', next: 'C3.play.020' },
@@ -110,16 +110,16 @@ export const nodes: Node[] = [
   // ── 6/24 羅以恩 ──
   { id: 'C3.give.010', fade: true, scene: 'clerkRoom', cam: 'crVisitor', step: '錄音', date: '2027-06-24 14:00', stage: [...desk, { put: 'daughter', seat: 'crVisitor' }], who: 'daughter', text: '他最後說了「對不起，以恩」。那時候我在哭，沒有聽清楚。我可以拿到錄音嗎？',
     choices: [
-      { id: 'form', text: '請她填聲請書，告訴她要法院許可，也不能放到網路上。', verdict: 'ok', law: ['法組§90-1Ⅰ', '法組§90-4Ⅰ'],
-        why: '可以聲請閱覽卷宗的人，能聲請法庭錄音。拿到以後不能散布，先告訴她，也是在保護她。', set: [set('give', 'form')], next: 'C3.give.020' },
-      { id: 'copy', text: '她等了那麼久。直接拷貝一份給她。', verdict: 'flaw', law: ['法組§90-1Ⅰ'],
+      { id: 'form', text: '請他填聲請書，告訴他要法院許可，也不能放到網路上。', verdict: 'ok', law: ['法組§90-1Ⅰ', '法組§90-4Ⅰ'],
+        why: '可以聲請閱覽卷宗的人，能聲請法庭錄音。拿到以後不能散布，先告訴他，也是在保護他。', set: [set('give', 'form')], next: 'C3.give.020' },
+      { id: 'copy', text: '他等了那麼久。直接拷貝一份給他。', verdict: 'flaw', law: ['法組§90-1Ⅰ'],
         why: '要不要給，由法院許可。裡面還有證人和國民法官的聲音，他們也需要保護。', set: [set('give', 'copy')], next: 'C3.give.030' },
       { id: 'deny', text: '「錄音只有被告和律師可以聽。」', verdict: 'flaw', law: ['法組§90-1Ⅰ', '刑訴§455-42Ⅱ'],
-        why: '她參與了訴訟，也有權利聲請卷證的影本。不知道的時候，先去查，不要先說不行。', set: [set('give', 'deny')], next: 'C3.give.040' },
+        why: '他參與了訴訟，也有權利聲請卷證的影本。不知道的時候，先去查，不要先說不行。', set: [set('give', 'deny')], next: 'C3.give.040' },
     ] },
   { id: 'C3.give.020', if: is('give', 'form'), cam: 'crVisitor', stage: [{ hold: 'paper', who: 'daughter' }], who: 'daughter', text: '我不會放上網路。我只是想知道，他說的時候，聲音是什麼樣子。', next: 'C3.typo.010' },
-  { id: 'C3.give.030', if: is('give', 'copy'), cam: 'crTop', stage: [{ lay: 'deskPhone', at: 'desk' }], who: 'judge_a_plain', voice: true, law: ['法組§90-1Ⅰ'], text: '錄音先不要給。請她寫聲請書，我今天就批。', next: 'C3.typo.010' },
-  { id: 'C3.give.040', if: is('give', 'deny'), cam: 'crVisitor', law: ['法組§90-1Ⅰ'], text: '她走到門口，你翻到那一條，追了出去：「對不起，我說錯了。您可以聲請。」', next: 'C3.typo.010' },
+  { id: 'C3.give.030', if: is('give', 'copy'), cam: 'crTop', stage: [{ lay: 'deskPhone', at: 'desk' }], who: 'judge_a_plain', voice: true, law: ['法組§90-1Ⅰ'], text: '錄音先不要給。請他寫聲請書，我今天就批。', next: 'C3.typo.010' },
+  { id: 'C3.give.040', if: is('give', 'deny'), cam: 'crVisitor', law: ['法組§90-1Ⅰ'], text: '他走到門口，你翻到那一條，追了出去：「對不起，我說錯了。您可以聲請。」', next: 'C3.typo.010' },
 
   // ── 7/5 判決正本 ──
   { id: 'C3.typo.010', fade: true, cam: 'crTop', step: '判決正本', date: '2027-07-05 10:00', stage: [...desk, { lay: 'judgment', at: 'desk' }], law: ['國法§86Ⅳ', '刑訴§52Ⅰ'], text: '判決書的原本送來了，三位法官都簽了名。你一頁一頁校對，準備做正本。', next: 'C3.typo.020' },
@@ -158,9 +158,9 @@ export const nodes: Node[] = [
   { id: 'C3.up.040', if: no(found), fade: true, cam: 'crTop', step: '上訴', date: '2027-07-28 16:40', stage: [...desk, { lay: 'appealForm', at: 'desk' }], law: ['刑訴§350Ⅰ', '刑訴§361Ⅲ'], text: '檢察官的上訴狀到了，只有一行：「不服原判決，理由後補。」', next: 'C3.up.070',
     choices: [
       { id: 'take', text: '收下來，記下補理由的期限：上訴期間屆滿後二十日。', verdict: 'ok', law: ['刑訴§361Ⅲ', '刑訴§350Ⅰ'],
-        why: '可以先上訴、再補理由，期限是上訴期間屆滿後二十日。到時候還沒有補，法院會再定期間要她補。', set: [set('why', 'take')], next: 'C3.up.050' },
-      { id: 'back', text: '沒有寫理由，請她寫好再送來。', verdict: 'flaw', law: ['刑訴§361Ⅲ', '刑訴§349'],
-        why: '明天就是最後一天。你退回去，她可能就來不及了，而這本來是可以補的。', set: [set('why', 'back')], next: 'C3.up.060' },
+        why: '可以先上訴、再補理由，期限是上訴期間屆滿後二十日。到時候還沒有補，法院會再定期間要他補。', set: [set('why', 'take')], next: 'C3.up.050' },
+      { id: 'back', text: '沒有寫理由，請他寫好再送來。', verdict: 'flaw', law: ['刑訴§361Ⅲ', '刑訴§349'],
+        why: '明天就是最後一天。你退回去，他可能就來不及了，而這本來是可以補的。', set: [set('why', 'back')], next: 'C3.up.060' },
     ] },
   { id: 'C3.up.050', if: is('why', 'take'), cam: 'crTop', text: '你在月曆上畫了第二個圈。', next: 'C3.up.070' },
   { id: 'C3.up.060', if: is('why', 'back'), cam: 'crTop', stage: [{ lay: 'deskPhone', at: 'desk' }], who: 'prosecutor', voice: true, law: ['刑訴§361Ⅲ'], text: '理由可以後補的，第三百六十一條。請你先收下來好嗎？', next: 'C3.up.070' },
@@ -201,7 +201,7 @@ export const ending: Ending = {
   record: [
     { who: '檢察官', said: '「在警察局的時候，被告已經承認動手了。」審判長請大家不要拿來判斷。', wrote: '{f.c2.t.strike}', same: was('c2.strike', 'keep') },
     { who: '阮氏秋', said: '他說：「你不要逼我。」', wrote: '{f.c2.t.ruan}', same: was('c2.ruan', 'word') },
-    { who: '黎明珠', said: '我更正。她說的是「罵得更大聲」，不是「打得更兇」。', wrote: '{f.c2.t.fix}', same: was('c2.fix', 'both') },
+    { who: '黎明珠', said: '我更正。他說的是「罵得更大聲」，不是「打得更兇」。', wrote: '{f.c2.t.fix}', same: was('c2.fix', 'both') },
     { who: '蔡萬壽', said: '十點出頭，隔壁有人在吵架，還有「鏗」的一聲。', wrote: '{f.c2.t.cai}', same: was('c2.cai', 'about') },
     { who: '蔡萬壽', said: '有個穿深色外套的男人快步走出來。沒看到臉啦。', wrote: '{f.c2.t.face}', same: was('c2.face', 'all') },
     { who: '高啟仁', said: '誰記得。……好啦，我有去後巷買菸。', wrote: '{f.c2.t.gao}', same: was('c2.gao', 'both') },

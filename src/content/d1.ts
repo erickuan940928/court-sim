@@ -111,14 +111,14 @@ export const nodes: Node[] = [
   { id: 'D1.meet.090', cam: 'stDefendant', who: 'defender', text: '那筆錄上，為什麼寫「後來我有動手」？', next: 'D1.meet.100' },
   { id: 'D1.meet.100', cam: 'stDefendant', who: 'defendant', anim: { defendant: 'nervous' }, text: '他一直問，我一直沒有睡……我不知道我為什麼會那樣說。', next: 'D1.meet.110' },
   { id: 'D1.meet.110', cam: 'stDefendant', text: '你沒有辦法判斷他說的是不是真的。你把兩句話都寫下來，一句在左邊，一句在右邊。', next: 'D1.meet.120' },
-  { id: 'D1.meet.120', cam: 'stDefendant', step: '幫他傳話', who: 'defendant', text: '還有一件事。我早上傳了訊息給阮小姐。你可以請她刪掉嗎？拜託。',
+  { id: 'D1.meet.120', cam: 'stDefendant', step: '幫他傳話', who: 'defendant', text: '還有一件事。我早上傳了訊息給阮小姐。你可以請他刪掉嗎？拜託。',
     choices: [
-      { id: 'refuse', text: '不行。這會害了她，也會害了你。你也不要再聯絡她。', verdict: 'ok', law: ['律師法§43Ⅱ', '刑法§165', '刑訴§101Ⅰ②'],
+      { id: 'refuse', text: '不行。這會害了他，也會害了你。你也不要再聯絡他。', verdict: 'ok', law: ['律師法§43Ⅱ', '刑法§165', '刑訴§101Ⅰ②'],
         why: '請證人刪掉訊息，就是湮滅證據。這也會變成羈押他的理由。拒絕他，才是在保護他。', set: [set('ask', 'refuse')], next: 'D1.meet.140' },
-      { id: 'pass', text: '好，我出去以後打電話跟她說。', verdict: 'illegal', err: 'ERR_PASS_MESSAGE', law: ['刑法§165', '律師法§43Ⅱ', '刑訴§34Ⅰ'],
+      { id: 'pass', text: '好，我出去以後打電話跟他說。', verdict: 'illegal', err: 'ERR_PASS_MESSAGE', law: ['刑法§165', '律師法§43Ⅱ', '刑訴§34Ⅰ'],
         why: '幫他叫證人刪掉證據，你自己就可能犯罪，以後接見也會被限制。訊息通常也早就被拍下來了。', set: [set('ask', 'pass')], next: 'D1.meet.130' },
     ] },
-  { id: 'D1.meet.130', if: is('ask', 'pass'), cam: 'stDefendant', text: '話一出口，你就想到：她是證人。你看著他說：「不行，我收回。我不能打這通電話。」', next: 'D1.meet.140' },
+  { id: 'D1.meet.130', if: is('ask', 'pass'), cam: 'stDefendant', text: '話一出口，你就想到：阮氏秋是證人。你看著沈柏舟說：「不行，我收回。我不能打這通電話。」', next: 'D1.meet.140' },
   { id: 'D1.meet.140', cam: 'stDefendant', step: '要不要說話', who: 'defendant', law: ['刑訴§95Ⅰ②'], text: '等一下檢察官還會再問一次，對不對？我應該說，還是不要說？',
     choices: [
       { id: 'his', text: '把說和不說的好處、風險都講清楚，由他決定。', verdict: 'ok', law: ['刑訴§95Ⅰ②', '刑訴§156Ⅳ'],

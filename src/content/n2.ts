@@ -50,7 +50,7 @@ export const nodes: Node[] = [
       { id: 'leave', text: '不管它，先聽下一句。', verdict: 'discretion', law: ['國法§46'],
         why: '這樣也可以。只是那三個字還在那裡，之後要記得它是怎麼來的。', set: [set('slip', 'leave'), set('t.slip', '警察局')], next: 'N2.open.070' },
     ] },
-  { id: 'N2.open.070', cam: 'rvTop', stage: [{ write: '{f.n2.t.slip}' }], text: '旁邊的 5 號也在寫。她的字很小、很整齊，像帳本。', next: 'N2.photo.010' },
+  { id: 'N2.open.070', cam: 'rvTop', stage: [{ write: '{f.n2.t.slip}' }], text: '旁邊的 5 號也在寫。他的字很小、很整齊，像帳本。', next: 'N2.photo.010' },
   { id: 'N2.photo.010', cam: 'cProsecutor', step: '照片', who: 'prosecutor', law: ['國法§74Ⅳ'], text: '接下來是現場的照片。不放在大螢幕上，請各位一張一張傳閱。裡面有血。', next: 'N2.photo.020' },
   { id: 'N2.photo.020', cam: 'rvView', law: ['國法§9Ⅱ', '國法§45③'], text: '照片從中間傳過來。5 號看完，把它蓋起來，推到你面前。',
     choices: [
@@ -114,14 +114,14 @@ export const nodes: Node[] = [
   { id: 'N2.swap.080', if: is('nap', 'keep'), cam: 'c5Top', text: '你翻了一下筆記，搖搖頭。每一頁都寫滿了。', next: 'N2.ruan.010' },
 
   // ── 證人 ──
-  { id: 'N2.ruan.010', fade: true, cam: 'c5View', step: '阮氏秋', date: '2027-06-09 09:30', stage: day2({ put: 'witness_ruan', seat: 'witness' }, { put: 'interp_vi', seat: 'specialInterpreter' }), text: '第一位證人站到應訊台前。她看起來和你差不多年紀，一直捏著自己的袖子。', next: 'N2.ruan.020' },
+  { id: 'N2.ruan.010', fade: true, cam: 'c5View', step: '阮氏秋', date: '2027-06-09 09:30', stage: day2({ put: 'witness_ruan', seat: 'witness' }, { put: 'interp_vi', seat: 'specialInterpreter' }), text: '第一位證人站到應訊台前。他看起來和你差不多年紀，一直捏著自己的袖子。', next: 'N2.ruan.020' },
   { id: 'N2.ruan.020', cam: 'testimony', who: 'witness_ruan', native: 'Khoảng 5 giờ 40, anh Thẩm cãi nhau với ông chủ. Anh ấy nói: “Đừng ép tôi.”', text: '大概五點四十分，沈先生和老闆在吵架。他說：「你不要逼我。」', next: 'N2.ruan.030' },
   { id: 'N2.ruan.030', cam: 'testimony', who: 'witness_ruan', native: 'Hơn 9 giờ, anh ấy nhắn: cảnh sát hỏi thì nói là không nghe thấy cãi nhau.', text: '九點多，他傳訊息說，警察問的話，就說沒聽到他們吵架。', next: 'N2.ruan.040' },
   { id: 'N2.ruan.040', cam: 'testimony', who: 'witness_ruan', native: 'Thứ Tư, anh Cao đến đòi tiền, la còn to hơn.', text: '星期三，高先生也來要錢，罵得更大聲。', next: 'N2.ruan.050' },
   { id: 'N2.ruan.050', cam: 'testimony', who: 'witness_ruan', native: 'Khóa hỏng hai tuần rồi. Ai hay đến cũng biết, đẩy nhẹ là mở.', text: '後門的鎖壞了兩個星期。常來的人都知道，推一下就開。', next: 'N2.ruan.060' },
-  { id: 'N2.ruan.060', cam: 'c5Top', law: ['國法§9Ⅱ'], text: '她說了好幾件事。你的筆只來得及寫完整的一句。',
+  { id: 'N2.ruan.060', cam: 'c5Top', law: ['國法§9Ⅱ'], text: '他說了好幾件事。你的筆只來得及寫完整的一句。',
     choices: note('ruan', 'N2.ruan.070', [['words', '「你不要逼我。」那天下午他們吵過架'], ['hush', '他叫阮小姐跟警察說沒聽到吵架'], ['gao', '高啟仁也來吵過，後門推一下就開']]) },
-  { id: 'N2.ruan.070', cam: 'c5Top', stage: [{ write: '{f.n2.t.ruan}' }], text: '你抬起頭，她已經走了。你忽然想到，她說的另外兩件事，等一下就會開始模糊。', next: 'N2.cai.010' },
+  { id: 'N2.ruan.070', cam: 'c5Top', stage: [{ write: '{f.n2.t.ruan}' }], text: '你抬起頭，他已經走了。你忽然想到，他說的另外兩件事，等一下就會開始模糊。', next: 'N2.cai.010' },
   { id: 'N2.cai.010', fade: true, cam: 'witness', step: '蔡萬壽', date: '2027-06-09 10:40', stage: day2({ put: 'witness_cai', seat: 'witness' }), who: 'witness_cai', text: '我記得啦。十點出頭，隔壁有人在吵架，還有「鏗」的一聲，像鐵的東西。', next: 'N2.cai.020' },
   { id: 'N2.cai.020', cam: 'witness', who: 'witness_cai', text: '後來十點四十左右，有個穿深色外套的男人快步走出來，上車就開走了。沒看到臉啦。', next: 'N2.cai.030' },
   { id: 'N2.cai.030', cam: 'chief', step: '發問', who: 'presiding', law: ['國法§73Ⅰ'], text: '雙方都問完了。各位國民法官，有沒有想問證人的？', next: 'N2.cai.040' },
@@ -167,7 +167,7 @@ export const nodes: Node[] = [
       { id: 'look', text: '按下去。知道多一點，應該會更公平。', verdict: 'illegal', err: 'ERR_OUTSIDE', law: ['國法§9Ⅰ', '國法§35Ⅰ⑦'],
         why: '你宣誓過，只依據法律和證據。偷偷查了，檢察官、被告和其他八個人，都不知道你是用什麼在判斷。', set: [set('web', 'look')], next: 'N2.web.030' },
     ] },
-  { id: 'N2.web.020', if: is('web', 'no'), cam: 'myWindow', text: '你躺回床上，在心裡把今天的四句話唸了一遍。唸到第三遍，就睡著了。', next: 'N2.web.040' },
+  { id: 'N2.web.020', if: is('web', 'no'), cam: 'myWindow', text: '你躺回床上，在心裡把這兩天寫下的四句話唸了一遍。唸到第三遍，就睡著了。', next: 'N2.web.040' },
   { id: 'N2.web.030', if: is('web', 'look'), cam: 'myTop', stage: [{ lay: 'webPost', at: 'desk' }], law: ['國法§35Ⅰ⑦'], text: '跳出來一千多筆。你看到半夜兩點，每一篇都很肯定，每一篇都不一樣。', next: 'N2.web.040' },
   { id: 'N2.web.040', cam: 'myWindow', text: '明天是第三天。你已經不是坐在最旁邊的那個人了。', next: 'END' },
 ];

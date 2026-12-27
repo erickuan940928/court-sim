@@ -19,7 +19,7 @@ describe('被告線第二章', () => {
     for (const t of ['A', 'B', 'C'] as const) { const { path } = one(t); for (const id of guilty) expect([t, id, path.includes(id)]).toEqual([t, id, t !== 'C']); for (const id of other) expect([t, id, path.includes(id)]).toEqual([t, id, t === 'C']); }
     expect(one('A').path).toContain('ask.060'); expect(one('B').path).toContain('ask.063'); expect(one('C').path).toContain('ask.066');
   });
-  it('跟律師說了是自己做的，她就不會替他說沒有做', () => {
+  it('跟律師說了是自己做的，他就不會替他說沒有做', () => {
     const told = one('A'); expect(told.path).toEqual(expect.arrayContaining(['meet.060', 'ask.115', 'ask.120', 'jail.100'])); expect(page(told, 's2.lawyer')).toContain('是我做的');
     const lied = one('A', { 'meet.050': 'part' }); expect(lied.path).toEqual(expect.arrayContaining(['meet.070', 'ask.110', 'jail.110'])); expect(page(lied, 's2.lawyer')).toContain('那不是真的');
   });

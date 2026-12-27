@@ -83,7 +83,7 @@ export const nodes: Node[] = [
 
   // ── 全體詢問 ──
   { id: 'K1.all.010', cam: 'hall', step: '全體詢問', who: 'presiding', law: ['選任辦法§49Ⅰ', '選任辦法§52Ⅰ'], text: '這是一件殺人案。認識沈柏舟、羅永峻或何素雲的人，請舉手。', next: 'K1.all.020' },
-  { id: 'K1.all.020', cam: 'hallTwo', stage: [{ hold: 'oath', who: 'candidate_07' }], law: ['選任辦法§52Ⅱ'], text: '07 號舉起手。你請她先不要說原因，等一下個別告訴你。', next: 'K1.all.030' },
+  { id: 'K1.all.020', cam: 'hallTwo', stage: [{ hold: 'oath', who: 'candidate_07' }], law: ['選任辦法§52Ⅱ'], text: '07 號舉起手。你請他先不要說原因，等一下個別告訴你。', next: 'K1.all.030' },
   { id: 'K1.all.030', cam: 'hallProsecutor', stage: [{ hold: null, who: 'candidate_07' }], who: 'prosecutor', law: ['選任辦法§9Ⅱ②'], text: '我也想問大家：看過新聞之後，你覺得他有沒有做？',
     choices: [
       { id: 'stop', text: '制止，請檢察官換一個問題。', verdict: 'ok', law: ['選任辦法§9Ⅱ①', '選任辦法§9Ⅱ②'],
@@ -101,19 +101,19 @@ export const nodes: Node[] = [
 
   // ── 個別詢問 ──
   { id: 'K1.ask.010', fade: true, cam: 'asked', step: '個別詢問', stage: [...officials, { put: 'candidate_07', seat: 'asked' }, { lay: 'no07', at: 'asked' }], law: ['選任辦法§52Ⅱ'], text: '其他人先到隔壁休息，一次只留一位。07 號坐下來，雙手放在腿上。', next: 'K1.ask.020' },
-  { id: 'K1.ask.020', cam: 'asked', who: 'candidate_07', text: '何素雲是我表姊。小時候放暑假，我都住她家。', next: 'K1.ask.030' },
+  { id: 'K1.ask.020', cam: 'asked', who: 'candidate_07', text: '何素雲是我表姊。小時候放暑假，我都住他家。', next: 'K1.ask.030' },
   { id: 'K1.ask.030', cam: 'asked', who: 'candidate_07', text: '我會努力公平。我只是很想知道，那天晚上到底發生什麼事。', next: 'K1.ask.080' },
   { id: 'K1.ask.080', cam: 'asked', law: ['國法§15②', '國法§27Ⅰ'], text: '07 號，你怎麼決定？', widget: { kind: 'warrant', form: names },
     choices: [
       { id: 'out', text: '裁定不選任。', verdict: 'ok', law: ['國法§15②', '國法§27Ⅰ'],
         why: '表姊妹是四親等的血親。八親等以內的血親，依法不能擔任這件案子的國民法官。', set: [set('c07', 'out')], next: 'K1.ask.090' },
-      { id: 'keep', text: '她說會努力公平，留下來。', verdict: 'illegal', err: 'ERR_SELECTION', law: ['國法§15②', '國法§27Ⅰ'],
-        why: '被害人八親等以內的血親，依法不能擔任。她願意公平，也不能改變這件事。', set: [set('c07', 'keep')], next: 'K1.ask.095' },
+      { id: 'keep', text: '他說會努力公平，留下來。', verdict: 'illegal', err: 'ERR_SELECTION', law: ['國法§15②', '國法§27Ⅰ'],
+        why: '被害人八親等以內的血親，依法不能擔任。他願意公平，也不能改變這件事。', set: [set('c07', 'keep')], next: 'K1.ask.095' },
       { id: 'both', text: '問檢察官和辯護人，都同意才排除。', verdict: 'flaw', law: ['國法§15②', '國法§27Ⅰ'],
         why: '有依法不能擔任的情形，法院就要裁定不選任，不需要雙方同意。', set: [set('c07', 'out')], next: 'K1.ask.085' },
     ] },
   { id: 'K1.ask.085', cam: 'hallProsecutor', who: 'prosecutor', law: ['國法§27Ⅰ'], text: '檢方沒有意見。不過這是法律的規定，審判長可以直接決定。', next: 'K1.ask.090' },
-  { id: 'K1.ask.090', if: is('c07', 'out'), cam: 'asked', anim: { candidate_07: 'nod' }, law: ['選任辦法§64Ⅰ'], text: '你告訴她，這是法律的規定，不是她不好。她點點頭，很久才站起來。', next: 'K1.ask.110' },
+  { id: 'K1.ask.090', if: is('c07', 'out'), cam: 'asked', anim: { candidate_07: 'nod' }, law: ['選任辦法§64Ⅰ'], text: '你告訴他，這是法律的規定，不是他不好。他點點頭，很久才站起來。', next: 'K1.ask.110' },
   { id: 'K1.ask.095', if: is('c07', 'keep'), cam: 'hallDefender', who: 'defender', law: ['選任辦法§56Ⅲ'], text: '07 號是被害人的表妹。辯方認為應該排除，請記明筆錄。', next: 'K1.ask.110' },
 
   { id: 'K1.ask.110', fade: true, cam: 'asked', stage: [...officials, { put: 'candidate_12', seat: 'asked' }, { lay: 'no12', at: 'asked' }], text: '12 號七十二歲。他坐下之前，先向你鞠了一個躬。', next: 'K1.ask.120' },
@@ -130,19 +130,19 @@ export const nodes: Node[] = [
   { id: 'K1.ask.140', if: is('c12', 'out'), cam: 'asked', who: 'candidate_12', text: '謝謝審判長。那我回去看新聞，看你們怎麼判。', next: 'K1.ask.210' },
   { id: 'K1.ask.145', if: is('c12', 'keep'), cam: 'hallJudgeB', who: 'judge_b', law: ['國法§16Ⅰ①'], text: '滿七十歲就可以拒絕，不用再找其他理由。我們還是讓他回去吧。', set: [set('c12', 'out')], next: 'K1.ask.210' },
 
-  { id: 'K1.ask.210', fade: true, cam: 'asked', stage: [...officials, { put: 'candidate_19', seat: 'asked' }, { lay: 'no19', at: 'asked' }], text: '19 號是國小老師。她坐得很直，像是等著被叫起來回答問題。', next: 'K1.ask.220' },
+  { id: 'K1.ask.210', fade: true, cam: 'asked', stage: [...officials, { put: 'candidate_19', seat: 'asked' }, { lay: 'no19', at: 'asked' }], text: '19 號是國小老師。他坐得很直，像是等著被叫起來回答問題。', next: 'K1.ask.220' },
   { id: 'K1.ask.220', cam: 'asked', who: 'candidate_19', text: '我知道老師可以不參加。可是我想參加，代課的老師也找好了。', next: 'K1.ask.230' },
   { id: 'K1.ask.230', cam: 'asked', law: ['國法§16Ⅰ②', '國法§27Ⅱ'], text: '19 號，你怎麼決定？', widget: { kind: 'warrant', form: names },
     choices: [
-      { id: 'keep', text: '讓她留下來。', verdict: 'ok', law: ['國法§16Ⅰ②', '國法§27Ⅱ'],
-        why: '老師是「可以拒絕」，不是「不能擔任」。她自己願意，就沒有理由排除。', set: [set('c19', 'keep')], next: 'K1.ask.240' },
+      { id: 'keep', text: '讓他留下來。', verdict: 'ok', law: ['國法§16Ⅰ②', '國法§27Ⅱ'],
+        why: '老師是「可以拒絕」，不是「不能擔任」。他自己願意，就沒有理由排除。', set: [set('c19', 'keep')], next: 'K1.ask.240' },
       { id: 'law', text: '老師依法不能擔任，裁定不選任。', verdict: 'flaw', law: ['國法§16Ⅰ②', '國法§27Ⅱ'],
-        why: '老師是「可以拒絕」，不是「不能擔任」。要她自己說不參加，才能裁定不選任。', set: [set('c19', 'out')], next: 'K1.ask.245' },
-      { id: 'class', text: '學生比較重要，請她回去上課。', verdict: 'flaw', law: ['國法§16Ⅰ②', '國法§27Ⅱ'],
-        why: '要不要用這個理由拒絕，由她自己決定。法院不能替她做選擇。', set: [set('c19', 'out')], next: 'K1.ask.245' },
+        why: '老師是「可以拒絕」，不是「不能擔任」。要他自己說不參加，才能裁定不選任。', set: [set('c19', 'out')], next: 'K1.ask.245' },
+      { id: 'class', text: '學生比較重要，請他回去上課。', verdict: 'flaw', law: ['國法§16Ⅰ②', '國法§27Ⅱ'],
+        why: '要不要用這個理由拒絕，由他自己決定。法院不能替他做選擇。', set: [set('c19', 'out')], next: 'K1.ask.245' },
     ] },
   { id: 'K1.ask.240', if: is('c19', 'keep'), cam: 'asked', who: 'candidate_19', law: ['國法§26Ⅴ'], text: '謝謝。我答應過學生，回去要講給他們聽……可以講的部分。', next: 'K1.ask.310' },
-  { id: 'K1.ask.245', if: is('c19', 'out'), cam: 'hallJudgeB', who: 'judge_b', law: ['國法§16Ⅰ②'], text: '那是她可以拒絕的理由，不是我們可以排除她的理由。可惜了。', next: 'K1.ask.310' },
+  { id: 'K1.ask.245', if: is('c19', 'out'), cam: 'hallJudgeB', who: 'judge_b', law: ['國法§16Ⅰ②'], text: '那是他可以拒絕的理由，不是我們可以排除他的理由。可惜了。', next: 'K1.ask.310' },
 
   { id: 'K1.ask.310', fade: true, cam: 'asked', stage: [...officials, { put: 'candidate_23', seat: 'asked' }, { lay: 'no23', at: 'asked' }], who: 'presiding', text: '23 號，你在調查表上寫「公務員」。請問在哪個機關，做什麼工作？', next: 'K1.ask.320' },
   { id: 'K1.ask.320', cam: 'asked', who: 'candidate_23', text: '……派出所。我是警察，不過我只管交通，跟刑案沒有關係。', next: 'K1.ask.340' },
@@ -238,7 +238,7 @@ export const nodes: Node[] = [
   { id: 'K1.draw.050', cam: 'askedTop', stage: [{ lay: 'drawn3', at: 'asked' }], text: '第一張，08 號。接著是 14 號、02 號。後排有人倒吸了一口氣。', next: 'K1.draw.060' },
   { id: 'K1.draw.060', cam: 'askedTop', stage: [{ lay: 'drawn6', at: 'asked' }], law: ['國法§29Ⅰ'], text: '26 號、17 號、05 號。六位國民法官到齊了。', next: 'K1.draw.070' },
   { id: 'K1.draw.070', cam: 'askedTop', stage: [{ lay: 'drawn8', at: 'asked' }], law: ['國法§29Ⅱ'], text: '再抽兩張：20 號、11 號，依順序是備位 1 號和備位 2 號。', next: 'K1.draw.080' },
-  { id: 'K1.draw.080', if: is('c19', 'keep'), cam: 'hall', text: '19 號沒有抽到。她還是跟著大家拍手，看起來有點失望。', next: 'K1.draw.090' },
+  { id: 'K1.draw.080', if: is('c19', 'keep'), cam: 'hall', text: '19 號沒有抽到。他還是跟著大家拍手，看起來有點失望。', next: 'K1.draw.090' },
   { id: 'K1.draw.090', cam: 'hallClerk', stage: [{ lay: null, at: 'asked' }], who: 'clerk', law: ['選任辦法§66Ⅰ'], text: '從現在起，改用新的代號：國民法官 1 號到 6 號，備位 1 號、2 號。', next: 'K1.oath.010' },
 
   // ── 宣誓 ──

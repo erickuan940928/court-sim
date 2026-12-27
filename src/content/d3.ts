@@ -1,5 +1,5 @@
 // 辯護人線　第三章：看守所。玩家是律師溫若瑾，2026 年 10 月 28 日到 2027 年 2 月 3 日。
-// 檢察官那一邊做了什麼、哪一天做，和檢察官線第三章（a3）對得起來；偵查不公開，溫若瑾只知道她看得到的。真相只在結局揭曉，沈柏舟不能說出只有特定真相才成立的話。
+// 檢察官那一邊做了什麼、哪一天做，和檢察官線第三章（a3）對得起來；偵查不公開，溫若瑾只知道他看得到的。真相只在結局揭曉，沈柏舟不能說出只有特定真相才成立的話。
 // 對白、評價、條號都已核對並用引擎跑過，內容照搬，不要改字。設定見 docs/CASE.md C25。
 //
 // 旗標（都在 f.d3，後面的章節會用）：
@@ -50,14 +50,14 @@ export const nodes: Node[] = [
 
   // ── 兩封信 ──
   { id: 'D3.letter.010', cam: 'jvTop', step: '兩封信', stage: [{ lay: 'letters', at: 'interview' }], text: '沈柏舟把兩封信推過來。', next: 'D3.letter.020' },
-  { id: 'D3.letter.020', cam: 'jvDefendant', who: 'defendant', anim: { defendant: 'sad' }, law: ['刑訴§105Ⅲ', '刑訴§34Ⅰ'], text: '一封給我太太，一封給阮小姐。我只是想跟她說對不起，不該叫她那樣說。',
+  { id: 'D3.letter.020', cam: 'jvDefendant', who: 'defendant', anim: { defendant: 'sad' }, law: ['刑訴§105Ⅲ', '刑訴§34Ⅰ'], text: '一封給我太太，一封給阮小姐。我只是想跟他說對不起，不該叫他那樣說。',
     choices: [
       { id: 'none', text: '兩封都不能帶。你太太那邊，我可以說你的身體和開庭的日子。', verdict: 'ok', law: ['刑訴§105Ⅲ', '刑訴§34Ⅰ', '律師法§43Ⅱ'],
         why: '法院禁止他通信，太太也在內。替他偷帶，你的接見可能被限制。能說的部分，你好好幫他說。', set: [set('letter', 'none')], next: 'D3.letter.050' },
       { id: 'wife', text: '給阮小姐的不行。給你太太的，我帶。', verdict: 'flaw', law: ['刑訴§105Ⅲ', '律師法§43Ⅱ'],
         why: '你想幫他，但是裁定寫的是禁止通信，沒有把太太排除。真的有需要，可以向法院聲請解除一部分。', set: [set('letter', 'wife')], next: 'D3.letter.030' },
       { id: 'both', text: '只是道歉而已，兩封我都帶。', verdict: 'illegal', err: 'ERR_PASS_MESSAGE', law: ['刑訴§105Ⅲ', '刑訴§34Ⅰ', '律師法§43Ⅱ'],
-        why: '阮氏秋是證人。內容再善意，都會讓人懷疑他還在影響她，也會讓羈押更難結束。', set: [set('letter', 'both')], next: 'D3.letter.040' },
+        why: '阮氏秋是證人。內容再善意，都會讓人懷疑他還在影響證人，也會讓羈押更難結束。', set: [set('letter', 'both')], next: 'D3.letter.040' },
     ] },
   { id: 'D3.letter.030', if: is('letter', 'wife'), cam: 'jvTop', law: ['刑訴§105Ⅲ'], text: '你拿起信，想起裁定上的字，又放回桌上。「對不起，這封也不行。」', next: 'D3.letter.050' },
   { id: 'D3.letter.040', if: is('letter', 'both'), cam: 'jvWindow', text: '你拿起信，抬頭看到玻璃外面的人。你把兩封都推回去：「不行，我不能帶。」', next: 'D3.letter.050' },
@@ -84,7 +84,7 @@ export const nodes: Node[] = [
 
   // ── 高啟仁 ──
   { id: 'D3.gao.010', fade: true, scene: 'office', cam: 'deskTop', light: 'day', step: '另一個債主', date: '2026-11-02 09:30', stage: [...office, { lay: 'threatPaper', at: 'desk' }], text: '回到事務所，你又把那則簡訊看了一遍。', next: 'D3.gao.015' },
-  { id: 'D3.gao.015', if: leaked, cam: 'desk', law: ['刑訴§33-1Ⅱ'], text: '沈太太來電說，她昨天去高啟仁家樓下等了一個下午。他現在知道有人在查他了。', next: 'D3.gao.020' },
+  { id: 'D3.gao.015', if: leaked, cam: 'desk', law: ['刑訴§33-1Ⅱ'], text: '沈太太來電說，自己昨天去高啟仁家樓下等了一個下午。高啟仁現在知道有人在查他了。', next: 'D3.gao.020' },
   { id: 'D3.gao.020', cam: 'desk', law: ['刑訴§2Ⅱ', '刑訴§95Ⅰ④'], text: '高啟仁那天晚上在哪裡，要有人去查。你怎麼做？',
     choices: [
       { id: 'ask', text: '寫聲請狀，請檢察官調查對沈柏舟有利的證據。', verdict: 'ok', law: ['刑訴§2Ⅱ', '刑訴§95Ⅰ④', '刑訴§219-1Ⅰ'],
@@ -175,12 +175,12 @@ export const nodes: Node[] = [
   { id: 'D3.kin.010', fade: true, scene: 'office', cam: 'deskLeft', light: 'day', step: '被害人的女兒', date: '2027-01-12 15:00', stage: visit('daughter'), who: 'daughter', anim: { daughter: 'calm' }, text: '我叫羅以恩。羅永峻、何素雲，是我爸媽。你就是幫他的那個律師？', next: 'D3.kin.020' },
   { id: 'D3.kin.020', cam: 'deskLeft', who: 'daughter', law: ['律師法§31', '刑訴§154Ⅰ'], text: '你晚上睡得著嗎？',
     choices: [
-      { id: 'hear', text: '請她坐下。先說你很遺憾，再說明辯護人為什麼要在。', verdict: 'ok', law: ['刑訴§154Ⅰ', '律師法§31'],
-        why: '她不是來聽法律的。先承認她失去了什麼，再說明：要確定抓對了人，就需要有人把疑問說出來。', set: [set('kin', 'hear')], next: 'D3.kin.050' },
+      { id: 'hear', text: '請他坐下。先說你很遺憾，再說明辯護人為什麼要在。', verdict: 'ok', law: ['刑訴§154Ⅰ', '律師法§31'],
+        why: '他不是來聽法律的。先承認他失去了什麼，再說明：要確定抓對了人，就需要有人把疑問說出來。', set: [set('kin', 'hear')], next: 'D3.kin.050' },
       { id: 'sure', text: '你怪錯人了，沈柏舟沒有殺你爸媽。', verdict: 'flaw', law: ['刑訴§154Ⅰ', '律師法§38'],
-        why: '你不知道真相。對她說這麼肯定的話，不公平，也不誠實。', set: [set('kin', 'sure')], next: 'D3.kin.030' },
+        why: '你不知道真相。對他說這麼肯定的話，不公平，也不誠實。', set: [set('kin', 'sure')], next: 'D3.kin.030' },
       { id: 'money', text: '沈家願意賠償。如果你肯原諒他，金額可以談。', verdict: 'flaw', law: ['律師法§43Ⅱ', '刑法§57⑩'],
-        why: '他說自己沒有殺人，也沒有請你談賠償。在這個時候提錢，對她是另一次傷害。', set: [set('kin', 'money')], next: 'D3.kin.040' },
+        why: '他說自己沒有殺人，也沒有請你談賠償。在這個時候提錢，對羅以恩是另一次傷害。', set: [set('kin', 'money')], next: 'D3.kin.040' },
     ] },
   { id: 'D3.kin.030', if: is('kin', 'sure'), cam: 'deskLeft', who: 'daughter', text: '你在現場嗎？你憑什麼這樣說？', next: 'D3.kin.045' },
   { id: 'D3.kin.040', if: is('kin', 'money'), cam: 'deskLeft', who: 'daughter', text: '……你覺得，他們值多少錢？', next: 'D3.kin.045' },
@@ -190,12 +190,12 @@ export const nodes: Node[] = [
       { id: 'keep', text: '他跟我說的話，我不能告訴任何人。我知道這很難接受。', verdict: 'ok', law: ['律師法§36'],
         why: '保密是他願意說話的前提，對誰都一樣。不能說，也可以把原因好好講清楚。', set: [set('secret', 'keep')], next: 'D3.kin.070' },
       { id: 'tell', text: '他說他到的時候，你爸媽已經倒下，他還扶過你爸爸。', verdict: 'flaw', law: ['律師法§36', '刑訴§33-1Ⅱ'],
-        why: '你想安慰她，卻把當事人的祕密說出去了。她以後會在法庭上，這句話會跟著到法庭。', set: [set('secret', 'tell')], next: 'D3.kin.060' },
+        why: '你想安慰他，卻把當事人的祕密說出去了。他以後會在法庭上，這句話會跟著到法庭。', set: [set('secret', 'tell')], next: 'D3.kin.060' },
     ] },
   { id: 'D3.kin.060', if: is('secret', 'tell'), cam: 'deskLeft', who: 'daughter', anim: { daughter: 'sad' }, text: '扶過？……那他為什麼不叫救護車？', next: 'D3.kin.065' },
   { id: 'D3.kin.065', if: is('secret', 'tell'), cam: 'deskLeft', law: ['律師法§36'], text: '你沒有辦法回答。這句話，你本來就不該說。', next: 'D3.kin.070' },
   { id: 'D3.kin.070', cam: 'deskLeft', who: 'daughter', text: '如果不是他，你要幫我找出來是誰。', next: 'D3.kin.080' },
-  { id: 'D3.kin.080', fade: true, cam: 'desk', stage: office, text: '門關上以後，你在位子上坐了很久。她問的，也是你想知道的。', next: 'D3.last.010' },
+  { id: 'D3.kin.080', fade: true, cam: 'desk', stage: office, text: '門關上以後，你在位子上坐了很久。他問的，也是你想知道的。', next: 'D3.last.010' },
 
   // ── 最後一次訊問 ──
   { id: 'D3.last.010', fade: true, scene: 'jailVisit', cam: 'jvDefendant', step: '訊問之前', date: '2027-01-22 14:00', stage: [...jail, { lay: 'files', at: 'interview' }], who: 'defendant', text: '星期一檢察官要問我最後一次。我想說話了，可以嗎？', next: 'D3.last.020' },

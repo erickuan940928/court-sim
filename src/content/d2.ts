@@ -46,7 +46,7 @@ export const nodes: Node[] = [
   { id: 'D2.night.050', if: is('night', 'release'), cam: 'presiding', who: 'judge_duty', law: ['刑訴§93-1Ⅰ'], text: '不計入的時間扣掉，是二十二小時四十分。沒有逾時。他的身體，你有沒有要說的？', next: 'D2.night.055' },
   { id: 'D2.night.055', if: is('night', 'release'), cam: 'defendant', who: 'defender', law: ['刑訴§93Ⅴ'], text: '有。他這兩天幾乎沒睡，請改到明天白天再訊問。', next: 'D2.night.060' },
   { id: 'D2.night.060', cam: 'presiding', who: 'judge_duty', law: ['刑訴§93Ⅴ', '刑訴§93Ⅵ'], text: '准許。改到明天上午九點半，今晚讓他好好休息。', next: 'D2.night.070' },
-  { id: 'D2.night.070', cam: 'defendant', who: 'defendant', text: '律師，可以打電話給我太太嗎？跟她說我還好。', next: 'D2.wife.010' },
+  { id: 'D2.night.070', cam: 'defendant', who: 'defendant', text: '律師，可以打電話給我太太嗎？跟他說我還好。', next: 'D2.wife.010' },
 
   // ── 太太的電話 ──
   { id: 'D2.wife.010', fade: true, scene: 'office', cam: 'deskTop', light: 'night', step: '太太的電話', date: '2026-10-19 00:10', stage: [{ clear: true }, { lay: 'wifePhone', at: 'desk' }], text: '凌晨十二點十分，你還沒撥過去，沈柏舟的太太就先打來了。', next: 'D2.wife.020' },
@@ -55,15 +55,15 @@ export const nodes: Node[] = [
       { id: 'true', text: '不好。記得多少就說多少，不要多，也不要少。', verdict: 'ok', law: ['刑法§168', '律師法§38', '律師法§43Ⅱ'],
         why: '那十幾分鐘是真的，以後可能很重要。加上一句假的，連真的部分也不會有人相信。', set: [set('wife', 'true')], next: 'D2.wife.050' },
       { id: 'all', text: '可以，說整晚對他比較有利。', verdict: 'illegal', err: 'ERR_FALSE_STORY', law: ['刑法§168', '律師法§38', '律師法§43Ⅱ'],
-        why: '教證人說謊，會讓她自己犯偽證罪。通聯紀錄一調就知道講了多久，最後受害的還是沈柏舟。', set: [set('wife', 'all')], next: 'D2.wife.030' },
+        why: '教證人說謊，會讓他自己犯偽證罪。通聯紀錄一調就知道講了多久，最後受害的還是沈柏舟。', set: [set('wife', 'all')], next: 'D2.wife.030' },
       { id: 'skip', text: '現在很晚了，這件事以後再說。', verdict: 'flaw', law: ['律師法§43Ⅱ', '刑法§168'],
-        why: '她問的是能不能說謊，不能留到以後。你沒有說不行，她就可能當作可以。', set: [set('wife', 'skip')], next: 'D2.wife.040' },
+        why: '他問的是能不能說謊，不能留到以後。你沒有說不行，他就可能當作可以。', set: [set('wife', 'skip')], next: 'D2.wife.040' },
     ] },
   { id: 'D2.wife.030', if: is('wife', 'all'), cam: 'desk', text: '「可是，警察查得到我們講了多久吧？」你收回剛才的話：不行，要照實說。', next: 'D2.wife.050' },
   { id: 'D2.wife.040', if: is('wife', 'skip'), cam: 'desk', text: '「那如果明天警察就來問我呢？」你坐直了身體：那就照實說。', next: 'D2.wife.050' },
   { id: 'D2.wife.050', cam: 'desk', who: 'defender', law: ['刑訴§180Ⅰ①', '刑法§168'], text: '你是他太太，可以拒絕作證。但是只要作證，就要說實話。', next: 'D2.wife.060' },
-  { id: 'D2.wife.060', cam: 'desk', step: '準備具保', law: ['刑訴§101-2', '刑訴§93-6', '刑訴§116-2Ⅰ'], text: '明天要請法官不要羈押他。你請她今晚先準備什麼？',
-    widget: { kind: 'cards', done: '請她準備',
+  { id: 'D2.wife.060', cam: 'desk', step: '準備具保', law: ['刑訴§101-2', '刑訴§93-6', '刑訴§116-2Ⅰ'], text: '明天要請法官不要羈押沈柏舟。你請沈太太今晚先準備什麼？',
+    widget: { kind: 'cards', done: '請他準備',
       cards: [
         { id: 'pass', text: '找出他的護照，隨時可以交出來。' },
         { id: 'money', text: '算一算家裡能拿出多少保證金。' },
@@ -74,13 +74,13 @@ export const nodes: Node[] = [
     choices: [
       { id: 'all', text: '護照、保證金、住家和工作的資料。', verdict: 'ok', law: ['刑訴§101-2', '刑訴§93-6', '刑訴§116-2Ⅰ⑥'],
         why: '只說「請具保」沒有用。拿得出護照、金額和資料，法官才能判斷這些方式夠不夠。', set: [set('bail', true)], next: 'D2.wife.080' },
-      { id: 'part', text: '只請她準備其中一部分。', verdict: 'flaw', law: ['刑訴§101-2', '刑訴§116-2Ⅰ'],
+      { id: 'part', text: '只請他準備其中一部分。', verdict: 'flaw', law: ['刑訴§101-2', '刑訴§116-2Ⅰ'],
         why: '法官會問：護照在哪裡、錢從哪裡來、他為什麼不會跑。三樣都要有人回答得出來。', set: [set('bail', false)], next: 'D2.wife.080' },
-      { id: 'wipe', text: '請她刪掉電腦的資料。', verdict: 'illegal', err: 'ERR_HIDE_EVIDENCE', law: ['刑法§165', '律師法§43Ⅱ', '刑訴§101Ⅰ②'],
-        why: '這是湮滅證據，她和你都可能犯罪。而且「會湮滅證據」正是羈押的理由之一。', set: [set('bail', false)], next: 'D2.wife.070' },
+      { id: 'wipe', text: '請他刪掉電腦的資料。', verdict: 'illegal', err: 'ERR_HIDE_EVIDENCE', law: ['刑法§165', '律師法§43Ⅱ', '刑訴§101Ⅰ②'],
+        why: '這是湮滅證據，他和你都可能犯罪。而且「會湮滅證據」正是羈押的理由之一。', set: [set('bail', false)], next: 'D2.wife.070' },
     ] },
-  { id: 'D2.wife.070', cam: 'desk', text: '「刪掉？這樣不是更奇怪嗎？」她說得對。你告訴她：什麼都不要動。', next: 'D2.wife.080' },
-  { id: 'D2.wife.080', cam: 'desk', text: '「存款有八十萬。」她停了很久，又問：「他有沒有吃東西？」', next: 'D2.file.010' },
+  { id: 'D2.wife.070', cam: 'desk', text: '「刪掉？這樣不是更奇怪嗎？」他說得對。你告訴他：什麼都不要動。', next: 'D2.wife.080' },
+  { id: 'D2.wife.080', cam: 'desk', text: '「存款有八十萬。」沈太太停了很久，又問：「他有沒有吃東西？」', next: 'D2.file.010' },
 
   // ── 10/19 上午：請求閱卷 ──
   { id: 'D2.file.010', fade: true, scene: 'detentionCourt', cam: 'defense', step: '請求閱卷', date: '2026-10-19 09:30', stage: court, text: '上午九點半。沈柏舟睡了幾個小時，臉色好了一點。', next: 'D2.file.020' },
@@ -203,7 +203,7 @@ export const nodes: Node[] = [
     choices: [
       { id: 'own', text: '訊息已經在卷裡。請命他不得接觸證人，違反就拘提。', verdict: 'ok', law: ['刑訴§116-2Ⅰ②', '刑訴§116-2Ⅳ', '刑訴§117-1Ⅰ'],
         why: '不否認發生過的事，再提出防止它重演的方法。法官要的是以後不會再影響證人。', set: [set('hush', 'own')], next: 'D2.offer.010' },
-      { id: 'care', text: '他只是關心她，沒有別的意思。', verdict: 'flaw', law: ['刑訴§101Ⅰ②', '律師法§38'],
+      { id: 'care', text: '他只是關心阮小姐，沒有別的意思。', verdict: 'flaw', law: ['刑訴§101Ⅰ②', '律師法§38'],
         why: '訊息的字寫得很清楚。硬說成別的意思，法官會懷疑你其他的話。', set: [set('hush', 'care')], next: 'D2.msg.020' },
       { id: 'fake', text: '那則訊息不一定是他傳的。', verdict: 'illegal', err: 'ERR_FALSE_STORY', law: ['律師法§38', '律師法§36'],
         why: '他親口告訴過你是他傳的。你可以不說，因為要保密；但是不能對法官說相反的話。', set: [set('hush', 'fake')], next: 'D2.msg.030' },
@@ -294,12 +294,12 @@ export const nodes: Node[] = [
       { id: 'limit', text: '卷的內容我不能說。我可以告訴你裁定的結果，還有他的情況。', verdict: 'ok', law: ['刑訴§33-1Ⅱ', '刑訴§245Ⅴ'],
         why: '辯護人看卷得到的資料，不能公開或揭露，家人也一樣。能說的部分，好好說清楚。', set: [set('leak', 'limit')], next: 'D2.leak.050' },
       { id: 'name', text: '有一個叫高啟仁的人，傳過威脅簡訊。', verdict: 'illegal', err: 'ERR_LEAK', law: ['刑訴§33-1Ⅱ', '刑訴§245Ⅴ'],
-        why: '這是你從卷裡看到的。說出去，她可能去找他，證據可能消失，她自己也可能有危險。', set: [set('leak', 'name')], next: 'D2.leak.030' },
+        why: '這是你從卷裡看到的。說出去，沈太太可能去找高啟仁，證據可能消失，自己也可能有危險。', set: [set('leak', 'name')], next: 'D2.leak.030' },
       { id: 'off', text: '我什麼都不能說。請不要再打來。', verdict: 'flaw', law: ['律師法§43Ⅱ', '刑訴§33-1Ⅱ'],
-        why: '卷不能說，不代表什麼都不能說。她連丈夫會被關多久都不知道。', set: [set('leak', 'off')], next: 'D2.leak.040' },
+        why: '卷不能說，不代表什麼都不能說。他連丈夫會被關多久都不知道。', set: [set('leak', 'off')], next: 'D2.leak.040' },
     ] },
-  { id: 'D2.leak.030', if: is('leak', 'name'), cam: 'desk', text: '「我知道他，我現在就去！」你花了十分鐘才勸住她，答應不會去找任何人。', next: 'D2.leak.050' },
-  { id: 'D2.leak.040', if: is('leak', 'off'), cam: 'desk', text: '電話斷了。過了幾分鐘，你還是撥回去，跟她說對不起。', next: 'D2.leak.050' },
+  { id: 'D2.leak.030', if: is('leak', 'name'), cam: 'desk', text: '「我知道他，我現在就去！」你花了十分鐘才勸住沈太太，答應不會去找任何人。', next: 'D2.leak.050' },
+  { id: 'D2.leak.040', if: is('leak', 'off'), cam: 'desk', text: '電話斷了。過了幾分鐘，你還是撥回去，跟他說對不起。', next: 'D2.leak.050' },
   { id: 'D2.leak.050', cam: 'desk', who: 'defender', law: ['刑訴§105Ⅲ', '刑訴§34Ⅰ'], text: '他睡過了，也吃了東西。你暫時不能見他，我會去看他。', next: 'D2.high.001' },
 
   // ── 高等法院 ──
@@ -317,6 +317,6 @@ export const docs: Doc[] = [
   { id: 'd2.detain', title: '羈押聲請書（節本）', for: ME, body: ['被告：沈柏舟。所犯法條：刑法第 271 條第 1 項殺人罪，兩罪。', '理由：一、訂了 10 月 18 日上午飛馬尼拉的機票，並用同事的名字住宿。二、傳訊息要證人阮氏秋說沒聽到吵架。三、所犯是最輕本刑十年以上有期徒刑的罪。', '另行分卷：證人的身分、偵查計畫。'] },
   { id: 'd2.file', title: '閱卷筆記', for: ME, if: { any: [found, missed] }, body: ['航空公司訂位紀錄：沈柏舟，10 月 18 日 10:20 飛馬尼拉。旅館登記的是一位同事的名字。', '警詢筆錄：22:40 開始，23:25 停止。後面有我請求附記的三行字。', '巷口監視器：他的車 21:52 進入，22:41 離開。看不到駕駛人。',
     { if: found, text: '羅永峻的手機：10 月 15 日 21:20，高啟仁傳來「十六號再不還，別怪我」。' }, { if: missed, text: '羅永峻的手機資料：時間不夠，沒有看到。' }, '依法不能公開，也不能告訴家屬。'] },
-  { id: 'd2.wife', title: '我的筆記：他太太說的', for: ME, if: { flag: 'f.d2.wife' }, body: ['那天晚上他打電話給她，講了十幾分鐘。', '已經告訴她：可以拒絕作證，但是要作證就要照實說。', { if: is('bail', true), text: '護照在家裡。存款八十萬。住家和工作的資料都準備了。' }, { if: is('bail', false), text: '存款八十萬。其他的資料沒有問齊。' }] },
+  { id: 'd2.wife', title: '我的筆記：他太太說的', for: ME, if: { flag: 'f.d2.wife' }, body: ['那天晚上他打電話給太太，講了十幾分鐘。', '已經告訴他：可以拒絕作證，但是要作證就要照實說。', { if: is('bail', true), text: '護照在家裡。存款八十萬。住家和工作的資料都準備了。' }, { if: is('bail', false), text: '存款八十萬。其他的資料沒有問齊。' }] },
   { id: 'd2.order', title: '法院裁定（節本）', for: ME, if: { flag: 'f.d2.ruled' }, body: ['沈柏舟羈押二月，並禁止接見、通信，但辯護人除外。', '理由：有逃亡和勾串證人之虞的具體事實，具保和監控不足以防止。', '警詢筆錄的取得方式有疑問，本裁定沒有引用。', '不服裁定，可以在十日內抗告。'] },
 ];
