@@ -19,6 +19,7 @@ const ITEMS: Record<ItemId, [string, ...Place]> = {
   shoe: ['鞋印照片', ...WORK], hushPhone: ['手機訊息', ...WORK], callPhone: ['來電', ...DESK], searchPaper: ['搜索票', ...DESK], arrestPaper: ['拘票', ...DESK], scenePaper: ['勘察報告', ...DESK], detainPaper: ['羈押聲請書', ...DESK], pressPhone: ['記者來電', ...DESK], policyPaper: ['保險單', ...DESK], chargePaper: ['起訴書（乾淨）', ...DESK], dropPaper: ['不起訴處分書', ...DESK], orderPaper: ['執行指揮書', ...DESK], aidPhone: ['法律扶助來電', ...DESK], execPaper: ['執行令', ...DESK], stretcher: ['蓋著白布的推床', 'prison', 'floor', 'prDoor'], lying: ['刑場的墊子', 'chamber', 'floor', 'chMat'], hooded: ['戴頭罩的人', 'chamber', 'floor', 'chMat'], recorder: ['錄音機', 'prison', 'interview', 'prTop'], execRecord: ['執行筆錄', 'prison', 'interview', 'prTop'], wifePhone: ['沈太太來電', ...DESK], flightPaper: ['訂位紀錄', ...DESK], threatPaper: ['簡訊翻拍', ...DESK], appealPaper: ['抗告狀', ...DESK], requestPaper: ['調查證據聲請狀', ...DESK], visitNote: ['訪查紀錄', ...DESK], letters: ['兩封信', ...DESK],
   goods: ['手套、帆布、麻繩', 'shop', 'table', 'shTop'], ledger: ['帳冊', 'car', 'table', 'carSeat'], talkPhone: ['訊息：今天晚上', 'car', 'table', 'carSeat'], dialPhone: ['119', 'worksAfter', 'work', 'wkTop'], ticketPhone: ['訂位成功', 'hotel', 'table', 'hoTop'], homePhone: ['打給太太', 'car', 'table', 'carSeat'], carKey: ['車鑰匙', 'hotel', 'table', 'hoTop'],
   belongings: ['保管的東西', 'intake', 'table', 'inTop'], uniform: ['看守所的衣服', 'intake', 'table', 'inTop'], custodyPaper: ['押票', 'intake', 'table', 'inTop'],
+  meal: ['看守所的飯', 'cell', 'table', 'ceTop'], noteSlip: ['紙條', 'cell', 'table', 'ceTop'], newspaper: ['報紙', 'cell', 'table', 'ceTop'], pills: ['藥袋', 'cell', 'table', 'ceTop'], handset: ['話筒', 'visitRoom', 'table', 'vwTop'],
 };
 const PICTURES: Record<PictureId, string> = {
   plan: '平面圖', injury: '受傷位置', cctv: '監視器', talk: '訊息：給羅永峻', hush: '訊息：給阮氏秋', threat: '訊息：高啟仁', policy: '保單', receipt: '購買紀錄', calls: '通聯', statementShen: '筆錄：沈柏舟', statementCai: '筆錄：蔡萬壽', schedule: '審理計畫', openP: '檢方開審陳述', openD: '辯方開審陳述', issues: '爭點', flow: '評議的順序', terms: '殺人罪可以判多重',
@@ -42,7 +43,7 @@ export function showProps(root: HTMLElement): () => void {
   const status = root.querySelector<HTMLElement>('.stats')!;
   let rig: Rig;
   try {
-    rig = new Rig(root.querySelector<HTMLElement>('.view')!, 'defense', isMobile(), ['court', 'office', 'selection', 'briefing', 'plant', 'prison', 'chamber', 'shop', 'worksAfter', 'car', 'hotel', 'intake']);
+    rig = new Rig(root.querySelector<HTMLElement>('.view')!, 'defense', isMobile(), ['court', 'office', 'selection', 'briefing', 'plant', 'prison', 'chamber', 'shop', 'worksAfter', 'car', 'hotel', 'intake', 'cell', 'visitRoom']);
   } catch (e) {
     console.error(e);
     status.textContent = '這台裝置無法建立 3D 畫面（WebGL2）。';

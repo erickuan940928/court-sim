@@ -337,6 +337,13 @@ P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`scr
 **被告線第二章的場景**（P13b，`src/scene/rooms-life.ts`）：
 - `stationSuspect` 分局、`inquirySuspect` 偵查庭：和 `station`、`inquiry` 同一個房間，換成沈柏舟的位子看出去。`ssPolice`、`ssLawyer` 是對面同一張椅子，先後坐警察和律師；`ssDoor` 站在門口；`isLawyer` 是坐在旁邊的律師。
 - `holding` 候審室：長椅、鐵條，法警站在外面（`hdBailiff`），`hdBench` 看長椅上的東西。
-- `intake` 看守所的報到處：櫃檯、保管袋的層架、右邊的鐵門和舍房走廊。管理員站 `inGuard`（用法警的模型，不顯示名牌），`inTop` 看櫃檯，`inGate` 看鐵門。
+- `intake` 看守所的報到處：櫃檯、保管袋的層架、右邊的鐵門和舍房走廊。管理員站 `inGuard`，`inTop` 看櫃檯，`inGate` 看鐵門。
 - 物件 `belongings`（保管的東西）、`uniform`（號碼 2613）、`custodyPaper`（押票）。
 - `ROOMY` 加了看物件的鏡位：手機橫放「特大」字，選項不會再蓋住車鑰匙、帳冊、手套帆布麻繩。
+
+**被告線第三、四章的場景**（P13c，`src/scene/rooms-life.ts`）：
+- `cell` 舍房：木板床、矮桌、高的小窗、鐵門。同房的人坐床沿 `ceMate`，管理員站在門外 `ceGuard`，從門上的小窗看得到臉；`ceTop` 看矮桌，`ceWindow` 看窗戶。分日夜。
+- `jailMeet` 律師接見室：和 `jailVisit` 同一個房間，換成沈柏舟的位子；對面 `jsSeat` 坐律師或做鑑定的醫生，`jvWindow` 看玻璃外的管理員。
+- `visitRoom` 家屬接見室：隔著玻璃，太太坐 `vwWife`，`vwTop` 看話筒。
+- 物件 `meal`、`noteSlip`、`newspaper`、`pills`、`handset`。
+- 新人物 `jailer` 管理員、`cellmate` 阿國、`wife` 沈太太。`tools/looks.mjs` 多了 `knit`，把無袖上衣變成長袖。檢察官線、辯護人線的看守所照舊，沒有換人。

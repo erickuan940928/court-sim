@@ -168,3 +168,56 @@ export const INTAKE_CAMS = {
   intake: { from: [0.35, 1.65, -2.15], to: [-0.4, 1.12, 1.6], fov: [58, 72] }, inGuard: { from: [0.0, 1.55, -0.85], to: 'inGuard', fov: [36, 46], lift: true }, inTop: { from: [0.05, 1.72, -0.24], to: [0.05, 0.96, 0.4], fov: [38, 60], lift: true },
   inGate: { from: [-1.25, 1.55, 0.0], to: [GATE, 1.35, 3.6], fov: [44, 60], lift: true },
 } as const;
+
+// ── 看守所（P13c、P13d）。舍房：玩家坐在地上靠著牆，對面是木板床，阿國坐在床沿；門上有一個小窗 ──
+export const CELL: Record<string, Place> = { ceMate: { at: [-0.5, 0, 0.62], turn: PI - 0.25, face: 1.3 }, ceGuard: { at: [0.72, 0, 2.22], turn: PI + 0.2, face: 1.6 } };
+export const CELL_TABLE = [0.1, 0.31, -0.3] as const;
+export function cell(b: Builder, k: Parts) {
+  const left = -1.35, right = 1.25, back = -1.8, front = 1.75, h = 2.7, w = right - left, cx = (left + right) / 2, cz = (front + back) / 2, d = front - back;
+  b.plane('concrete', w, d, cx, 0, cz, { x: -PI / 2 }); b.plane('ceiling', w, d, cx, h, cz, { x: PI / 2 }); b.plane('wall', w, h, cx, h / 2, back); b.plane('wall', d, h, left, h / 2, cz, { y: PI / 2 }); b.plane('wall', d, h, right, h / 2, cz, { y: -PI / 2 });
+  for (const s of [left + 0.01, right - 0.01]) b.box('blue', 0.02, 1.0, d, s, 0.5, cz);
+  // 門在畫面左邊：厚鐵門，上面一個小窗，下面一個送東西的口；門外是走廊
+  const x0 = 0.3, x1 = 1.14, y0 = 1.36, y1 = 1.82, dx = (x0 + x1) / 2, wx = 0.56;
+  b.box('wall', x0 - left, h, 0.12, (left + x0) / 2, h / 2, front + 0.06); b.box('blue', x0 - left, 1.0, 0.02, (left + x0) / 2, 0.5, front - 0.01); b.box('wall', right - x1, h, 0.12, (right + x1) / 2, h / 2, front + 0.06); b.box('wall', x1 - x0, h - 2.08, 0.12, dx, (h + 2.08) / 2, front + 0.06);
+  b.box('steel', x1 - x0, y0, 0.06, dx, y0 / 2, front + 0.04); b.box('steel', x1 - x0, 2.08 - y1, 0.06, dx, (2.08 + y1) / 2, front + 0.04); for (const s of [-1, 1]) b.box('steel', (x1 - x0 - wx) / 2, y1 - y0, 0.06, dx + s * (wx / 2 + (x1 - x0 - wx) / 4), (y0 + y1) / 2, front + 0.04);
+  for (let i = 1; i < 5; i++) b.cylinder('metal', 0.008, y1 - y0, dx - wx / 2 + wx * i / 5, (y0 + y1) / 2, front + 0.04); b.box('black', 0.34, 0.13, 0.012, dx, 0.42, front + 0.005); b.box('metal', 0.38, 0.02, 0.05, dx, 0.35, front); b.box('metal', 0.09, 0.17, 0.05, x0 + 0.08, 1.05, front);
+  b.plane('concrete', 4, 1.6, 0.6, 0, 2.6, { x: -PI / 2 }); b.plane('wall', 4, h, 0.6, h / 2, 3.35, { y: PI }); b.box('blue', 4, 1.0, 0.02, 0.6, 0.5, 3.34); b.plane('ceiling', 4, 1.6, 0.6, h, 2.6, { x: PI / 2 }); b.box('lamp', 1.2, 0.03, 0.2, 0.6, h - 0.012, 2.6);
+  // 木板床：棉被摺好靠牆
+  b.box('oak', x0 - 0.1 - left, 0.05, 1.12, (left + x0 - 0.1) / 2, 0.43, 1.18); b.box('walnut', x0 - 0.16 - left, 0.4, 1.02, (left + x0 - 0.1) / 2, 0.2, 1.21);
+  for (const [x, c] of [[-1.02, 'cash'], [-0.3, 'plastic']] as const) for (let i = 0; i < 3; i++) b.box(c, 0.46, 0.075, 0.34, x, 0.495 + i * 0.08, 1.53, { y: (i - 1) * 0.03 });
+  // 高的小窗，有鐵條
+  b.at(-0.62, 2.12, front - 0.005, PI, () => { b.box('sky', 0.7, 0.4, 0.012, 0, 0, 0); for (const s of [-1, 1]) { b.box('metal', 0.76, 0.04, 0.05, 0, s * 0.21, 0.02); b.box('metal', 0.04, 0.44, 0.05, s * 0.36, 0, 0.02); } for (let i = 1; i < 7; i++) b.cylinder('steel', 0.009, 0.4, -0.35 + i * 0.1, 0, 0.02); });
+  // 半截的牆後面是馬桶和水龍頭；一張矮桌
+  b.box('wall', 0.07, 0.95, 0.9, -0.62, 0.475, -1.35); b.box('metal', 0.09, 0.03, 0.92, -0.62, 0.96, -1.35); b.cylinder('plastic', 0.17, 0.38, -1.0, 0.19, -1.4); b.box('plastic', 0.36, 0.34, 0.16, -1.0, 0.55, -1.7);
+  b.box('oak', 0.62, 0.03, 0.44, 0.1, 0.295, -0.3); for (const s of [-1, 1]) for (const t of [-1, 1]) b.box('walnut', 0.04, 0.28, 0.04, 0.1 + s * 0.27, 0.14, -0.3 + t * 0.18); k.shadow(b, 0.62, 0.44, 0.1, -0.3);
+  b.box('lamp', 0.2, 0.03, 0.9, -0.05, h - 0.012, 0.1); b.box('metal', 0.26, 0.02, 0.96, -0.05, h - 0.008, 0.1);
+  for (const [x, c] of [[1.12, 'blue'], [0.98, 'green'], [0.84, 'plastic']] as const) b.cylinder(c, 0.045, 0.1, x, 1.2, -0.7); b.box('oak', 0.5, 0.025, 0.14, 0.98, 1.14, -0.7);
+}
+export const CELL_EYES = [0.25, 1.15, -1.45] as const;
+export const CELL_CAMS = {
+  cell: { from: [0.35, 1.45, -1.68], to: [-0.12, 1.08, 1.3], fov: [62, 76] }, ceMate: { from: [0.05, 1.32, -1.25], to: 'ceMate', fov: [40, 50], lift: true }, ceGuard: { from: [0.5, 1.5, -0.3], to: 'ceGuard', fov: [34, 46], lift: true },
+  ceTop: { from: [0.1, 1.08, -0.92], to: [0.1, 0.31, -0.3], fov: [38, 56], lift: true }, ceWindow: { from: [-0.75, 1.3, -0.6], to: [-0.62, 2.42, 1.75], fov: [44, 60], lift: true },
+} as const;
+
+// ── 律師接見室，從沈柏舟的位子看出去。律師、做鑑定的醫生先後坐在對面 ──
+export const JAIL_MEET: Record<string, Place> = { jsSeat: { at: [-0.3, 0, 1.0], turn: PI, face: 1.3 } };
+export const JAIL_MEET_CAMS = { jsSeat: { from: [0.0, 1.5, -1.42], to: 'jsSeat', fov: [36, 46], lift: true } } as const;
+
+// ── 家屬接見室：一格一格的座位，中間隔著玻璃，用話筒說話 ──
+export const VISIT: Record<string, Place> = { vwWife: { at: [0, 0, 1.08], turn: PI, face: 1.3 } };
+export const VISIT_TABLE = [0.02, 0.79, -0.05] as const;
+export function visitRoom(b: Builder, k: Parts) {
+  const right = 2.6, back = -2.0, front = 2.6, h = 2.7, z = 0.25;
+  shell(b, -right, right, back, front, h, 'concrete');
+  for (const s of [-1, 1]) b.box('green', 0.02, 1.0, front - back, s * (right - 0.01), 0.5, (front + back) / 2); b.box('green', right * 2, 1.0, 0.02, 0, 0.5, front - 0.01);
+  b.box('wall', right * 2, 0.75, 0.1, 0, 0.375, z); b.box('steel', right * 2, 0.04, 0.86, 0, 0.77, z); b.box('glass', right * 2, 1.15, 0.02, 0, 1.365, z); b.box('metal', right * 2, 0.06, 0.08, 0, 1.96, z); b.box('wall', right * 2, h - 1.99, 0.1, 0, (h + 1.99) / 2, z);
+  for (const x of [-1.95, -0.72, 0.72, 1.95]) { b.box('metal', 0.05, 1.17, 0.07, x, 1.365, z); for (const t of [-1, 1]) b.box('plastic', 0.03, 0.75, 0.42, x, 1.16, z + t * 0.24); }
+  // 話機：兩邊各一支，座位上面有號碼
+  for (const x of [-1.33, 0, 1.33]) { for (const t of [-1, 1]) { b.box('black', 0.1, 0.2, 0.05, x + 0.56, 1.22, z + t * 0.06); b.box('steel', 0.05, 0.05, 0.012, x + 0.56, 1.26, z + t * 0.09); } b.box('paper', 0.14, 0.1, 0.006, x, 2.12, z - 0.055); if (x) b.at(x, 0, 1.08, PI, () => k.chair(b, false)); }
+  b.at(0, 0, 1.08, PI, () => k.chair(b, false)); b.at(-1.7, 0, front - 0.03, PI, () => k.door(b, 0.9, 2.1, 1));
+  for (const x of [-1.1, 1.1]) for (const t of [-0.9, 1.4]) { b.box('lamp', 1.2, 0.03, 0.24, x, h - 0.012, t); b.box('metal', 1.26, 0.02, 0.3, x, h - 0.008, t); }
+}
+export const VISIT_EYES = [0, 1.25, -0.75] as const;
+export const VISIT_CAMS = {
+  visitRoom: { from: [0.5, 1.5, -1.75], to: [0, 1.15, 1.2], fov: [56, 70] }, vwWife: { from: [0.06, 1.38, -0.75], to: 'vwWife', fov: [38, 48], lift: true }, vwTop: { from: [0.02, 1.5, -0.62], to: [0.02, 0.79, -0.05], fov: [36, 50], lift: true },
+} as const;

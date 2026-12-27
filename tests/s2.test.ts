@@ -30,7 +30,7 @@ describe('被告線第二章', () => {
     expect(mine(one('C', { 'paper.020': 'tear', 'dizzy.060': 'police' }).steps).errors).toEqual(['ERR_TEAR', 'ERR_FALSE_STORY']);
     expect(mine(one('C', { 'coat.040': 'mute', 'court.180': 'notme', 'court.040': 'mute', 'meet.055': 'none' }).steps).flaws).toBe(0);
   });
-  it('後面還沒有章節；隨機玩 500 次都走得完', () => {
-    expect(chapterAfter(BOOK, one('A').steps.at(-1)!.game)).toBeUndefined(); randomPlays('S2', 500, [from('A'), from('B', { car: 'yes', door: 'run' }), from('C', { door: 'push', book: 'burn', kin: 'dont' })], 20270202);
+  it('後面接第三章；第一章的案卷還在；隨機玩 500 次都走得完', () => {
+    expect(chapterAfter(BOOK, one('A').steps.at(-1)!.game)?.chapter.id).toBe('S3'); expect(page(one('C'), 's1.mind')).toContain('不是你做的'); randomPlays('S2', 500, [from('A'), from('B', { car: 'yes', door: 'run' }), from('C', { door: 'push', book: 'burn', kin: 'dont' })], 20270202);
   });
 });

@@ -5,6 +5,7 @@
 //   hairLow: true           脖子旁邊也有頭髮貼圖（長髮角色用）
 //   tint: [r, g, b]         低彩度的布料乘上這個比例（灰制服改深藍）
 //   recolor: {hue:[a,b], sat, to, gain}   指定色相範圍的布料改色
+//   knit: {box, to, gain}  把一塊皮膚畫成布料（無袖上衣變成長袖毛衣，P13c）。box 是貼圖座標 0～1
 //   patch: [[x, y, w, h, dx, dy], ...]    用旁邊的布料蓋掉一塊區域（0～1 座標）
 //   drop: ["equipment"]     整個部件不要
 //   skin: [[x, y], ...]     淺色頭髮和膚色分不開時，描出臉、耳朵、脖子的範圍（貼圖座標 0～100），範圍外都當頭髮（P6）
@@ -42,6 +43,7 @@ export async function restyle(im, part, look = {}) {
   }
   if (part === 'body') {
     for (const [px, py, pw, ph, dx, dy] of look.patch || []) { const src = Buffer.from(d); for (let y = Math.floor(py * h); y < (py + ph) * h; y++) for (let x = Math.floor(px * w); x < (px + pw) * w; x++) { const u = (x / w - px) / pw, v = (y / h - py) / ph, k = smooth(0, 0.14, Math.min(u, 1 - u, v, 1 - v)), i = (y * w + x) * 4, j = at(x + dx * w, y + dy * h); put(i, [src[j], src[j + 1], src[j + 2]], k); } }
+    if (look.knit) { const { box: [bx, by, bw, bh], to, gain = 1 } = look.knit, t = [1, 3, 5].map(q => parseInt(to.slice(q, q + 2), 16)); for (let y = Math.floor(by * h); y < (by + bh) * h; y++) for (let x = Math.floor(bx * w); x < Math.min(w, (bx + bw) * w); x++) { const i = (y * w + x) * 4, l = 0.78 * gain + ((x + y) % 4 < 2 ? 0.02 : -0.02) + (lum(d[i], d[i + 1], d[i + 2]) - 0.6) * 0.55; put(i, t.map(q => q * Math.max(0.35, l)), 1); } }
     if (look.tint || look.recolor) for (let i = 0; i < d.length; i += 4) {
       const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
       if (look.tint) put(i, [r * look.tint[0], g * look.tint[1], b * look.tint[2]], 1 - smooth(0.16, 0.26, sat));

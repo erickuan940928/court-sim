@@ -13,6 +13,7 @@
 //   last   'stay' | 'notme' | 'blame'   裁定以前的最後一句話    appeal 'yes' | 'no'               抗告
 //   kin    'tell' | 'dont'              看守所代為通知          health 'open' | 'fine'             入所的健康檢查
 import type { Chapter, Cond, Doc, Effect, Node, RoleId, StageCue } from '../engine/types';
+import { docs as before } from './s1.ts';
 
 export const chapter: Chapter = {
   id: 'S2', title: '第二章　二十四小時', order: 2, line: 'defendant', after: 'S1', me: 'defendant',
@@ -299,7 +300,7 @@ export const nodes: Node[] = [
   { id: 'S2.rule.060', cam: 'bailiff', who: 'bailiff', text: '沈先生，走吧。', next: 'S2.jail.010' },
 
   // ── 看守所 ──
-  { id: 'S2.jail.010', fade: true, scene: 'intake', cam: 'intake', step: '看守所', date: '2026-10-19 14:10', stage: [{ clear: true }, { put: 'bailiff', seat: 'inGuard' }], law: ['刑訴§103Ⅰ'], text: '看守所的報到處。櫃檯後面是一格一格的袋子，每一格都有一個號碼。', next: 'S2.jail.020' },
+  { id: 'S2.jail.010', fade: true, scene: 'intake', cam: 'intake', step: '看守所', date: '2026-10-19 14:10', stage: [{ clear: true }, { put: 'jailer', seat: 'inGuard' }], law: ['刑訴§103Ⅰ'], text: '看守所的報到處。櫃檯後面是一格一格的袋子，每一格都有一個號碼。', next: 'S2.jail.020' },
   { id: 'S2.jail.020', cam: 'inTop', stage: [{ lay: 'custodyPaper', at: 'table' }], law: ['刑訴§103Ⅰ', '刑訴§103Ⅱ'], text: '押票放在櫃檯上。管理員核對你的名字，寫下你到的時間。', next: 'S2.jail.030' },
   { id: 'S2.jail.030', cam: 'inTop', stage: [{ lay: 'belongings', at: 'table' }], law: ['羈押法§12Ⅰ'], text: '皮夾、皮帶、手錶。最後是戒指，你轉了很久才拿下來。', next: 'S2.jail.040' },
   { id: 'S2.jail.040', cam: 'inTop', stage: [{ lay: 'uniform', at: 'table' }], law: ['羈押法§12Ⅱ', '羈押法§12Ⅳ'], text: '有人帶你到布簾後面檢查身體、拍照、按指紋。出來的時候，桌上有一疊衣服。', next: 'S2.jail.050' },
@@ -326,7 +327,8 @@ export const nodes: Node[] = [
 ];
 
 const ME: RoleId[] = ['defendant'];
-export const docs: Doc[] = [
+/** 第一章的案卷一直留著（「只有你知道的事」、時間、拘票） */
+export const docs: Doc[] = [...before,
   { id: 's2.said', title: '我說過的話', for: ME, if: { flag: 'f.s2.paper' }, body: ['警詢筆錄：「後來我有動手。」那時候律師還沒到。',
     { if: is('coat', 'mute'), text: '外套：我說等律師來再說。' }, { if: is('coat', 'lie'), text: '外套：我說不是我的。它是在我車上找到的。' }, { if: is('coat', 'mine'), text: '外套：我承認是我的，其他沒有說。' },
     { if: is('talk', 'some'), text: '檢察官訊問：我承認拿了公司的錢。' }, { if: is('hold', 'burst'), text: '檢察官訊問：我說「不是我，去查別人」。' },

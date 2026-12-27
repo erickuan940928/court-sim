@@ -244,6 +244,43 @@
     ]
    }
   },
+  "jailer": {
+   "src": "Professions/Police_Male_05",
+   "look": {
+    "hair": "keep",
+    "tint": [
+     0.5,
+     0.62,
+     0.8
+    ]
+   }
+  },
+  "cellmate": {
+   "src": "Adults/Male_Adult_06"
+  },
+  "wife": {
+   "src": "Adults/Female_Adult_03",
+   "look": {
+    "knit": {
+     "box": [
+      0,
+      0.262,
+      1,
+      0.274
+     ],
+     "to": "#8c5f68"
+    },
+    "recolor": {
+     "hue": [
+      262,
+      325
+     ],
+     "sat": 0.2,
+     "to": "#8c5f68",
+     "gain": 2.0
+    }
+   }
+  },
   "victim_he": {
    "src": "Professions/Medical_Female_01",
    "look": {
