@@ -9,7 +9,7 @@ import type { Chapter, Cond, Doc, Effect, Node, RoleId } from '../engine/types';
 import { nodes as j3, files } from './j3.ts';
 import { all, nine, room } from './people.ts';
 import { reuse } from './reuse.ts';
-import { CITIZEN, insert } from './deck.ts';
+import { CITIZEN, happened, insert } from './deck.ts';
 
 export const chapter: Chapter = {
   id: 'K2', title: '第四章　開審與證據', order: 4, me: 'presiding', route: 'citizen', after: 'K1',
@@ -261,7 +261,7 @@ const file = (id: string): Doc => files.find(d => d.id === id)!;
 export const evidence: Doc[] = [file('file.indict'), file('file.ruling'),
   { id: 'k2.seen', title: '法庭上調查過的證據', for: ALL, if: done('E1'),
     body: ['現場平面圖和照片：正門沒有破壞，後門的鎖壞了。保險箱開著，現金還在。', { if: done('E3'), text: '扳手：廠裡公用，握柄上有被告、羅永峻、阮氏秋三個人的 DNA。' }, { if: done('E6'), text: '監視器：被告的車 21:52 開進巷口，22:41 離開。沒有拍到工廠裡面。' },
-      { if: done('E4'), text: '外套：右邊袖口的血跡和羅永峻相符。被告說是去扶他的時候沾到的。' }, { if: done('E8'), text: '帳冊和訊息：六百二十萬元經過被告的手。案發當天，被告傳訊息說「今天晚上一定要講清楚」。' }, { if: done('E9'), text: '保單：保額一千五百萬元，受益人是公司，由羅永峻提議。' },
+      { if: { all: [done('E4'), { not: happened.open }] }, text: '外套：右邊袖口的血跡和羅永峻相符。被告說是去扶他的時候沾到的。' }, { if: { all: [done('E4'), happened.open] }, text: '外套：第一次鑑定，袖口的血跡和羅永峻相符；第二次檢體太少，沒有結論。被告說是去扶他的時候沾到的。' }, { if: done('E8'), text: '帳冊和訊息：六百二十萬元經過被告的手。案發當天，被告傳訊息說「今天晚上一定要講清楚」。' }, { if: happened.row, text: '帳冊的原本：第 43 頁比影本多一行「四十萬，已還」，羅永峻的筆跡。' }, { if: done('E9'), text: '保單：保額一千五百萬元，受益人是公司，由羅永峻提議。' },
       { if: done('E10'), text: '購買紀錄：手套、帆布、麻繩，用公司的統一編號買的。' }, { if: done('E7'), text: '蔡萬壽的警詢筆錄：指認被告。' }, { if: done('E11'), text: '診斷書：被告右前臂有瘀傷。沒有寫是怎麼受傷的。' },
       { if: done('E12'), text: '通聯紀錄：22:02，高啟仁的機車經過後巷，被告還在講電話。' }, { if: done('E5'), text: '被告的警詢筆錄：「我跟他吵起來，後來我有動手。」' }] },
 ];

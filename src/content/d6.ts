@@ -10,14 +10,14 @@
 //   ground 'rule' | 'again'            上訴理由                    answer 'rule' | 'idle'            檢察官上訴，怎麼答辯（無罪才有）
 //   again 'file' | 'news' | 'wait'     判決確定以後的新線索        faith 'yes' | 'open' | 'work'     你相不相信我
 // 判決寫在 verdict、sentence、f.j5（主文、日期），和其他角色同一個地方，結局頁共用。
-import type { Chapter, Cond, Doc, Effect, Ending, Node, RoleId, StageCue } from '../engine/types';
-import { happened, vary } from './deck.ts';
+import type { Chapter, Choice, Cond, Doc, Effect, Ending, Node, RoleId, StageCue } from '../engine/types';
+import { happened, silent, vary } from './deck.ts';
 import { chapter as d5 } from './d5.ts';
 import { ending as j5ending } from './j5.ts';
 import { nine } from './people.ts';
 
 export const chapter: Chapter = {
-  id: 'D6', title: '第六章　辯論到上訴', order: 6, line: 'defender', after: 'D5', me: 'defender', ending: true,
+  id: 'D6', title: '第六章　辯論到上訴', order: 6, line: 'defender', after: 'D5', me: 'defender', ending: true, route: 'citizen', path: { ...d5.path!, go: '改由國民法官一起審判，進第六章' },
   brief: '最後一次替他說話。然後等九個人的決定，陪他走到判決確定。',
   start: 'D6.alt.010', date: '2027-06-11 08:40', audience: 0, cast: {},
   titles: { prosecutor: '檢察官', defender: '辯護人', defendant: '你的當事人', daughter: '訴訟參與人' },
@@ -36,6 +36,15 @@ const FAITH = '這一題沒有標準答案。律師不一定知道真相，也�
 const court: StageCue[] = [...nine(), { put: 'defendant', seat: 'cDefendant' }];
 const early: StageCue[] = [{ clear: true }, { put: 'defender', seat: 'cDefender' }, { put: 'defendant', seat: 'cDefendant' }, { put: 'bailiff', seat: 'cBailiff' }];
 const jail: StageCue[] = [{ clear: true }, { put: 'defendant', seat: 'jvDefendant' }, { put: 'bailiff', seat: 'jvGuard' }];
+
+const GAO: Choice[] = [
+      { id: 'doubt', text: '他到過後巷，也換過說法。這個疑點，檢方沒有解開。', verdict: 'ok', law: ['刑訴§154Ⅱ', '刑訴§161Ⅰ'],
+        why: '你不用說兇手是誰。只要還有另一種合理的可能沒有排除，就不能說已經證明是沈柏舟。', set: [set('gao', 'doubt')], next: 'D6.gao.030' },
+      { id: 'blame', text: '人就是他殺的，請大家想清楚。', verdict: 'flaw', law: ['國法細則§188Ⅰ④', '刑訴§154Ⅰ'],
+        why: '沒有證據說他進去過。他沒有律師在這裡替他說話，你卻當著所有人的面說他殺了人。', set: [set('gao', 'blame')], next: 'D6.gao.020' },
+      { id: 'skip', text: '不提。大家都聽過他作證了。', verdict: 'flaw', law: ['律師法§31', '國法§79Ⅰ③'],
+        why: '三天聽了那麼多，沒有人把它接起來，就只是一件小事。你請他來，就是為了今天這一段。', set: [set('gao', 'skip')], next: 'D6.blank.010' },
+];
 
 export const nodes: Node[] = vary([
   // ── 6/11 開庭之前 ──
@@ -71,15 +80,7 @@ export const nodes: Node[] = vary([
   { id: 'D6.argue.050', if: is('how', 'whole'), cam: 'nineLeft', text: '5 號停下筆，往前翻了幾頁。他在找那一段，沒有找到。', next: 'D6.gao.010' },
   { id: 'D6.argue.060', if: is('how', 'sure'), cam: 'nineRight', text: '6 號皺起眉頭，在紙上寫了幾個字，後面打了一個問號。', next: 'D6.gao.010' },
   { id: 'D6.argue.070', if: is('how', 'heart'), cam: 'chief', stage: [{ gavel: 1 }], who: 'presiding', law: ['國法細則§188Ⅱ', '國法§46'], text: '辯護人，請針對證據辯論。也請各位只依照證據來判斷。', next: 'D6.gao.010' },
-  { id: 'D6.gao.010', cam: 'cDefender', law: ['國法細則§188Ⅰ④', '刑訴§154Ⅱ'], text: '還有高啟仁。你要怎麼說他？',
-    choices: [
-      { id: 'doubt', text: '他到過後巷，也換過說法。這個疑點，檢方沒有解開。', verdict: 'ok', law: ['刑訴§154Ⅱ', '刑訴§161Ⅰ'],
-        why: '你不用說兇手是誰。只要還有另一種合理的可能沒有排除，就不能說已經證明是沈柏舟。', set: [set('gao', 'doubt')], next: 'D6.gao.030' },
-      { id: 'blame', text: '人就是他殺的，請大家想清楚。', verdict: 'flaw', law: ['國法細則§188Ⅰ④', '刑訴§154Ⅰ'],
-        why: '沒有證據說他進去過。他沒有律師在這裡替他說話，你卻當著所有人的面說他殺了人。', set: [set('gao', 'blame')], next: 'D6.gao.020' },
-      { id: 'skip', text: '不提。大家都聽過他作證了。', verdict: 'flaw', law: ['律師法§31', '國法§79Ⅰ③'],
-        why: '三天聽了那麼多，沒有人把它接起來，就只是一件小事。你請他來，就是為了今天這一段。', set: [set('gao', 'skip')], next: 'D6.blank.010' },
-    ] },
+  { id: 'D6.gao.010', cam: 'cDefender', law: ['國法細則§188Ⅰ④', '刑訴§154Ⅱ'], text: '還有高啟仁。你要怎麼說他？', choices: GAO },
   { id: 'D6.gao.020', if: is('gao', 'blame'), cam: 'chief', who: 'presiding', law: ['國法§46', '國法細則§188Ⅱ'], text: '辯護人，沒有證據支持這句話。請各位不要拿來判斷。', next: 'D6.blank.010' },
   { id: 'D6.gao.030', if: is('gao', 'doubt'), cam: 'cDefender', who: 'defender', text: '十點零二分，沈柏舟還在講電話，高啟仁的機車已經在後巷。後門，推一下就開。', next: 'D6.blank.010' },
 
@@ -243,6 +244,7 @@ export const nodes: Node[] = vary([
   { id: 'D6.end.040', cam: 'deskTop', text: '你合上卷宗。第一頁的日期，是 2026 年 10 月 17 日，深夜的那通電話。', next: 'END' },
 ], [
   ['D6.argue.025', happened.open, '第一份鑑定說，他袖口的血和羅永峻相符。他說他只是去扶人。可是，為什麼不叫救護車？'],
+  ['D6.gao.010', silent, '還有高啟仁。你要怎麼說他？', { next: 'D6.blank.010', choices: GAO.map((c) => c.id === 'doubt' ? { ...c, text: '他到過後巷，問他做什麼，他不肯說。這個疑點，檢方沒有解開。' } : c) }],
 ]);
 
 const ME: RoleId[] = ['defender'];

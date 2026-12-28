@@ -311,6 +311,15 @@ function playBefore(book: Book, story: Story, random: () => number, loose: numbe
   return step.node ? undefined : step.game.state;
 }
 
+/** 前面幾章的結果，同一章只玩一次，之後的格沿用（P16c）。第 n 份的亂數固定，結果和找哪一格無關 */
+const befores = new WeakMap<Book, Map<string, (State | undefined)[]>>();
+function before(book: Book, story: Story, n: number): State | undefined {
+  const all = befores.get(book) ?? new Map<string, (State | undefined)[]>(); befores.set(book, all);
+  const list = all.get(story.chapter.id) ?? []; all.set(story.chapter.id, list);
+  if (!(n in list)) list[n] = playBefore(book, story, seeded(1000 + n), LOOSE[(n >> 1) % LOOSE.length]!, n & 1 ? EVERY : undefined);
+  return list[n];
+}
+
 /** 走到某一格，開發頁用：先每一格都選第一個選項，走不到再試玩。走不到就回傳 undefined */
 export function walkTo(book: Book, target: string, plays = 20000): Step | undefined {
   const story = book.storyOf(target);
@@ -319,7 +328,7 @@ export function walkTo(book: Book, target: string, plays = 20000): Step | undefi
   const pool: State[] = []; // 前面幾章的結果。有些格要看它才會出現；從頭玩很慢，每一份多用幾次
   for (let i = 0; i < plays; i++) {
     const loose = LOOSE[(i >> 1) % LOOSE.length]!;
-    if (i % 8 === 1) { const s = playBefore(book, story, random, LOOSE[(i >> 3) % LOOSE.length]!, i & 8 ? EVERY : undefined); if (s) pool.push(s); }
+    if (i % 8 === 1) { const s = before(book, story, i >> 3); if (s) pool.push(s); }
     const carry = i % 2 ? pool[Math.floor(random() * pool.length)] : undefined;
     let step = start(book, story.chapter.id, { random: () => 0, ...(carry && { carry }), ...(!carry && i & 4 && { deck: EVERY }) });
     for (let k = 0; k < LIMIT; k++) {

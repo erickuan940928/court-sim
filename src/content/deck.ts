@@ -26,7 +26,7 @@ export function vary(source: Node[], list: [id: string, cond: Cond, text: string
   const out = source.map((n) => ({ ...n }));
   for (const [id, cond, text, more] of list) {
     const n = out.find((x) => x.id === id); if (!n) throw new Error(`沒有這一格：${id}`);
-    const { set, ...rest } = n, swap: Node = { ...rest, ...more, id: id + 'x', text, ...(set && { set }), if: n.if ? { all: [n.if, cond] } : cond };
+    const { set, ...rest } = n, swap: Node = { ...rest, ...more, id: id + 'x', text, ...(set && !more?.set && { set }), if: n.if ? { all: [n.if, cond] } : cond };
     n.if = n.if ? { all: [n.if, { not: cond }] } : { not: cond }; n.next = swap.id; out.splice(out.indexOf(n) + 1, 0, swap);
   }
   return out;

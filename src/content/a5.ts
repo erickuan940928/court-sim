@@ -11,7 +11,7 @@
 //   gao    'confront' | 'read' | 'skip'  高啟仁前後說法不同  fang   'plain' | 'lead'  詰問法醫師
 //   shen   'open' | 'silent' | 'past'    詢問被告
 import type { Chapter, Cond, Doc, Effect, Node, RoleId, StageCue } from '../engine/types';
-import { CITIZEN, insert, weave } from './deck.ts';
+import { CITIZEN, happened, insert, weave } from './deck.ts';
 import { nine } from './people.ts';
 
 export const chapter: Chapter = {
@@ -228,7 +228,7 @@ export const nodes: Node[] = insert(weave([
 
 const ME: RoleId[] = ['prosecutor'];
 export const docs: Doc[] = [
-  { id: 'a5.day1', title: '第一天筆記：物證和書證', for: ME, if: { flag: 'f.a5.ledger' }, body: ['扳手：公用的工具，上面有沈柏舟的 DNA，別人平常也會用。', { if: coat, text: '外套：袖口有羅永峻的血跡。他說是去扶人的時候沾到的。' }, { if: no(coat), text: '外套：已經排除，不能提。' }, '帳冊：六百二十萬元去向不明。', '監視器：他的車 21:52 進來，22:41 離開。', '通聯：21:55 到 22:12，他在和太太講電話。'] },
+  { id: 'a5.day1', title: '第一天筆記：物證和書證', for: ME, if: { flag: 'f.a5.ledger' }, body: ['扳手：公用的工具，上面有沈柏舟的 DNA，別人平常也會用。', { if: { all: [coat, { not: happened.open }] }, text: '外套：袖口有羅永峻的血跡。他說是去扶人的時候沾到的。' }, { if: { all: [coat, happened.open] }, text: '外套：第一次鑑定，袖口的血和羅永峻相符；第二次檢體太少，沒有結論。他說是去扶人的時候沾到的。' }, { if: no(coat), text: '外套：已經排除，不能提。' }, { if: { not: happened.row }, text: '帳冊：六百二十萬元去向不明。' }, { if: happened.row, text: '帳冊：影本是六百二十萬元。原本多一行「四十萬，已還」，剩下五百八十萬元去向不明。' }, '監視器：他的車 21:52 進來，22:41 離開。', '通聯：21:55 到 22:12，他在和太太講電話。'] },
   { id: 'a5.day2', title: '第二天筆記：證人', for: ME, if: { flag: 'f.a5.o2' }, body: ['阮氏秋：聽到「你不要逼我」。後門的鎖壞了，推一下就開。', '蔡萬壽：十點出頭聽到吵架；十點四十分左右看到穿深色外套的男人。沒看到臉。', { if: coached, text: '他當庭說，是檢察官教他說看到臉。已經記明筆錄。' }] },
   { id: 'a5.day3', title: '第三天筆記：鑑定人和被告', for: ME, if: { flag: 'f.a5.shen' }, body: ['方靜儀：頭部鈍力傷，晚上九點半到十一點半。看不出是誰、是幾個人。', '邱彥衡：憂鬱症，能力沒有到顯著減低。', '沈柏舟：進去的時候他們已經倒地。沒有報案，是怕挪用公款被發現。'] },
 ];

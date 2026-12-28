@@ -154,11 +154,11 @@ describe('檔案', () => {
     expect(sha('src/content/j4.ts')).toBe('5dfafb7ed1958e29b799319182f3ae0401b4c4c12d1242984165f49a15de4816');
     expect(sha('src/content/j5.ts')).toBe('80340ca50722164f6ecc784ff6acb9089e27813cfaf7f335d1b47472e606dbe3');
     expect(sha('src/content/k1.ts')).toBe('e05d5b958a7f12e9f5b17a3ab3d81f500812060e05964d7b49cda33b9162b6d8');
-    expect(sha('src/content/k2.ts')).toBe('4e9a27bb4baa53786fd8d7efbd034f4f590769792a73ac518d6da711eb28dcb9');
+    expect(sha('src/content/k2.ts')).toBe('2abd6fce63037335c49f728b1fbdd9208966346da9f2d2897a692f0cbb207c5c');
     expect(sha('src/content/k3.ts')).toBe('a66986008770faa88307d5b82106514b1a2666dc4524d1c2d7f71e749acc1f3b');
     expect(sha('src/content/k4.ts')).toBe('636928b8c41256a7c11472b5d9575faef9172831fb9c402ca181a9b95f692dc2');
     expect(sha('src/content/k5.ts')).toBe('faf07bd75e1fa3155e98c40580aa2b40439e8224ff1db09b383aa8cbe5a503fa');
-    expect(sha('src/rules/verdict.ts')).toBe('7f2e7da88a1700c6be052edf6d86d7f4bfcfe5099e3106ee4599413c5dbfd577');
+    expect(sha('src/rules/verdict.ts')).toBe('7c88b0ff5246d972c59f54843feefcd93b86012db25cdb7bcb52aaebbe0f16fa');
     expect(sha('src/content/reuse.ts')).toBe('1afc4c4985470e45255e72f2b24e492d0ea87a6151a3cbb82422800c4167cae7');
     expect(sha('src/content/people.ts')).toBe('6a4b156f8ec175439f31c95198fe4637c5799473cc6f9f20e904fb0f04fc4403');
     expect(file('src/engine/types.ts')).toContain(/```ts\n([\s\S]*?)```/.exec(file('docs/ENGINE.md'))![1]!);

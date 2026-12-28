@@ -13,11 +13,12 @@
 //   fang  'who' | 'not' | 'none'       反詰問法醫師           o2    'none' | 'object' | 'whisper' 檢察官問他為什麼不報案
 //   last  'regret' | 'kill' | 'none'   最後問他什麼
 import type { Chapter, Cond, Doc, Effect, Node, RoleId, StageCue } from '../engine/types';
-import { CITIZEN, silent, insert, weave } from './deck.ts';
+import { CITIZEN, happened, silent, insert, weave } from './deck.ts';
 import { nine } from './people.ts';
 
 export const chapter: Chapter = {
-  id: 'D5', title: '第五章　法庭上', order: 5, line: 'defender', after: 'D4', me: 'defender',
+  id: 'D5', title: '第五章　法庭上', order: 5, line: 'defender', after: 'D4', me: 'defender', route: 'citizen',
+  path: { if: { not: { eq: ['route', 'ordinary'] } }, note: '這件案子改由三位法官審理。這一章是國民法官一起審判的版本，可以改走這條路線，你在前面的其他決定都會保留。', go: '改由國民法官一起審判，進第五章', set: [{ set: ['route', 'citizen'] }] },
   brief: '三天的審判。你要向國民法官說明、反詰問證人，也要決定什麼時候站起來異議，什麼時候不要說話。',
   start: 'D5.open.010', date: '2027-06-08 09:00', audience: 0, cast: {},
   titles: { prosecutor: '檢察官', defender: '辯護人', defendant: '你的當事人', witness_cai: '證人', witness_gao: '證人', witness_ruan: '證人', daughter: '訴訟參與人' },
@@ -308,7 +309,7 @@ export const nodes: Node[] = insert(weave([
 
 const ME: RoleId[] = ['defender'];
 export const docs: Doc[] = [
-  { id: 'd5.day1', title: '第一天筆記：物證和書證', for: ME, if: { flag: 'f.d5.calls' }, body: ['扳手：三個人的 DNA，看不出是什麼時候碰的。', { if: coat, text: '外套：袖口有羅永峻的血。他說是去扶人的時候沾到的。' }, { if: no(coat), text: '外套：已經排除，誰都不能提。' }, '帳冊：六百二十萬元去向不明。', '監視器：他的車 21:52 進來，22:41 離開。', '通聯：21:55 到 22:12 在講電話；22:02，高啟仁的機車經過後巷。'] },
+  { id: 'd5.day1', title: '第一天筆記：物證和書證', for: ME, if: { flag: 'f.d5.calls' }, body: ['扳手：三個人的 DNA，看不出是什麼時候碰的。', { if: { all: [coat, { not: happened.open }] }, text: '外套：袖口有羅永峻的血。他說是去扶人的時候沾到的。' }, { if: { all: [coat, happened.open] }, text: '外套：第一次鑑定，袖口的血和羅永峻相符；第二次檢體太少，沒有結論。他說是去扶人的時候沾到的。' }, { if: no(coat), text: '外套：已經排除，誰都不能提。' }, { if: { not: happened.row }, text: '帳冊：六百二十萬元去向不明。' }, { if: happened.row, text: '帳冊：影本是六百二十萬元。原本多一行「四十萬，已還」，剩下五百八十萬元去向不明。' }, '監視器：他的車 21:52 進來，22:41 離開。', '通聯：21:55 到 22:12 在講電話；22:02，高啟仁的機車經過後巷。'] },
   { id: 'd5.day2', title: '第二天筆記：證人', for: ME, if: { flag: 'f.d5.his' }, body: ['阮氏秋：聽到「你不要逼我」。星期三高啟仁也來罵過。後門推一下就開。', '蔡萬壽：十點出頭聽到吵架，但是沒有看鐘。五十公尺外，沒看到臉。', { if: { not: silent }, text: '高啟仁：承認去過後巷，說是買菸，沒有進去工廠。22:50 打過電話給羅永峻。' }, { if: silent, text: '高啟仁：22:02 機車在後巷。問他去做什麼，他拒絕回答。' }] },
   { id: 'd5.day3', title: '第三天筆記：鑑定人和被告', for: ME, if: { flag: 'f.d5.last' }, body: ['方靜儀：晚上九點半到十一點半。看不出是誰、是幾個人打的。', { if: coat, text: '方靜儀：只看袖口有血，不能確定是怎麼沾到的。' }, '邱彥衡：憂鬱症，能力沒有到顯著減低。', '沈柏舟：進去的時候他們已經倒地。沒有報案，是怕挪用公款被發現。'] },
 ];

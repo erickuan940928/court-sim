@@ -73,7 +73,7 @@ export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nerv
 // 同一個物件寫了好幾個鍵，就是全部都要成立。路徑用點分隔，例：'ev.E4.admitted'
 export interface Cond { all?: Cond[]; any?: Cond[]; not?: Cond; flag?: string; eq?: [string, unknown]; gte?: [string, number] }
 export interface Effect { set?: [string, unknown]; add?: [string, number]; log?: string; run?: RuleId }   // log＝寫一行進紀錄；run（P7）＝呼叫 src/rules/verdict.ts 的 run[名稱](state)，再套用它回傳的 Effect
-export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final' | 'trialD' | 'askS' | 'trialS' | 'trialC' | 'askN' | 'trialN' | 'dayN' | 'deathN' | 'sealN';   // P7；trial、final 是檢察官線（P10f），trialD 是辯護人線（P12f）
+export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final' | 'trialD' | 'routeD' | 'askS' | 'trialS' | 'trialC' | 'askN' | 'trialN' | 'dayN' | 'deathN' | 'sealN';   // P7；trial、final 是檢察官線（P10f），trialD 是辯護人線（P12f）
 export type VoteId = 'luo' | 'he' | 'penLuo' | 'penHe' | 'death' | 'total';   // P7：表決的題目
 
 export type StageCue =
@@ -265,6 +265,8 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 **死刑判決**：依職權上訴 → 二審。沒有上面的錯誤 → 二審維持 → 三審言詞辯論後維持 → 判決確定，停在「等待執行」。結局頁註明「兩位被害人算不算情節最嚴重，實務上還有爭議」。
 
 **檢察官線**（P10f）：走國民法官路線的規則，用 `f.a6` 分辨。第一審判決由 `trial` 算（CASE C22）；`final` 把確定的結果寫進 `f.a6.end`。只有第五、六章的瑕疵算審理的瑕疵；判無罪時，`ERR_EXCLUDED_MENTION` 不會讓判決被撤銷。結局頁的審級用 `epilogueA`。
+
+**辯護人線的三位法官版本**（P16c）：`route` 是 `ordinary` 時走 F5、F6，`routeD` 決定准不准，`trialD` 改由三個人過半數決定，`epilogueD` 多一種「第二審改判無罪」。`F5`、`F6` 用同一組旗標。
 
 **辯護人線**（P12f）：走國民法官路線的規則，用 `f.d6` 分辨。第一審判決由 `trialD` 算（CASE C28），和 `trial` 共用 `decide`。辯護人的瑕疵不算審理的瑕疵。結局頁的審級用 `epilogueD`。
 

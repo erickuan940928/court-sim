@@ -1,15 +1,18 @@
 // 辯護人線　第四章：開示與準備。玩家是律師溫若瑾，2027 年 3 月 12 日到 6 月 7 日。
-// 日期、裁定和檢察官線第四章（a4）、法官線（j2、k1）對得起來；這條線一律由國民法官審判。真相只在結局揭曉，沈柏舟不能說出只有特定真相才成立的話。
+// 日期、裁定和檢察官線第四章（a4）、法官線（j2、k1）對得起來；聲請獲准就由三位法官審理（第五、六章是 f5、f6），否則由國民法官審判。真相只在結局揭曉，沈柏舟不能說出只有特定真相才成立的話。
 // 對白、評價、條號都已核對並用引擎跑過，內容照搬，不要改字。設定見 docs/CASE.md C26。
 //
 // 旗標（都在 f.d4，後面的章節會用）：
 //   open  'all' | 'some' | 'trust'      聲請開示的範圍        gap   'ask' | 'miss' | 'press'    發現少了一張訪查紀錄
 //   court 'stay' | 'apply' | 'mine'     要不要請求不由國民法官審理   why   'news' | 'dumb' | 'long'    聲請的理由
+//   fact  'full' | 'loud'               具體的事實            grant 法院准不准（每局不同）      look  'both' | 'safe'  怎麼跟沈柏舟說明
 //   list  'fine' | 'thin' | 'mud'       聲請調查的證據        show  'give' | 'hide'             要不要先告訴檢察官
 //   e5    'law' | 'beat' | 'let'        警詢筆錄怎麼爭執      coat  'late' | 'rule' | 'plant'   外套怎麼爭執（late 才會排除）
 //   cai   'fact' | 'deny'               教過蔡萬壽的事        fear  'plain' | 'swear' | 'later' 他問會不會判死刑
 //   ask   'fair' | 'pity' | 'party'     問候選國民法官        c28   'cause' | 'quota' | 'quiet'   strike 'keep' | 'use' | 'peer'
 import type { Chapter, Cond, Doc, Effect, Node, RoleId, StageCue } from '../engine/types';
+import { lawful } from './bench.ts';
+import { vary } from './deck.ts';
 
 export const chapter: Chapter = {
   id: 'D4', title: '第四章　開示與準備', order: 4, line: 'defender', after: 'D3', me: 'defender',
@@ -26,6 +29,7 @@ const set = (path: string, value: unknown): Effect => ({ set: ['f.d4.' + path, v
 const is = (path: string, value: unknown): Cond => ({ eq: ['f.d4.' + path, value] });
 const no = (cond: Cond): Cond => ({ not: cond });
 const admit = (on: boolean, ...ids: string[]): Effect[] => ids.map((id) => ({ set: [`ev.${id}.admitted`, on] }));
+const trio: Cond = { eq: ['route', 'ordinary'] };
 const coached: Cond = { eq: ['f.d3.cai', 'coach'] }, spilled: Cond = { eq: ['f.d3.secret', 'tell'] };
 
 const meet: StageCue[] = [{ clear: true }, { put: 'prosecutor', seat: 'meet3' }];
@@ -35,7 +39,7 @@ const court: StageCue[] = [{ clear: true }, { audience: 3 }, { put: 'presiding',
 const officials: StageCue[] = [{ clear: true }, { put: 'judge_a', seat: 'hallJudgeA' }, { put: 'judge_b', seat: 'hallJudgeB' }, { put: 'clerk', seat: 'hallClerk' }, { put: 'prosecutor', seat: 'hallProsecutor' }, { put: 'defender', seat: 'hallDefender' }];
 const pool: StageCue[] = [{ put: 'citizen_1', seat: 'hall1' }, { put: 'citizen_2', seat: 'hall3' }, { put: 'citizen_3', seat: 'hall5' }, { put: 'citizen_4', seat: 'hall7' }, { put: 'citizen_5', seat: 'hall9' }, { put: 'citizen_6', seat: 'hall11' }, { put: 'reserve_1', seat: 'hall13' }, { put: 'reserve_2', seat: 'hall15' }];
 
-export const nodes: Node[] = [
+const base: Node[] = [
   // ── 3/12 聲請開示 ──
   { id: 'D4.open.010', scene: 'briefing', cam: 'meet3', step: '證據開示', date: '2027-03-12 14:00', stage: meet, who: 'prosecutor', text: '溫律師，我是公訴檢察官梁書瑜。你要看哪些證據？',
     choices: [
@@ -80,7 +84,7 @@ export const nodes: Node[] = [
   { id: 'D4.nine.020', next: 'D4.nine.060', if: is('court', 'apply'), fade: true, scene: 'court', cam: 'presiding', date: '2027-04-08 10:00', stage: court, who: 'presiding', law: ['國法§6Ⅰ'], text: '辯護人聲請不行國民參與審判。理由是什麼？',
     choices: [
       { id: 'news', text: '警詢的內容被媒體登出來，候選人可能已經有了成見。', verdict: 'ok', law: ['國法§6Ⅰ①', '國法§6Ⅲ'],
-        why: '這是法律列出的理由：有具體的事實，可能很難公正。法院不一定會准，但是一定要回答。', set: [set('why', 'news')], next: 'D4.nine.040' },
+        why: '這是法律列出的理由：有具體的事實，可能很難公正。法院不一定會准，但是一定要回答。', set: [set('why', 'news')], next: 'D4.nine.100' },
       { id: 'dumb', text: '一般人不懂法律，一定會亂判。', verdict: 'flaw', law: ['國法§1', '國法§6Ⅰ'],
         why: '這等於說整個制度都不對，不是這件案子的理由。說話的對象，正是要主持這個制度的法官。', set: [set('why', 'dumb')], next: 'D4.nine.030' },
       { id: 'long', text: '他們要上班，太辛苦了。', verdict: 'flaw', law: ['國法§6Ⅰ③', '國法§6Ⅲ'],
@@ -88,6 +92,29 @@ export const nodes: Node[] = [
     ] },
   { id: 'D4.nine.030', if: { all: [is('court', 'apply'), no(is('why', 'news'))] }, cam: 'judgeRight', who: 'judge_b', law: ['國法§6Ⅰ'], text: '這不是法律列出的理由。這件案子，有什麼特別不適合的地方嗎？', next: 'D4.nine.040' },
   { id: 'D4.nine.040', if: is('court', 'apply'), cam: 'presiding', who: 'presiding', law: ['國法§6Ⅰ', '國法§6Ⅲ'], text: '新聞的影響，可以在選任的時候一個一個問清楚。聲請駁回。', next: 'D4.pick.010' },
+  // ── 理由具體：准不准每一局不同（P16c，CASE C44） ──
+  { id: 'D4.nine.100', if: is('why', 'news'), cam: 'judgeLeft', who: 'judge_a', law: ['國法§6Ⅰ①'], text: '新聞多，不等於不公平。有什麼具體的事實？', next: 'D4.nine.105',
+    choices: [
+      { id: 'full', text: '「後來我有動手」那一句，三家媒體都登了。報導和看過的人數都附在後面。', verdict: 'ok', law: ['國法§6Ⅰ①', '國法§6Ⅲ'],
+        why: '哪一句話、誰登的、多少人看過，都說得出來，法院才能判斷。這樣也不一定會准，不同的法院會有不同的看法。', set: [set('fact', 'full')], next: 'D4.nine.105' },
+      { id: 'loud', text: '網路上大家都在罵他，誰都知道。', verdict: 'flaw', law: ['國法§6Ⅰ①'],
+        why: '法律要的是具體的事實。有人罵他，不等於坐上法檯的人不能公正。只說到這裡，法院一定不會准。', set: [set('fact', 'loud')], next: 'D4.nine.105' },
+    ] },
+  { id: 'D4.nine.105', if: is('why', 'news'), cam: 'prosecutor', who: 'prosecutor', law: ['國法§5Ⅰ①', '國法§6Ⅰ'], text: '檢方反對。這些問題，選任的時候可以一個一個問清楚。', next: 'D4.nine.110' },
+  { id: 'D4.nine.110', if: is('why', 'news'), cam: 'defendant', who: 'defendant', law: ['國法§6Ⅰ'], set: [{ run: 'routeD' }], text: '看過那句話的人，心裡早就有答案了。我想給法官審。', branch: [{ if: { flag: 'f.d4.grant' }, to: 'D4.nine.120' }], next: 'D4.nine.040' },
+  { id: 'D4.nine.120', if: { flag: 'f.d4.grant' }, cam: 'presiding', who: 'presiding', law: ['國法§6Ⅰ①', '國法§6Ⅲ'], text: '外流的是警詢的內容，看過的人很多，難以期待公正。本件不行國民參與審判，由三位法官審理。', next: 'D4.nine.130' },
+  { id: 'D4.nine.130', if: { flag: 'f.d4.grant' }, cam: 'prosecutor', who: 'prosecutor', law: ['國法§6Ⅳ'], text: '檢方會提起抗告。', next: 'D4.nine.140' },
+  { id: 'D4.nine.140', if: { flag: 'f.d4.grant' }, fade: true, scene: 'office', cam: 'deskTop', light: 'day', date: '2027-04-15 10:00', stage: [{ clear: true }, { lay: 'ruling', at: 'desk' }], set: [{ set: ['route', 'ordinary'] }], law: ['國法§6Ⅳ'], text: '一個星期以後，高等法院的裁定到了：抗告駁回。原裁定寫出了具體的事實。', next: 'D4.nine.150' },
+  { id: 'D4.nine.150', if: { flag: 'f.d4.grant' }, fade: true, scene: 'jailVisit', cam: 'jvDefendant', date: '2027-04-15 15:00', stage: jail, who: 'defendant', law: ['國法細則§7'], text: '所以是三位法官審我。這樣比較好，對不對？', next: 'D4.nine.170',
+    choices: [
+      { id: 'both', text: '「不一定。法官懂法律，可是開庭前會先看過整份卷。」', verdict: 'ok', law: ['國法細則§7', '刑訴§155Ⅱ'],
+        why: '改成一般的程序，檢察官會把卷和證物送到法院。法官會看到所有的東西，包括以後可能被排除的。好處和壞處都要讓他知道。', set: [set('look', 'both')], next: 'D4.nine.170' },
+      { id: 'safe', text: '「放心，法官不會亂判。」', verdict: 'flaw', law: ['律師法§43Ⅱ', '國法細則§7'],
+        why: '你保證不了。他也不知道，法官開庭前會先看過整份卷，包括他在警察局說的那一句。', set: [set('look', 'safe')], next: 'D4.nine.160' },
+    ] },
+  { id: 'D4.nine.160', if: is('look', 'safe'), cam: 'jvDefendant', who: 'defendant', text: '那我在警察局說的那句話，他們看得到嗎？', next: 'D4.nine.165' },
+  { id: 'D4.nine.165', if: is('look', 'safe'), cam: 'jvDefendant', who: 'defender', law: ['國法細則§7'], text: '……看得到。對不起，我應該先告訴你。我會請法院不要用那份筆錄。', next: 'D4.nine.170' },
+  { id: 'D4.nine.170', if: { flag: 'f.d4.grant' }, cam: 'jvDefendant', who: 'defendant', anim: { defendant: 'calm' }, text: '好。至少，那是我自己選的。', next: 'D4.pick.010' },
   { id: 'D4.nine.050', if: is('court', 'mine'), cam: 'jvDefendant', who: 'defendant', text: '被關的是我，會死的也是我。你至少告訴我為什麼。', next: 'D4.nine.055' },
   { id: 'D4.nine.055', if: is('court', 'mine'), cam: 'jvDefendant', who: 'defender', text: '對不起。我把兩邊的差別說給你聽，再一起決定。', next: 'D4.nine.060' },
   { id: 'D4.nine.060', if: no(is('court', 'apply')), cam: 'jvDefendant', who: 'defendant', anim: { defendant: 'calm' }, text: '好，那就讓他們審。至少，他們還不認識我。', next: 'D4.pick.010' },
@@ -188,7 +215,7 @@ export const nodes: Node[] = [
     ] },
   { id: 'D4.fear.020', if: no(is('fear', 'plain')), cam: 'jvDefendant', who: 'defendant', text: '你不敢看我。……所以是有可能，對不對？', next: 'D4.fear.030' },
   { id: 'D4.fear.030', if: no(is('fear', 'plain')), cam: 'jvDefendant', who: 'defender', text: '對，有可能。我把接下來會發生的事，全部告訴你。', next: 'D4.fear.040' },
-  { id: 'D4.fear.040', cam: 'jvDefendant', who: 'defendant', anim: { defendant: 'calm' }, text: '好。知道了，反而比較睡得著。', next: 'D4.hall.010' },
+  { id: 'D4.fear.040', cam: 'jvDefendant', who: 'defendant', anim: { defendant: 'calm' }, text: '好。知道了，反而比較睡得著。', branch: [{ if: trio, to: 'D4.last.010' }], next: 'D4.hall.010' },
 
   // ── 6/7 選任國民法官 ──
   { id: 'D4.hall.010', fade: true, scene: 'selection', cam: 'hall', step: '選任國民法官', date: '2027-06-07 09:00', stage: [...officials, ...pool, { put: 'candidate_28', seat: 'hall10' }, { put: 'candidate_31', seat: 'hall12' }], law: ['國法§24Ⅰ', '國法§25Ⅰ'], text: '選任期日。這些人裡面，有六個會決定沈柏舟的命運。', next: 'D4.hall.020' },
@@ -233,12 +260,31 @@ export const nodes: Node[] = [
   { id: 'D4.hall.300', fade: true, cam: 'askedTop', step: '抽籤', stage: [...officials, ...pool, { lay: 'drawn8', at: 'asked' }], law: ['國法§29Ⅰ', '國法§29Ⅱ'], text: '當場抽籤，選出六位國民法官和兩位備位。', next: 'D4.hall.310' },
   { id: 'D4.hall.310', cam: 'hallProsecutor', who: 'prosecutor', text: '溫律師，明天見。', next: 'D4.hall.320' },
   { id: 'D4.hall.320', cam: 'hall', text: '他們第一次聽到沈柏舟的名字，是從新聞。明天，要從你這裡聽到第二次。', next: 'END' },
+  // ── 三位法官審理：不用選任，直接等第一次開庭 ──
+  { id: 'D4.last.010', if: trio, fade: true, scene: 'office', cam: 'deskTop', light: 'night', step: '開庭前一晚', date: '2027-05-10 21:00', stage: [{ clear: true }, { lay: 'caseFile', at: 'desk' }], law: ['國法細則§7'], text: '不用選任國民法官，明天就開庭。那三位法官，這幾天應該也在看同一份卷。', next: 'D4.last.020' },
+  { id: 'D4.last.020', if: trio, cam: 'desk', text: '你把排除掉的那幾項，用紅筆寫在第一頁。明天，要讓他們只看法庭上的東西。', next: 'END' },
 ];
+/** 改由三位法官審理以後，同一格換條號、換日期、換只有國民法官法庭才成立的話 */
+const at = (id: string) => base.find((n) => n.id === id)!;
+const other = (id: string, text?: string, more: Partial<Node> = {}): [string, Cond, string, Partial<Node>] => [id, trio, text ?? at(id).text!, { ...lawful(at(id)), next: at(id).next ?? at(id).choices![0]!.next, ...more }];
+const why = (id: string, pick: string, text: string): Partial<Node> => ({ choices: lawful(at(id)).choices!.map((c) => c.id === pick ? { ...c, why: text } : c) });
+export const nodes: Node[] = vary(base, [
+  other('D4.pick.010', '你可以聲請自己的證據。沒有用的，法院會駁回。要選真的有用的。', { date: '2027-04-16 20:00', choices: lawful(at('D4.pick.010')).choices!.map((c) => ({ ...c, next: 'D4.pre.010', ...(c.id === 'thin' && { next: 'D4.pick.020', why: '準備程序就是要先把證據說清楚。臨時才想到，法院可能認為沒有必要，那條時間線就接不起來。' }), ...(c.id === 'mud' && { next: 'D4.pick.030', why: '國中同學不知道那天的事，傳聞也沒有證人。拿來攻擊死者，只會讓法官不想聽你說話。' }) })) }),
+  other('D4.pick.020', undefined, { next: 'D4.pre.010' }), other('D4.pick.030', undefined, { next: 'D4.pre.010' }),
+  other('D4.pre.010'), other('D4.pre.020'),
+  other('D4.pre.030', undefined, { choices: lawful(at('D4.pre.030')).choices!.map((c) => ({ ...c, ...(c.id === 'let' && { text: '沒有意見，法官自己會判斷。', why: '法官已經看過這句話了。更要在今天決定它能不能用，判決才不能寫進去。' }) })) }),
+  other('D4.pre.160', undefined, why('D4.pre.160', 'fact', '難堪，但是事實。你現在說清楚，它就只是一個錯誤，不是一個謊言。')),
+  other('D4.pre.190'),
+  other('D4.pre.230', '爭點整理完畢：是不是他做的，有沒有殺人的犯意。五月十一日，第一次開庭。', { set: [...admit(true, 'E1', 'E2', 'E3', 'E4', 'E6', 'E8', 'E9', 'E10', 'E11', 'E12', 'E13'), ...admit(false, 'E5', 'E7')] }),
+  other('D4.pre.240', '外套不能用了。可是法官都看過卷，知道它在哪裡，也知道上面有什麼。'),
+  other('D4.fear.010', undefined, { date: '2027-05-05 14:00', ...why('D4.fear.010', 'swear', '這件事由三位法官決定，你保證不了。如果結果不是這樣，他會覺得連你都騙他。') }),
+]);
 
 const ME: RoleId[] = ['defender'];
 export const docs: Doc[] = [
   { id: 'd4.lane', title: '訪查紀錄（後巷住戶）', for: ME, if: { flag: 'f.d4.court' }, body: ['警方訪查日期：2026 年 10 月 18 日。', '那天晚上十點多，聽到有機車停下來。沒有出去看，不知道是誰的車。', '檢察官 3 月 29 日補開示。'] },
   { id: 'd4.list', title: '辯方聲請調查的證據', for: ME, if: { flag: 'f.d4.list' }, body: ['證人：高啟仁。', '通聯紀錄：21:55 到 22:12，沈柏舟和太太講電話。22:02，高啟仁的機車經過後巷。', '後巷住戶的訪查紀錄。'] },
-  { id: 'd4.evidence', title: '證據能力的裁定（節本）', for: ME, if: { eq: ['route', 'citizen'] }, body: ['警詢筆錄：不使用。', { if: { eq: ['ev.E4.admitted', true] }, text: '外套和血跡鑑定：可以使用。' }, { if: { eq: ['ev.E4.admitted', false] }, text: '外套和血跡鑑定：排除。' }, '證人：阮氏秋、蔡萬壽、高啟仁。', '鑑定人：方靜儀、邱彥衡。'] },
+  { id: 'd4.evidence', title: '證據能力的裁定（節本）', for: ME, if: { eq: ['ev.E12.admitted', true] }, body: ['警詢筆錄：不使用。', { if: { eq: ['ev.E4.admitted', true] }, text: '外套和血跡鑑定：可以使用。' }, { if: { eq: ['ev.E4.admitted', false] }, text: '外套和血跡鑑定：排除。' }, '證人：阮氏秋、蔡萬壽、高啟仁。', '鑑定人：方靜儀、邱彥衡。'] },
+  { id: 'd4.trio', title: '裁定：不行國民參與審判（節本）', for: ME, if: trio, body: ['本件不行國民參與審判。', '理由：警詢筆錄的內容外流，三家媒體刊登，難以期待公正。', '檢察官提起抗告，高等法院駁回。', '由三位法官審理。偵查卷證送交法院。'] },
   { id: 'd4.jury', title: '選任結果', for: ME, if: { flag: 'f.d4.strike' }, body: ['28 號：裁定不選任。', { if: is('strike', 'use'), text: '31 號：辯方不附理由聲請不選任。' }, { if: no(is('strike', 'use')), text: '31 號：沒有被排除。' }, '選出國民法官六位、備位兩位。姓名和個人資料不公開。'] },
 ];

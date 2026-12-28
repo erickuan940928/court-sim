@@ -8,9 +8,9 @@ import { board, epilogue, type Board } from '../src/rules/verdict.ts';
 
 /** picks 的代號省略章名，值可以是依序的好幾個 */
 export type Picks = Record<string, string | string[]>;
-export function play(chapter: string, picks: Picks = {}, carry?: State): Step[] {
+export function play(chapter: string, picks: Picks = {}, carry?: State, seed = 0): Step[] {
   const left = Object.fromEntries(Object.entries(picks).map(([k, v]) => [`${chapter}.${k}`, [v].flat()]));
-  const out = [start(BOOK, chapter, { random: () => 0, ...(carry && { carry }) })];
+  const out = [start(BOOK, chapter, { random: () => (seed ? (seed + 0.5) / 2 ** 32 : 0), ...(carry && { carry }) })];
   while (out.at(-1)!.node) {
     const { node, game } = out.at(-1)!;
     if (!node!.choices) { out.push(next(BOOK, game)); continue; }

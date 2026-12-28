@@ -302,6 +302,16 @@ function decide(s: Facts, guilt: number, shift: number, ask: string | undefined,
   const r = typeof pen === 'number' ? range(pen, pen) : null, sum: Pen = r ? penOf([...eight.map(m => ({ judge: m.judge, of: within(r, m.rate) as Pen })), { judge: true, of: within(r, J[5].rate) }]) : pen;
   return [...day, set('sentence', { luo: pen, he: pen, total: sum }), set('f.j5', { ...base, rights: r ? 'some' : 'whole', hour: '15:00' }), ...days('2027-06-14')];
 }
+/** 三位法官審理時（P16c，CASE C44）：葉沛琪 5 分、審判長 6 分、莊惟中 7 分以上認為有罪，兩票就決定。辯論終結以後另外定期日宣判 */
+function decideThree(_s: Facts, guilt: number, shift: number, ask: string | undefined, _full: boolean): Effect[] {
+  const n = guilt + shift, vote = <T>(...of: T[]) => of.map((x) => ({ judge: true, of: x })), crime = crimeOf(vote<Crime>(...[YE, CHIEF, ZHUANG].map((line): Crime => n >= line ? 'murder' : 'none')));
+  const first = [set('score.guilt', guilt), set('verdict', { luo: crime, he: crime })], base = { shift, forfeit: 'none', hour: '10:00' }, date = days('2027-06-04');
+  if (crime === 'none') return [...first, set('sentence', {}), set('f.j5', base), ...date];
+  const pen = penOf(vote<Pen>('life', ask === 'life' ? 'life' : 15, 15)), r = typeof pen === 'number' ? range(pen, pen) : null, sum: Pen = r ? penOf(vote<Pen>(within(r, RATE.ye), within(r, J[5].rate), within(r, RATE.zhuang))) : pen;
+  return [...first, set('sentence', { luo: pen, he: pen, total: sum }), set('f.j5', { ...base, rights: r ? 'some' : 'whole' }), ...date];
+}
+/** 辯護人聲請不行國民參與審判：理由具體，每局不同，一半一半；不具體一定不准 */
+const routeD = (s: Facts): Effect[] => [set('f.d4.grant', s.f.d4?.fact === 'full' && Math.floor((s.seed ?? 0) / 5) % 2 === 1)];
 // ── 辯護人線（P12f，CASE C28）：玩家是辯護人，不參加評議。檢察官一律求處無期徒刑 ──
 /** 高啟仁一定出庭，也一定承認前後說法不同，所以固定 −2 */
 export const guiltD = (s: Facts) => guiltA({ ...s, f: { ...s.f, a3: { gao: 'call' } } });
@@ -312,7 +322,7 @@ export function shiftD(s: Facts): number {
   return (whole ? -1 : 0) - (used(s, 'E4') && whole && d6.gao === 'doubt' && d5.blood === 'touch' ? 1 : 0) + lost;
 }
 /** 對刑度表示過意見，審判長主張十五年，否則主張無期徒刑 */
-const trialD = (s: Facts) => decide(s, guiltD(s), shiftD(s), s.f.d6?.mild === 'both' ? 'years' : 'life', false);
+const trialD = (s: Facts) => (s.route === 'ordinary' ? decideThree : decide)(s, guiltD(s), shiftD(s), s.f.d6?.mild === 'both' ? 'years' : 'life', false);
 
 // ── 被告線（P13f，CASE C34）：玩家是被告，不參加評議 ──
 /** 妨害追查、叫證人改口、裝病、不肯還錢、在法庭上失控。四件以上而且不認罪，檢察官求處死刑 */
@@ -379,6 +389,7 @@ function epilogueD(s: Facts) {
   const guilty = s.verdict!.luo !== 'none', a = appeal(s);
   const courts = [{ court: '第一審　澄安地方法院', date: s.f.j5.day as string, result: mainText(s).join(''), why: '', law: [] as string[] }, { court: '第二審　高等法院', date: '2027-12-17', result: a.result, why: a.why, law: a.law }];
   if (!guilty) return { courts, notes: ['第二審維持無罪以後，再上訴的理由限制得更嚴。檢察官沒有再上訴，判決確定。'], law: ['速審法§9Ⅰ'] };
+  if (a.how === 'quash') return { courts: [...courts, { court: '第三審　最高法院', date: '2028-04-14', result: '檢察官的上訴駁回，無罪確定。', why: '第二審怎麼評價證據，沒有違背經驗法則，也說明了理由。', law: ['刑訴§377'] }], notes: ['由三位法官審理的案件，第二審可以重新評價證據。'], law: ['刑訴§369Ⅰ'] };
   courts.push({ court: '第三審　最高法院', date: '2028-04-14', result: '上訴駁回，判決確定。', why: '第三審只審查判決有沒有違背法令，沒有找到這樣的錯誤。', law: ['刑訴§377'] });
   if (s.f.d6.again !== 'wait') courts.push({ court: '聲請再審', date: '2028-07-03', result: '沈柏舟用後巷住戶的陳述書，聲請再審。', why: '法院還沒有決定。故事就說到這裡。', law: ['刑訴§420Ⅰ⑥', '刑訴§427②'] });
   return { courts, notes: s.f.d6.again === 'wait' ? ['判決確定以後，只要發現足以動搖判決的新證據，還是可以聲請再審。'] : [], law: s.f.d6.again === 'wait' ? ['刑訴§420Ⅰ⑥'] : [] as string[] };
@@ -473,6 +484,7 @@ export const run: Record<RuleId, (s: Facts) => Effect[]> = {
   appeal: s => { const a = appeal(s); return [j5('up', { how: a.how, ground: a.ground, result: a.result, why: a.why, death: a.death && a.how === 'dismiss' })]; },
   trial,
   trialD,
+  routeD,
   /** 被告線：檢察官求什麼刑 */
   askS: s => [set('f.s6.ask', askOf(s))],
   trialS,

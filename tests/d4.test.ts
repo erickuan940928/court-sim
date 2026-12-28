@@ -19,7 +19,7 @@ describe('辯護人線第四章', () => {
     for (const coat of ['rule', 'plant']) expect(admitted({ 'pre.110': coat }, 'E4')).toBe(true);
     for (const e5 of ['law', 'beat', 'let']) expect(admitted({ 'pre.030': e5 }, 'E5')).toBe(false);
   });
-  it('聲請不由國民法官審理，一定被駁回', () => {
+  it('聲請不由國民法官審理：理由不具體一定被駁回；亂數是 0 時，理由具體也駁回', () => {
     for (const why of ['news', 'dumb', 'long']) { const { path, state } = one({ 'nine.010': 'apply', 'nine.020': why }); expect(path).toContain('nine.040'); expect(path).not.toContain('nine.060'); expect(state.route).toBe('citizen'); }
     expect(one({ 'nine.010': 'stay' }).path).toContain('nine.060');
   });
