@@ -11,7 +11,7 @@
 //   miss 'say' | 'fine'                 漏聽的地方       ask   'how' | 'who' | 'mute'         問蔡萬壽
 //   lunch 'away' | 'lean'               3 號的手機       web   'no' | 'look'                  晚上想上網查
 import type { Chapter, Choice, Cond, Doc, Effect, Node, StageCue } from '../engine/types';
-import { CITIZEN, weave } from './deck.ts';
+import { CITIZEN, insert, weave } from './deck.ts';
 import { docs as before } from './n1.ts';
 import { nine, room } from './people.ts';
 
@@ -35,7 +35,7 @@ type Line = [id: string, line: string];
 /** 筆記：三句都是真的聽到的，選哪一句都可以 */
 const note = (key: string, next: string, lines: [Line, Line, Line]): Choice[] => lines.map(([id, line]) => ({ id, text: line, verdict: 'discretion', law: ['國法§9Ⅱ'], why: '筆記要寫什麼，由你決定。這三句都是法庭上說過的，評議的時候，你記得的就是你寫下來的。', set: [set(key, id), set('t.' + key, line)], next }));
 
-export const nodes: Node[] = weave([
+export const nodes: Node[] = insert(weave([
   // ── 6/8 第一天 ──
   { id: 'N2.open.010', scene: 'briefing', cam: 'mtView', light: 'day', step: '第一天', date: '2027-06-08 08:40', stage: [...room({ reserve_1: null }), chief], set: [{ set: ['role', 'juror'] }, { set: ['route', 'citizen'] }, set('t', {})], text: '會議室。每個人面前一本筆記本、一枝筆。2 號說他昨天幾乎沒有睡。', next: 'N2.open.020' },
   { id: 'N2.open.020', fade: true, scene: 'courtCitizen', cam: 'rvView', step: '開庭', date: '2027-06-08 09:00', stage: day1({ write: null }), text: '你走上法檯，坐在最旁邊。從這裡看得到每一個人，也離每一個人最遠。', next: 'N2.open.030' },
@@ -171,7 +171,7 @@ export const nodes: Node[] = weave([
   { id: 'N2.web.020', if: is('web', 'no'), cam: 'myWindow', text: '你躺回床上，在心裡把這兩天寫下的四句話唸了一遍。唸到第三遍，就睡著了。', next: 'N2.web.040' },
   { id: 'N2.web.030', if: is('web', 'look'), cam: 'myTop', stage: [{ lay: 'webPost', at: 'desk' }], law: ['國法§35Ⅰ⑦'], text: '跳出來一千多筆。你看到半夜兩點，每一篇都很肯定，每一篇都不一樣。', next: 'N2.web.040' },
   { id: 'N2.web.040', cam: 'myWindow', text: '明天是第三天。你已經不是坐在最旁邊的那個人了。', next: 'END' },
-], { chapter: 'N2', line: 'juror', cams: CITIZEN, ruan: ['ruan.010', 'ruan.070', { 'ruan.010': '他在螢幕裡，看起來和你差不多年紀，一直捏著被子的邊邊。', 'ruan.070': '你抬起頭，螢幕已經暗了。你忽然想到，他說的另外兩件事，等一下就會開始模糊。' }], cai: 'cai.020', gao: { after: ['gao.020'], join: 'gao.060' } });
+], { chapter: 'N2', line: 'juror', cams: CITIZEN, ruan: ['ruan.010', 'ruan.070', { 'ruan.010': '他在螢幕裡，看起來和你差不多年紀，一直捏著被子的邊邊。', 'ruan.070': '你抬起頭，螢幕已經暗了。你忽然想到，他說的另外兩件事，等一下就會開始模糊。' }], cai: 'cai.020', gao: { after: ['gao.020'], join: 'gao.060' } }), 'N2', 'juror', CITIZEN, [{ card: 'book', before: 'nap.050' }, { card: 'lane', before: 'web.010' }]);
 
 const ME: Doc['for'] = ['reserve_1'];
 const line = (key: string): { if: Cond; text: string } => ({ if: { flag: `f.n2.t.${key}` }, text: `{f.n2.t.${key}}` });

@@ -12,6 +12,7 @@
 //   think 'keep' | 'end' | 'open'        怎麼想死刑
 // 判決寫在 verdict、sentence、f.j5（主文、日期），和其他角色同一個地方，結局頁共用。
 import type { Chapter, Cond, Doc, Effect, Ending, Node, RoleId, StageCue } from '../engine/types';
+import { happened, vary } from './deck.ts';
 import { ending as j5ending } from './j5.ts';
 import { nine } from './people.ts';
 import { chapter as s5, docs as before } from './s5.ts';
@@ -43,7 +44,7 @@ const WHY = '這一題沒有標準答案。支持和反對的人，都有自己�
 const court: StageCue[] = [...nine(), { remove: 'candidate_28' }, { put: 'wife', seat: 'guest2' }];
 const meet: StageCue[] = [{ clear: true }, { put: 'defender_plain', seat: 'jsSeat' }, { put: 'jailer', seat: 'jvGuard' }, { hold: 'paper', who: 'defender_plain' }];
 
-export const nodes: Node[] = [
+export const nodes: Node[] = vary([
   // ── 6/11 辯論以前 ──
   { id: 'S6.turn.010', scene: 'courtCitizen', cam: 'cDefender', light: 'day', step: '開庭以前', date: '2027-06-11 08:40', stage: [{ clear: true }, { put: 'defender', seat: 'cDefender' }, { put: 'bailiff', seat: 'cBailiff' }], set: [{ set: ['role', 'defendant'] }], who: 'defender', text: '今天辯論。在那之前，你有沒有什麼想改變的？', next: 'S6.turn.020' },
   { id: 'S6.turn.020', if: both(mine, was('s5.guilty', false)), cam: 'cDefender', law: ['刑訴§156Ⅱ', '刑法§57⑩'], text: '你看著空的法檯。再過二十分鐘，那裡會坐滿九個人。', next: 'S6.turn.030',
@@ -300,7 +301,9 @@ export const nodes: Node[] = [
   { id: 'S6.end.030', if: no(found), cam: 'works', stage: [{ remove: 'daughter' }], fade: true, step: '傍晚', text: '太陽快下山了。你關上工廠的燈，和那天晚上一樣，最後一個離開。', branch: [{ if: no(found), to: 'END' }], next: 'END' },
   { id: 'S6.end.010', if: jail, fade: true, scene: 'cell', cam: 'ceWindow', light: 'night', step: '晚上', stage: [{ clear: true }], text: '熄燈以前，你又看了一次那扇窗。你還有很多個晚上，可以想那天晚上。', branch: [{ if: jail, to: 'END' }], next: 'END' },
   { id: 'S6.end.020', if: dead, cam: 'desk', stage: [{ clear: true }, { lay: 'caseFile', at: 'desk' }], fade: true, step: '傍晚', text: '溫若瑾合上卷宗。第一頁寫著：2026 年 10 月 17 日，深夜。他問溫若瑾：你還會幫我嗎？', next: 'END' },
-];
+], [
+  ['S6.argue.020', happened.open, '第一份鑑定說，他袖口的血和羅永峻相符。'],
+]);
 
 const ME: RoleId[] = ['defendant'];
 export const docs: Doc[] = [...before,

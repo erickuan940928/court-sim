@@ -11,6 +11,7 @@
 //   again 'file' | 'news' | 'wait'     判決確定以後的新線索        faith 'yes' | 'open' | 'work'     你相不相信我
 // 判決寫在 verdict、sentence、f.j5（主文、日期），和其他角色同一個地方，結局頁共用。
 import type { Chapter, Cond, Doc, Effect, Ending, Node, RoleId, StageCue } from '../engine/types';
+import { happened, vary } from './deck.ts';
 import { chapter as d5 } from './d5.ts';
 import { ending as j5ending } from './j5.ts';
 import { nine } from './people.ts';
@@ -36,7 +37,7 @@ const court: StageCue[] = [...nine(), { put: 'defendant', seat: 'cDefendant' }];
 const early: StageCue[] = [{ clear: true }, { put: 'defender', seat: 'cDefender' }, { put: 'defendant', seat: 'cDefendant' }, { put: 'bailiff', seat: 'cBailiff' }];
 const jail: StageCue[] = [{ clear: true }, { put: 'defendant', seat: 'jvDefendant' }, { put: 'bailiff', seat: 'jvGuard' }];
 
-export const nodes: Node[] = [
+export const nodes: Node[] = vary([
   // ── 6/11 開庭之前 ──
   { id: 'D6.alt.010', scene: 'courtCitizen', cam: 'cDefendant', light: 'day', step: '開庭之前', date: '2027-06-11 08:40', stage: early, set: [{ set: ['role', 'defender'] }], who: 'defendant', anim: { defendant: 'nervous' }, text: '今天就會有結果嗎？', next: 'D6.alt.020' },
   { id: 'D6.alt.020', cam: 'cDefender', law: ['刑法§277Ⅱ', '刑法§271Ⅰ'], text: '你可以主張無罪，也可以加一句：「就算是他做的，也沒有殺人的意思。」要加嗎？',
@@ -201,8 +202,9 @@ export const nodes: Node[] = [
   { id: 'D6.high.060', if: guilty, fade: true, cam: 'deskTop', step: '最高法院', date: '2028-04-14 15:00', stage: [{ lay: 'appeal', at: 'desk' }], law: ['刑訴§377'], text: '隔年四月，最高法院駁回上訴。判決確定。', next: 'D6.new.010' },
 
   // ── 有罪確定：新線索 ──
-  { id: 'D6.new.010', if: guilty, fade: true, cam: 'deskTop', step: '一份陳述書', date: '2028-06-08 16:00', stage: [{ lay: 'visitNote', at: 'desk' }], law: ['刑訴§420Ⅰ⑥'], text: '後巷那位住戶又找到你。他說，那天晚上還聽到有人跑過去，機車才發動。', next: 'D6.new.020' },
-  { id: 'D6.new.020', next: 'D6.faith.010', if: guilty, cam: 'desk', law: ['刑訴§420Ⅰ⑥', '刑訴§420Ⅲ', '刑訴§427②'], text: '訪查紀錄上只有「機車停下來」，沒有這一句。你要怎麼做？',
+  { id: 'D6.new.010', if: guilty, fade: true, cam: 'deskTop', step: '一份陳述書', date: '2028-06-08 16:00', stage: [{ lay: 'visitNote', at: 'desk' }], law: ['刑訴§420Ⅰ⑥'], text: '後巷那位住戶又找到你。他說，那天晚上還聽到有人跑過去，機車才發動。', branch: [{ if: { eq: ['f.card.lane', 'heard'] }, to: 'D6.new.015' }], next: 'D6.new.020' },
+  { id: 'D6.new.015', if: { eq: ['f.card.lane', 'heard'] }, cam: 'desk', text: '他在法庭上沒有說過這一句。他說，那天太緊張，回家才想起來。', next: 'D6.new.020' },
+  { id: 'D6.new.020', next: 'D6.faith.010', if: guilty, cam: 'desk', law: ['刑訴§420Ⅰ⑥', '刑訴§420Ⅲ', '刑訴§427②'], text: '「有人跑過去」，卷裡從來沒有這一句。你要怎麼做？',
     choices: [
       { id: 'file', text: '先查證，請他寫清楚，再問沈柏舟要不要聲請再審。', verdict: 'ok', law: ['刑訴§420Ⅰ⑥', '刑訴§420Ⅲ', '刑訴§427②'],
         why: '新的證據要和原來的證據一起看，足以動搖判決才可以再審。聲請的人是他，查證是你的工作。', set: [set('again', 'file')], next: 'D6.new.040' },
@@ -239,7 +241,9 @@ export const nodes: Node[] = [
   { id: 'D6.end.020', if: no(guilty), cam: 'deskLeft', text: '他想了很久，點點頭，沒有再問。', next: 'D6.end.030' },
   { id: 'D6.end.030', fade: true, scene: 'office', cam: 'desk', light: 'night', step: '晚上', stage: [{ clear: true }, { lay: 'caseFile', at: 'desk' }], next: 'D6.end.040' },
   { id: 'D6.end.040', cam: 'deskTop', text: '你合上卷宗。第一頁的日期，是 2026 年 10 月 17 日，深夜的那通電話。', next: 'END' },
-];
+], [
+  ['D6.argue.025', happened.open, '第一份鑑定說，他袖口的血和羅永峻相符。他說他只是去扶人。可是，為什麼不叫救護車？'],
+]);
 
 const ME: RoleId[] = ['defender'];
 export const docs: Doc[] = [

@@ -93,6 +93,9 @@ it('直接從第七章開始隨機玩 600 次；和固定路線合起來，每�
   const calls = { K2: { 'ev.145': 'skip' } }, close = { K4: { 'step.200': ['family', 'sargue', 'close'] } }, out = { K3: { 'hear.050': 'out' } }, sure = { K3: { 'cai.140': 'sustain', 'cai.220': 'sustain', 'gao.090': 'sustain' } };
   const before: Record<string, Picks>[] = [{}, sure, { J2: { 'rule.180': 'deny' }, ...sure }, { J2: { 'rule.170': 'policy' }, ...calls, ...sure }, { J2: FEW }, calls, { ...calls, ...close, ...out }, { J2: { 'rule.120': 'weighOut' }, ...close }, { J2: { 'rule.110': 'weigh' }, ...calls }, { J2: { 'rule.170': 'policy' }, ...out }, { J2: { 'rule.110': 'weigh', 'rule.120': 'weighOut' }, ...close, ...out }];
   const carries = before.map((picks) => endOf(citizenToEnd(picks).at(-2)!));
+  const card = (s: ReturnType<typeof endOf>, card: object, j3: object = {}, j2: object = {}) => { const c = structuredClone(s); c.f['card'] = card; Object.assign(c.f['j3'] as object, j3); Object.assign(c.f['j2'] as object, j2); return c; }; // 每局的變化（P16b）
+  carries.push(card(carries[0]!, { coat: 'open', gao: 'silent' }, { o4: 'overrule' }, { gao: true }), card(carries[0]!, { coat: 'open', cai: 'blur', gao: 'silent' }, { o2: 'sustain', o4: 'sustain' }, { gao: true }));
+  for (const c of carries.slice(-2)) c.ev['E4'] = { ...c.ev['E4']!, admitted: true, investigated: true };
   const want = nodes.flatMap((n) => [n.id, ...(n.id === 'K5.sum.030' ? [] : (n.choices ?? []).map((c) => `${n.id} ${c.id}`))]);
   const left = () => want.filter((x) => !done.has(x));
   for (let i = 0; i < 12 && left().length; i++) randomEnds('K5', 200, i, done, carries, 'K5');

@@ -41,6 +41,8 @@ export const within = ([low, high]: [number, number], r: number) => Math.round(l
 
 // ── 心證分數與兩位陪席法官的意見（C11）──
 const used = (s: Facts, e: string) => s.ev[e]?.investigated === true;
+/** P16b：外套沒有結論、帳冊多一行（說清楚了）、後巷住戶作證，各少一分 */
+const card3 = (s: Facts): number => (s.f.card?.coat === 'open' ? 1 : 0) + (s.f.card?.book === 'less' ? 1 : 0) + (s.f.card?.lane === 'heard' ? 1 : 0);
 export function guiltOf(s: Facts): number {
   const j2 = s.f.j2 ?? {}, j3 = s.f.j3 ?? {}; let n = 2;                      // 拿走帳冊沒有報案 1、阮氏秋聽到爭吵 1
   if (used(s, 'E6')) n += 3;
@@ -52,7 +54,7 @@ export function guiltOf(s: Facts): number {
   if (j3.o2 !== 'overrule') n += 1;                                           // 反詰問被擋下，蔡萬壽的疑點沒問出來
   if (used(s, 'E12')) n -= 1;
   if (j2.gao) n -= j3.o4 === 'overrule' && s.f.card?.gao !== 'silent' ? 2 : 1;
-  return n - (s.f.card?.cai === 'blur' ? 1 : 0);                               // P16a：蔡萬壽的日期沒有說清楚
+  return n - (s.f.card?.cai === 'blur' ? 1 : 0) - card3(s);                               // P16a：蔡萬壽的日期沒有說清楚
 }
 const total = (s: Facts) => s.score.guilt + (s.f.j5?.shift ?? 0);
 const YE = 5, ZHUANG = 7;                                                      // 葉沛琪、莊惟中的有罪門檻
@@ -281,7 +283,7 @@ export function guiltA(s: Facts): number {
   if (used(s, 'E9') && used(s, 'E10')) n += 1;
   if (used(s, 'E4')) n += 3;
   if (used(s, 'E12')) n -= 1;
-  return n - (s.f.card?.cai === 'blur' ? 1 : 0) - (s.f.a3?.gao === 'call' && s.f.card?.gao !== 'silent' ? 2 : 1);                                  // 偵查時查過他，前後說法不同才問得出來
+  return n - (s.f.card?.cai === 'blur' ? 1 : 0) - card3(s) - (s.f.a3?.gao === 'call' && s.f.card?.gao !== 'silent' ? 2 : 1);                                  // 偵查時查過他，前後說法不同才問得出來
 }
 /** 論告的影響：自己說證據不足 −3；疑點沒有說明清楚 −1；教過證人被當庭說出來 −1 */
 export const shiftA = (s: Facts) => (s.f.a6?.stance === 'doubt' ? -3 : s.f.a6?.gao === 'face' ? 0 : -1) - (s.f.a4?.prep === 'coach' ? 1 : 0);

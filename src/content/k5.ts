@@ -5,6 +5,7 @@
 // 這一章自己的旗標在 f.k5：start 怎麼開始、silent 2 號說「一定有鬼」、quiet 1 號不說話、order 6 號要先談死刑、secret 保密的說明。
 // 國民法官的名單看 f.k3.third：是 'out' 時 3 號的位子坐 reserve_2。5 號的位子一定坐 reserve_1。
 import type { CamId, Chapter, Cond, Doc, Effect, Ending, Node, RoleId, RuleId } from '../engine/types';
+import { happened, silent, vary } from './deck.ts';
 import { nodes as j5, docs as j5docs, ending as j5ending } from './j5.ts';
 import { chapter as k4, docs as k4docs } from './k4.ts';
 import { nine, room } from './people.ts';
@@ -43,7 +44,7 @@ const table = (nodes: Node[]) => nodes.map(n => n.cam && TABLE[n.cam] ? { ...n, 
 /** 沿用的段落最後要接到別的地方 */
 const to = (nodes: Node[], from: string, next: string) => nodes.map(n => ({ ...n, ...(n.next === from && { next }), ...(n.choices && { choices: n.choices.map(c => c.next === from ? { ...c, next } : c) }) }));
 
-export const nodes: Node[] = [
+export const nodes: Node[] = vary([
   // ── 開始 ──
   { id: 'K5.open.010', scene: 'briefing', cam: 'meeting', light: 'day', step: '評議', date: '2027-06-11 16:10', set: [{ set: ['role', 'judge.presiding'] }, ...run('open')], next: 'K5.open.012' },
   { id: 'K5.open.012', if: out, fade: true, cam: 'meeting', stage: room(at35), next: 'K5.open.014' },
@@ -224,7 +225,12 @@ export const nodes: Node[] = [
 
   // ── 上級審 ──
   ...reuse(j5, 'J5.up.010', 'J5.up.090', 'K5'),
-];
+], [
+  ['K5.talk.030', happened.open, '外套驗了兩次，第二次沒有結論。他說是扶人沾到的，我的衣服也常常沾到。'],
+  ['K5.talk.052', happened.blur, '蔡老闆說一看就知道是他。可是連哪一天，他都不敢保證。'],
+  ['K5.talk.060', silent, '那位高先生那天晚上也在後巷，問他做什麼，他不肯說。這個我一直放不下。'],
+  ['K5.talk.062', silent, '那位高先生不肯回答。他那天晚上到底在後巷做什麼？'],
+]);
 
 const ALL: RoleId[] = ['presiding', 'judge_a', 'judge_b'];
 export const docs: Doc[] = [...k4docs, ...j5docs.filter(d => d.id === 'j5.vote').map(d => ({ ...d, id: 'k5.vote', for: ALL })),

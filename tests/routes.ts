@@ -161,7 +161,7 @@ export function randomChapter(id: string, times: number, seed: number, before: s
   const random = seeded(seed);
   const seen = new Set<string>();
   const run = (chapter: string, carry: State | undefined, visit: (s: Step, pick: string | null) => void) => {
-    let step = start(BOOK, chapter, { random, ...(carry && { carry }), ...(chapter === id && random() < 0.6 && { deck: drawDeck(random) }) }); // 變化（P16a）
+    let step = start(BOOK, chapter, { random, ...(carry && { carry }), ...(chapter === id && random() < 0.6 && { deck: drawDeck(random, BOOK.story(id).chapter.line) }) }); // 變化（P16a）
     for (let n = 0; step.node; n++) {
       if (n > 1000) throw new Error(`${step.node.id} 走不完`);
       const all = moves(step.node, step.game.state);

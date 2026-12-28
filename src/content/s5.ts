@@ -9,7 +9,7 @@
 //   how    'plan' | 'sudden' | 'made'    認罪以後，怎麼說經過   why   'fear' | 'other' | 'mute'    為什麼沒有打電話
 //   juror  'think' | 'late' | 'mute'     4 號的問題            look  'down' | 'meet'              第三天結束，看羅以恩
 import type { Chapter, Cond, Doc, Effect, Node, RoleId, StageCue } from '../engine/types';
-import { CITIZEN, silent, weave } from './deck.ts';
+import { CITIZEN, silent, insert, weave } from './deck.ts';
 import { nine } from './people.ts';
 import { chapter as s4, docs as before } from './s4.ts';
 
@@ -35,7 +35,7 @@ const knows: Cond = { any: [was('s2.say', 'truth'), was('s3.tell', 'truth')] };
 const seen = (...items: string[]): Effect[] => items.map((e) => ({ set: ['ev.' + e + '.investigated', true] }));
 const court = (...more: StageCue[]): StageCue[] => [...nine(), { remove: 'candidate_28' }, { put: 'wife', seat: 'guest2' }, ...more];
 
-export const nodes: Node[] = weave([
+export const nodes: Node[] = insert(weave([
   // ── 第一天 ──
   { id: 'S5.open.010', scene: 'holding', cam: 'hdBailiff', light: 'day', step: '開庭以前', date: '2027-06-08 08:50', stage: [{ clear: true }, { put: 'bailiff', seat: 'hdBailiff' }], set: [{ set: ['role', 'defendant'] }], who: 'bailiff', law: ['刑訴§282'], text: '襯衫很好看。走到法庭門口，我會幫你把手銬拿掉，不讓國民法官看到。', next: 'S5.open.020' },
   { id: 'S5.open.020', fade: true, scene: 'courtCitizen', cam: 'nine', step: '開庭', date: '2027-06-08 09:00', stage: court({ gavel: 1 }), law: ['國法§3Ⅰ'], text: '法檯上坐著九個人。三位穿法袍，六位穿著平常的衣服。九個人都在看你。', next: 'S5.open.030' },
@@ -231,7 +231,7 @@ export const nodes: Node[] = weave([
   { id: 'S5.end.020', if: is('look', 'meet'), cam: 'cVictim', text: '他的眼睛長得像何素雲。他先轉開了頭。', next: 'S5.end.030' },
   { id: 'S5.end.030', if: is('look', 'down'), cam: 'cVictim', text: '你聽到他把椅子靠好。過了很久，才聽到他走開的聲音。', next: 'S5.end.040' },
   { id: 'S5.end.040', cam: 'cDefender', who: 'defender', text: '明天辯論。最後，審判長會問你還有沒有話要說。那一段話，沒有人能替你寫。', next: 'END' },
-], { chapter: 'S5', line: 'defendant', cams: CITIZEN, ruan: ['ruan.010', 'ruan.080', { 'ruan.010': '阮氏秋在螢幕裡具結了。聲音慢了半秒，他沒有看鏡頭。' }], cai: 'cai.020', gao: { after: [], join: 'gao.030' }, alt: { 'gao.020': '（辯護人拿出通聯紀錄）……這一題我不回答。講了，會害到我自己。', 'gao.030': '他滿頭是汗，九個人都盯著他看。你知道他只是在怕，不是他做的。', 'gao.060': '……這個我也不回答。' } });
+], { chapter: 'S5', line: 'defendant', cams: CITIZEN, ruan: ['ruan.010', 'ruan.080', { 'ruan.010': '阮氏秋在螢幕裡具結了。聲音慢了半秒，他沒有看鏡頭。' }], cai: 'cai.020', gao: { after: [], join: 'gao.030' }, alt: { 'gao.020': '（辯護人拿出通聯紀錄）……這一題我不回答。講了，會害到我自己。', 'gao.030': '他滿頭是汗，九個人都盯著他看。你知道他只是在怕，不是他做的。', 'gao.060': '……這個我也不回答。' } }), 'S5', 'defendant', CITIZEN, [{ card: 'coat', before: 'ev.100' }, { card: 'lane', before: 'gao.090' }]);
 
 const ME: RoleId[] = ['defendant'];
 export const docs: Doc[] = [...before,

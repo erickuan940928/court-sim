@@ -13,7 +13,7 @@
 //   fang  'who' | 'not' | 'none'       反詰問法醫師           o2    'none' | 'object' | 'whisper' 檢察官問他為什麼不報案
 //   last  'regret' | 'kill' | 'none'   最後問他什麼
 import type { Chapter, Cond, Doc, Effect, Node, RoleId, StageCue } from '../engine/types';
-import { CITIZEN, silent, weave } from './deck.ts';
+import { CITIZEN, silent, insert, weave } from './deck.ts';
 import { nine } from './people.ts';
 
 export const chapter: Chapter = {
@@ -37,7 +37,7 @@ const seen = (...items: string[]): Effect[] => items.map((e) => ({ set: ['ev.' +
 const coat: Cond = { eq: ['ev.E4.admitted', true] }, coached: Cond = { eq: ['f.d3.cai', 'coach'] };
 const court = (...more: StageCue[]): StageCue[] => [...nine(), { put: 'defendant', seat: 'cDefendant' }, ...more];
 
-export const nodes: Node[] = weave([
+export const nodes: Node[] = insert(weave([
   // ── 第一天：開審陳述 ──
   { id: 'D5.open.010', scene: 'courtCitizen', cam: 'nine', light: 'day', step: '開庭', date: '2027-06-08 09:00', stage: court({ gavel: 1 }), law: ['國法§3Ⅰ', '法槌使用要點一'], text: '法槌落下。法檯上坐著九個人，三位法官，六位國民法官。', next: 'D5.open.020' },
   { id: 'D5.open.020', cam: 'cDefendant', who: 'defendant', anim: { defendant: 'nervous' }, text: '他們一直在看我。我要看哪裡？', next: 'D5.open.025' },
@@ -304,7 +304,7 @@ export const nodes: Node[] = weave([
   { id: 'D5.end.030', if: no(is('last', 'regret')), cam: 'cVictim', who: 'daughter', anim: { daughter: 'sad' }, text: '三天了，還是沒有人告訴我，那天晚上到底發生了什麼事。', next: 'D5.end.040' },
   { id: 'D5.end.040', cam: 'cDefendant', who: 'defendant', text: '律師，明天你會怎麼跟他們說？', next: 'D5.end.050' },
   { id: 'D5.end.050', cam: 'cDefender', who: 'defender', law: ['刑訴§161Ⅰ', '刑訴§154Ⅰ'], text: '說他們證明了什麼，還有沒有證明什麼。剩下的，要交給那九個人。', next: 'END' },
-], { chapter: 'D5', line: 'defender', cams: CITIZEN, ruan: ['ruan.010', 'ruan.110', { 'ruan.010': '阮氏秋在螢幕裡具結了，通譯也具結了。檢察官先問。' }], cai: 'cai.020', gao: { after: ['gao.040'], join: 'gao.110' }, alt: { 'gao.140': '……這個我也不回答。' } });
+], { chapter: 'D5', line: 'defender', cams: CITIZEN, ruan: ['ruan.010', 'ruan.110', { 'ruan.010': '阮氏秋在螢幕裡具結了，通譯也具結了。檢察官先問。' }], cai: 'cai.020', gao: { after: ['gao.040'], join: 'gao.110' }, alt: { 'gao.140': '……這個我也不回答。' } }), 'D5', 'defender', CITIZEN, [{ card: 'coat', before: 'ev.100' }, { card: 'book', before: 'ev.110' }, { card: 'lane', before: 'talk.010' }]);
 
 const ME: RoleId[] = ['defender'];
 export const docs: Doc[] = [

@@ -3,6 +3,7 @@ export type Verdict = 'ok' | 'flaw' | 'illegal' | 'discretion';
 export type RoleId =            // CASE.md C2；presiding 是審判長。citizen_1～6 在通常程序當旁聽人，在國民法官法庭是國民法官
   | 'judge_warrant'             // 第一章的玩家，強制處分庭法官。只有第一人稱，沒有模型，不放進 cast 和 stage
   | 'presiding_plain' | 'florist'      // P15a：審判長的便服模型（會議室用，算法官）、花店老闆阿蘭姐
+  | 'neighbor'                   // P16b：後巷住戶許春滿
   | 'jailer' | 'cellmate' | 'wife'   // 看守所管理員、同房的阿國、沈柏舟的太太（P13c）
   | 'defender_plain'            // 溫若瑾的便服模型（P13b），分局、偵查庭用
   | 'clerk_plain'               // 書記官的便服模型，辦公室用。姓名、職稱、名牌都和 clerk 一樣
@@ -45,6 +46,7 @@ export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defen
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
   | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal'
   | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8' | 'lunches' | 'webPost' | 'slips'
+  | 'ledgerPage' | 'labPaper'                    // P16b：帳冊第四十三頁、外套第二次鑑定的報告
   | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper' | 'orderPaper' | 'aidPhone' | 'execPaper' | 'stretcher' | 'lying' | 'hooded' | 'recorder' | 'execRecord' | 'wifePhone' | 'flightPaper' | 'threatPaper' | 'appealPaper' | 'letters' | 'requestPaper' | 'visitNote' | 'goods' | 'ledger' | 'talkPhone' | 'dialPhone' | 'ticketPhone' | 'homePhone' | 'carKey' | 'belongings' | 'uniform' | 'custodyPaper' | 'meal' | 'noteSlip' | 'newspaper' | 'pills' | 'handset' | 'deskPhone' | 'twoCharges' | 'servePaper' | 'noticePaper' | 'summonsPaper' | 'minutesBook' | 'verdictCopy' | 'appealForm' | 'petition' | 'audioPlayer' | 'surveyForm' | 'friendPhone' | 'groupPhone' | 'searchPhone' | 'motherPhone' | 'courtPhone' | 'notebook' | 'opinionPaper' | 'deathPaper' | 'newsCourt' | 'newsDeath' | 'lilies';       // P7b：放在桌上的東西
 export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule' | 'openP' | 'openD' | 'issues' | 'flow' | 'terms' | 'video';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';

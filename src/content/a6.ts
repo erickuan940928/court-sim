@@ -12,6 +12,7 @@
 //   word、share  最後的話      days、call、send、back、cold  指揮執行               end    'free' | 'years' | 'life' | 'death'  確定的結果（verdict.ts 的 final）
 // 判決寫在 verdict、sentence、f.j5（主文、日期），和法官線同一個地方，結局頁共用。
 import type { Chapter, Cond, Doc, Effect, Ending, Node, RoleId, StageCue } from '../engine/types';
+import { happened, vary } from './deck.ts';
 import { chapter as a5 } from './a5.ts';
 import { ending as j5ending } from './j5.ts';
 import { nine } from './people.ts';
@@ -41,7 +42,7 @@ const court: StageCue[] = [...nine(), { put: 'defendant', seat: 'cDefendant' }];
 const office: StageCue[] = [{ clear: true }, { put: 'clerk_inv', seat: 'deskRight' }];
 const kin: StageCue[] = [...office, { put: 'daughter', seat: 'deskLeft' }];
 
-export const nodes: Node[] = [
+export const nodes: Node[] = vary([
   // ── 6/11 論告 ──
   { id: 'A6.argue.010', scene: 'courtCitizen', cam: 'nine', light: 'day', step: '論告', date: '2027-06-11 09:00', stage: [...court, { gavel: 1 }], set: [{ set: ['role', 'prosecutor.trial'] }], law: ['國法§79Ⅰ'], text: '六月十一日，最後一天。審判長宣布開始辯論，檢察官先說。', next: 'A6.argue.015' },
   { id: 'A6.argue.015', if: no(coat), cam: 'cProsecutor', text: '沒有外套上的血跡，你手上剩下帳冊、訊息、監視器和證人的話。', next: 'A6.argue.020' },
@@ -281,7 +282,7 @@ export const nodes: Node[] = [
     ] },
   { id: 'A6.exec.040', if: { eq: ['f.a6.check', false] }, cam: 'deskRight', who: 'clerk_inv', law: ['執行死刑規則§3Ⅲ', '刑訴§465Ⅰ'], text: '檢察官，規則寫的三件事，我全部再查一次。這種事，不能漏。', next: 'A6.exec.050' },
   { id: 'A6.exec.050', if: is('end', 'death'), fade: true, cam: 'deskRight', step: '最後一次看卷', date: '2028-11-15 16:00', stage: [...office, { hold: 'paper', who: 'clerk_inv' }], who: 'clerk_inv', text: '三件都沒有。不過，溫律師今天送來一份陳述書，是後巷一位住戶寫的。', next: 'A6.exec.060' },
-  { id: 'A6.exec.060', if: is('end', 'death'), cam: 'deskRight', who: 'clerk_inv', text: '他說那天晚上十點多，聽到有人跑過後巷，然後機車就發動了。以前沒有人問過他。', next: 'A6.exec.070' },
+  { id: 'A6.exec.060', if: is('end', 'death'), cam: 'deskRight', who: 'clerk_inv', text: '他說那天晚上十點多，聽到有人跑過後巷，然後機車就發動了。這一句，卷裡從來沒有。', next: 'A6.exec.070' },
   { id: 'A6.exec.070', if: is('end', 'death'), cam: 'deskTop', stage: [{ hold: null, who: 'clerk_inv' }, { lay: 'caseFile', at: 'desk' }], law: ['刑訴§461', '刑訴§420Ⅰ⑥', '執行死刑規則§3Ⅰ'], text: '離期限還有兩天。你把卷和這份陳述書，從頭到尾看了一遍。你要怎麼做？', next: 'A6.exec.100',
     choices: [
       { id: 'stop', text: '電請法務部再審核。這可能是再審的理由。', verdict: 'discretion', law: ['刑訴§461', '執行死刑規則§3Ⅱ', '刑訴§420Ⅰ⑥'],
@@ -391,7 +392,9 @@ export const nodes: Node[] = [
   // ── 最後 ──
   { id: 'A6.last.200', fade: true, cam: 'desk', step: '傍晚', stage: [{ clear: true }, { lay: 'caseFile', at: 'desk' }], next: 'A6.last.210' },
   { id: 'A6.last.210', cam: 'deskTop', text: '你合上卷宗。那天晚上在印刷廠裡發生的事，只有在場的人知道。', next: 'END' },
-];
+], [
+  ['A6.argue.155', happened.open, '第一份鑑定說，他袖口的血和羅永峻相符。他說他只是去扶人。可是，為什麼不叫救護車？'],
+]);
 
 const ME: RoleId[] = ['prosecutor'];
 export const docs: Doc[] = [

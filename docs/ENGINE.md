@@ -21,6 +21,7 @@ export type Verdict = 'ok' | 'flaw' | 'illegal' | 'discretion';
 export type RoleId =            // CASE.md C2；presiding 是審判長。citizen_1～6 在通常程序當旁聽人，在國民法官法庭是國民法官
   | 'judge_warrant'             // 第一章的玩家，強制處分庭法官。只有第一人稱，沒有模型，不放進 cast 和 stage
   | 'presiding_plain' | 'florist'      // P15a：審判長的便服模型（會議室用，算法官）、花店老闆阿蘭姐
+  | 'neighbor'                   // P16b：後巷住戶許春滿
   | 'jailer' | 'cellmate' | 'wife'   // 看守所管理員、同房的阿國、沈柏舟的太太（P13c）
   | 'defender_plain'            // 溫若瑾的便服模型（P13b），分局、偵查庭用
   | 'clerk_plain'               // 書記官的便服模型，辦公室用。姓名、職稱、名牌都和 clerk 一樣
@@ -63,6 +64,7 @@ export type SpotId = 'exhibit' | 'desk' | 'bench' | 'slip' | 'defender' | 'defen
 export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | 'statement' | 'list' | 'ruling' | 'oath' | 'ballot' | 'draft' | 'returned'
   | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal'
   | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8' | 'lunches' | 'webPost' | 'slips'
+  | 'ledgerPage' | 'labPaper'                    // P16b：帳冊第四十三頁、外套第二次鑑定的報告
   | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper' | 'orderPaper' | 'aidPhone' | 'execPaper' | 'stretcher' | 'lying' | 'hooded' | 'recorder' | 'execRecord' | 'wifePhone' | 'flightPaper' | 'threatPaper' | 'appealPaper' | 'letters' | 'requestPaper' | 'visitNote' | 'goods' | 'ledger' | 'talkPhone' | 'dialPhone' | 'ticketPhone' | 'homePhone' | 'carKey' | 'belongings' | 'uniform' | 'custodyPaper' | 'meal' | 'noteSlip' | 'newspaper' | 'pills' | 'handset' | 'deskPhone' | 'twoCharges' | 'servePaper' | 'noticePaper' | 'summonsPaper' | 'minutesBook' | 'verdictCopy' | 'appealForm' | 'petition' | 'audioPlayer' | 'surveyForm' | 'friendPhone' | 'groupPhone' | 'searchPhone' | 'motherPhone' | 'courtPhone' | 'notebook' | 'opinionPaper' | 'deathPaper' | 'newsCourt' | 'newsDeath' | 'lilies';       // P7b：放在桌上的東西
 export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule' | 'openP' | 'openD' | 'issues' | 'flow' | 'terms' | 'video';   // P7b：法庭螢幕上的畫面
 export type DoorId = 'public' | 'custody';
@@ -272,7 +274,7 @@ view: { scene, cam, step, date, light, seats: { 角色: 位子 }, posture: { 角
 
 **國民法官線**（P15d）：用 `f.n4` 分辨，`nine()` 改用 `nineN`：八個 NPC（1～4、6 號、兩位陪席、審判長）加玩家，玩家排最後，表決板寫「你」，算國民法官的票。投票存在 `f.n4.my`，誰被說動存在 `f.n4.sway`。`askN`（第三章開始）存 `f.n3.ask`、`f.n3.mood`；`trialN`（第四章開始）算分數並清空判決；`dayN` 分類、定宣判日；`deathN` 算死刑表決；`sealN` 定褫奪公權、寫主文。其他沿用 `crime.*`、`pen.*`、`range`、`total`、`appeal`。`Ending.recordHead` 換掉對照那一段的標題和標籤。
 
-**每局的變化**（P16a）：`start()` 開始每條線的第一章時呼叫 `drawDeck(random)`，存 `f.deck`；亂數是 0 時不抽。`o.last` 是上一局的組合，一樣就重抽。`guiltOf`、`guiltA` 看 `f.card`：`cai` 是 `blur` 時 −1；`gao` 是 `silent` 時，高啟仁那一項最多只扣 1。`Ending.record` 的項目可以寫 `if`。
+**每局的變化**（P16a、P16b）：`start()` 開始每條線的第一章時呼叫 `drawDeck(random, line)`（兩張加一張備用 `spare`），存 `f.deck`；亂數是 0 時不抽。`o.last` 是上一局的組合，一樣就重抽。`guiltOf`、`guiltA` 看 `f.card`：`cai` 是 `blur` 時 −1；`gao` 是 `silent` 時，高啟仁那一項最多只扣 1。`Ending.record` 的項目可以寫 `if`。
 
 **被告線**（P13f）：走國民法官路線的規則，用 `f.s6` 分辨。`askS` 決定檢察官求什麼刑，`trialS` 算第一審判決（CASE C34），和其他兩條線共用 `decide`。被告的瑕疵不算審理的瑕疵。結局頁的審級用 `epilogueS`。
 

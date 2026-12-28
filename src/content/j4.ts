@@ -9,6 +9,7 @@
 //   e5talk ★   'stop' | 'later' | 'skip'  檢察官在辯論時提到被排除的筆錄        sentence ★  宣判日期，例 '2027-06-04'
 import type { Chapter, Choice, Cond, Doc, Effect, Node, RoleId, StageCue, WarrantForm } from '../engine/types';
 import { files, records } from './j3.ts';
+import { COURT, insert } from './deck.ts';
 
 export const chapter: Chapter = {
   id: 'J4', title: '第四章　審判：鑑定與辯論', order: 4, me: 'presiding', route: 'ordinary', after: 'J3',
@@ -54,7 +55,7 @@ const table: WarrantForm = {
   ],
 };
 
-export const nodes: Node[] = [
+export const nodes: Node[] = insert([
   // ── 開庭前：依第三章選的日期 ──
   { id: 'J4.open.010', scene: 'court', cam: 'gallery', step: '開庭前', set: [{ set: ['role', 'judge.presiding'] }], next: 'J4.open.011' },
   { id: 'J4.open.011', if: on('0520'), date: '2027-05-20 09:30', next: 'J4.open.012' },
@@ -385,7 +386,7 @@ export const nodes: Node[] = [
   { id: 'J4.close.030', cam: 'defense', step: '閉庭', who: 'presiding', law: ['法槌使用要點一'], text: '宣判的日期記明筆錄，不另外通知。閉庭。', next: 'J4.close.040' },
   { id: 'J4.close.040', cam: 'bench', stage: [{ gavel: 1 }, { exit: 'bailiff', door: 'custody' }, { exit: 'defendant', door: 'custody' }], anim: { defendant: 'calm' }, text: '法槌落下。沈柏舟離開之前，朝羅以恩的方向低下頭。羅以恩沒有看過去。', next: 'J4.close.050' },
   { id: 'J4.close.050', fade: true, cam: 'gallery', stage: [{ clear: true }], text: '法庭空了。接下來，三位法官要關起門來，決定他有沒有罪。', next: 'END' },
-];
+], 'J4', 'judge', COURT, [{ card: 'coat', after: 'exh.147' }, { card: 'book', before: 'exh.160' }]);
 
 const ALL: RoleId[] = ['presiding', 'judge_a', 'judge_b', 'prosecutor', 'defender', 'defendant', 'daughter'];
 export const docs: Doc[] = [...files, ...records,

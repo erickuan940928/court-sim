@@ -9,6 +9,7 @@ import type { Chapter, Cond, Doc, Effect, Node, RoleId } from '../engine/types';
 import { nodes as j3, files } from './j3.ts';
 import { all, nine, room } from './people.ts';
 import { reuse } from './reuse.ts';
+import { CITIZEN, insert } from './deck.ts';
 
 export const chapter: Chapter = {
   id: 'K2', title: '第四章　開審與證據', order: 4, me: 'presiding', route: 'citizen', after: 'K1',
@@ -32,7 +33,7 @@ const ev = (item: string, value: boolean): Cond => ({ eq: ['ev.' + item + '.admi
 const seen = (...items: string[]): Effect[] => items.map(e => ({ set: ['ev.' + e + '.investigated', true] }));
 const ready = both(step('read'), step('who'), step('charge'), step('rights'));
 
-export const nodes: Node[] = [
+export const nodes: Node[] = insert([
   // ── 開庭前 ──
   { id: 'K2.open.010', scene: 'briefing', cam: 'meeting', light: 'day', step: '開庭前', date: '2027-06-08 08:40', stage: room(), set: [{ set: ['role', 'judge.presiding'] }],
     text: '六月八日早上，會議室。八個人都到了，比約好的時間早了二十分鐘。', next: 'K2.open.020' },
@@ -251,7 +252,7 @@ export const nodes: Node[] = [
   { id: 'K2.fin.045', cam: 'meet3', who: 'presiding', law: ['國法細則§182⑥', '國法細則§182③'], text: '可以。只有一件事，不要談這個案子，也不要上網查。', next: 'K2.fin.050' },
   { id: 'K2.fin.050', cam: 'meet5', who: 'citizen_5', text: '你們去吧。我肚子怪怪的，想早點回家。', next: 'K2.fin.060' },
   { id: 'K2.fin.060', cam: 'meeting', text: '他們收拾東西，說了再見。明天，輪到證人說話。', next: 'END' },
-];
+], 'K2', 'judge', CITIZEN, [{ card: 'coat', after: 'ev.092' }, { card: 'book', before: 'ev.120' }]);
 
 const ALL: RoleId[] = ['presiding', 'judge_a', 'judge_b', 'prosecutor', 'defender', 'defendant', 'daughter'];
 const done = (item: string): Cond => ({ eq: ['ev.' + item + '.investigated', true] });

@@ -5,7 +5,7 @@
 // 這一章的旗標：my.*（玩家投的票）、say.*（算票結果的一句話）、kind（murder 兩罪都殺人／injury 兩罪都傷害致死／mixed 一罪殺人一罪傷害致死／part 只有一罪有罪／none 無罪）、
 //   miss.*（審理時漏掉、還能補的程序）、cured（再開辯論補正的那幾格）、minor（玩家是少數意見）、main.*（主文）、up.*（二審結果）。
 import type { Chapter, Choice, Cond, Doc, Effect, Ending, Node, RoleId, RuleId, StageCue, WarrantForm } from '../engine/types';
-import { silent } from './deck.ts';
+import { happened, silent, vary } from './deck.ts';
 import { docs as before } from './j4.ts';
 
 const OK = 'overrule';
@@ -82,7 +82,7 @@ const free: WarrantForm = {
   ],
 };
 
-export const nodes: Node[] = [
+export const nodes: Node[] = vary([
   // ── 評議：誰先說、先談什麼 ──
   { id: 'J5.open.010', fade: true, scene: 'office', cam: 'desk', light: 'day', step: '評議', stage: judges, set: [{ set: ['role', 'judge.presiding'] }, ...run('open')], next: 'J5.open.011' },
   { id: 'J5.open.011', cam: 'deskTop', stage: [{ lay: 'ballot', at: 'desk' }], date: '{f.j5.talk} 14:00', law: ['法組§101', '法組§103'], text: '審理結束的隔天，三位法官在你的辦公室評議。書記官放下評議簿，把門帶上。', next: 'J5.open.020' },
@@ -436,7 +436,13 @@ export const nodes: Node[] = [
   { id: 'J5.up.050', if: has('up.death'), fade: true, cam: 'deskTop', stage: [{ lay: 'appeal', at: 'desk' }], step: '最高法院', date: '2028-06-16 15:00', law: ['刑訴§389Ⅰ', '憲判8'], text: '又過了半年。最高法院開庭辯論以後，駁回上訴，判決確定。', next: 'J5.up.055' },
   { id: 'J5.up.055', if: has('up.death'), cam: 'desk', law: ['刑訴§460', '刑訴§461'], text: '案件送到法務部。沈柏舟在看守所，等待執行。你記得他走進在押通道的背影。', next: 'J5.up.090' },
   { id: 'J5.up.090', cam: 'deskTop', stage: [{ remove: 'clerk_plain' }, { lay: 'caseFile', at: 'desk' }], fade: true, text: '你合上卷宗。那天晚上在印刷廠裡發生的事，只有在場的人知道。', next: 'END' },
-];
+], [
+  ['J5.talk.020', happened.open, '他的外套，右邊袖口有血。第一次鑑定說和羅永峻相符，第二次沒有結論。'],
+  ['J5.talk.022', happened.open, '他說是去扶人的時候沾到的。就算是羅永峻的血，也看不出是怎麼沾上去的。'],
+  ['J5.talk.040', happened.row, '帳冊上寫他還過四十萬元，剩下的還是說不清楚。當天下午還傳那種訊息，他有動機。'],
+  ['J5.talk.055', happened.blur, '蔡萬壽連是哪一天都不敢保證。辯護人想問他看得清不清楚，被我們擋下來了。'],
+  ['J5.talk.064', happened.heard, '高啟仁沒有來作證。許春滿只聽到機車，沒有看到人。猜的，不能寫進判決。'],
+]);
 
 const ALL: RoleId[] = ['presiding', 'judge_a', 'judge_b'];
 export const docs: Doc[] = [...before,
