@@ -11,6 +11,7 @@
 //   gao    'confront' | 'read' | 'skip'  高啟仁前後說法不同  fang   'plain' | 'lead'  詰問法醫師
 //   shen   'open' | 'silent' | 'past'    詢問被告
 import type { Chapter, Cond, Doc, Effect, Node, RoleId, StageCue } from '../engine/types';
+import { CITIZEN, weave } from './deck.ts';
 import { nine } from './people.ts';
 
 export const chapter: Chapter = {
@@ -37,7 +38,7 @@ const free: Cond = { eq: ['detention', 'released'] };
 const scared = a('a4.prep', 'scare'), coached = a('a4.prep', 'coach'), asked = a('a3.gao', 'call');
 const court = (...more: StageCue[]): StageCue[] => [...nine(), { put: 'defendant', seat: 'cDefendant' }, ...more];
 
-export const nodes: Node[] = [
+export const nodes: Node[] = weave([
   // ── 第一天：開審陳述 ──
   { id: 'A5.open.010', scene: 'courtCitizen', cam: 'nine', light: 'day', step: '開庭', date: '2027-06-08 09:00', stage: court({ gavel: 1 }), set: [{ set: ['role', 'prosecutor.trial'] }], law: ['國法§3Ⅰ', '法槌使用要點一'], text: '審判長敲下法槌。法檯上坐著九個人，其中六個，昨天才認識這件案子。', next: 'A5.open.020' },
   { id: 'A5.open.020', cam: 'cDefense', text: '沈柏舟坐在溫若瑾旁邊，兩隻手放在桌上，一直沒有抬頭。', branch: [{ if: free, to: 'A5.open.025' }], next: 'A5.open.030' },
@@ -223,7 +224,7 @@ export const nodes: Node[] = [
   // ── 三天結束 ──
   { id: 'A5.end.010', cam: 'cVictim', step: '第三天結束', who: 'daughter', text: '梁檢察官，三天我都聽完了。你自己覺得，是他嗎？', next: 'A5.end.020' },
   { id: 'A5.end.020', cam: 'cProsecutor', who: 'prosecutor', text: '明天辯論，我會把證據說清楚。說得通的、說不通的，都會說。', next: 'END' },
-];
+], { chapter: 'A5', line: 'prosecutor', cams: CITIZEN, ruan: ['ruan.010', 'ruan.080', { 'ruan.010': '阮氏秋在螢幕裡具結了，通譯也具結了。這是你聲請的證人，由你先問。' }], cai: 'cai.055', gao: { after: ['gao.020'], join: 'fang.010' } });
 
 const ME: RoleId[] = ['prosecutor'];
 export const docs: Doc[] = [

@@ -13,6 +13,7 @@
 //   fang  'who' | 'not' | 'none'       反詰問法醫師           o2    'none' | 'object' | 'whisper' 檢察官問他為什麼不報案
 //   last  'regret' | 'kill' | 'none'   最後問他什麼
 import type { Chapter, Cond, Doc, Effect, Node, RoleId, StageCue } from '../engine/types';
+import { CITIZEN, silent, weave } from './deck.ts';
 import { nine } from './people.ts';
 
 export const chapter: Chapter = {
@@ -36,7 +37,7 @@ const seen = (...items: string[]): Effect[] => items.map((e) => ({ set: ['ev.' +
 const coat: Cond = { eq: ['ev.E4.admitted', true] }, coached: Cond = { eq: ['f.d3.cai', 'coach'] };
 const court = (...more: StageCue[]): StageCue[] => [...nine(), { put: 'defendant', seat: 'cDefendant' }, ...more];
 
-export const nodes: Node[] = [
+export const nodes: Node[] = weave([
   // ── 第一天：開審陳述 ──
   { id: 'D5.open.010', scene: 'courtCitizen', cam: 'nine', light: 'day', step: '開庭', date: '2027-06-08 09:00', stage: court({ gavel: 1 }), law: ['國法§3Ⅰ', '法槌使用要點一'], text: '法槌落下。法檯上坐著九個人，三位法官，六位國民法官。', next: 'D5.open.020' },
   { id: 'D5.open.020', cam: 'cDefendant', who: 'defendant', anim: { defendant: 'nervous' }, text: '他們一直在看我。我要看哪裡？', next: 'D5.open.025' },
@@ -303,11 +304,11 @@ export const nodes: Node[] = [
   { id: 'D5.end.030', if: no(is('last', 'regret')), cam: 'cVictim', who: 'daughter', anim: { daughter: 'sad' }, text: '三天了，還是沒有人告訴我，那天晚上到底發生了什麼事。', next: 'D5.end.040' },
   { id: 'D5.end.040', cam: 'cDefendant', who: 'defendant', text: '律師，明天你會怎麼跟他們說？', next: 'D5.end.050' },
   { id: 'D5.end.050', cam: 'cDefender', who: 'defender', law: ['刑訴§161Ⅰ', '刑訴§154Ⅰ'], text: '說他們證明了什麼，還有沒有證明什麼。剩下的，要交給那九個人。', next: 'END' },
-];
+], { chapter: 'D5', line: 'defender', cams: CITIZEN, ruan: ['ruan.010', 'ruan.110', { 'ruan.010': '阮氏秋在螢幕裡具結了，通譯也具結了。檢察官先問。' }], cai: 'cai.020', gao: { after: ['gao.040'], join: 'gao.110' }, alt: { 'gao.140': '……這個我也不回答。' } });
 
 const ME: RoleId[] = ['defender'];
 export const docs: Doc[] = [
   { id: 'd5.day1', title: '第一天筆記：物證和書證', for: ME, if: { flag: 'f.d5.calls' }, body: ['扳手：三個人的 DNA，看不出是什麼時候碰的。', { if: coat, text: '外套：袖口有羅永峻的血。他說是去扶人的時候沾到的。' }, { if: no(coat), text: '外套：已經排除，誰都不能提。' }, '帳冊：六百二十萬元去向不明。', '監視器：他的車 21:52 進來，22:41 離開。', '通聯：21:55 到 22:12 在講電話；22:02，高啟仁的機車經過後巷。'] },
-  { id: 'd5.day2', title: '第二天筆記：證人', for: ME, if: { flag: 'f.d5.his' }, body: ['阮氏秋：聽到「你不要逼我」。星期三高啟仁也來罵過。後門推一下就開。', '蔡萬壽：十點出頭聽到吵架，但是沒有看鐘。五十公尺外，沒看到臉。', '高啟仁：承認去過後巷，說是買菸，沒有進去工廠。22:50 打過電話給羅永峻。'] },
+  { id: 'd5.day2', title: '第二天筆記：證人', for: ME, if: { flag: 'f.d5.his' }, body: ['阮氏秋：聽到「你不要逼我」。星期三高啟仁也來罵過。後門推一下就開。', '蔡萬壽：十點出頭聽到吵架，但是沒有看鐘。五十公尺外，沒看到臉。', { if: { not: silent }, text: '高啟仁：承認去過後巷，說是買菸，沒有進去工廠。22:50 打過電話給羅永峻。' }, { if: silent, text: '高啟仁：22:02 機車在後巷。問他去做什麼，他拒絕回答。' }] },
   { id: 'd5.day3', title: '第三天筆記：鑑定人和被告', for: ME, if: { flag: 'f.d5.last' }, body: ['方靜儀：晚上九點半到十一點半。看不出是誰、是幾個人打的。', { if: coat, text: '方靜儀：只看袖口有血，不能確定是怎麼沾到的。' }, '邱彥衡：憂鬱症，能力沒有到顯著減低。', '沈柏舟：進去的時候他們已經倒地。沒有報案，是怕挪用公款被發現。'] },
 ];

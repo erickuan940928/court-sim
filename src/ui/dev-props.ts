@@ -24,7 +24,7 @@ const ITEMS: Record<ItemId, [string, ...Place]> = {
   meal: ['看守所的飯', 'cell', 'table', 'ceTop'], noteSlip: ['紙條', 'cell', 'table', 'ceTop'], newspaper: ['報紙', 'cell', 'table', 'ceTop'], pills: ['藥袋', 'cell', 'table', 'ceTop'], handset: ['話筒', 'visitRoom', 'table', 'vwTop'],
 };
 const PICTURES: Record<PictureId, string> = {
-  plan: '平面圖', injury: '受傷位置', cctv: '監視器', talk: '訊息：給羅永峻', hush: '訊息：給阮氏秋', threat: '訊息：高啟仁', policy: '保單', receipt: '購買紀錄', calls: '通聯', statementShen: '筆錄：沈柏舟', statementCai: '筆錄：蔡萬壽', schedule: '審理計畫', openP: '檢方開審陳述', openD: '辯方開審陳述', issues: '爭點', flow: '評議的順序', terms: '殺人罪可以判多重',
+  plan: '平面圖', injury: '受傷位置', cctv: '監視器', talk: '訊息：給羅永峻', hush: '訊息：給阮氏秋', threat: '訊息：高啟仁', policy: '保單', receipt: '購買紀錄', calls: '通聯', video: '視訊作證', statementShen: '筆錄：沈柏舟', statementCai: '筆錄：蔡萬壽', schedule: '審理計畫', openP: '檢方開審陳述', openD: '辯方開審陳述', issues: '爭點', flow: '評議的順序', terms: '殺人罪可以判多重',
 };
 
 /** 回傳離開這一頁時要呼叫的清理函式 */

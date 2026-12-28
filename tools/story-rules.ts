@@ -12,7 +12,7 @@ import { checkText, CHOICE_MAX, NODE_MAX, textLength, type Problem } from './con
 
 /** 至少玩幾次；還有東西沒出現過就繼續，最多到 MAX_PLAYS */
 const PLAYS = 300;
-const MAX_PLAYS = 3000;
+const MAX_PLAYS = 8000;
 /** 玩這麼多次還沒出現的格，改用找路走過去，不靠運氣 */
 const SEEK_AT = 900;
 const SEEK_PLAYS = 2000;

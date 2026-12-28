@@ -1,6 +1,6 @@
 // 固定路線共用（PHASES P6）：seed 用 0；沒指定的格選看得到的第一個 ok，沒有 ok 就選第一個
 import { BOOK } from '../src/content/story.ts';
-import { choose, docBody, moves, next, seeded, start, visibleChoices, visibleDocs, type Step } from '../src/engine/engine.ts';
+import { choose, docBody, drawDeck, moves, next, seeded, start, visibleChoices, visibleDocs, type Step } from '../src/engine/engine.ts';
 import { apply, fill, freshState, test, type State } from '../src/engine/state.ts';
 import type { Choice, Node, Verdict } from '../src/engine/types.ts';
 import { boardProblems, checkThings } from '../tools/story-rules.ts';
@@ -161,7 +161,7 @@ export function randomChapter(id: string, times: number, seed: number, before: s
   const random = seeded(seed);
   const seen = new Set<string>();
   const run = (chapter: string, carry: State | undefined, visit: (s: Step, pick: string | null) => void) => {
-    let step = start(BOOK, chapter, { random, ...(carry && { carry }) });
+    let step = start(BOOK, chapter, { random, ...(carry && { carry }), ...(chapter === id && random() < 0.6 && { deck: drawDeck(random) }) }); // 變化（P16a）
     for (let n = 0; step.node; n++) {
       if (n > 1000) throw new Error(`${step.node.id} 走不完`);
       const all = moves(step.node, step.game.state);

@@ -6,6 +6,7 @@
 //   fixed true  核對以後更正過    mend 'show' | 'over'  怎麼更正    give 'form' | 'copy' | 'deny'  羅以恩要錄音
 //   typo 'court' | 'self' | 'skip'  判決寫錯日期    post 'all' | 'one' | 'late'  送達    late 'warden' | 'back'  看守所轉來的上訴    why 'take' | 'back'  沒有寫理由的上訴
 import type { Chapter, Cond, Doc, Effect, Ending, Node, StageCue } from '../engine/types';
+import { silent } from './deck.ts';
 import { docs as before, chapter as c2 } from './c2.ts';
 import { ending as j5ending } from './j5.ts';
 import { nine as bench } from './people.ts';
@@ -204,7 +205,8 @@ export const ending: Ending = {
     { who: '黎明珠', said: '我更正。他說的是「罵得更大聲」，不是「打得更兇」。', wrote: '{f.c2.t.fix}', same: was('c2.fix', 'both') },
     { who: '蔡萬壽', said: '十點出頭，隔壁有人在吵架，還有「鏗」的一聲。', wrote: '{f.c2.t.cai}', same: was('c2.cai', 'about') },
     { who: '蔡萬壽', said: '有個穿深色外套的男人快步走出來。沒看到臉啦。', wrote: '{f.c2.t.face}', same: was('c2.face', 'all') },
-    { who: '高啟仁', said: '誰記得。……好啦，我有去後巷買菸。', wrote: '{f.c2.t.gao}', same: was('c2.gao', 'both') },
+    { who: '高啟仁', said: '誰記得。……好啦，我有去後巷買菸。', wrote: '{f.c2.t.gao}', same: was('c2.gao', 'both'), if: no(silent) },
+    { who: '高啟仁', said: '誰記得。……這一題我不回答。講了，會害到我自己。', wrote: '{f.c2.t.gao}', same: was('c2.gao', 'both'), if: silent },
     { who: '沈柏舟', said: '（二十秒沒有說話）……我怕。', wrote: '{f.c2.t.hush}', same: was('c2.hush', 'quiet') },
     { who: '沈柏舟', said: '我拿了公司的錢，是我不對。可是，我沒有殺人。……對不起，以恩。', wrote: '{f.c2.t.last}', same: was('c2.last', 'word') },
   ],

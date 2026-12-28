@@ -200,7 +200,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       const votes = id && board(state, id);
       const say = h('div', { class: 'say' },
         votes && ballot(votes),
-        who && h('p', { class: 'name' }, h('b', { class: `plate${who.judge ? ' judge' : ''}` }, who.plate), who.title, node.native && '（經通譯）', node.voice && '（只聽得到聲音）'),
+        who && h('p', { class: 'name' }, h('b', { class: `plate${who.judge ? ' judge' : ''}` }, who.plate), who.title, node.native && '（經通譯）', node.voice && (state.view.screen === 'video' ? '（視訊）' : '（只聽得到聲音）')),
         node.native && h('p', { class: 'native', lang: 'vi', 'aria-hidden': 'true' }, node.native),
         h('p', { class: !who && 'narrate', 'aria-hidden': 'true' }, shown, rest));
       live.textContent = `${votes ? `${votes.title}。${votes.rows.map((r) => `${r.name}：${r.text}`).join('；')}。` : ''}${who ? `${who.plate}：` : ''}${node.text ?? ''}`;

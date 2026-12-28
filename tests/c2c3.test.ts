@@ -36,7 +36,7 @@ describe('書記官線第三章', () => {
   });
   it('都沒有記錯：不用更正；無罪由檢察官上訴，結局有八項對照', () => {
     const r = run('C3', from('C3', 'C', 0)); expect(mine(r.steps)).toEqual({ errors: [], flaws: 0 }); expect(r.path).toEqual(expect.arrayContaining(['play.030', 'hear.120', 'say.060', 'up.040', 'up.050', 'high.025'])); expect(r.path).not.toContain('hear.090'); expect(r.path).not.toContain('up.010');
-    const { record, match } = BOOK.story('C3').ending!; expect(record!.length).toBe(8); for (const x of record!) expect(fill(x.wrote, r.s)).not.toBe(''); expect(match.length).toBe(5); expect(epilogue(r.s).courts.map((c) => c.result)).toEqual(['沈柏舟無罪。', '上訴駁回，維持第一審的判決。']);
+    const { record, match } = BOOK.story('C3').ending!; expect(record!.length).toBe(9); for (const x of record!) expect(fill(x.wrote, r.s)).not.toBe(''); expect(match.length).toBe(5); expect(epilogue(r.s).courts.map((c) => c.result)).toEqual(['沈柏舟無罪。', '上訴駁回，維持第一審的判決。']);
   });
   it('有罪：看守所轉來的上訴狀沒有過期，走到第三審', () => {
     const r = run('C3', from('C3', 'A', 1)); expect(r.path).toEqual(expect.arrayContaining(['play.020', 'say.050', 'up.010', 'up.020', 'high.020'])); expect(r.path).not.toContain('up.040'); expect(epilogue(r.s).courts).toHaveLength(3); expect(epilogue(r.s).courts[1]!.result).toContain('維持第一審');

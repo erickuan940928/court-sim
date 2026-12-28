@@ -4,6 +4,7 @@ import type { Choice, Cond, Ending } from '../engine/types.ts';
 import { fill } from '../engine/state.ts';
 import { epilogue, live } from '../rules/verdict.ts';
 import { h } from './dom.ts';
+import { told } from '../content/deck.ts';
 
 export interface EndingInput {
   state: State;
@@ -38,9 +39,11 @@ export function endingPage({ state, ending, test, chapters, choiceOf, cite, day,
   // 書記官線：法庭上說的，和玩家寫的（P14c）
   const head = ending.recordHead ?? { title: '你寫的筆錄', note: '先列法庭上說的話，再列你當時打進去的字。後來更正過的，也列出原來寫的。', said: '說的', wrote: '寫的', same: '有記到', other: '不一樣' };
   const record = ending.record && h('section', { class: 'record' }, h('h2', {}, head.title), h('p', { class: 'note' }, head.note),
-    h('ol', {}, ...ending.record.map((r) => h('li', { class: test(r.same) ? 'same' : 'other' }, h('h3', {}, r.who, h('span', {}, test(r.same) ? head.same : head.other)),
+    h('ol', {}, ...ending.record.filter((r) => !r.if || test(r.if)).map((r) => h('li', { class: test(r.same) ? 'same' : 'other' }, h('h3', {}, r.who, h('span', {}, test(r.same) ? head.same : head.other)),
       h('div', {}, h('p', {}, h('small', {}, head.said), r.said), h('p', {}, h('small', {}, head.wrote), fill(r.wrote, state)))))));
 
+  // 這一局抽到的變化（P16a）。和真相無關，放在真相後面
+  const cards = told(state.f);
   const review = chapters.map(({ id, title }) => {
     const mine = state.choices.filter((c) => c.node.startsWith(`${id}.`));
     if (!mine.length) return h('p', { class: 'note' }, `${title}：這次沒有玩，用的是預設狀態。`);
@@ -64,6 +67,7 @@ export function endingPage({ state, ending, test, chapters, choiceOf, cite, day,
     h('section', { 'aria-label': '判決與上級審' }, courts, ...story.notes.map((n) => h('p', { class: 'note' }, n)), story.law.length > 0 && h('p', { class: 'note' }, story.law.map(cite).join('、'))),
     ...(record ? [record] : []),
     h('section', { class: 'truth' }, h('h2', {}, '真相'), show),
+    ...(cards.length ? [h('section', {}, h('h2', {}, '這一局不一樣的地方'), h('p', { class: 'note' }, '每一局會遇到的事不完全相同，和真相沒有關係。'), h('ul', {}, ...cards.map((t) => h('li', {}, t))))] : []),
     h('section', {}, h('h2', {}, '程序檢討'), ...review),
     h('section', {}, h('h2', {}, '再玩一次'), menu)];
 }

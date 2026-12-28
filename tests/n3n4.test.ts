@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BOOK } from '../src/content/story.ts';
 import { NOTES, TOPICS } from '../src/content/n3.ts';
 import { chapterAfter, visibleChoices } from '../src/engine/engine.ts';
-import { apply, fill, freshState, type State } from '../src/engine/state.ts';
+import { apply, fill, freshState, test, type State } from '../src/engine/state.ts';
 import { epilogue, nine, run as rules } from '../src/rules/verdict.ts';
 import { clean, endOf, mine, play, randomPlays, via, type Picks } from './routes.ts';
 
@@ -21,7 +21,7 @@ const count = (seed: number, sway: Record<string, string>, vote: 'murder' | 'non
 describe('國民法官線第三章', () => {
   it('照規則做沒有瑕疵；從自己的四句筆記裡挑；接第四章', () => {
     const r = run('N3', from('N3', 'A')); expect(mine(r.steps)).toEqual({ errors: [], flaws: 0 }); expect(r.path).toEqual(expect.arrayContaining(['web.050', 'fang.030', 'man.040', 'told.020'])); expect(r.path).not.toContain('told.030');
-    for (const k of TOPICS) expect(NOTES[k]).toHaveLength(3);
+    for (const k of TOPICS) expect(NOTES[k].length).toBeGreaterThanOrEqual(3);
     const a = at(r, 'N3.sort.020'), b = at(r, 'N3.sort.030'); expect(visibleChoices(a.node!, a.game.state)).toHaveLength(4); expect(visibleChoices(b.node!, b.game.state)).toHaveLength(3);
     expect(r.steps.every((x) => !x.game.state.view.seats.reserve_1 && !x.game.state.view.seats.citizen_5)).toBe(true); expect(chapterAfter(BOOK, r.steps.at(-1)!.game)?.chapter.id).toBe('N4');
   });
@@ -61,7 +61,7 @@ describe('國民法官線第四章', () => {
     const dead = run('N4', from('N4', 'C', 2), { 'two.015': 'hear', 'one.015': 'hear', 'four.015': 'hear', 'vote.020': 'murder', 'vote.040': 'murder', 'death.030': 'yes' }); expect(dead.path).toEqual(expect.arrayContaining(['death.050', 'dead.010', 'yi.010'])); expect(dead.path).not.toContain('pen.040'); expect(epilogue(dead.s).courts.map((c) => c.court)).toContain('執行'); expect(dead.steps.every((x) => x.game.state.view.scene !== 'chamber')).toBe(true);
   });
   it('結局頁：筆記四項；評議的票數不寫出來；有罪、無罪都是裁量；隨機玩 600 次', () => {
-    const { record, match, recordHead } = BOOK.story('N4').ending!, r = run('N4', from('N4', 'C', 4)); expect(record).toHaveLength(4); expect(recordHead!.title).toBe('你的筆記'); for (const x of record!) expect(fill(x.wrote, r.s)).not.toMatch(/^$|\{/);
+    const { record, match, recordHead } = BOOK.story('N4').ending!, r = run('N4', from('N4', 'C', 4)); expect(record!.filter((x) => !x.if || test(x.if, r.s))).toHaveLength(4); expect(recordHead!.title).toBe('你的筆記'); for (const x of record!) expect(fill(x.wrote, r.s)).not.toMatch(/^$|\{/);
     const page = JSON.stringify([epilogue(r.s), match]); expect(page).not.toMatch(/[〇一二三四五六七八九\d] ?票/); for (const id of ['vote.020', 'vote.040', 'death.030', 'pen.040', 'sum.020']) expect(BOOK.node(`N4.${id}`).choices!.every((c) => c.verdict === 'discretion')).toBe(true);
     expect(JSON.stringify([BOOK.story('N3').nodes, BOOK.story('N4').nodes])).not.toContain('"truth"'); expect(chapterAfter(BOOK, r.steps.at(-1)!.game)).toBeUndefined(); expect(Object.keys(rules)).toEqual(expect.arrayContaining(['askN', 'trialN', 'dayN', 'deathN', 'sealN']));
     randomPlays('N4', 600, [from('N4', 'A', 0), from('N4', 'B', 2, { slip: 'write' }), from('N4', 'C', 5, { web: 'look' })], 20270611);

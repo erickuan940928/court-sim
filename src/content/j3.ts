@@ -8,6 +8,7 @@
 //   o1、o2 ★、o3、o4 ★、o7   'sustain' | 'overrule' | 'late'  異議的處分（o2、o4 會影響心證，見 CASE C11）
 //   view1   'all' | 'two' | 'none'  問完阮氏秋有沒有問大家的意見    warn ★  有沒有主動告知高啟仁可以拒絕證言
 //   clock   補問過蔡萬壽怎麼知道時間       next ★  '0520' | '0525' | '0601'  第二次審判期日
+import { COURT, silent, weave } from './deck.ts';
 import type { Chapter, Choice, Cond, Doc, Effect, Node, RoleId, StageCue } from '../engine/types';
 
 export const chapter: Chapter = {
@@ -41,7 +42,8 @@ const late = (flag: string, next: string): Choice => ({ id: 'late', text: '沒�
   why: '對異議要立即處分。在那之前證人必須停下來，問題就卡在那裡。', set: [set(flag, 'late')], next });
 const ready = both(has('read'), has('who'), has('charge'), has('rights'));      // 開始調查證據之前該做的都做了
 
-export const nodes: Node[] = [
+/** 還沒接上變化的劇本，k3 沿用這一份 */
+export const base: Node[] = [
   // ── 開庭前 ──
   { id: 'J3.open.010', scene: 'office', cam: 'desk', light: 'day', step: '開庭前', date: '2027-05-11 09:00', set: [{ set: ['role', 'judge.presiding'] }],
     text: '五月十一日，第一次審判期日。離開庭還有半小時，法袍還掛在椅背上。', next: 'J3.open.020' },
@@ -361,6 +363,7 @@ export const nodes: Node[] = [
   { id: 'J3.fin.135', if: is('oath', 'none'), cam: 'deskTop', stage: [{ lay: 'oath', at: 'desk' }], text: '你翻到阮氏秋的筆錄。結文那一頁，是空的。', next: 'J3.fin.140' },
   { id: 'J3.fin.140', cam: 'desk', law: ['法組§103'], text: '誰都沒有說出自己的結論。現在還不是時候，證據還沒調查完。', next: 'END' },
 ];
+export const nodes: Node[] = weave(base, { chapter: 'J3', line: 'judge', cams: COURT, ruan: ['ruan.010', 'ruan.340', { 'ruan.010': '螢幕那一邊，請阮氏秋先核對身分。通譯黎明珠也準備好了。', 'ruan.040': '黎明珠先具結，保證公正誠實地傳譯。阮氏秋在那邊念完結文，也簽了名。', 'ruan.041': '阮氏秋在那邊念完結文，簽了名。黎明珠看了你一眼，沒有人請他具結。', 'ruan.030': '螢幕裡一個人，應訊台前一個人。開始問之前，先做什麼？', 'ruan.110': '旁聽席有人舉起手機，對著螢幕裡的阮氏秋。', 'ruan.340': '大家的意見都記進筆錄。阮氏秋在病床上點了點頭，螢幕暗了下來。' }], cai: 'cai.060', gao: { after: ['gao.110', 'gao.145'], join: 'gao.150' }, alt: { 'gao.175': '……這個我也不回答。' } });
 
 const ALL: RoleId[] = ['presiding', 'judge_a', 'judge_b', 'prosecutor', 'defender', 'defendant', 'daughter'];
 const outside = '不能在審判時提出或引用';
@@ -393,7 +396,7 @@ export const records: Doc[] = [      // 審判筆錄：第三章邊審邊長出�
       { if: is('o2', 'overrule'), text: '路燈壞了一盞，當時沒有戴眼鏡。看到的是外套，沒有看到臉。' }, { if: is('o2', 'sustain'), text: '表示看得清楚，一看就知道是被告。路燈和眼鏡的問題，因異議有理由而沒有回答。' }, { if: is('o2', 'late'), text: '路燈和眼鏡的問題，沒有得到回答。' },
       '警察指認時只給他看一張照片，就是被告的。後巷有沒有人進出，他看不到。', { if: is('o3', 'overrule'), text: '被問到被告的為人，說「人被逼急了，誰知道會怎樣」。' }] },
   { id: 'rec.gao', title: '審判筆錄：證人高啟仁（節本）', for: ALL, if: { any: [is('o4', 'sustain'), is('o4', 'overrule'), is('o4', 'late')] },
-    body: ['羅永峻欠他九百萬元，有借據。', { if: is('o4', 'overrule'), text: '承認傳簡訊是要讓羅永峻怕，但「只是嘴巴講講」。' }, { if: is('o4', 'overrule'), text: '22:02 在工廠後巷，說是去便利商店買菸。22:50 打電話，是問錢準備好了沒有。' }, { if: { not: is('o4', 'overrule') }, text: '對簡訊的意思、案發當晚在哪裡，都沒有具體回答。' }, '否認進過印刷廠，也說沒有看到任何人。'] },
+    body: ['羅永峻欠他九百萬元，有借據。', { if: is('o4', 'overrule'), text: '承認傳簡訊是要讓羅永峻怕，但「只是嘴巴講講」。' }, { if: silent, text: '那天晚上在哪裡：拒絕回答，怕自己受到追訴。' }, { if: { all: [is('o4', 'overrule'), { not: silent }] }, text: '22:02 在工廠後巷，說是去便利商店買菸。22:50 打電話，是問錢準備好了沒有。' }, { if: { not: is('o4', 'overrule') }, text: '對簡訊的意思、案發當晚在哪裡，都沒有具體回答。' }, '否認進過印刷廠，也說沒有看到任何人。'] },
 ];
 export const docs: Doc[] = [...files,
   { id: 'j3.roll', title: '今天的報到單', for: ['presiding', 'judge_a', 'judge_b', 'clerk'],

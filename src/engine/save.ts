@@ -40,7 +40,7 @@ export class Saves {
       return resume(this.book, old);
     }
     const carry = this.before(chapter);
-    const first = start(this.book, chapter, carry ? { carry } : {});
+    const first = start(this.book, chapter, carry ? { carry } : { last: this.loadStart(chapter).ok?.state.f['deck'] });
     this.saveStart(first.game);
     return first;
   }

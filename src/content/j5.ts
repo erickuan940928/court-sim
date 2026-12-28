@@ -5,6 +5,7 @@
 // 這一章的旗標：my.*（玩家投的票）、say.*（算票結果的一句話）、kind（murder 兩罪都殺人／injury 兩罪都傷害致死／mixed 一罪殺人一罪傷害致死／part 只有一罪有罪／none 無罪）、
 //   miss.*（審理時漏掉、還能補的程序）、cured（再開辯論補正的那幾格）、minor（玩家是少數意見）、main.*（主文）、up.*（二審結果）。
 import type { Chapter, Choice, Cond, Doc, Effect, Ending, Node, RoleId, RuleId, StageCue, WarrantForm } from '../engine/types';
+import { silent } from './deck.ts';
 import { docs as before } from './j4.ts';
 
 const OK = 'overrule';
@@ -118,9 +119,10 @@ export const nodes: Node[] = [
   { id: 'J5.talk.040', cam: 'deskRight', who: 'judge_b_plain', text: '六百二十萬元的帳說不清楚，當天下午還傳訊息說「不然大家都不好過」。他有動機。', next: 'J5.talk.042' },
   { id: 'J5.talk.042', if: both(seen('E9'), seen('E10')), cam: 'deskRight', who: 'judge_b_plain', text: '再加上保單，還有案發前兩天買的手套、帆布和麻繩。', next: 'J5.talk.050' },
   { id: 'J5.talk.050', if: blurred, cam: 'deskLeft', who: 'judge_a_plain', text: '蔡萬壽只看到外套，沒有看到臉。', next: 'J5.talk.055' },
-  { id: 'J5.talk.055', if: { not: blurred }, cam: 'deskRight', who: 'judge_b_plain', text: '蔡萬壽說得很肯定。辯護人想問他看得清不清楚，被我們擋下來了。', next: 'J5.talk.060' },
-  { id: 'J5.talk.060', if: gaoTold, cam: 'deskLeft', who: 'judge_a_plain', text: '高啟仁承認想讓羅永峻怕，那天晚上人也在後巷。他說只是去買菸。', next: 'J5.talk.062' },
-  { id: 'J5.talk.062', if: both(gao, { not: gaoTold }), cam: 'deskLeft', who: 'judge_a_plain', text: '高啟仁什麼都說忘了。那天晚上他在哪裡，到現在還是沒有答案。', next: 'J5.talk.064' },
+  { id: 'J5.talk.055', if: { not: blurred }, cam: 'deskRight', who: 'judge_b_plain', text: '蔡萬壽說得很肯定。辯護人想問他看得清不清楚，被我們擋下來了。', next: 'J5.talk.058' },
+  { id: 'J5.talk.058', if: silent, cam: 'deskLeft', who: 'judge_a_plain', text: '高啟仁那天晚上人在後巷，問他做什麼，他不肯回答。不回答不能當證據，疑點也還在。', next: 'J5.talk.060' },
+  { id: 'J5.talk.060', if: both(gaoTold, { not: silent }), cam: 'deskLeft', who: 'judge_a_plain', text: '高啟仁承認想讓羅永峻怕，那天晚上人也在後巷。他說只是去買菸。', next: 'J5.talk.062' },
+  { id: 'J5.talk.062', if: both(gao, { not: gaoTold }, { not: silent }), cam: 'deskLeft', who: 'judge_a_plain', text: '高啟仁什麼都說忘了。那天晚上他在哪裡，到現在還是沒有答案。', next: 'J5.talk.064' },
   { id: 'J5.talk.064', if: { not: gao }, cam: 'deskLeft', who: 'judge_a_plain', text: '高啟仁沒有來作證。後門和後巷的事，我們只能猜。猜的，不能寫進判決。', next: 'J5.miss.010' },
 
   // ── 審理時漏掉的程序，現在還來得及補 ──

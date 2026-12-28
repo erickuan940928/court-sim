@@ -74,6 +74,7 @@ describe('一路玩到結局的固定路線', () => {
     const less = (picks: Picks) => endOf(play('J2', { 'route.130': 'drop', ...picks }));
     // 證據少、疑點沒問出來、沒有精神鑑定、外套排除但疑點沒問出來
     for (const [picks, from] of [[{}, few()], [NO_DOUBT, three()], [{}, less({ 'rule.180': 'deny' })], [{ 'gao.090': 'sustain' }, less({ 'rule.120': 'weighOut' })]] as const) carries.push(endOf(play('J4', {}, endOf(play('J3', picks, from)))));
+    const quiet = three(); quiet.f['deck'] = { gao: true, cai: true }; carries.push(endOf(play('J4', {}, endOf(play('J3', {}, quiet))))); // 高啟仁拒絕回答（P16a）
     randomEnds('J5', 600, 20261226, done);
     const want = nodes.flatMap((n) => [n.id, ...(n.id === 'J5.sum.030' ? [] : (n.choices ?? []).map((c) => `${n.id} ${c.id}`))]);
     const left = () => want.filter((x) => !done.has(x));

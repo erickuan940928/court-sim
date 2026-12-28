@@ -19,8 +19,11 @@ const no = (cond: Cond): Cond => ({ not: cond });
 
 export type Topic = 'car' | 'ruan' | 'cai' | 'gao';
 export const TOPICS: readonly Topic[] = ['car', 'ruan', 'cai', 'gao'];
-/** 第二章的筆記：每個題目三句，[代號, 那一句] */
-export const NOTES = Object.fromEntries(TOPICS.map((k) => [k, n2nodes.flatMap((n) => n.choices ?? []).flatMap((c) => (c.set ?? []).flatMap((e) => (e.set?.[0] === `f.n2.${k}` ? [[c.id, c.text]] : [])))])) as Record<Topic, [string, string][]>;
+/** 視訊作證、拒絕證言的那幾格，會有重複的句子 */
+const unique = (list: [string, string][]) => list.filter(([id], i) => list.findIndex((x) => x[0] === id) === i);
+const extra = (n: Node) => /\.(ref|rvid)\./.test(n.id);
+/** 第二章的筆記：每個題目三句（高啟仁拒絕回答的時候，另外兩句），[代號, 那一句] */
+export const NOTES = Object.fromEntries(TOPICS.map((k) => [k, unique([...n2nodes.filter((n) => !extra(n)), ...n2nodes.filter(extra)].flatMap((n) => n.choices ?? []).flatMap((c) => (c.set ?? []).flatMap((e) => (e.set?.[0] === `f.n2.${k}` ? [[c.id, c.text] as [string, string]] : []))))])) as Record<Topic, [string, string][]>;
 
 export const chapter: Chapter = {
   id: 'N3', title: '第三章　不能說的事', order: 3, line: 'juror', after: 'N2', me: 'reserve_1',
@@ -161,7 +164,7 @@ export const nodes: Node[] = [
   { id: 'N3.last.020', cam: 'cDefendant', who: 'defendant', text: '我拿了公司的錢，是我不對。可是，我沒有殺人。……對不起，以恩。', next: 'N3.last.030' },
   { id: 'N3.last.030', cam: 'cVictim', text: '羅以恩沒有看沈柏舟，一直看著你們。', next: 'N3.last.040' },
   { id: 'N3.last.040', cam: 'chief', who: 'presiding', law: ['國法§81'], text: '辯論終結。國民法官法庭退庭評議。', next: 'N3.last.050' },
-  { id: 'N3.last.050', cam: 'c5Top', text: '你闔上筆記本，站起來。腿有一點麻。四天前，你還在想怎麼跟老闆請假。', next: 'END' },
+  { id: 'N3.last.050', cam: 'c5Top', text: '你闔上筆記本，站起來。腿有一點麻。四天前，你還坐在第三排，胸前貼著「20」。', next: 'END' },
 ];
 
 const ME: Doc['for'] = ['reserve_1'];

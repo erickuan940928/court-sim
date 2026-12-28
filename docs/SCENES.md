@@ -370,3 +370,4 @@ P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`scr
 - 國民法官法庭多 `rvView`、`rvTop`（備位 1 號）、`c5View`、`c5Top`（5 號）；筆記本放 `seatR`、`seat5`。
 - 物件 `surveyForm`、`friendPhone`、`groupPhone`、`searchPhone`、`motherPhone`、`courtPhone`、`notebook`。`notebook` 的字來自 `view.record`，由 `rig.lay` 更新。
 - P15c、P15d：場景都沿用。物件 `opinionPaper`、`deathPaper`（評議意見單）、`newsCourt`、`newsDeath`（報紙）、`lilies`（百合花）。會議室的筆記本放 `table`。`ROOMY` 加了 `fsBoss`、`mtChief`。
+- P16a：法庭螢幕多一張 `video`（視訊作證）。說話的人用 `voice`，鏡位用 `screen` 或 `cScreen`，姓名後面寫「視訊」。

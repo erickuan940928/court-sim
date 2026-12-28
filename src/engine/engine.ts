@@ -39,15 +39,25 @@ export class Book {
 /** 每次開始一章都重抽。亂數是 0 時得到 0，測試與開發頁就照劇本的順序 */
 export const drawSeed = (random: () => number): number => Math.floor(random() * 2 ** 32);
 
+/** 新的一局抽兩張變化（P16a，CASE C42）。亂數是 0 時不抽，測試與開發頁和以前一樣 */
+const DECK = ['cai', 'ruan', 'gao'] as const;
+export function drawDeck(random: () => number): Record<string, true> {
+  const r = random(); if (r === 0) return {};
+  const out = Math.min(DECK.length - 1, Math.floor(r * DECK.length)); return Object.fromEntries(DECK.filter((_, i) => i !== out).map((id) => [id, true]));
+}
+
 /** 開始一章。carry 是上一章結束時的狀態；沒有就從預設狀態開始 */
-export function start(book: Book, id: string, o: { carry?: State; random?: () => number } = {}): Step {
+export function start(book: Book, id: string, o: { carry?: State; random?: () => number; last?: unknown; deck?: object } = {}): Step {
   const { chapter } = book.story(id);
   const random = o.random ?? Math.random;
   const log: Line[] = [];
   const state = o.carry ? structuredClone(o.carry) : freshState((['A', 'B', 'C'] as const)[Math.floor(random() * 3)]!);
   state.seed = drawSeed(random);
   const say = (text: string) => log.push({ kind: 'note', text });
+  // 從頭開始的一局才抽；和上一局一樣就重抽
+  if (!o.carry && !chapter.after && chapter.order > 0) { let deck = drawDeck(random); for (let i = 0; i < 9 && o.last && JSON.stringify(deck) === JSON.stringify(o.last); i++) deck = drawDeck(random); state.f['deck'] = deck; }
   if (!o.carry) apply(chapter.init, state, say);
+  if (o.deck) state.f['deck'] = { ...o.deck }; // 測試和開發頁指定變化用
   if (!fits(chapter, state)) apply(chapter.path!.set, state, say);
   const { view } = state;
   Object.assign(view, { date: chapter.date, light: 'day', seats: { ...chapter.cast }, posture: {}, mood: {}, held: {}, items: {} });
@@ -281,13 +291,15 @@ function wander({ node, game }: Step, random: () => number, loose: number): stri
 }
 const LOOSE = [1, 0.15, 0.4, 0];
 
+const EVERY = { cai: true, ruan: true, gao: true };
+
 /** 從第一章依序試玩到這一章之前，回傳結束時的狀態 */
-function playBefore(book: Book, story: Story, random: () => number, loose: number): State | undefined {
+function playBefore(book: Book, story: Story, random: () => number, loose: number, deck?: object): State | undefined {
   const before = chapterBefore(book, story.chapter);
   if (!before) return undefined;
-  const carry = playBefore(book, before, random, loose);
+  const carry = playBefore(book, before, random, loose, deck);
   let step = start(book, before.chapter.id, { random: before.chapter.line === 'clerk' ? random : () => 0, // 書記官線的判決看這一章的亂數（P14c）
-    ...(carry && { carry }) });
+    ...(carry && { carry }), ...(deck && { deck }) });
   for (let k = 0; k < LIMIT && step.node; k++) {
     const pick = wander(step, random, loose);
     step = pick === null ? next(book, step.game) : choose(book, step.game, pick);
@@ -303,9 +315,9 @@ export function walkTo(book: Book, target: string, plays = 20000): Step | undefi
   const pool: State[] = []; // 前面幾章的結果。有些格要看它才會出現；從頭玩很慢，每一份多用幾次
   for (let i = 0; i < plays; i++) {
     const loose = LOOSE[(i >> 1) % LOOSE.length]!;
-    if (i % 8 === 1) { const s = playBefore(book, story, random, LOOSE[(i >> 3) % LOOSE.length]!); if (s) pool.push(s); }
+    if (i % 8 === 1) { const s = playBefore(book, story, random, LOOSE[(i >> 3) % LOOSE.length]!, i & 8 ? EVERY : undefined); if (s) pool.push(s); }
     const carry = i % 2 ? pool[Math.floor(random() * pool.length)] : undefined;
-    let step = start(book, story.chapter.id, { random: () => 0, ...(carry && { carry }) });
+    let step = start(book, story.chapter.id, { random: () => 0, ...(carry && { carry }), ...(!carry && i & 4 && { deck: EVERY }) });
     for (let k = 0; k < LIMIT; k++) {
       if (step.entered.includes(target)) return step;
       if (!step.node) break;

@@ -9,6 +9,7 @@
 //   my.{luo,he,death,penLuo,penHe,total}  投票         dead、judges、short  死刑表決的結果      look 'shen' | 'yi' | 'down'   宣判時看誰
 //   home 'feel' | 'vote' | 'mute'   阿蘭姐問           press 'no' | 'hint' | 'later'   記者問              yi 'wrap' | 'name' | 'sorry'   羅以恩來買花
 import type { Chapter, Choice, Cond, Doc, Effect, Ending, Node, StageCue } from '../engine/types';
+import { silent } from './deck.ts';
 import { ending as j5ending } from './j5.ts';
 import { chapter as n3, docs as before, NOTES, type Topic } from './n3.ts';
 import { nine, room } from './people.ts';
@@ -38,7 +39,7 @@ const shop: StageCue[] = [{ clear: true }];
 // ── 三次發言：拿出自己的筆記，說它讓你更確定，還是更不確定 ──
 /** 每一句筆記支持哪一邊。時間那兩句，兩邊都說得通 */
 const HELPS: Record<Topic, Record<string, 'doubt' | 'sure' | 'both'>> = {
-  car: { time: 'both', money: 'sure', dna: 'doubt' }, ruan: { words: 'sure', hush: 'sure', gao: 'doubt' }, cai: { time: 'both', coat: 'sure', face: 'doubt' }, gao: { turn: 'doubt', bike: 'doubt', out: 'sure' },
+  car: { time: 'both', money: 'sure', dna: 'doubt' }, ruan: { words: 'sure', hush: 'sure', gao: 'doubt' }, cai: { time: 'both', coat: 'sure', face: 'doubt' }, gao: { turn: 'doubt', bike: 'doubt', out: 'sure', turn2: 'doubt', out2: 'sure' },
 };
 interface Talk { at: string; key: 'two' | 'one' | 'four'; juror: 1 | 2 | 4; topic: Topic; gut: string; extra?: Choice; next: string }
 const helps = ({ topic }: Talk, way: 'doubt' | 'sure'): Cond => any(...Object.entries(HELPS[topic]).filter(([, v]) => v === way || v === 'both').map(([id]) => f(`n2.${topic}`, id)));
@@ -180,7 +181,7 @@ export const nodes: Node[] = [
   { id: 'N4.sum.040', cam: 'mtView', set: [{ run: 'sealN' }], text: '數字決定了。你算了一下，他出來的時候會是幾歲，然後就不敢再算下去。', next: 'N4.say.010' },
 
   // ── 宣判 ──
-  { id: 'N4.say.010', fade: true, scene: 'courtCitizen', cam: 'c5View', step: '宣判', date: '{f.j5.day} {f.j5.hour}', stage: [...nine({ reserve_1: null, citizen_5: null }), { put: 'defendant', seat: 'cDefendant' }, { all: 'stand' }], law: ['國法§86Ⅰ', '國法§86Ⅲ'], text: '「起立！」所有的人都站了起來。只有你們九個人，已經知道答案。', next: 'N4.say.020' },
+  { id: 'N4.say.010', fade: true, scene: 'courtCitizen', cam: 'c5View', step: '宣判', date: '{f.j5.day} {f.j5.hour}', stage: [...nine({ reserve_1: null, citizen_5: null }), { put: 'defendant', seat: 'cDefendant' }, { write: null }, { all: 'stand' }], law: ['國法§86Ⅰ', '國法§86Ⅲ'], text: '「起立！」所有的人都站了起來。只有你們九個人，已經知道答案。', next: 'N4.say.020' },
   { id: 'N4.say.020', cam: 'chief', who: 'presiding', law: ['國法§86Ⅱ'], text: '主文：{f.j5.main.a}', next: 'N4.say.030' },
   { id: 'N4.say.030', if: { flag: 'f.j5.main.b' }, cam: 'chief', who: 'presiding', text: '{f.j5.main.b}', next: 'N4.say.040' },
   { id: 'N4.say.040', cam: 'c5View', law: ['國法§86Ⅱ'], text: '那幾個字落下來的時候，你在看誰？',
@@ -195,18 +196,19 @@ export const nodes: Node[] = [
   { id: 'N4.say.065', if: both(is('look', 'yi'), no(found)), cam: 'cVictim', who: 'daughter', text: '那……是誰做的？', next: 'N4.say.070' },
   { id: 'N4.say.070', if: is('look', 'down'), cam: 'c5View', text: '指甲縫裡還有一點綠色，是上個星期剪花留下來的。你一直看著它。', next: 'N4.say.080' },
   { id: 'N4.say.080', if: no(found), cam: 'chief', who: 'presiding', law: ['國法§86Ⅱ'], text: '羅小姐，這不是說我們知道他沒有做，是證據還不足以證明。對不起，沒有給你答案。', next: 'N4.say.090' },
-  { id: 'N4.say.090', if: found, cam: 'chief', who: 'presiding', law: ['國法§86Ⅱ'], text: '意思是：我們認為證據足夠。羅永峻、何素雲的名字，會好好寫在判決書裡。', next: 'N4.bye.010' },
+  { id: 'N4.say.090', if: both(luo, he), cam: 'chief', who: 'presiding', law: ['國法§86Ⅱ'], text: '意思是：我們認為證據足夠。羅永峻、何素雲的名字，會好好寫在判決書裡。', next: 'N4.say.095' },
+  { id: 'N4.say.095', if: both(found, no(both(luo, he))), cam: 'chief', who: 'presiding', law: ['國法§86Ⅱ'], text: '意思是：其中一位被害人的部分，證據足夠；另一位的部分，證據還不夠。', next: 'N4.bye.010' },
 
   // ── 說再見 ──
   { id: 'N4.bye.010', fade: true, scene: 'briefing', cam: 'mtChief', step: '說再見', stage: table(), who: 'presiding_plain', law: ['國法§38①', '國法§85Ⅰ', '國法§97Ⅰ'], text: '各位的工作結束了。心得可以說，法庭上公開的事可以說。誰說了什麼、怎麼投，永遠不能說。', next: 'N4.bye.020' },
   { id: 'N4.bye.020', cam: 'meet3', who: 'citizen_3', text: '所以，我到最後也不知道你們叫什麼名字。', next: 'N4.bye.030' },
   { id: 'N4.bye.030', cam: 'meet6', who: 'citizen_6', text: '5 號，謝謝你。你家水管壞了，打電話給——喔，我不能說。', next: 'N4.bye.040' },
-  { id: 'N4.bye.040', cam: 'mtView', text: '大家都笑了，這是五天來的第一次。然後一個一個走出去，沒有人說再見。', next: 'N4.home.010' },
+  { id: 'N4.bye.040', cam: 'mtView', text: '大家都笑了，這是認識以來的第一次。然後一個一個走出去，沒有人說再見。', next: 'N4.home.010' },
 
   // ── 回到花店 ──
   { id: 'N4.home.010', fade: true, scene: 'flower', cam: 'fsBoss', step: '花店', date: '2027-06-15 10:10', stage: [...shop, { put: 'florist', seat: 'fsBoss' }], who: 'florist', law: ['國法§85Ⅰ', '國法§97Ⅰ'], text: '回來啦！我看到新聞了。所以是你決定的喔？裡面幾個人說有罪、幾個人說沒有？',
     choices: [
-      { id: 'feel', text: '「投票的事不能說。不過我可以告訴你，那五天很不容易。」', verdict: 'ok', law: ['國法細則§19Ⅳ⑨', '國法§85Ⅰ'],
+      { id: 'feel', text: '「投票的事不能說。不過我可以告訴你，那幾天很不容易。」', verdict: 'ok', law: ['國法細則§19Ⅳ⑨', '國法§85Ⅰ'],
         why: '心得和公開的事可以說，評議的經過不能說。分得清楚，就不用一個人悶著。', set: [set('home', 'feel')], next: 'N4.home.020' },
       { id: 'vote', text: '「你不要跟別人說喔。我投的是……」', verdict: 'illegal', err: 'ERR_LEAK', law: ['國法§85Ⅰ', '國法§97Ⅰ'],
         why: '自己投的票也是評議秘密，說出去有刑責。知道了你的，別人就會開始猜其他八個人的。', set: [set('home', 'vote')], next: 'N4.home.030' },
@@ -261,7 +263,7 @@ export const docs: Doc[] = [
 ];
 
 const voted = (v: 'murder' | 'none'): Cond => is('my.luo', v);
-const heard = (k: Topic): string => NOTES[k].map(([, t]) => t).join('。') + '。';
+const heard = (k: Topic, quiet = false): string => NOTES[k].filter(([id]) => k !== 'gao' || (quiet ? ['turn2', 'bike', 'out2'] : ['turn', 'bike', 'out']).includes(id)).map(([, t]) => t).join('。') + '。';
 const told = (key: string): Cond => any(is(`say.${key}`, 'doubt'), is(`say.${key}`, 'sure'));
 export const ending: Ending = {
   truth: j5ending.truth,
@@ -274,6 +276,6 @@ export const ending: Ending = {
     { if: {}, text: '動手的是他。證據不夠，你們就不能判他有罪。羅以恩要的答案，還沒有人能給。' },
   ],
   close: '你只有九分之一。但是那九分之一，是你自己想出來的。',
-  record: (['car', 'ruan', 'cai', 'gao'] as const).map((k, i) => ({ who: ['第一天', '阮氏秋', '蔡萬壽', '高啟仁'][i]!, said: heard(k), wrote: `{f.n2.t.${k}}`, same: k === 'car' ? any(f('n3.trust', 'car'), f('n3.doubt', 'car')) : told({ ruan: 'two', cai: 'one', gao: 'four' }[k]) })),
+  record: (['car', 'ruan', 'cai', 'gao'] as const).map((k, i) => ({ who: ['第一天', '阮氏秋', '蔡萬壽', '高啟仁'][i]!, said: heard(k), wrote: `{f.n2.t.${k}}`, ...(k === 'gao' && { if: no(silent) }), same: k === 'car' ? any(f('n3.trust', 'car'), f('n3.doubt', 'car')) : told({ ruan: 'two', cai: 'one', gao: 'four' }[k]) })).concat([{ who: '高啟仁', said: heard('gao', true), wrote: '{f.n2.t.gao}', if: silent, same: told('four') }] as never),
   recordHead: { title: '你的筆記', note: '先列那一段時間你聽到的三句話，再列你寫下來的那一句。你只來得及寫一句，評議的時候也只記得那一句。', said: '聽到的', wrote: '寫下的', same: '評議時說了', other: '沒有說' },
 };

@@ -8,7 +8,8 @@
 //   web 'stop' | 'read' | 'hush'  3 號說他上網查了，當下怎麼處理    third ★ 'warn' 告誡後留下 | 'out' 解任，備位 2 號遞補 | 'ignored' 沒有處理
 // 這一章結束時，5 號的位子一定是 reserve_1；third 是 'out' 時，3 號的位子是 reserve_2。
 import type { Chapter, Cond, Doc, Effect, Node } from '../engine/types';
-import { nodes as j3, docs as j3docs } from './j3.ts';
+import { CITIZEN, weave } from './deck.ts';
+import { base as j3, docs as j3docs } from './j3.ts';
 import { chapter as k2, evidence } from './k2.ts';
 import { closed, nine, room } from './people.ts';
 import { reuse } from './reuse.ts';
@@ -33,7 +34,7 @@ const hearing = no(is('third', 'ignored'));                                   //
 const out5 = { citizen_5: null } as const, in5 = { citizen_5: null, reserve_1: 'citizen5' } as const, in35 = { ...in5, citizen_3: null, reserve_2: 'citizen3' } as const;
 const present = { put: 'defendant', seat: 'cDefendant' } as const;
 
-export const nodes: Node[] = [
+export const nodes: Node[] = weave([
   // ── 早上：5 號不能來 ──
   { id: 'K3.open.010', scene: 'office', cam: 'desk', light: 'day', step: '開庭前', date: '2027-06-09 08:20', set: [{ set: ['role', 'judge.presiding'] }],
     text: '六月九日早上，辦公室。離開庭還有四十分鐘，書記官敲門進來，表情不太對。', next: 'K3.open.020' },
@@ -175,7 +176,7 @@ export const nodes: Node[] = [
   { id: 'K3.fin.100', fade: true, scene: 'office', cam: 'desk', step: '第二天結束', date: '2027-06-09 17:10', stage: [{ clear: true }, { put: 'judge_a_plain', seat: 'deskLeft' }, { put: 'judge_b_plain', seat: 'deskRight' }], text: '國民法官都回家了。三位法官在辦公室看今天的筆錄。', next: 'K3.fin.110' },
   ...reuse(j3, 'J3.fin.110', 'J3.fin.135', 'K3'),
   { id: 'K3.fin.140', cam: 'deskLeft', who: 'judge_a_plain', text: '明天是鑑定人，還要訊問被告。他們問的問題，比我想的還要好。', next: 'END' },
-];
+], { chapter: 'K3', line: 'judge', cams: CITIZEN, ruan: ['ruan.010', 'ruan.340', { 'ruan.010': '螢幕那一邊，請阮氏秋先核對身分。通譯黎明珠也準備好了。', 'ruan.040': '黎明珠先具結，保證公正誠實地傳譯。阮氏秋在那邊念完結文，也簽了名。', 'ruan.041': '阮氏秋在那邊念完結文，簽了名。黎明珠看了你一眼，沒有人請他具結。', 'ruan.030': '螢幕裡一個人，應訊台前一個人。開始問之前，先做什麼？', 'ruan.110': '旁聽席有人舉起手機，對著螢幕裡的阮氏秋。', 'ruan.340': '大家的意見都記進筆錄。阮氏秋在病床上點了點頭，螢幕暗了下來。' }], cai: 'cai.060', gao: { after: ['gao.110', 'gao.145'], join: 'gao.150' }, alt: { 'gao.175': '……這個我也不回答。' } });
 
 const roll: Doc = { id: 'k3.roll', title: '國民法官的名單', for: ['presiding', 'judge_a', 'judge_b', 'clerk'],
   body: ['國民法官 1 號、2 號、4 號、6 號', { if: no(is('third', 'out')), text: '國民法官 3 號' }, { if: is('third', 'out'), text: '國民法官 3 號：解任，由備位 2 號遞補' }, { if: is('five', 'short'), text: '國民法官 5 號：急性腸胃炎，上午缺席' }, { if: is('five', 'replaced'), text: '國民法官 5 號：解任，由備位 1 號遞補' }, '一律稱呼代號，不寫姓名。'] };

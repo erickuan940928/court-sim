@@ -13,6 +13,7 @@
 //   end   'tell' | 'wait' | 'fake'      漏了最後陳述            last   'word' | 'plead' | 'gist'   最後的話怎麼記
 //   juror 'no' | 'hint' | 'guess'       4 號問你的看法
 import type { Chapter, Choice, Cond, Doc, Effect, Node, StageCue, Verdict } from '../engine/types';
+import { CITIZEN, weave } from './deck.ts';
 import { docs as before } from './c1.ts';
 import { nine as bench, room } from './people.ts';
 
@@ -36,7 +37,7 @@ type Option = [id: string, line: string, verdict: Verdict, law: string[], why: s
 /** 記筆錄的選項：按鈕上是要打進去的字 */
 const write = (key: string, who: string, next: string, options: Option[]): Choice[] => options.map(([id, line, verdict, law, why]) => ({ id, text: `「${line}」`, verdict, law, why, set: [set(key, id), set('t.' + key, who + line)], next }));
 
-export const nodes: Node[] = [
+export const nodes: Node[] = weave([
   // ── 6/8 第一天 ──
   { id: 'C2.open.010', scene: 'courtCitizen', cam: 'recView', light: 'day', step: '開庭以前', date: '2027-06-08 08:40', stage: [{ clear: true }, { write: null }], set: [{ set: ['role', 'clerk'] }, { set: ['route', 'citizen'] }, ...seed.map((e): Effect => ({ set: [`ev.${e}.investigated`, true] }))], text: '開庭前二十分鐘，法庭裡只有你。你打開一份新的筆錄，先打日期。', next: 'C2.open.020' },
   { id: 'C2.open.020', cam: 'recTop', stage: [{ write: '審判筆錄　116 年 6 月 8 日' }], law: ['刑訴§44Ⅰ①', '刑訴§44Ⅰ②', '國法§40Ⅰ'], text: '接著是今天到庭的人。法官、檢察官、你自己。六位國民法官和兩位備位，要怎麼寫？',
@@ -233,7 +234,7 @@ export const nodes: Node[] = [
   { id: 'C2.end.110', cam: 'chief', stage: [{ write: '辯論終結。退庭評議' }], who: 'presiding', law: ['國法§81', '國法§82Ⅰ'], text: '辯論終結。國民法官法庭退庭評議。', next: 'C2.end.120' },
   { id: 'C2.end.120', fade: true, cam: 'recView', date: '2027-06-11 15:50', stage: [{ clear: true }], set: [{ run: 'trialC' }, { run: 'paper' }], law: ['國法§85Ⅰ'], text: '九個人走進會議室，門關上了。你不能進去，裡面說的話，你一個字都不會知道。', next: 'C2.end.130' },
   { id: 'C2.end.130', cam: 'recTop', text: '法庭空了。四天的話，都在你的螢幕裡。', next: 'END' },
-];
+], { chapter: 'C2', line: 'clerk', cams: CITIZEN, ruan: ['ruan.010', 'ruan.140', { 'ruan.010': '第二天。阮氏秋在螢幕裡具結，通譯黎明珠在你旁邊。他說一句，黎明珠翻一句，你打一句。', 'ruan.100': '螢幕裡的阮氏秋低下頭，搖了搖頭。沒有人出聲。錄音機只錄到冷氣的聲音。' }], cai: 'cai.060', gao: { after: ['gao.020'], join: 'gao.045' } });
 
 const ME: Doc['for'] = ['clerk'];
 /** 已經打進去的那幾行 */
