@@ -14,7 +14,8 @@ import { nine } from './people.ts';
 import { chapter as s4, docs as before } from './s4.ts';
 
 export const chapter: Chapter = {
-  id: 'S5', title: '第五章　被告席', order: 5, line: 'defendant', after: 'S4', me: 'defendant',
+  id: 'S5', title: '第五章　被告席', order: 5, line: 'defendant', after: 'S4', me: 'defendant', route: 'citizen',
+  path: { if: { not: { eq: ['route', 'ordinary'] } }, note: '這件案子改由三位法官審理。這一章是國民法官一起審判的版本，可以改走這條路線，你在前面的其他決定都會保留。', go: '改由國民法官一起審判，進第五章', set: [{ set: ['route', 'citizen'] }] },
   brief: '三天的審判。你坐在被告席上，聽別人說那天晚上的事。輪到你的時候，要說什麼？',
   start: 'S5.open.010', date: '2027-06-08 08:50', audience: 0, cast: {},
   titles: { prosecutor: '檢察官', defender: '你的律師', witness_cai: '證人', witness_gao: '證人', witness_ruan: '證人', daughter: '訴訟參與人' },
@@ -234,7 +235,8 @@ export const nodes: Node[] = insert(weave([
 ], { chapter: 'S5', line: 'defendant', cams: CITIZEN, ruan: ['ruan.010', 'ruan.080', { 'ruan.010': '阮氏秋在螢幕裡具結了。聲音慢了半秒，他沒有看鏡頭。' }], cai: 'cai.020', gao: { after: [], join: 'gao.030' }, alt: { 'gao.020': '（辯護人拿出通聯紀錄）……這一題我不回答。講了，會害到我自己。', 'gao.030': '他滿頭是汗，九個人都盯著他看。你知道他只是在怕，不是他做的。', 'gao.060': '……這個我也不回答。' } }), 'S5', 'defendant', CITIZEN, [{ card: 'coat', before: 'ev.100' }, { card: 'lane', before: 'gao.090' }]);
 
 const ME: RoleId[] = ['defendant'];
-export const docs: Doc[] = [...before,
+export const docs: Doc[] = [...before.filter((d) => !/^s4\.(stand3|trio)$/.test(d.id)),   // 這兩份只有三位法官那條路才有（h5.ts）
+ 
   { id: 's5.heard', title: '這三天我聽到的', for: ME, if: { flag: 'f.s5.ruan' }, body: ['扳手：三個人的 DNA。', { if: coat, text: '外套：袖口有羅永峻的血。' }, '阮氏秋：聽到「你不要逼我」，隔天收到我的訊息。', { if: was('s3.note', 'yes'), text: '檢察官提了那張紙條。' }, { if: { flag: 'f.s5.gao' }, text: '蔡萬壽：十點出頭聽到吵架，十點四十分左右有人離開，沒看到臉。' }, { if: { all: [{ flag: 'f.s5.gao' }, { not: silent }] }, text: '高啟仁：他去過後巷，說是買菸。' }, { if: { all: [{ flag: 'f.s5.gao' }, silent] }, text: '高啟仁：問到那天晚上，他拒絕回答。' }] },
   { id: 's5.said', title: '我在法庭上說的', for: ME, if: { flag: 'f.s5.talk' }, body: [{ if: guilty, text: '我承認了。' }, { if: no(guilty), text: '我不承認殺人。' }, { if: is('coat', 'held'), text: '外套：我說是扶他的時候沾到的。' }, { if: is('how', 'plan'), text: '我說，我想了兩個月。' }, { if: is('how', 'sudden'), text: '我說，是吵起來一時衝動。' }, { if: is('how', 'made'), text: '我說我打了他。細節我答不出來。' }, { if: is('why', 'fear'), text: '119：我按了，沒有撥出去。' }, { if: is('talk', 'mute'), text: '訊問的時候，我沒有回答。' }] },
 ];

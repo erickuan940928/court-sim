@@ -23,7 +23,7 @@ export type SeatId =            // SCENES.md S1
   | 'hallJudgeA' | 'hallJudgeB' | 'hallClerk' | 'hallProsecutor' | 'hallDefender' | 'asked' | `hall${number}`
   | `citizen${number}` | 'judgeA' | 'chief' | 'judgeB' | 'reserve1' | 'reserve2' | 'cProsecutor' | 'cParticipant' | 'cCompanion' | 'cDefender' | 'cDefendant' | 'cBailiff'
   | `meet${number}` | 'meetJudgeA' | 'meetJudgeB'
-  | `guest${number}`                                // P8b：國民法官法庭的旁聽席，guest1～guest6
+  | `guest${number}`                                // P8b：國民法官法庭的旁聽席，guest1～guest6；guest7 是一般法庭的（P16e）
   | 'plantLeft' | 'plantRight' | 'inqClerk' | 'inqDefendant' | 'inqDefender' | 'inqBailiff' | 'inqProsecutor' | 'stDefendant' | 'stPolice' | 'prInmate' | 'prGuard' | 'chInmate' | 'chDoctor' | 'chGuard' | 'chClerk' | 'jvDefendant' | 'jvDoor' | 'jvGuard' | 'shCai' | 'wkLuo' | 'wkHe' | 'wkRuan' | 'hoPolice' | 'ssPolice' | 'ssLawyer' | 'ssDoor' | 'hdBailiff' | 'inGuard' | 'ceMate' | 'ceGuard' | 'jsSeat' | 'vwWife' | 'pmSeat' | 'crVisitor' | 'fsBoss' | 'hallChief' | 'meetChief'   // P10a、P10b：印刷廠、偵查庭，位置在 rooms-inv.ts
   | 'deskLeft' | 'deskRight';                       // 辦公室裡站在書桌對面，左右是玩家看過去的左右
 export type CamId =             // SCENES.md S7
@@ -55,7 +55,7 @@ export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nerv
 // 同一個物件寫了好幾個鍵，就是全部都要成立。路徑用點分隔，例：'ev.E4.admitted'
 export interface Cond { all?: Cond[]; any?: Cond[]; not?: Cond; flag?: string; eq?: [string, unknown]; gte?: [string, number] }
 export interface Effect { set?: [string, unknown]; add?: [string, number]; log?: string; run?: RuleId }   // log＝寫一行進紀錄；run（P7）＝呼叫 src/rules/verdict.ts 的 run[名稱](state)，再套用它回傳的 Effect
-export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final' | 'trialD' | 'routeD' | 'routeA' | 'askS' | 'trialS' | 'trialC' | 'askN' | 'trialN' | 'dayN' | 'deathN' | 'sealN';   // P7；trial、final 是檢察官線（P10f），trialD 是辯護人線（P12f）
+export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final' | 'trialD' | 'routeD' | 'routeA' | 'routeS' | 'askS' | 'trialS' | 'trialC' | 'askN' | 'trialN' | 'dayN' | 'deathN' | 'sealN';   // P7；trial、final 是檢察官線（P10f），trialD 是辯護人線（P12f）
 export type VoteId = 'luo' | 'he' | 'penLuo' | 'penHe' | 'death' | 'total';   // P7：表決的題目
 
 export type StageCue =

@@ -302,7 +302,7 @@ function playBefore(book: Book, story: Story, random: () => number, loose: numbe
   const before = chapterBefore(book, story.chapter);
   if (!before) return undefined;
   const carry = playBefore(book, before, random, loose, deck);
-  let step = start(book, before.chapter.id, { random: before.chapter.line === 'clerk' ? random : () => 0, // 書記官線的判決看這一章的亂數（P14c）
+  let step = start(book, before.chapter.id, { random: ['clerk', 'defendant'].includes(before.chapter.line ?? '') ? random : () => 0, // 書記官線的判決看這一章的亂數（P14c）；被告線有些格要特定的真相才會出現（P16e）
     ...(carry && { carry }), ...(deck && { deck }) });
   for (let k = 0; k < LIMIT && step.node; k++) {
     const pick = wander(step, random, loose);
@@ -330,7 +330,7 @@ export function walkTo(book: Book, target: string, plays = 20000): Step | undefi
     const loose = LOOSE[(i >> 1) % LOOSE.length]!;
     if (i % 8 === 1) { const s = before(book, story, i >> 3); if (s) pool.push(s); }
     const carry = i % 2 ? pool[Math.floor(random() * pool.length)] : undefined;
-    let step = start(book, story.chapter.id, { random: () => 0, ...(carry && { carry }), ...(!carry && i & 4 && { deck: EVERY }) });
+    let step = start(book, story.chapter.id, { random: story.chapter.line === 'defendant' && i > 8 ? random : () => 0, ...(carry && { carry }), ...(!carry && i & 4 && { deck: EVERY }) });
     for (let k = 0; k < LIMIT; k++) {
       if (step.entered.includes(target)) return step;
       if (!step.node) break;

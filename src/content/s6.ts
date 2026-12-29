@@ -18,7 +18,7 @@ import { nine } from './people.ts';
 import { chapter as s5, docs as before } from './s5.ts';
 
 export const chapter: Chapter = {
-  id: 'S6', title: '第六章　最後陳述', order: 6, line: 'defendant', after: 'S5', me: 'defendant', ending: true,
+  id: 'S6', title: '第六章　最後陳述', order: 6, line: 'defendant', after: 'S5', me: 'defendant', ending: true, route: 'citizen', path: { ...s5.path!, go: '改由國民法官一起審判，進第六章' },
   brief: '最後一次說話的機會。然後，九個人會決定你剩下的人生。',
   start: 'S6.turn.010', date: '2027-06-11 08:40', audience: 0, cast: {},
   titles: { prosecutor: '檢察官', defender: '你的律師', defender_plain: '你的律師', daughter: '訴訟參與人', clerk_inv: '書記官', expert_fang: '法醫師' },
@@ -293,7 +293,7 @@ export const nodes: Node[] = vary([
     ] },
   { id: 'S6.free.100', if: both(mine, is('door', 'tell')), cam: 'wkHe', who: 'daughter', text: '……我等這句話，等了四百八十九天。你知道我會去跟檢察官說吧？', next: 'S6.free.103' },
   { id: 'S6.free.103', if: both(mine, is('door', 'tell')), cam: 'wkHe', text: '你說你知道。你把工廠的鑰匙放在他手上。', next: 'S6.free.105' },
-  { id: 'S6.free.105', if: both(notMine, is('door', 'tell')), cam: 'wkHe', who: 'daughter', text: '後門……。那扇門，我叫我爸修了好幾次。', next: 'S6.free.110' },
+  { id: 'S6.free.105', if: both(notMine, is('door', 'tell')), cam: 'wkHe', who: 'daughter', text: '後門……。那扇門，我催我爸修了好幾次。', next: 'S6.free.110' },
   { id: 'S6.free.110', if: is('door', 'mute'), cam: 'wkHe', text: '他沒有再問。他走到後門，推了一下。鎖還是壞的。', next: 'S6.free.120' },
   { id: 'S6.free.120', if: is('door', 'lie'), cam: 'wkHe', text: '他點點頭，說了謝謝。你走出去的時候，覺得那兩個字比什麼都重。', next: 'S6.end.030' },
 

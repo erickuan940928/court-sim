@@ -55,7 +55,7 @@ const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 export const PLACES: Partial<Record<SceneId, { cams: readonly CamId[]; seats: readonly SeatId[] }>> = {
   court: {
     cams: (Object.keys(SEES) as CamId[]).filter((c) => ![...OFFICE, ...HALL, ...NINE, ...MEET, ...PLANT, ...INQUIRY, ...STATION, ...JAIL, ...PRISON, ...CHAMBER, ...SHOP, ...WORKS, ...CAR, ...HOTEL, 'room', 'clerkRoom', 'crVisitor', 'crTop', 'flower', 'fsBoss', 'fsTop', 'myRoom', 'myTop', 'myWindow', 'hlView', 'hlChief', 'mtView', 'mtChief', 'rvView', 'rvTop', 'c5View', 'c5Top'].includes(c)),
-    seats: ['presiding', 'judgeLeft', 'judgeRight', 'clerk', 'interpreter', 'prosecutor', 'participant', 'companion', 'defender', 'defendant', 'witness', 'specialInterpreter', 'waiting', 'bailiff'],
+    seats: ['presiding', 'judgeLeft', 'judgeRight', 'clerk', 'interpreter', 'prosecutor', 'participant', 'companion', 'defender', 'defendant', 'witness', 'specialInterpreter', 'waiting', 'bailiff', 'guest7'],
   },
   detentionCourt: { cams: ['room', 'screen', 'bench', 'defense', 'prosecutor', 'defender', 'defendant', 'clerk', 'bailiff', 'presiding'], seats: ['presiding', 'clerk', 'prosecutor', 'defender', 'defendant', 'bailiff'] },
   office: { cams: OFFICE, seats: ['deskLeft', 'deskRight'] },

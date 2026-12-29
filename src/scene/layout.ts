@@ -49,6 +49,7 @@ export const SEATS = {
   specialInterpreter: { at: [0.7, 0, -2.6], turn: TO_BENCH, face: STAND },
   waiting: { at: [2, 0, -0.6], turn: TO_BENCH, face: SIT },
   bailiff: { at: [-4.9, 0, -2.2], turn: TO_RIGHT, face: STAND },
+  guest7: { at: [-3.4, 0, 2.4], turn: TO_BENCH, face: SIT }, // 旁聽長椅第一排，被告線給太太坐（P16e）
   // 法官辦公室：站在書桌對面
   deskLeft: { at: [0.38, 0, 0.8], turn: TO_BENCH, face: STAND },
   deskRight: { at: [-0.38, 0, 0.8], turn: TO_BENCH, face: STAND },

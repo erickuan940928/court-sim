@@ -88,7 +88,7 @@ const LINES = [
   { line: undefined, name: '法官', about: '三位法官、國民法官兩條路線，都玩得到結局', groups: [[undefined, '共同的章節'], ['ordinary', '由三位法官審理'], ['citizen', '由國民法官一起審判']] },
   { line: 'prosecutor', name: '檢察官', about: '共六章，第五章起有兩條路線', groups: [[undefined, '共同的章節'], ['citizen', '由國民法官一起審判'], ['ordinary', '由三位法官審理']] },
   { line: 'defender', name: '辯護人', about: '共六章，第五章起有兩條路線', groups: [[undefined, '共同的章節'], ['citizen', '由國民法官一起審判'], ['ordinary', '由三位法官審理']] },
-  { line: 'defendant', name: '被告', about: '共六章，玩得到結局', groups: [[undefined, '']] },
+  { line: 'defendant', name: '被告', about: '共六章，第五章起有兩條路線', groups: [[undefined, '共同的章節'], ['citizen', '由國民法官一起審判'], ['ordinary', '由三位法官審理']] },
   { line: 'clerk', name: '書記官', about: '共三章，玩得到結局', groups: [[undefined, '']] },
   { line: 'juror', name: '國民法官', about: '共四章，玩得到結局', groups: [[undefined, '']] },
 ] as const;
