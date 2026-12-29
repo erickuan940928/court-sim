@@ -27,6 +27,8 @@ export function vary(source: Node[], list: [id: string, cond: Cond, text: string
   for (const [id, cond, text, more] of list) {
     const n = out.find((x) => x.id === id); if (!n) throw new Error(`沒有這一格：${id}`);
     const { set, ...rest } = n, swap: Node = { ...rest, ...more, id: id + 'x', text, ...(set && !more?.set && { set }), if: n.if ? { all: [n.if, cond] } : cond };
+    // 沒走到的那一格會照自己的 next 往下走，所以 next 要留原來的；改走別處只寫在 branch（P16c 修正）
+    if (n.next && swap.next && swap.next !== n.next) { swap.branch = [{ if: cond, to: swap.next }]; swap.next = n.next; }
     n.if = n.if ? { all: [n.if, { not: cond }] } : { not: cond }; n.next = swap.id; out.splice(out.indexOf(n) + 1, 0, swap);
   }
   return out;

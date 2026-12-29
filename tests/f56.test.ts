@@ -24,6 +24,10 @@ describe('辯護人線：三位法官審理', () => {
     let n = 0; for (let i = 0; i < 400; i++) if (endOf(four(APPLY, Math.floor(i * 104729))).route === 'ordinary') n++; expect(n).toBeGreaterThan(140); expect(n).toBeLessThan(260);
     const words = yes.map((x) => x.node?.text ?? '').slice(path(yes).indexOf('nine.150')).join(''); expect(words.replace('不用選任國民法官，明天就開庭', '')).not.toMatch(/國民法官|九個人/); expect(mine(yes)).toEqual({ errors: [], flaws: 0 });
   });
+  it('國民法官那條路：不管選了哪些證據，都會遇到「要不要先讓檢察官知道」（P16c 修正）', () => {
+    for (const pick of ['fine', 'thin', 'mud']) { for (const court of ['mine', 'stay']) expect(path(four({ 'nine.010': court, 'pick.010': pick }, 0)), pick).toContain('show.010');
+      const p = path(four({ ...APPLY, 'pick.010x': pick }, 5)); expect(p, pick).not.toContain('show.010'); expect(p, pick).toContain('pre.010x'); }
+  });
   it('四、五、六章接得起來；整條路都沒有國民法官，也沒有國民法官法專用的條號', () => {
     expect(chapterAfter(BOOK, four(APPLY, 5).at(-1)!.game)?.chapter.id).toBe('F5'); expect(chapterAfter(BOOK, four(APPLY, 0).at(-1)!.game)?.chapter.id).toBe('D5');
     expect(chapterAfter(BOOK, five().steps.at(-1)!.game)?.chapter.id).toBe('F6'); expect(chapterAfter(BOOK, six().steps.at(-1)!.game)).toBeUndefined();
