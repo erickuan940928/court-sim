@@ -233,6 +233,7 @@ const ENDINGS: Record<string, (s: State) => string[]> = {
   F6: (s) => [...decided(s), ...(test({ flag: 'f.j5.up' }, s) ? [] : ['沒有上級審的結果'])],
   D6: (s) => [...decided(s), ...(test({ flag: 'f.j5.up' }, s) ? [] : ['沒有上級審的結果'])],
   A6: (s) => [...decided(s), ...(test({ flag: 'f.a6.end' }, s) ? [] : ['沒有判決確定後的結果'])],
+  G6: (s) => [...decided(s), ...(test({ flag: 'f.a6.end' }, s) ? [] : ['沒有判決確定後的結果'])],
 };
 
 /** 表決板上寫了幾個人：「1～3 號、5 號、葉沛琪」是五個 */

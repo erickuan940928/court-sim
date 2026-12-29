@@ -18,7 +18,7 @@ import { ending as j5ending } from './j5.ts';
 import { nine } from './people.ts';
 
 export const chapter: Chapter = {
-  id: 'A6', title: '第六章　論告到執行', order: 6, line: 'prosecutor', after: 'A5', me: 'prosecutor', ending: true,
+  id: 'A6', title: '第六章　論告到執行', order: 6, line: 'prosecutor', after: 'A5', me: 'prosecutor', ending: true, route: 'citizen', path: { ...a5.path!, go: '改由國民法官一起審判，進第六章' },
   brief: '你是公訴檢察官梁書瑜。說出你的結論，等待判決，決定要不要上訴，最後指揮執行。',
   start: 'A6.argue.010', date: '2027-06-11 09:00', audience: 0, cast: {},
   titles: { prosecutor: '檢察官', defender: '辯護人', daughter: '訴訟參與人', expert_fang: '法醫師' },
@@ -192,7 +192,7 @@ export const nodes: Node[] = vary([
   { id: 'A6.up.050', if: is('up', 'crowd'), cam: 'deskRight', set: [set('up', 'stop')], who: 'clerk_inv', law: ['刑訴§361Ⅱ'], text: '檢察官，上訴狀的理由欄是空的。這樣送出去，會被退回來補。……還是算了？', next: 'A6.up.060' },
   { id: 'A6.up.060', if: is('up', 'stop'), cam: 'deskLeft', who: 'prosecutor', text: '我找過了，沒有找到能說服高等法院的錯誤。對不起，讓你失望了。', next: 'A6.up.070' },
   { id: 'A6.up.070', if: is('up', 'stop'), cam: 'deskLeft', who: 'daughter', text: '……謝謝你跟我說實話。至少，你不是連看都沒看。', next: 'A6.up.150' },
-  { id: 'A6.up.100', if: is('up', 'appeal'), cam: 'deskTop', stage: [{ lay: 'draft', at: 'desk' }], law: ['刑訴§361Ⅱ', '國法§91', '國法§92Ⅰ'], text: '你打開空白的書狀。上訴理由要怎麼寫？', next: 'A6.up.150',
+  { id: 'A6.up.100', if: is('up', 'appeal'), cam: 'deskTop', stage: [{ lay: 'appealForm', at: 'desk' }], law: ['刑訴§361Ⅱ', '國法§91', '國法§92Ⅰ'], text: '上訴狀只寫了開頭。上訴理由要怎麼寫？', next: 'A6.up.150',
     choices: [
       { id: 'rule', text: '指出判決哪一段推理不合理，或哪個量刑情狀漏掉了。', verdict: 'ok', law: ['刑訴§361Ⅱ', '國法§92Ⅰ', '刑法§57'],
         why: '高等法院會尊重國民法官的判斷。要指出具體的錯誤，還要說明它影響了判決。', set: [set('ground', 'rule')], next: 'A6.up.120' },

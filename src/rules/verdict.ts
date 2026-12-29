@@ -213,7 +213,7 @@ export function mainText(s: Facts): string[] {
 }
 
 // ── 上級審（G5）──
-export type Ground = 'basis' | 'taint' | 'silence' | 'charge' | 'balancing' | 'death' | 'counsel' | 'final' | 'renewal' | 'evidence' | 'reason' | 'thin' | 'court' | 'selection' | 'sway' | 'flaw' | 'clean';
+export type Ground = 'basis' | 'taint' | 'silence' | 'charge' | 'balancing' | 'death' | 'counsel' | 'final' | 'renewal' | 'evidence' | 'reason' | 'thin' | 'rethink' | 'court' | 'selection' | 'sway' | 'flaw' | 'clean';
 export interface Appeal { how: 'dismiss' | 'quash' | 'remand'; ground: Ground; law: string[]; why: string; result: string; crimes: Record<Victim, Crime>; total: Pen | null; death: boolean }
 const WHY: Record<Ground, [string, string[]]> = {
   basis: ['第一審拿不能用的證據認定事實，違背法令。', ['刑訴§155Ⅱ']],
@@ -228,6 +228,7 @@ const WHY: Record<Ground, [string, string[]]> = {
   evidence: ['對被告有利的證據應該調查，第一審卻沒有調查。', ['刑訴§379⑩', '刑訴§163-2Ⅱ']],
   reason: ['有利被告的證據為什麼不採，判決書沒有說明，理由不完備。', ['刑訴§379⑭', '刑訴§310②']],
   thin: ['外套排除以後，剩下的證據還不能讓人沒有合理的懷疑。', ['刑訴§154Ⅱ', '刑訴§301Ⅰ']],
+  rethink: ['第一審把每一項證據分開來看。血跡、監視器和訊息合在一起判斷，已經沒有合理的懷疑。', ['刑訴§155Ⅰ', '刑訴§369Ⅰ']],
   court: ['參與審判的人數不足，法院的組織不合法。', ['刑訴§379①', '國法§92Ⅱ②']],
   selection: ['國民法官的選任違反規定，影響了法庭的組成。', ['國法§92Ⅱ⑤']],
   sway: ['國民法官可能受到不當的影響，判決不能維持。', ['國法§92Ⅰ']],
@@ -245,7 +246,7 @@ export function appeal(s: Facts): Appeal {
     const base = { how, ground, why: WHY[ground][0], law: WHY[ground][1], death };
     if (how === 'dismiss') return { ...base, result: '上訴駁回，維持第一審的判決。', crimes, total: sum };
     if (how === 'remand') return { ...base, result: '原判決撤銷，發回第一審法院重新審判。', crimes, total: null };
-    if (!guilty && ground === 'balancing') return { ...base, result: '原判決撤銷。改判沈柏舟犯殺人罪，共二罪，各處有期徒刑十五年，應執行二十四年。', crimes: { luo: 'murder', he: 'murder' }, total: 24 };
+    if (!guilty && (ground === 'balancing' || ground === 'rethink')) return { ...base, result: '原判決撤銷。改判沈柏舟犯殺人罪，共二罪，各處有期徒刑十五年，應執行二十四年。', crimes: { luo: 'murder', he: 'murder' }, total: 24 };
     if (!guilty) return { ...base, result: '原判決撤銷。高等法院補正程序，重新判決，結果還是無罪。', crimes, total: null };
     if (weighed) return { ...base, result: `原判決撤銷。${ground === 'thin' ? '' : '扣掉不能用的部分，剩下的證據不足以認定有罪，'}改判沈柏舟無罪。`, crimes: { luo: 'none', he: 'none' }, total: null };
     if (death) return { ...base, result: '原判決撤銷。改判無期徒刑，褫奪公權終身。', crimes, total: 'life' };
@@ -270,6 +271,8 @@ export function appeal(s: Facts): Appeal {
   if (any('REASON_CONTRADICTION')) return end('quash', 'reason');
   if (citizen && (guilty || !s.f.a6) && any('PREJUDICE', 'EXCLUDED_MENTION')) return end('quash', 'sway');
   if (!citizen && guilty && weighed) return end('quash', 'thin');               // 通常程序的二審是覆審，可以重新評價證據
+  // 差一票的無罪：檢察官上訴時指得出哪一段推理有問題，第二審重新評價，改判有罪（P16d，CASE C45）
+  if (!citizen && !guilty && s.f.a6?.up === 'appeal' && s.f.a6.ground === 'rule' && s.f.a6.stance === 'guilty' && used(s, 'E4') && s.f.card?.coat !== 'open' && total(s) === YE) return end('quash', 'rethink');
   const trialOnly = s.f.d6 || s.f.s6 || s.f.c2 || s.f.n4 ? [] : s.role?.startsWith('prosecutor') ? s.choices.filter(c => /^A[56]\./.test(c.node ?? '')) : s.choices;   // 檢察官線：偵查中的瑕疵不是審理的瑕疵。辯護人線：辯護人做不好，不是法院的瑕疵
   return end('dismiss', trialOnly.some(c => c.verdict === 'flaw' || c.verdict === 'illegal') ? 'flaw' : 'clean');
 }
@@ -289,7 +292,7 @@ export function guiltA(s: Facts): number {
 export const shiftA = (s: Facts) => (s.f.a6?.stance === 'doubt' ? -3 : s.f.a6?.gao === 'face' ? 0 : -1) - (s.f.a4?.prep === 'coach' ? 1 : 0);
 /** 這條線的審判長是 NPC。有罪門檻 6；檢察官求處死刑或無期徒刑時主張無期徒刑，否則十五年 */
 const CHIEF = 6;
-const trial = (s: Facts) => decide(s, guiltA(s), shiftA(s), s.f.a6?.ask, s.f.a6?.why === 'full');
+const trial = (s: Facts) => (s.route === 'ordinary' ? decideThree : decide)(s, guiltA(s), shiftA(s), s.f.a6?.ask, s.f.a6?.why === 'full');
 /** 玩家不參加評議時，九個人怎麼決定。檢察官線、辯護人線共用 */
 function decide(s: Facts, guilt: number, shift: number, ask: string | undefined, full: boolean): Effect[] {
   const n = guilt + shift;
@@ -303,13 +306,17 @@ function decide(s: Facts, guilt: number, shift: number, ask: string | undefined,
   return [...day, set('sentence', { luo: pen, he: pen, total: sum }), set('f.j5', { ...base, rights: r ? 'some' : 'whole', hour: '15:00' }), ...days('2027-06-14')];
 }
 /** 三位法官審理時（P16c，CASE C44）：葉沛琪 5 分、審判長 6 分、莊惟中 7 分以上認為有罪，兩票就決定。辯論終結以後另外定期日宣判 */
-function decideThree(_s: Facts, guilt: number, shift: number, ask: string | undefined, _full: boolean): Effect[] {
+function decideThree(s: Facts, guilt: number, shift: number, ask: string | undefined, full: boolean): Effect[] {
   const n = guilt + shift, vote = <T>(...of: T[]) => of.map((x) => ({ judge: true, of: x })), crime = crimeOf(vote<Crime>(...[YE, CHIEF, ZHUANG].map((line): Crime => n >= line ? 'murder' : 'none')));
   const first = [set('score.guilt', guilt), set('verdict', { luo: crime, he: crime })], base = { shift, forfeit: 'none', hour: '10:00' }, date = days('2027-06-04');
   if (crime === 'none') return [...first, set('sentence', {}), set('f.j5', base), ...date];
-  const pen = penOf(vote<Pen>('life', ask === 'life' ? 'life' : 15, 15)), r = typeof pen === 'number' ? range(pen, pen) : null, sum: Pen = r ? penOf(vote<Pen>(within(r, RATE.ye), within(r, J[5].rate), within(r, RATE.zhuang))) : pen;
+  // 死刑：檢察官求處死刑、理由說得完整，憲判8 的條件都有，而且三個人都同意（莊惟中也認為有罪）
+  const death = ask === 'death' && deathNo({ ...s, score: { guilt }, f: { ...s.f, j5: { shift, reasons: full ? 'full' : 'short' } } }) === '';
+  const pen = death ? 'death' as Pen : penOf(vote<Pen>('life', ask === 'life' || ask === 'death' ? 'life' : 15, 15)), r = typeof pen === 'number' ? range(pen, pen) : null, sum: Pen = r ? penOf(vote<Pen>(within(r, RATE.ye), within(r, J[5].rate), within(r, RATE.zhuang))) : pen;
   return [...first, set('sentence', { luo: pen, he: pen, total: sum }), set('f.j5', { ...base, rights: r ? 'some' : 'whole' }), ...date];
 }
+/** 檢察官線：辯護人有沒有聲請、法院准不准，每局不同：四分之一沒有聲請，四分之二准許，四分之一駁回。亂數是 0 時沒有聲請（P16d，CASE C45） */
+const routeA = (s: Facts): Effect[] => [set('f.a4.move', (['none', 'yes', 'no', 'yes'] as const)[Math.floor((s.seed ?? 0) / 5) % 4]!)];
 /** 辯護人聲請不行國民參與審判：理由具體，每局不同，一半一半；不具體一定不准 */
 const routeD = (s: Facts): Effect[] => [set('f.d4.grant', s.f.d4?.fact === 'full' && Math.floor((s.seed ?? 0) / 5) % 2 === 1)];
 // ── 辯護人線（P12f，CASE C28）：玩家是辯護人，不參加評議。檢察官一律求處無期徒刑 ──
@@ -345,8 +352,8 @@ const trialC = (s: Facts) => { const { shift, ask } = dice(s); return decide(s, 
 /** 確定以後要執行什麼 */
 function finalOf(s: Facts): 'free' | 'years' | 'life' | 'death' {
   const guilty = s.verdict!.luo !== 'none', a = guilty || s.f.a6?.up === 'appeal' ? appeal(s) : null;
-  if (!guilty || a!.crimes.luo === 'none') return 'free';
-  return a!.total === 'death' ? 'death' : a!.total === 'life' ? 'life' : 'years';
+  if (!a || a.crimes.luo === 'none') return 'free';
+  return a.total === 'death' ? 'death' : a.total === 'life' ? 'life' : 'years';
 }
 
 /** 結局頁第一段：主文，三個審級各自的結果，補充說明（ENGINE G6） */
@@ -375,6 +382,8 @@ function epilogueA(s: Facts) {
   const guilty = s.verdict!.luo !== 'none', first = { court: '第一審　澄安地方法院', date: s.f.j5.day as string, result: mainText(s).join(''), why: '', law: [] as string[] };
   if (!guilty && s.f.a6.up !== 'appeal') return { courts: [first], notes: ['檢察官沒有上訴，判決確定。'], law: ['刑訴§349'] };
   const a = appeal(s), second = { court: '第二審　高等法院', date: '2027-12-17', result: a.result, why: a.why, law: a.law };
+  const again = ['由三位法官審理的案件，第二審可以重新評價證據。'];
+  if (a.ground === 'rethink') return { courts: [first, second, { court: '第三審　最高法院', date: '2028-04-14', result: '沈柏舟的上訴駁回，有罪確定。', why: '第一審無罪、第二審改判有罪，被告還可以上訴一次。最高法院沒有找到違背法令的地方。', law: ['刑訴§376Ⅰ', '刑訴§377'] }], notes: again, law: ['刑訴§369Ⅰ'] };
   if (!guilty) return { courts: [first, second], notes: ['第二審維持無罪以後，再上訴的理由限制得更嚴。檢察官沒有再上訴，判決確定。'], law: ['速審法§9Ⅰ'] };
   const death = a.total === 'death', run = s.f.a6.run as string | undefined;
   const last = !death || !run ? [] : [run === 'done' ? { court: '執行', date: '2028-11-16', result: '法務部令准之後，在監獄執行死刑。', why: '', law: ['刑訴§461', '刑訴§462'] }
@@ -485,6 +494,7 @@ export const run: Record<RuleId, (s: Facts) => Effect[]> = {
   trial,
   trialD,
   routeD,
+  routeA,
   /** 被告線：檢察官求什麼刑 */
   askS: s => [set('f.s6.ask', askOf(s))],
   trialS,

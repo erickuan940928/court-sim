@@ -15,7 +15,8 @@ import { CITIZEN, happened, insert, weave } from './deck.ts';
 import { nine } from './people.ts';
 
 export const chapter: Chapter = {
-  id: 'A5', title: '第五章　法庭上', order: 5, line: 'prosecutor', after: 'A4', me: 'prosecutor',
+  id: 'A5', title: '第五章　法庭上', order: 5, line: 'prosecutor', after: 'A4', me: 'prosecutor', route: 'citizen',
+  path: { if: { not: { eq: ['route', 'ordinary'] } }, note: '這件案子改由三位法官審理。這一章是國民法官一起審判的版本，可以改走這條路線，你在前面的其他決定都會保留。', go: '改由國民法官一起審判，進第五章', set: [{ set: ['route', 'citizen'] }] },
   brief: '你是公訴檢察官梁書瑜。三天的審判，換你向國民法官說明、詰問證人，也要決定什麼時候提出異議。',
   start: 'A5.open.010', date: '2027-06-08 09:00', audience: 0, cast: {},
   titles: { prosecutor: '檢察官', defender: '辯護人', witness_cai: '證人', witness_gao: '證人', witness_ruan: '證人', daughter: '訴訟參與人' },
