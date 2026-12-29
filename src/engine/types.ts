@@ -48,6 +48,7 @@ export type ItemId = 'wrench' | 'coat' | 'boxes' | 'lunch' | 'badIndictment' | '
   | 'judgment' | 'appeal' | 'bail' | 'files' | 'caseFile' | 'noteRefuse' | 'noteAppeal'
   | 'no07' | 'no12' | 'no19' | 'no23' | 'no28' | 'no31' | 'drawBox' | 'drawn3' | 'drawn6' | 'drawn8' | 'lunches' | 'webPost' | 'slips'
   | 'bankCard' | 'mailSlip' | 'cardCharge' | 'bankOut' | 'bankLeft' | 'loanChat'   // P17a：提款卡、寄件單、起訴書、交易明細（領光／還有錢）、和貸款專員的對話
+  | 'chatAsk' | 'chatLoan' | 'oldLoan' | 'noLoan' | 'reportSame' | 'reportLate' | 'suPaper' | 'dealPaper' | 'soloVerdict'   // P17b：完整對話（問過／只談貸款）、銀行回函（貸過／沒有）、報案紀錄（當天／四天後）、蘇玉琴的筆錄、調解筆錄、一位法官的判決
   | 'ledgerPage' | 'labPaper'                    // P16b：帳冊第四十三頁、外套第二次鑑定的報告
   | 'shoe' | 'hushPhone' | 'callPhone' | 'searchPaper' | 'arrestPaper' | 'scenePaper' | 'detainPaper' | 'pressPhone' | 'policyPaper' | 'chargePaper' | 'dropPaper' | 'orderPaper' | 'aidPhone' | 'execPaper' | 'stretcher' | 'lying' | 'hooded' | 'recorder' | 'execRecord' | 'wifePhone' | 'flightPaper' | 'threatPaper' | 'appealPaper' | 'letters' | 'requestPaper' | 'visitNote' | 'goods' | 'ledger' | 'talkPhone' | 'dialPhone' | 'ticketPhone' | 'homePhone' | 'carKey' | 'belongings' | 'uniform' | 'custodyPaper' | 'meal' | 'noteSlip' | 'newspaper' | 'pills' | 'handset' | 'deskPhone' | 'twoCharges' | 'servePaper' | 'noticePaper' | 'summonsPaper' | 'minutesBook' | 'verdictCopy' | 'appealForm' | 'petition' | 'audioPlayer' | 'surveyForm' | 'friendPhone' | 'groupPhone' | 'searchPhone' | 'motherPhone' | 'courtPhone' | 'notebook' | 'opinionPaper' | 'deathPaper' | 'newsCourt' | 'newsDeath' | 'lilies';       // P7b：放在桌上的東西
 export type PictureId = 'plan' | 'injury' | 'cctv' | 'talk' | 'hush' | 'threat' | 'policy' | 'receipt' | 'calls' | 'statementShen' | 'statementCai' | 'schedule' | 'openP' | 'openD' | 'issues' | 'flow' | 'terms' | 'video';   // P7b：法庭螢幕上的畫面
@@ -57,7 +58,7 @@ export type AnimId = 'sit' | 'stand' | 'nod' | 'shake' | 'read' | 'calm' | 'nerv
 // 同一個物件寫了好幾個鍵，就是全部都要成立。路徑用點分隔，例：'ev.E4.admitted'
 export interface Cond { all?: Cond[]; any?: Cond[]; not?: Cond; flag?: string; eq?: [string, unknown]; gte?: [string, number] }
 export interface Effect { set?: [string, unknown]; add?: [string, number]; log?: string; run?: RuleId }   // log＝寫一行進紀錄；run（P7）＝呼叫 src/rules/verdict.ts 的 run[名稱](state)，再套用它回傳的 Effect
-export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final' | 'trialD' | 'routeD' | 'routeA' | 'routeS' | 'dealM' | 'askS' | 'trialS' | 'trialC' | 'askN' | 'trialN' | 'dayN' | 'deathN' | 'sealN';   // P7；trial、final 是檢察官線（P10f），trialD 是辯護人線（P12f）
+export type RuleId = 'open' | 'score' | 'point' | 'crime.luo' | 'crime.he' | 'kind' | 'pen.luo' | 'pen.he' | 'death' | 'range' | 'total' | 'paper' | 'reopen' | 'cure' | 'appeal' | 'trial' | 'final' | 'trialD' | 'routeD' | 'routeA' | 'routeS' | 'dealM' | 'mainM' | 'appealM' | 'askS' | 'trialS' | 'trialC' | 'askN' | 'trialN' | 'dayN' | 'deathN' | 'sealN';   // P7；trial、final 是檢察官線（P10f），trialD 是辯護人線（P12f）
 export type VoteId = 'luo' | 'he' | 'penLuo' | 'penHe' | 'death' | 'total';   // P7：表決的題目
 
 export type StageCue =
@@ -140,6 +141,7 @@ export interface Ending {                           // P7：結局頁的文字�
   truth: Record<'A' | 'B' | 'C', { title: string; body: string[] }>;   // 依 state.truth 顯示
   match: { if: Cond; text: string }[];              // 由上往下，第一個成立的就顯示
   close: string;
+  show?: string;                                    // P17b：揭曉真相的按鈕，不寫＝看那天晚上發生了什麼事
   record?: { who: string; said: string; wrote: string; same: Cond; if?: Cond }[];   // P14c：書記官線，法庭上說的和玩家寫的對照；wrote 可以寫 {路徑}，same＝寫得一樣
   recordHead?: { title: string; note: string; said: string; wrote: string; same: string; other: string };   // P15d：對照那一段的標題和標籤，不寫＝書記官線的筆錄
 }

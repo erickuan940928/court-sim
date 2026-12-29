@@ -374,3 +374,4 @@ P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`scr
 - P16b：後巷住戶 `neighbor` 坐 `witness`。物件 `ledgerPage`（帳冊第 43 頁）、`labPaper`（第二次鑑定）放 `exhibit`，放大 1.7 倍。
 
 - P17a：`fan`（Male_Adult_02 換衣服顏色）坐 `defendant`，`su`（Business_Female_02 換衣服顏色）坐 `guest7`。一位法官審理時，法檯上不放人，鏡位用 `bench`，不要用 `gallery`、`judges`、`presiding`。物件 `bankCard`、`mailSlip`、`cardCharge`、`bankOut`、`bankLeft`、`loanChat` 放辦公室的 `desk`。
+- P17b：沿用 P17a 的安排。有扶助律師時 `defender` 坐 `defender`；蘇玉琴作證時從 `public` 走到 `witness`，結束後回 `guest7`。新物件放在 `bench`（法庭）或 `desk`（辦公室）。

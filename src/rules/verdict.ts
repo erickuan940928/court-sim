@@ -2,7 +2,7 @@
 // 已用 ENGINE G4、G5 的表和隨機玩一萬多次測過，不要改算法。規則說明在 docs/ENGINE.md G4、G5 和 docs/CASE.md C11、C12。
 // 引擎遇到 Effect 的 run，就呼叫 run[名稱](state)，把回傳的 Effect 照順序套用（ENGINE G8 第 19 點）。
 import type { Effect, RuleId, VoteId } from '../engine/types';
-import { dealM } from './card.ts';
+import { appealM, dealM, epilogueM, mainM } from './card.ts';
 
 export type Crime = 'murder' | 'injury' | 'none';      // 殺人、傷害致死、無罪
 export type Pen = 'death' | 'life' | number;           // 死刑、無期徒刑、有期徒刑幾年
@@ -363,6 +363,7 @@ function finalOf(s: Facts): 'free' | 'years' | 'life' | 'death' {
 
 /** 結局頁第一段：主文，三個審級各自的結果，補充說明（ENGINE G6） */
 export function epilogue(s: Facts) {
+  if (s.f.m3) return epilogueM(s);
   if (s.f.n4) return epilogueN(s);
   if (s.f.a6) return epilogueA(s);
   if (s.f.d6) return epilogueD(s);
@@ -507,7 +508,7 @@ export const run: Record<RuleId, (s: Facts) => Effect[]> = {
   /** 被告線：檢察官求什麼刑 */
   routeS,
   /** 第二個案件：抽這一局的情節和真相（P17a，規則在 card.ts） */
-  dealM,
+  dealM, mainM, appealM,
   askS: s => [set('f.s6.ask', askOf(s))],
   trialS,
   trialC,

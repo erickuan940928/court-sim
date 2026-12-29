@@ -5,6 +5,7 @@ import { fill } from '../engine/state.ts';
 import { epilogue, live } from '../rules/verdict.ts';
 import { h } from './dom.ts';
 import { told } from '../content/deck.ts';
+import { toldM, type Clues } from '../rules/card.ts';
 
 export interface EndingInput {
   state: State;
@@ -34,7 +35,7 @@ export function endingPage({ state, ending, test, chapters, choiceOf, cite, day,
       h('p', { class: 'match' }, ending.match.find((m) => test(m.if))!.text), h('p', { class: 'close' }, ending.close));
     show.replaceWith(night);
     night.focus({ preventScroll: true });
-  } }, '看那天晚上發生了什麼事');
+  } }, ending.show ?? '看那天晚上發生了什麼事');
 
   // 書記官線：法庭上說的，和玩家寫的（P14c）
   const head = ending.recordHead ?? { title: '你寫的筆錄', note: '先列法庭上說的話，再列你當時打進去的字。後來更正過的，也列出原來寫的。', said: '說的', wrote: '寫的', same: '有記到', other: '不一樣' };
@@ -43,7 +44,7 @@ export function endingPage({ state, ending, test, chapters, choiceOf, cite, day,
       h('div', {}, h('p', {}, h('small', {}, head.said), r.said), h('p', {}, h('small', {}, head.wrote), fill(r.wrote, state)))))));
 
   // 這一局抽到的變化（P16a）。和真相無關，放在真相後面
-  const cards = told(state.f);
+  const cards = state.f['m3'] ? toldM(state.f['m'] as Clues) : told(state.f);
   const review = chapters.map(({ id, title }) => {
     const mine = state.choices.filter((c) => c.node.startsWith(`${id}.`));
     if (!mine.length) return h('p', { class: 'note' }, `${title}：這次沒有玩，用的是預設狀態。`);

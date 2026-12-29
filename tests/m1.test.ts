@@ -12,7 +12,7 @@ describe('一張提款卡：第一章', () => {
   it('妥當的選項沒有瑕疵；一個人審，沒有審判長和其他法官', () => {
     const r = run(); expect(mine(r.steps)).toEqual({ errors: [], flaws: 0 }); expect(r.s.f['m1']).toMatchObject({ panel: 'one', plea: 'deny', point: 'mind', chat: 'whole', su: 'paper', bank: 'yes', past: 'no', report: 'yes', pay: 'med' });
     for (const x of r.steps) for (const who of Object.keys(x.game.state.view.posture)) expect(who).not.toMatch(/presiding|judge_/);
-    expect(chapterAfter(BOOK, r.steps.at(-1)!.game)).toBeUndefined(); const d = r.steps.map((x) => x.game.state.view.date); expect(d).toEqual([...d].sort());
+    expect(chapterAfter(BOOK, r.steps.at(-1)!.game)?.chapter.id).toBe('M2'); const d = r.steps.map((x) => x.game.state.view.date); expect(d).toEqual([...d].sort());
   });
   it('情節每局不同，有利不利都有；和真相無關；不抽命案的變化', () => {
     const seen = new Set<string>(), truth: Record<string, Set<string>> = {}; let known = 0;
