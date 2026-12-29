@@ -6,7 +6,8 @@ export const SAVE_VERSION = 2;
 export interface Box { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void }
 export type Loaded = { ok: Game } | { ok?: undefined; problem: 'none' | 'broken' };
 
-const NOW = 'court-sim.save';
+/** 目前的進度，每個案件一份（P17a）。命案沿用原來的名稱，舊存檔不用搬 */
+const nowKey = (kase?: string) => (kase ? `court-sim.save.${kase}` : 'court-sim.save');
 const startKey = (chapter: string) => `court-sim.start.${chapter}`;
 const resultKey = (chapter: string) => `court-sim.result.${chapter}`;
 const OPTIONS = 'court-sim.settings';
@@ -19,9 +20,9 @@ export class Saves {
   constructor(box: () => Box, book: Book) { this.box = box; this.book = book; }
 
   /** 回傳有沒有存成功 */
-  save(game: Game): boolean { return this.put(NOW, { version: SAVE_VERSION, game }); }
-  load(): Loaded { return this.parse(NOW); }
-  clear() { try { this.box().removeItem(NOW); } catch { /* 沒有儲存空間 */ } }
+  save(game: Game): boolean { return this.put(nowKey(this.book.story(game.chapter).chapter.case), { version: SAVE_VERSION, game }); }
+  load(kase?: string): Loaded { return this.parse(nowKey(kase)); }
+  clear(kase?: string) { try { this.box().removeItem(nowKey(kase)); } catch { /* 沒有儲存空間 */ } }
 
   /** 章節起點：從章節選單重來時用 */
   saveStart(game: Game) { this.put(startKey(game.chapter), { version: SAVE_VERSION, game }); }

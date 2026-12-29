@@ -372,3 +372,5 @@ P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`scr
 - P15c、P15d：場景都沿用。物件 `opinionPaper`、`deathPaper`（評議意見單）、`newsCourt`、`newsDeath`（報紙）、`lilies`（百合花）。會議室的筆記本放 `table`。`ROOMY` 加了 `fsBoss`、`mtChief`。
 - P16a：法庭螢幕多一張 `video`（視訊作證）。說話的人用 `voice`，鏡位用 `screen` 或 `cScreen`，姓名後面寫「視訊」。
 - P16b：後巷住戶 `neighbor` 坐 `witness`。物件 `ledgerPage`（帳冊第 43 頁）、`labPaper`（第二次鑑定）放 `exhibit`，放大 1.7 倍。
+
+- P17a：`fan`（Male_Adult_02 換衣服顏色）坐 `defendant`，`su`（Business_Female_02 換衣服顏色）坐 `guest7`。一位法官審理時，法檯上不放人，鏡位用 `bench`，不要用 `gallery`、`judges`、`presiding`。物件 `bankCard`、`mailSlip`、`cardCharge`、`bankOut`、`bankLeft`、`loanChat` 放辦公室的 `desk`。

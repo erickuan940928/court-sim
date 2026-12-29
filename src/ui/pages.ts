@@ -44,36 +44,39 @@ function secret(title: HTMLElement) {
 export function showAuthor(root: HTMLElement, nav: Nav, tools: { fresh: (chapter: string) => void; node: (id: string) => void }) {
   page(root, '', h('h1', {}, '作者工具'), note('從預設狀態開始，不會動到你的存檔。玩到一半離開，進度不會留下來。玩完按「下一章」，就回到一般的玩法，會存檔。'),
     h('section', { class: 'menu' }, h('h2', {}, '死刑執行'), button('從收到執行令開始', () => tools.node('A6.exec.010'), 'go'), button('直接到刑場', () => tools.node('A6.exec.174')), button('從求刑開始', () => tools.node('A6.pen.020')), button('被告：從執行那天開始', () => tools.node('S6.day.010')), button('被告：直接到刑場', () => tools.node('S6.cham.010'))),
-    ...LINES.map((x) => h('section', { class: 'menu' }, h('h2', {}, `${x.name}：從預設狀態開始`), ...BOOK.stories.map((s) => s.chapter).filter((c) => c.order >= 1 && c.line === x.line).map((c) => button(c.title, () => tools.fresh(c.id))))),
+    ...LINES.map((x) => h('section', { class: 'menu' }, h('h2', {}, `${x.kase ? '一張提款卡，' : ''}${x.name}：從預設狀態開始`), ...BOOK.stories.map((s) => s.chapter).filter((c) => c.order >= 1 && c.case === x.kase && c.line === x.line).map((c) => button(c.title, () => tools.fresh(c.id))))),
     h('div', { class: 'menu' }, button('回首頁', nav.home)));
 }
 
+/** 兩個案件（P17a）。id 不寫＝印刷廠命案 */
+type CaseId = Chapter['case'];
+const CASES: { id: CaseId; name: string; about: string; intro: string; roles: [text: string, brief: string, line: Chapter['line']][] }[] = [
+  { id: undefined, name: '印刷廠命案', about: '兩個人死在印刷廠裡。六個職務，每一個都玩得到結局。', intro: '同一件殺人案，選一個人，從他的位子走一遍。每個決定都會留下紀錄。',
+    roles: [['當法官', '開庭、評議、寫判決。玩得到結局。', undefined], ['當檢察官', '偵辦、起訴、出庭。玩得到結局。', 'prosecutor'], ['當辯護人', '接見、開庭、辯論，一直到判決確定。', 'defender'],
+      ['當被告', '只有你知道那天晚上發生了什麼。玩得到結局。', 'defendant'], ['當書記官', '不能決定結果，但是要寫下一切。玩得到結局。', 'clerk'], ['當國民法官', '你在花店上班，有一天要去決定別人有沒有罪。玩得到結局。', 'juror']] },
+  { id: 'card', name: '一張提款卡', about: '他把提款卡寄給陌生人，帳戶被拿去騙人。他知道嗎？目前可以當法官，玩第一章。', intro: '有人想借錢，寄出了自己的提款卡。幾天後，另一個人的十二萬元不見了。',
+    roles: [['當法官', '一個人審，沒有人可以商量。先做好第一章，後面還在製作。', undefined]] },
+];
+const inCase = (id: CaseId, line: Chapter['line']) => BOOK.stories.map((s) => s.chapter).filter((c) => c.order >= 1 && c.case === id && c.line === line);
+const role = (text: string, brief: string, go: () => void, cls?: string) => { const b = button(text, go, cls); b.classList.add('role'); b.append(h('small', {}, brief)); return b; };
+/** 「繼續」的按鈕；沒有存檔就沒有 */
+function goOn(nav: Nav, saves: Saves, id: CaseId, name = '') {
+  const old = saves.load(id).ok; if (!old) return undefined;
+  const { chapter, ending } = BOOK.story(old.chapter), text = old.node === 'END' ? (ending ? '看結局' : `看檢討：${chapter.title}`) : `繼續：${chapter.title}`;
+  const b = button(text, () => nav.resume(old), 'go'); if (name) b.append(h('small', {}, name)); return b;
+}
+
 export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Settings) {
-  const saved: Loaded = saves.load();
-  const first = BOOK.stories.find((s) => s.chapter.order >= 1 && !s.chapter.line)!.chapter;
-  const inquiry = BOOK.stories.find((s) => s.chapter.order >= 1 && s.chapter.line === 'prosecutor')!.chapter;
-  const counsel = BOOK.stories.find((s) => s.chapter.order >= 1 && s.chapter.line === 'defender')!.chapter;
-  const accused = BOOK.stories.find((s) => s.chapter.order >= 1 && s.chapter.line === 'defendant')!.chapter;
-  const recorder = BOOK.stories.find((s) => s.chapter.order >= 1 && s.chapter.line === 'clerk')!.chapter;
-  const juror = BOOK.stories.find((s) => s.chapter.order >= 1 && s.chapter.line === 'juror')!.chapter;
+  const saved = CASES.map((x): Loaded => saves.load(x.id)), going = CASES.map((x) => goOn(nav, saves, x.id, x.name)).filter((b) => b !== undefined);
   const practice = BOOK.stories.find((s) => s.chapter.order === 0)!.chapter;
-  const old = saved.ok;
-  const title = old && BOOK.story(old.chapter).chapter.title;
-  const over = old?.node === 'END';
-  const role = (text: string, brief: string, id: string, cls?: string) => { const b = button(text, () => nav.begin(id), cls); b.classList.add('role'); b.append(h('small', {}, brief)); return b; };
   const game = page(root, 'home',
     h('img', { class: 'hero', src: `${import.meta.env.BASE_URL}ui/home.webp`, alt: '從審判長的位子看出去：法庭裡的人都站著，等你開庭。' }),
     secret(h('h1', {}, '刑事法庭模擬器')),
-    h('p', {}, '同一件殺人案，選一個人，從他的位子走一遍。每個決定都會留下紀錄。'),
-    !old && saved.problem === 'broken' && h('p', { class: 'note', role: 'alert' }, '之前的存檔和現在的版本不合，請重新開始。'),
+    h('p', {}, '先選一個案件，再選要當誰。'),
+    saved.some((x) => !x.ok && x.problem === 'broken') && h('p', { class: 'note', role: 'alert' }, '之前的存檔和現在的版本不合，請重新開始。'),
     h('div', { class: 'menu two' },
-      old && button(over ? (BOOK.story(old.chapter).ending ? '看結局' : `看檢討：${title}`) : `繼續：${title}`, () => nav.resume(old), 'go'),
-      role(`${old ? '從頭開始' : '開始'}：當法官`, '開庭、評議、寫判決。玩得到結局。', first.id, old ? undefined : 'go'),
-      role(`${old ? '從頭開始' : '開始'}：當檢察官`, '偵辦、起訴、出庭。玩得到結局。', inquiry.id),
-      role(`${old ? '從頭開始' : '開始'}：當辯護人`, '接見、開庭、辯論，一直到判決確定。', counsel.id),
-      role(`${old ? '從頭開始' : '開始'}：當被告`, '只有你知道那天晚上發生了什麼。玩得到結局。', accused.id),
-      role(`${old ? '從頭開始' : '開始'}：當書記官`, '不能決定結果，但是要寫下一切。玩得到結局。', recorder.id),
-      role(`${old ? '從頭開始' : '開始'}：當國民法官`, '你在花店上班，有一天要去決定別人有沒有罪。玩得到結局。', juror.id),
+      ...going,
+      ...CASES.map((x, i) => role(x.name, x.about, () => showCase(root, nav, saves, x), going.length || i ? undefined : 'go')),
       button('章節', nav.chapters),
       button('參觀法庭', () => { location.hash = 'dev-court'; }),
       button('參觀偵查庭', () => { location.hash = 'dev-inquiry'; }),
@@ -83,26 +86,35 @@ export function showHome(root: HTMLElement, nav: Nav, saves: Saves, settings: Se
     note());
 }
 
+/** 選了案件以後，再選職務 */
+function showCase(root: HTMLElement, nav: Nav, saves: Saves, kase: (typeof CASES)[number]) {
+  const go = goOn(nav, saves, kase.id), from = go ? '從頭開始' : '開始';
+  page(root, '', h('h1', {}, kase.name), h('p', {}, kase.intro),
+    h('div', { class: 'menu two' }, go, ...kase.roles.map(([text, brief, line], i) => role(`${from}：${text}`, brief, () => nav.begin(inCase(kase.id, line)[0]!.id), go || i ? undefined : 'go'))),
+    h('div', { class: 'menu' }, button('章節', nav.chapters), button('換一個案件', nav.home)), note());
+}
+
 /** 章節選單：先選職務，再選第幾章。法官有兩條路線，分開列 */
 const LINES = [
-  { line: undefined, name: '法官', about: '三位法官、國民法官兩條路線，都玩得到結局', groups: [[undefined, '共同的章節'], ['ordinary', '由三位法官審理'], ['citizen', '由國民法官一起審判']] },
-  { line: 'prosecutor', name: '檢察官', about: '共六章，第五章起有兩條路線', groups: [[undefined, '共同的章節'], ['citizen', '由國民法官一起審判'], ['ordinary', '由三位法官審理']] },
-  { line: 'defender', name: '辯護人', about: '共六章，第五章起有兩條路線', groups: [[undefined, '共同的章節'], ['citizen', '由國民法官一起審判'], ['ordinary', '由三位法官審理']] },
-  { line: 'defendant', name: '被告', about: '共六章，第五章起有兩條路線', groups: [[undefined, '共同的章節'], ['citizen', '由國民法官一起審判'], ['ordinary', '由三位法官審理']] },
-  { line: 'clerk', name: '書記官', about: '共三章，玩得到結局', groups: [[undefined, '']] },
-  { line: 'juror', name: '國民法官', about: '共四章，玩得到結局', groups: [[undefined, '']] },
+  { kase: undefined, line: undefined, name: '法官', about: '三位法官、國民法官兩條路線，都玩得到結局', groups: [[undefined, '共同的章節'], ['ordinary', '由三位法官審理'], ['citizen', '由國民法官一起審判']] },
+  { kase: undefined, line: 'prosecutor', name: '檢察官', about: '共六章，第五章起有兩條路線', groups: [[undefined, '共同的章節'], ['citizen', '由國民法官一起審判'], ['ordinary', '由三位法官審理']] },
+  { kase: undefined, line: 'defender', name: '辯護人', about: '共六章，第五章起有兩條路線', groups: [[undefined, '共同的章節'], ['citizen', '由國民法官一起審判'], ['ordinary', '由三位法官審理']] },
+  { kase: undefined, line: 'defendant', name: '被告', about: '共六章，第五章起有兩條路線', groups: [[undefined, '共同的章節'], ['citizen', '由國民法官一起審判'], ['ordinary', '由三位法官審理']] },
+  { kase: undefined, line: 'clerk', name: '書記官', about: '共三章，玩得到結局', groups: [[undefined, '']] },
+  { kase: undefined, line: 'juror', name: '國民法官', about: '共四章，玩得到結局', groups: [[undefined, '']] },
+  { kase: 'card', line: undefined, name: '法官', about: '一位法官獨自審理。第一章已經可以玩', groups: [[undefined, '']] },
 ] as const;
 
 export function showChapters(root: HTMLElement, nav: Nav, saves: Saves) {
-  const chaptersOf = (line: Chapter['line']) => BOOK.stories.map((s) => s.chapter).filter((c) => c.order >= 1 && c.line === line);
-  const old = saves.load().ok;
-  const now = old && BOOK.story(old.chapter).chapter;
   page(root, '', h('h1', {}, '章節'), h('p', {}, '要玩哪一個職務？'),
-    h('div', { class: 'menu' }, ...LINES.map((x) => {
-      const b = button(x.name, () => showRole(root, nav, saves, x, chaptersOf(x.line)));
-      b.append(h('small', {}, now && now.order >= 1 && now.line === x.line ? `上次玩到：${now.title}` : x.about));
-      return b;
-    }), button('回首頁', nav.home)));
+    ...CASES.map((kase) => {
+      const old = saves.load(kase.id).ok, now = old && BOOK.story(old.chapter).chapter;
+      return h('section', { class: 'menu', 'aria-label': kase.name }, h('h2', {}, kase.name), ...LINES.filter((x) => x.kase === kase.id).map((x) => {
+        const b = button(x.name, () => showRole(root, nav, saves, x, inCase(x.kase, x.line)));
+        b.append(h('small', {}, now && now.order >= 1 && now.line === x.line ? `上次玩到：${now.title}` : x.about));
+        return b;
+      }));
+    }), h('div', { class: 'menu' }, button('回首頁', nav.home)));
 }
 
 function showRole(root: HTMLElement, nav: Nav, saves: Saves, role: (typeof LINES)[number], chapters: Chapter[]) {
@@ -147,7 +159,7 @@ export function showReview(root: HTMLElement, nav: Nav, game: Game) {
 /** 最後一章走完：判決與上級審、真相、程序檢討、再玩一次（ENGINE G6） */
 export function showEnding(root: HTMLElement, nav: Nav, game: Game) {
   // 只列共用的章節和這次走的路線
-  const formal = BOOK.stories.map((s) => s.chapter).filter((c) => c.order >= 1 && c.line === BOOK.story(game.chapter).chapter.line && (!c.route || c.route === game.state.route));
+  const formal = BOOK.stories.map((s) => s.chapter).filter((c) => c.order >= 1 && c.case === BOOK.story(game.chapter).chapter.case && c.line === BOOK.story(game.chapter).chapter.line && (!c.route || c.route === game.state.route));
   page(root, 'ending', ...endingPage({
     state: game.state, ending: BOOK.story(game.chapter).ending!, test: (c) => test(c, game.state), chapters: formal,
     choiceOf: (node, choice) => BOOK.node(node).choices?.find((c) => c.id === choice), cite: lawName, day: dateText, verdictName: VERDICT,

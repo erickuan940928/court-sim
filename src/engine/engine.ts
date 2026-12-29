@@ -59,7 +59,7 @@ export function start(book: Book, id: string, o: { carry?: State; random?: () =>
   state.seed = drawSeed(random);
   const say = (text: string) => log.push({ kind: 'note', text });
   // 從頭開始的一局才抽；和上一局一樣就重抽
-  if (!o.carry && !chapter.after && chapter.order > 0) { const line = chapter.line ?? '', key = (d: unknown) => DECK.filter((id) => (d as Record<string, unknown>)?.[id]).join(); let deck = drawDeck(random, line); for (let i = 0; i < 9 && o.last && key(deck) === key(o.last); i++) deck = drawDeck(random, line); state.f['deck'] = deck; }
+  if (!o.carry && !chapter.after && chapter.order > 0 && !chapter.case) { const line = chapter.line ?? '', key = (d: unknown) => DECK.filter((id) => (d as Record<string, unknown>)?.[id]).join(); let deck = drawDeck(random, line); for (let i = 0; i < 9 && o.last && key(deck) === key(o.last); i++) deck = drawDeck(random, line); state.f['deck'] = deck; }
   if (!o.carry) apply(chapter.init, state, say);
   if (o.deck) state.f['deck'] = { ...o.deck }; // 測試和開發頁指定變化用
   if (!fits(chapter, state)) apply(chapter.path!.set, state, say);
@@ -330,7 +330,7 @@ export function walkTo(book: Book, target: string, plays = 20000): Step | undefi
     const loose = LOOSE[(i >> 1) % LOOSE.length]!;
     if (i % 8 === 1) { const s = before(book, story, i >> 3); if (s) pool.push(s); }
     const carry = i % 2 ? pool[Math.floor(random() * pool.length)] : undefined;
-    let step = start(book, story.chapter.id, { random: story.chapter.line === 'defendant' && i > 8 ? random : () => 0, ...(carry && { carry }), ...(!carry && i & 4 && { deck: EVERY }) });
+    let step = start(book, story.chapter.id, { random: (story.chapter.line === 'defendant' || story.chapter.case) && i > 8 ? random : () => 0, ...(carry && { carry }), ...(!carry && i & 4 && { deck: EVERY }) });
     for (let k = 0; k < LIMIT; k++) {
       if (step.entered.includes(target)) return step;
       if (!step.node) break;

@@ -72,6 +72,7 @@ const joined = [
 ] as Node[];
 export const nodes: Node[] = vary(joined, [
   ['H6.free.060', cleared, joined.find((n) => n.id === 'H6.free.060')!.text!, { date: '2028-05-12 15:00' }],
+  ['H6.years.010', caught, '五個月了。……我算過，你出來的時候，我們都七十幾歲了。'],
   ['H6.free.100', cleared, '……我等這句話，等了五百七十三天。你知道我會去跟檢察官說吧？'],
 ]);
 

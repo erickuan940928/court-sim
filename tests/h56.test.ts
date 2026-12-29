@@ -50,7 +50,7 @@ describe('被告線：三位法官審理', () => {
   });
   it('認罪的人：外套排除也不會改判無罪', () => { const r = run('H6', from('H6', 'B', { s5: { guilty: true, plea: 'admit' } }), { 'up.010': 'yes' }); expect(r.s.sentence).toMatchObject({ total: 24 }); expect(appeal(r.s).how).toBe('dismiss'); expect(r.path).toEqual(expect.arrayContaining(['up.030', 'move.010', 'end.010'])); });
   it('差一票的無罪：每局不同，可能改判有罪，回到監獄', () => {
-    const f = from('H6', 'C', { s5: { coat: 'held', talk: 'all', why: 'fear' } }, true), r = run('H6', f); expect(r.s.verdict!.luo).toBe('none'); expect(appeal(r.s)).toMatchObject({ how: 'quash', ground: 'rethink', total: 24 }); expect(r.path).toEqual(expect.arrayContaining(['free.030', 'turn2.040', 'turn2.080', 'meet.090', 'years.010', 'end.010'])); expect(r.path).not.toContain('free.040'); sorted(r.steps); expect(epilogue(r.s).courts.map((c) => c.court)).toContain('第三審　最高法院');
+    const f = from('H6', 'C', { s5: { coat: 'held', talk: 'all', why: 'fear' } }, true), r = run('H6', f); expect(r.s.verdict!.luo).toBe('none'); expect(appeal(r.s)).toMatchObject({ how: 'quash', ground: 'rethink', total: 24 }); expect(r.path).toEqual(expect.arrayContaining(['free.030', 'turn2.040', 'turn2.080', 'meet.090', 'years.010x', 'end.010'])); expect(r.path).not.toContain('free.040'); sorted(r.steps); expect(epilogue(r.s).courts.map((c) => c.court)).toContain('第三審　最高法院');
     const same = run('H6', f, {}, 0); expect(same.path).toContain('free.040'); expect(appeal(same.s).how).toBe('dismiss');
   });
   it('死刑要三個人都同意，一路走到執行', () => { const r = run('H6', from('H6', 'C', DEATH, true), { 'last.030': 'mute' }); expect(r.s.sentence!.total).toBe('death'); expect(r.path).toEqual(expect.arrayContaining(['dead.030', 'cham.110', 'end.020'])); sorted(r.steps); });
