@@ -8,6 +8,9 @@ import { levelsFor, SAMPLE_MS, settings, stepDown, type Level } from './quality.
 const MOVE_MS = 600;
 /** 材質第一次顯示要編譯，這段時間不列入量測 */
 const WARM_UP_MS = 1500;
+/** 背景準備：開關，和兩件之間隔多久 */
+const PREPARE = true;
+const PREPARE_MS = 40;
 
 /** 手機橫放：選項在右半邊，把畫面往左移五分之一，中央的人才不會被蓋住（SCENES S7） */
 const sideways = matchMedia('(orientation: landscape) and (max-height: 480px)');
@@ -56,6 +59,9 @@ export class Stage {
   private last = 0;
   private window = { start: 0, frames: 0 };
   private sample = { start: 0, frames: 0 };
+  /** 還沒準備的東西，和上次準備的時間 */
+  private rest: THREE.Mesh[] = [];
+  private prepared = 0;
 
   constructor(host: HTMLElement, shot: ShotId, mobile: boolean) {
     this.host = host;
@@ -116,12 +122,55 @@ export class Stage {
     this.level = level === 'auto' ? levelsFor(this.mobile)[0]! : level;
     this.applyLevel();
     this.measuring = false;
-    if (this.auto) this.startMeasuring();
+    if (this.auto && !this.rest.length) this.startMeasuring();
   }
 
   /** 場景載入完才開始自動偵測，免得把載入時的卡頓算進去 */
   startMeasuring() {
+    this.measuring = false; // 載入時已經開始量的要作廢，不然會把載入的卡頓當成電腦太慢
     this.settled = performance.now() + WARM_UP_MS;
+  }
+
+  /**
+   * 還沒看過的東西，進場以後在背景一次準備一件，換場景時才不會頓（P19）。
+   * 不在載入時一次做完：那樣第一次進章節要多等兩三秒。
+   */
+  prepareRest() {
+    if (!PREPARE) { this.startMeasuring(); return; }
+    this.measuring = false;
+    this.settled = Infinity;
+    const seen = new Set<string>();
+    this.scene.traverse((o) => {
+      const { material, geometry } = o as THREE.Mesh;
+      if (!material || !geometry) return;
+      const key = `${geometry.uuid} ${[material].flat().map((m) => m.uuid).join()}`;
+      if (!seen.has(key)) { seen.add(key); this.rest.push(o as THREE.Mesh); }
+    });
+  }
+
+  /** 只畫這一件，畫在角落的一個點，接著正式的畫面會整個蓋過去。要畫在畫布上，材質才會編成同一份 */
+  private prepareOne(mesh: THREE.Mesh) {
+    const { renderer, scene, camera } = this;
+    const line = new Set<THREE.Object3D>();
+    for (let o: THREE.Object3D | null = mesh; o; o = o.parent) line.add(o);
+    if (!line.has(scene)) return; // 已經收走了
+    const saved: [THREE.Object3D, boolean][] = [];
+    const set = (o: THREE.Object3D, on: boolean) => { if (o.visible !== on) { saved.push([o, o.visible]); o.visible = on; } };
+    // 燈要留著，數量不同材質會編成另一份
+    for (const o of line) {
+      set(o, true);
+      for (const c of o.children) if (!line.has(c) && !(c as THREE.Light).isLight) set(c, false);
+    }
+    const culled = mesh.frustumCulled;
+    mesh.frustumCulled = false;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.setScissorTest(true);
+    renderer.setScissor(0, 0, 1, 1);
+    try { renderer.render(scene, camera); } catch (e) { console.warn('背景準備沒有成功，遊戲可以照常進行', e); this.rest = []; }
+    renderer.setScissorTest(false);
+    renderer.shadowMap.autoUpdate = true;
+    mesh.frustumCulled = culled;
+    for (const [o, on] of saved) o.visible = on;
   }
 
   dispose() {
@@ -202,6 +251,11 @@ export class Stage {
     this.slide(dt * 1000);
     this.onFrame(dt);
     this.follow(dt);
+    if (this.rest.length && !this.move && now - this.prepared >= PREPARE_MS) {
+      this.prepareOne(this.rest.shift()!);
+      this.prepared = performance.now();
+      if (!this.rest.length && this.auto) this.startMeasuring();
+    }
     this.draw();
     this.count(now);
   };

@@ -40,7 +40,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
   const [ok, pictures] = await Promise.all([people.load(cast, mobile ? 'lo' : 'hi', (done) => { persons = done; count(); }), rig.materials.ready]);
   // 還沒輪到的場景先編譯好材質，換場景時才不會卡住
   stage.renderer.compile(stage.scene, stage.camera);
-  stage.startMeasuring();
+  stage.prepareRest();
 
   /** 全黑時要做的事；被下一步打斷時會立刻做完 */
   let dark: { timer: ReturnType<typeof setTimeout>; run: () => void } | undefined;

@@ -1,0 +1,754 @@
+D.open.030 gavel-first speak-first
+D.open.060 uncuff ignore
+D.case.030 sit stand
+D.ev.100 sustain overrule late
+D.end.010 speak-first gavel-first
+J1.warrant.110 grant deny
+J1.warrant.120 limit all
+J1.warrant.130 deny grant
+J1.warrant.140 short keep
+J1.warrant.150 day none
+J1.clock.100 right over under late
+J1.night.050 tomorrow tonight
+J1.prep.030 hour ten none
+J1.seal.020 seal open
+J1.hear.010 all missing extra
+J1.rule.010 detain bail release
+J1.rule.020 facts crime prevent
+J1.rule.030 clean thin confession secret
+J1.again.040 hour ten none
+A1.scene.040 look chase family
+A1.scene.070 keep skip
+A1.scene.120 all one
+A1.fang.040 explain rule promise
+A1.ruan.020 yes no friend
+A1.ruan.050 sworn police
+A1.ruan.090 agree take
+A1.apply.110 limit all
+A1.apply.120 cut keep
+A1.apply.130 car none
+A1.hunt.020 warrant after summon
+A1.hunt.050 rights quick push
+A1.car.050 honest blind fake
+D1.call.030 tell go rest
+D1.stop.030 now read finish
+D1.paper.020 note sign erase
+D1.meet.020 out stay
+D1.meet.040 rights truth script
+D1.meet.070 yes dont leave
+D1.meet.120 refuse pass
+D1.meet.140 his order all
+D1.ask.020 ask now none
+D1.ask.070 note none speak
+D1.keep.010 all part bad
+D1.sick.010 send sign free
+D1.sick.050 open wait lie
+S1.shop.060 fine gripe quiet
+S1.debt.020 own wait blame
+S1.fight.010 plan threat leave
+S1.night.020 true work
+S1.after.090 keep burn
+S1.inn.030 look off
+S1.knock.020 read run push
+S1.knock.060 why talk quiet
+S1.knock.080 no yes hide
+S1.car.040 tell dont
+C1.box.040 report sign open
+C1.duty.010 duty desk back
+C1.copy.010 both shred swap
+C1.press.010 refer hint leak
+C1.yien.020 form wait side
+C1.first.070 full short mine
+C1.fix.030 note change refuse
+C1.sent.010 april may ask
+C1.call.010 plain tell off
+C1.vi.010 court none friend
+C1.note.010 early late none
+C1.pick.020 no job list
+C1.rec.020 fix type hope
+N1.letter.030 call bin post
+N1.form.020 true clean mad
+N1.leave.020 show own hide
+N1.link.010 no look share
+N1.hall.040 up down
+N1.brief.030 reserve wrong mute
+N1.mom.010 short tell lie
+M1.panel.010 one later must
+M1.form.010 wait ready
+M1.right.010 tell skip scold
+M1.law.010 aid pause none
+M1.plea.010 deny simple press
+M1.push.010 stop take
+M1.point.010 mind act anyone
+M1.list.010 whole part
+M1.list.020 paper call
+M1.list.030 yes no
+M1.list.040 no yes
+M1.list.050 yes no
+M1.pay.010 med later price
+J2.open.040 return lock peek
+J2.indict.010 fix skip dismiss
+J2.hear.020 open ask shut
+J2.join.040 allow cross deny
+J2.route.040 hear now
+J2.route.130 keep drop
+J2.route.210 final appeal
+J2.route.300 complex unfair admit media
+J2.route.310 full short stray
+J2.rule.110 out weigh free
+J2.rule.120 weighIn weighOut legal flat
+J2.rule.130 enough few stray
+J2.rule.140 call both
+J2.rule.150 call paper
+J2.rule.160 soft raw
+J2.rule.170 both policy none
+J2.rule.180 call deny
+J2.rule.190 call deny
+J2.rule.200 deny call
+J2.rule.210 hear skip
+J2.fin.100 right wrong
+A2.paper.060 aside use hide
+A2.ask.020 rest now push
+A2.ask.100 all missing lure
+A2.ask.110 fair guilt deal
+A2.ask.140 note skip
+A2.sick.010 send sign act
+A2.sick.040 open fight
+A2.decide.010 detain bail free
+A2.clock.100 right over under late
+A2.write.010 fine thin police silent news
+A2.write.100 part all none
+A2.court.020 agree oppose
+A2.court.050 facts heavy police
+A2.court.070 yield court insist
+A2.court.100 why usual leave
+D2.night.030 tomorrow tonight release
+D2.wife.020 true all skip
+D2.wife.060 all part wipe
+D2.file.020 hour none week
+D2.file.060 ask none clerk
+D2.read.020 all miss thin news
+D2.talk.040 face trip hide
+D2.hear.060 all part bad
+D2.sms.030 fair gao save
+D2.msg.010 own care fake
+D2.offer.010 all part trust
+D2.rule.040 plain soon pass
+D2.appeal.010 his self no
+D2.write.020 now wait mail
+D2.write.040 why bias clean
+D2.leak.020 limit name off
+S2.room.030 ask cost none
+S2.early.020 point mute go
+S2.coat.040 mute lie mine
+S2.paper.020 ask sign tear
+S2.meet.050 truth part none
+S2.meet.055 truth part none
+S2.meet.100 own hide wipe
+S2.meet.140 mute some all
+S2.ask.020 rest rush
+S2.ask.090 mute burst
+S2.dizzy.010 say bear
+S2.dizzy.060 mute bump police
+S2.night.020 day now home
+S2.night.060 fine true allnight
+S2.court.040 face deny mute
+S2.court.180 stay notme blame
+S2.rule.040 yes no
+S2.jail.050 open fine
+S2.jail.060 tell dont
+C2.open.020 number full none
+C2.open.090 keep tail cut
+C2.favor.020 no soft cut
+C2.ruan.030 word threat row
+C2.ruan.070 both after first
+C2.ruan.110 act say none
+C2.vid.020 how same
+C2.rvid.030 word threat row
+C2.rvid.070 both after first
+C2.rvid.110 act say none
+C2.cai.020 about exact night
+C2.cai.050 all cut him
+C2.mix.020 both skip fix
+C2.cai.100 all last none
+C2.ref.020 both last judge
+C2.gao.040 both last judge
+C2.alley.080 plain name none
+C2.fang.020 ask guess skip
+C2.hush.040 quiet fail hide
+C2.juror.020 no hint guess
+C2.end.040 tell wait fake
+C2.end.090 word plead gist
+N2.open.060 cross write leave
+N2.photo.020 look stop skip
+N2.nap.020 keep drift
+N2.led.030 note skip
+N2.nap.060 time money dna
+N2.group.010 stop join watch
+N2.swap.060 say fine
+N2.ruan.060 words hush gao
+N2.rvid.060 words hush gao
+N2.mix.020 next lead mute
+N2.cai.040 how who mute
+N2.cai.080 time coat face
+N2.lunch.020 away lean
+N2.ref.040 turn2 bike out2
+N2.gao.050 turn bike out
+N2.alley.080 long guess mute
+N2.web.010 no look
+M2.su.010 read skip
+M2.su.060 stop let
+M2.chat.010 now no
+M2.loan.010 now no
+M2.report.010 now no
+M2.past.010 out read
+M2.ask.010 open all sorry
+M2.ask.070 open lead
+M2.ask.100 open lead
+M2.ask.130 open lead
+M2.ask.160 open lead
+M2.ask.200 moment yesno none
+M2.pay.010 late no
+M2.last.010 listen cut
+J3.open.130 uncuff read who
+J3.step.100 read who whoEarly charge chargeEarly rights rightsEarly evidence evidenceEarly ask
+J3.step.250 quiet press once
+J3.ruan.030 both one none
+J3.ruan.110 stop skip jail
+J3.ruan.180 sustain overrule late
+J3.ruan.300 all two none
+J3.vid.030 video read drop
+J3.rvid.030 both one none
+J3.rvid.110 stop skip jail
+J3.rvid.180 sustain overrule late
+J3.rvid.300 all two none
+J3.mix.020 hint old cut
+J3.cai.140 sustain overrule late
+J3.cai.220 sustain overrule late
+J3.cai.270 sustain overrule late
+J3.cai.290 time none guess
+J3.gao.020 tell must self
+J3.gao.090 sustain overrule late
+J3.ref.020 allow fine guess
+J3.gao.160 allow lawyer no
+J3.alley.020 allow late paper
+J3.fin.020 d0520 d0525 d0601
+K1.open.030 no back vote
+K1.duty.010 tell intro later
+K1.name.010 code full last
+K1.all.030 stop hands paper
+K1.ask.080 out keep both
+K1.ask.130 out stay proof
+K1.ask.230 keep law class
+K1.ask.340 out traffic promise
+K1.ask.430 out keep wait
+K1.ask.530 keep link boss
+K1.strike.020 pros def four
+K1.strike.040 grant why deny
+K1.draw.020 draw pick later
+K1.oath.020 all name skip
+K1.brief.020 full few advice silent evidence
+K1.brief.050 no quiet news
+K1.brief.060 ask note trust
+K1.brief.070 step pass rare
+A3.line.040 redo same keep
+A3.line.100 both first fake
+A3.gao.010 call skip grab
+A3.gao.100 tell calm must
+A3.gao.200 all drop
+A3.money.030 full half omit
+A3.psych.010 do lean no
+A3.more.010 now late copy
+A3.press.010 none tell sure
+A3.kin.010 honest promise cold
+A3.last.060 table omit
+A3.decide.030 charge drop rob wait
+A3.drop.010 free hold
+A3.drop.030 tell end
+A3.drop.050 obey move stall
+D3.visit.020 look read block
+D3.letter.020 none wife both
+D3.plea.010 his push ban
+D3.gao.020 ask self news
+D3.gao.060 all part over
+D3.cai.020 plain coach out
+D3.mind.020 talk force drop
+D3.more.020 less pity same
+D3.kin.020 hear sure money
+D3.kin.050 keep tell
+D3.last.020 his all none
+D3.inq.080 all part weak
+S3.first.030 short quiet talk
+S3.letter.020 wife both none
+S3.visit.070 truth half later
+S3.visit.080 truth half later
+S3.pill.020 ask bear
+S3.note.020 no yes report
+S3.psych.030 yes no
+S3.mind.020 plain act mute
+S3.more.040 change cry mute
+S3.news.020 write shout mute
+S3.wife.060 plain long
+S3.wife.090 sorry not mute
+S3.wife.100 not sorry mute
+S3.inq.040 admit deny mute
+S3.inq.050 deny admit mute
+S3.inq.080 fear other mute
+S3.charge.020 all skip
+C3.tidy.010 now pile
+C3.seal.010 zhuang stamp hold
+C3.play.040 send closed sneak
+C3.hear.090 show over
+C3.give.010 form copy deny
+C3.typo.020 court self skip
+C3.post.010 all one late
+C3.up.010 warden back
+C3.up.040 take back
+N3.web.020 tell hide
+N3.fang.020 ask fake later
+N3.fang.080 when hand who
+N3.shen.070 saw swear her mute
+N3.shen.120 down none fear
+N3.man.030 stop hear tell
+N3.sort.020 car_time car_money car_dna ruan_words ruan_hush ruan_gao cai_time cai_coat cai_face gao_turn gao_bike gao_out gao_turn2 gao_out2
+N3.sort.030 car_time car_money car_dna ruan_words ruan_hush ruan_gao cai_time cai_coat cai_face gao_turn gao_bike gao_out gao_turn2 gao_out2
+N3.told.030 yes no
+N3.argue.020 open close
+M3.talk.010 own borrow ask
+M3.weigh.out1 with alone skip
+M3.weigh.out2 with alone skip
+M3.weigh.ask1 with alone skip
+M3.weigh.ask2 with alone skip
+M3.weigh.loan1 with alone skip
+M3.weigh.loan2 with alone skip
+M3.weigh.late1 with alone skip
+M3.weigh.late2 with alone skip
+M3.how.010 guilty clear
+M3.why.010 ok all deny
+M3.why.020 ok sure blame
+M3.crime.010 one two
+M3.pen.010 p3 p5 p10 p2
+M3.comm.010 yes no
+M3.prob.010 pay plain no
+M3.say.030 ok law
+M3.say.040 ok law
+J4.open.030 wait start public
+J4.open.100 go goLate renew renewEarly
+J4.fang.020 expert witness none
+J4.fang.080 sustain overrule late
+J4.qiu.070 sustain overrule late
+J4.exh.110 last now
+J4.exh.120 show say
+J4.exh.130 play read
+J4.exh.140 show ask
+J4.lab.020 both first toss
+J4.exh.150 read skip
+J4.led.020 check copy less
+J4.exh.170 read skip
+J4.exh.190 ask silent
+J4.step.100 ask pen penEarly lesser argue argueEarly
+J4.ask.060 remind let reword
+J4.argue.020 stop later skip
+J4.step.200 family sargue sargueEarly lesser final finalSkip finalEarly close
+J4.family.030 wait cut stop
+J4.close.020 soon far farWhy
+J4.close.021 soon far farWhy
+J4.close.022 soon far farWhy
+K2.open.130 uncuff read who
+K2.step.100 read who whoEarly charge chargeEarly rights rightsEarly open issues issuesEarly evidence evidenceEarly
+K2.step.250 quiet press once
+K2.say.030 stop later skip
+K2.say.032 stop later skip
+K2.issue.010 table weigh skip
+K2.ev.010 party court copy
+K2.ev.030 warn big none
+K2.ev.060 ask tell later
+K2.lab.020 both first toss
+K2.ev.105 gist full none
+K2.led.020 check copy less
+K2.ev.145 go skip court
+K2.ev.190 all two none
+K2.fin.020 wait poll argue
+A4.take.050 cut keep more
+A4.open.010 all limit part
+A4.open.110 give wait hide
+A4.pick.020 fine thin police photos past
+A4.nine.020 plain leave blame
+A4.nine.060 appeal accept delay
+A4.nine.080 all pick
+A4.court.100 drop court fight
+A4.court.100x drop court fight
+A4.court.220 weigh claim
+A4.court.320 agree oppose
+A4.court.320x agree oppose
+A4.meet.010 fair coach scare
+A4.meet.010x fair coach scare
+A4.hall.020 evidence guilty party
+A4.hall.120 out quiet keep
+A4.hall.210 keep use law
+D4.open.010 all some trust
+D4.read.020 ask miss press
+D4.nine.010 stay apply mine
+D4.nine.020 news dumb long
+D4.nine.100 full loud
+D4.nine.150 both safe
+D4.pick.010 fine thin mud
+D4.pick.010x fine thin mud
+D4.show.010 give hide
+D4.pre.030 law beat let
+D4.pre.030x law beat let
+D4.pre.110 late rule plant
+D4.pre.160 fact deny
+D4.pre.160x fact deny
+D4.fear.010 plain swear later
+D4.fear.010x plain swear later
+D4.hall.020 fair pity party
+D4.hall.120 cause quota quiet
+D4.hall.210 keep use peer
+S4.eve.030 ask mail none
+S4.first.050 admit deny mute
+S4.first.060 deny admit mute
+S4.join.020 yes no
+S4.file.040 yes no
+S4.book.010 give burn keep
+S4.nine.010 stay apply
+S4.nine.012 news look
+S4.nine.019 ask any
+S4.gao.030 fair push
+S4.pre.040 no lie mute
+S4.coat.030 law plant
+S4.home.020 pay wait no
+S4.home.050 stop let
+S4.fear.050 all part mute
+S4.fear.050x all part mute
+S4.hall.010 go stay
+S4.hall.040 tell glare
+N4.open.050 wrong fit miss
+N4.two.015 doubt_words doubt_hush doubt_gao sure_words sure_hush sure_gao gut police hear
+N4.one.015 doubt_time doubt_coat doubt_face sure_time sure_coat sure_face gut hear
+N4.four.015 doubt_turn doubt_bike doubt_out doubt_turn2 doubt_out2 sure_turn sure_bike sure_out sure_turn2 sure_out2 gut web hear
+N4.push.020 hold give fight
+N4.vote.020 murder none
+N4.vote.040 murder none
+N4.death.030 yes no
+N4.pen.040 plife p15 p12 p10
+N4.sum.020 y30 y28 y24 y20
+N4.say.040 shen yi down
+N4.home.010 feel vote mute
+N4.press.010 no hint later
+N4.yi.050 wrap name sorry
+J5.open.030 junior me senior
+J5.open.050 evidence death silent
+J5.miss.100 again paper leave
+J5.view.040 doubt weigh none
+J5.vote.luo murder injury none
+J5.vote.he murder injury none
+J5.vote.050 again lighter explain
+J5.pen.100 death life y15 y14 y13 y12 y11 y10
+J5.pen.110 life y15 y14 y13 y12 y11 y10 y9 y8 y7
+J5.pen.200 death life y15 y14 y13 y12 y11 y10
+J5.pen.210 life y15 y14 y13 y12 y11 y10 y9 y8 y7
+J5.death.020 full short stray
+J5.sum.030 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 y28 y29 y30
+J5.write.020 most note mine
+J5.write.100 fine few bad silent
+J5.write.200 each brief skip
+J5.write.210 whole ten skip
+J5.write.220 some none over
+J5.write.230 no wrench coat
+J5.write.240 direct maybe blank
+J5.write.250 three two public
+J5.write.300 fine few punish
+J5.free.010 burden trust other
+J5.free.020 free bail keep
+J5.say.020 full main why
+J5.say.080 right short skip
+K3.open.030 replace short postpone
+K3.swap.060 again same noon
+K3.ruan.030 both one none
+K3.ruan.110 stop skip jail
+K3.ruan.180 sustain overrule late
+K3.ruan.400 word raw scold
+K3.ruan.300 all two none
+K3.vid.030 video read drop
+K3.rvid.030 both one none
+K3.rvid.110 stop skip jail
+K3.rvid.180 sustain overrule late
+K3.rvid.400 word raw scold
+K3.rvid.300 all two none
+K3.mix.020 hint old cut
+K3.cai.140 sustain overrule late
+K3.cai.220 sustain overrule late
+K3.cai.270 sustain overrule late
+K3.cai.400 self you no
+K3.cai.290 time none guess
+K3.web.040 stop read hush
+K3.hear.050 warn out self
+K3.gao.020 tell must self
+K3.gao.090 sustain overrule late
+K3.ref.020 allow fine guess
+K3.gao.160 allow lawyer no
+K3.alley.020 allow late paper
+A5.open.040 plan sure police
+A5.ev.030 both half
+A5.ev.110 fact jump
+A5.lab.010 both mute twist
+A5.ev.200 gist full
+A5.led.020 tell hide fake
+A5.ruan.010 open lead
+A5.ruan.050 opinion lead none
+A5.vid.020 video read drop
+A5.rvid.010 open lead
+A5.rvid.050 opinion lead none
+A5.cai.020 open lead
+A5.cai.040 show push
+A5.mix.020 next push drop
+A5.cai.070 self leave
+A5.cai.090 none lead
+A5.ref.020 keep none push
+A5.gao.030 confront read skip
+A5.alley.020 fine late plot
+A5.fang.010 plain lead
+A5.shen.020 open silent past
+G5.open.040 plan sure police
+G5.ev.030 both half
+G5.ev.110 fact jump
+G5.lab.010 both mute twist
+G5.ev.200 gist full
+G5.led.020 tell hide fake
+G5.ruan.010 open lead
+G5.ruan.050 opinion lead none
+G5.vid.020 video read drop
+G5.rvid.010 open lead
+G5.rvid.050 opinion lead none
+G5.cai.020 open lead
+G5.cai.040 show push
+G5.mix.020 next push drop
+G5.cai.070 self leave
+G5.cai.090 none lead
+G5.ref.020 keep none push
+G5.gao.030 confront read skip
+G5.alley.020 fine late plot
+G5.fang.010 plain lead
+G5.shen.020 open silent past
+D5.open.040 plan gao paper
+D5.ev.020 when junk none
+D5.ev.070 touch fake none
+D5.lab.020 fair deny mute
+D5.led.020 use all mute
+D5.ev.120 line never
+D5.ruan.030 opinion bad none
+D5.ruan.070 other job tongue
+D5.vid.020 video agree wait
+D5.rvid.030 opinion bad none
+D5.rvid.070 other job tongue
+D5.mix.020 days leave liar
+D5.cai.040 fine thin mud
+D5.cai.090 stop ask jump
+D5.out.020 judge law lie
+D5.gao.020 open lead shame
+D5.ref.020 paper sly push
+D5.gao.050 confirm read skip
+D5.gao.110 hear ban
+D5.alley.020 why hold
+D5.talk.010 his mute tale
+D5.fang.030 who not none
+D5.shen.030 none object whisper
+D5.shen.070 regret kill none
+F5.open.040 plan gao paper
+F5.ev.020 when junk none
+F5.ev.070 touch fake none
+F5.lab.020 fair deny mute
+F5.led.020 use all mute
+F5.ev.120 line never
+F5.ruan.030 opinion bad none
+F5.ruan.070 other job tongue
+F5.vid.020 video agree wait
+F5.rvid.030 opinion bad none
+F5.rvid.070 other job tongue
+F5.mix.020 days leave liar
+F5.cai.040 fine thin mud
+F5.cai.090 stop ask jump
+F5.out.020 judge law lie
+F5.gao.020 open lead shame
+F5.ref.020 paper sly push
+F5.gao.050 confirm read skip
+F5.gao.110 hear ban
+F5.alley.020 why hold
+F5.talk.010 his mute tale
+F5.fang.030 who not none
+F5.shen.030 none object whisper
+F5.shen.070 regret kill none
+S5.open.060 admit deny
+S5.open.070 deny admit
+S5.open.080 deny admit
+S5.open.090 deny admit
+S5.coat.040 held deny mute
+S5.lab.020 true push mute
+S5.ruan.060 hear shout sorry
+S5.rvid.060 hear shout sorry
+S5.mix.020 note sit shout
+S5.gao.050 saw you none
+S5.talk.020 all part mute
+S5.how.020 plan sudden
+S5.why.010 fear other mute
+S5.juror.010 think late mute
+S5.end.010 meet down
+H5.open.060 admit deny
+H5.open.070 deny admit
+H5.open.080 deny admit
+H5.open.090 deny admit
+H5.coat.040 held deny mute
+H5.lab.020 true push mute
+H5.ruan.060 hear shout sorry
+H5.rvid.060 hear shout sorry
+H5.mix.020 note sit shout
+H5.gao.050 saw you none
+H5.talk.020 all part mute
+H5.how.020 plan sudden
+H5.why.010 fear other mute
+H5.juror.010 think late mute
+H5.end.010 meet down
+K4.fang.020 expert witness none
+K4.fang.400 expert self later
+K4.fang.080 sustain overrule late
+K4.qiu.070 sustain overrule late
+K4.qiu.400 let bias self
+K4.step.100 ask pen penEarly lesser argue argueEarly
+K4.ask.060 remind let reword
+K4.ask.100 explain tell him
+K4.night.030 evidence state heart
+K4.argue.200 stop skip wait
+K4.step.200 family sargue sargueEarly lesser final finalSkip finalEarly close
+K4.family.030 wait cut stop
+K4.close.100 now later home
+A6.argue.020 guilty doubt
+A6.argue.100 full feel police
+A6.argue.160 face hide fake
+A6.pen.020 death life years crowd
+A6.pen.030 full short
+A6.pen.100 both bad deny
+A6.wait.010 wait peek
+A6.tell.010 plain win blame
+A6.up.040 appeal stop crowd
+A6.up.100 rule again
+A6.jail.020 call catch
+A6.jail.050 fix sign
+A6.jail.100 law never
+A6.dead.010 send date
+A6.exec.030 all part bad
+A6.exec.070 stop go
+A6.exec.140 listen argue short
+A6.exec.172 see skip
+A6.exec.177 call start
+A6.exec.210 keep tell
+A6.exec.420 keep end open
+A6.free.020 give keep
+A6.free.040 open close charge
+G6.argue.020 guilty doubt
+G6.argue.100 full feel police
+G6.argue.160 face hide fake
+G6.pen.020 death life years crowd
+G6.pen.030 full short
+G6.pen.100 both bad deny
+G6.wait.010 wait peek
+G6.tell.010 plain win blame
+G6.up.040 appeal stop crowd
+G6.up.100 rule again
+G6.jail.020 call catch
+G6.jail.050 fix sign
+G6.jail.100 law never
+G6.dead.010 send date
+G6.exec.030 all part bad
+G6.exec.070 stop go
+G6.exec.140 listen argue short
+G6.exec.172 see skip
+G6.exec.177 call start
+G6.exec.210 keep tell
+G6.exec.420 keep end open
+G6.free.020 give keep
+G6.free.040 open close charge
+D6.alt.020 his secret push
+D6.argue.040 whole sure heart
+D6.gao.010 doubt blame skip
+D6.gao.010x doubt blame skip
+D6.blank.020 only twist lie
+D6.pen.020 both none sorry
+D6.wait.010 plain swear
+D6.tell.010 limit clean cold
+D6.up.020 his mine fear
+D6.up.050 rule again
+D6.back.020 rule idle
+D6.new.020 file news wait
+D6.faith.040 yes open work
+D6.faith.050 yes open work
+F6.alt.020 his secret push
+F6.argue.040 whole sure heart
+F6.gao.010 doubt blame skip
+F6.gao.010x doubt blame skip
+F6.blank.020 only twist lie
+F6.pen.020 both none sorry
+F6.wait.010 plain swear
+F6.tell.010 limit clean cold
+F6.up.020 his mine fear
+F6.up.050 rule again
+F6.back.020 rule idle
+F6.new.020 file news wait
+F6.faith.040 yes open work
+F6.faith.050 yes open work
+S6.turn.020 tell hold
+S6.turn.030 back hold
+S6.last.020 sorry save mute
+S6.last.030 save deny blame mute
+S6.up.010 yes no
+S6.meet.080 tell not mute
+S6.meet.090 tell mute
+S6.retry.020 no file
+S6.retry.030 file no
+S6.room.050 truth wife none
+S6.room.110 see skip
+S6.after.070 keep end open
+S6.free.080 tell mute lie
+S6.free.090 tell mute
+H6.turn.020 tell hold
+H6.turn.030 back hold
+H6.last.020 sorry save mute
+H6.last.030 save deny blame mute
+H6.up.010 yes no
+H6.meet.080 tell not mute
+H6.meet.090 tell mute
+H6.retry.020 no file
+H6.retry.030 file no
+H6.room.050 truth wife none
+H6.room.110 see skip
+H6.after.070 keep end open
+H6.free.080 tell mute lie
+H6.free.090 tell mute
+K5.open.020 rules me hands
+K5.silent.010 gentle harsh skip
+K5.quiet.010 slips force pass
+K5.order.010 back yes mix
+K5.miss.040 again leave paper
+K5.vote.luo murder injury none
+K5.vote.he murder injury none
+K5.vote.050 again lighter explain
+K5.pen.100 death life y15 y14 y13 y12 y11 y10
+K5.pen.110 life y15 y14 y13 y12 y11 y10 y9 y8 y7
+K5.pen.200 death life y15 y14 y13 y12 y11 y10
+K5.pen.210 life y15 y14 y13 y12 y11 y10 y9 y8 y7
+K5.death.020 full short stray
+K5.sum.030 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 y28 y29 y30
+K5.write.210 whole ten skip
+K5.write.220 some none over
+K5.write.230 no wrench coat
+K5.free.020 free bail keep
+K5.say.020 full main why
+K5.say.080 right short skip
+K5.bye.030 feel none later
+K5.write.020 most note mine
+K5.write.100 fine few bad silent
+K5.write.200 each brief skip
+K5.write.240 direct maybe blank
+K5.write.250 three two public
+K5.write.300 fine few punish
+K5.free.010 burden trust other

@@ -203,8 +203,9 @@ export const nodes: Node[] = [
   { id: 'M2.argue.010', cam: 'prosecutor', step: '辯論', who: 'prosecutor_inv', law: ['刑訴§289Ⅰ①', '刑法§13Ⅱ'], text: '他沒有見過對方，還是把卡片和密碼都交出去。出了事也無所謂，這就是不確定故意。', next: 'M2.argue.020' },
   { id: 'M2.argue.020', if: aided, cam: 'defender', who: 'defender', law: ['刑訴§289Ⅰ③', '刑法§14Ⅱ'], text: '想到有風險，和出了事也無所謂，中間還有一段路。檢察官沒有證明他走完了。', next: 'M2.argue.030' },
   { id: 'M2.argue.030', if: no(aided), cam: 'defendant', who: 'fan', law: ['刑訴§289Ⅰ②'], text: '我不會講法律。我那時候只是想，把卡費還掉。', next: 'M2.argue.040' },
-  { id: 'M2.argue.040', cam: 'crowd', who: 'su', anim: { su: 'sit' }, law: ['刑訴§289Ⅱ'], text: '我不知道他有沒有騙我。我只知道，那十二萬，我存了六年。', next: 'M2.last.010' },
-  { id: 'M2.last.010', cam: 'defendant', step: '最後陳述', stage: [{ hold: 'paper', who: 'fan' }], anim: { fan: 'stand' }, law: ['刑訴§290'], text: '你問他最後還有沒有話要說。范育誠站起來，拿出一張寫滿字的紙，念得很慢。',
+  { id: 'M2.argue.040', cam: 'crowd', who: 'su', anim: { su: 'sit' }, law: ['刑訴§289Ⅱ'], text: '我不知道他有沒有騙我。我只知道，那十二萬，我存了六年。', next: 'M2.last.005' },
+  { id: 'M2.last.005', cam: 'defendant', step: '最後陳述', stage: [{ hold: 'paper', who: 'fan' }], anim: { fan: 'stand' }, law: ['刑訴§290'], text: '你問他最後還有沒有話要說。范育誠站起來，拿出一張寫滿字的紙。', next: 'M2.last.010' },
+  { id: 'M2.last.010', cam: 'defendant', law: ['刑訴§290'], text: '他念得很慢，念完一行，要停下來找下一行在哪裡。',
     choices: [
       { id: 'listen', text: '讓他念完。', verdict: 'ok', law: ['刑訴§290'],
         why: '這是法律留給他的最後一次機會。說得好不好、重複不重複，都是他要對你說的話。', set: [set('last', 'listen')], next: 'M2.last.020' },

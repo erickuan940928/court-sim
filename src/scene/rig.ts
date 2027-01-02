@@ -51,7 +51,7 @@ export class Rig {
       return typeof to === 'string' ? people.faceAt(to) : undefined;
     };
     stage.onFrame = (dt) => {
-      this.time += dt;
+      this.time = performance.now() / 1000; // 聲音照真正的時間播，落槌也要，畫面頓了才不會對不上（P19）
       people.update(dt, stage.quality.freezeGallery);
       court?.openGate(people.gate);
       this.swing();
@@ -128,7 +128,8 @@ export class Rig {
   /** 敲幾下。回傳敲完要幾秒 */
   gavel(times: number): number {
     if (!this.court && ![...this.rooms.values()].some((r) => r.liftGavel)) return 0;
-    for (let i = 0; i < times; i++) this.strikes.push(this.time + i * STRIKE_GAP);
+    const now = performance.now() / 1000;
+    for (let i = 0; i < times; i++) this.strikes.push(now + i * STRIKE_GAP);
     return times * STRIKE_GAP;
   }
   private swing() {
