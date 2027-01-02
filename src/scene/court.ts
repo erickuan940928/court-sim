@@ -12,6 +12,8 @@ export interface Court {
   group: THREE.Group;
   /** 玩家坐在審判長位置時，隱藏自己的椅子、螢幕與名牌 */
   hidePresiding: (hidden: boolean) => void;
+  /** 一位法官審理：法檯上只放一面「法官」名牌（P18） */
+  solo: (on: boolean) => void;
   /** 欄杆中央的活動門，0 是關、1 是開 */
   openGate: (k: number) => void;
   /** 法槌抬起的程度，0 是放在槌座上 */
@@ -35,9 +37,16 @@ export function createCourt(materials: MaterialSet): Court {
   const top = PLATFORM.height + DESK_TOP;
   const benchZ = DESKS.bench.at[1];
   F.lowMonitor(own, 0.62, benchZ - 0.12, top, -0.3);
-  plate(own, '審判長', 0, top, benchZ + 0.28);
+  const chief = new Builder(), single = new Builder(), sides = new Builder();
+  plate(chief, '審判長', 0, top, benchZ + 0.28);
+  plate(single, '法官', 0, top, benchZ + 0.28);
+  for (const s of [-1, 1]) plate(sides, '法官', s * 1.7, top, benchZ + 0.28);
   const ownGroup = meshes(own);
-  group.add(ownGroup);
+  const [chiefPlate, singlePlate, sidePlates] = [meshes(chief), meshes(single), meshes(sides)];
+  group.add(ownGroup, chiefPlate, singlePlate, sidePlates);
+  let alone = false, away = false;
+  const plates = () => { chiefPlate.visible = !alone && !away; singlePlate.visible = alone && !away; sidePlates.visible = !alone; };
+  plates();
 
   const hammer = new Builder();
   F.gavel(hammer);
@@ -71,8 +80,10 @@ export function createCourt(materials: MaterialSet): Court {
       }
     },
     liftGavel(k) { gavelGroup.rotation.x = -0.7 * k; },
+    solo(on) { alone = on; plates(); },
     hidePresiding(hidden) {
       ownGroup.visible = !hidden;
+      away = hidden; plates();
       for (const m of judgeChairs) m.count = hidden ? 2 : 3;
     },
     dispose,
@@ -132,7 +143,6 @@ function bench(b: Builder) {
   const top = height + DESK_TOP;
   const z = desk.at[1];
   for (const s of [-1, 1]) {
-    plate(b, '法官', s * 1.7, top, z + 0.28);
     F.lowMonitor(b, s * 2.32, z - 0.12, top, s * -0.3);
     F.microphone(b, s * 1.35, z + 0.1, top);
   }

@@ -375,3 +375,4 @@ P7b 的五個在這兩個大小都試拍過：物件都在對話框上面。`scr
 
 - P17a：`fan`（Male_Adult_02 換衣服顏色）坐 `defendant`，`su`（Business_Female_02 換衣服顏色）坐 `guest7`。一位法官審理時，法檯上不放人，鏡位用 `bench`，不要用 `gallery`、`judges`、`presiding`。物件 `bankCard`、`mailSlip`、`cardCharge`、`bankOut`、`bankLeft`、`loanChat` 放辦公室的 `desk`。
 - P17b：沿用 P17a 的安排。有扶助律師時 `defender` 坐 `defender`；蘇玉琴作證時從 `public` 走到 `witness`，結束後回 `guest7`。新物件放在 `bench`（法庭）或 `desk`（辦公室）。
+- P18：`case` 是 `card` 的章節，法檯中間的名牌是「法官」，兩側不放名牌。`judges` 直放的視角 74 度。開特大字時看物件的鏡位在 `shots.ts` 的 `ROOMY`，`port` 是直放。

@@ -22,6 +22,7 @@ export const makeShow: ShowMaker = async (view, settings, first, progress) => {
   view.prepend(host);
   const veil = view.querySelector<HTMLElement>('.veil')!;
   const rig = new Rig(host, first.game.state.view.cam, mobile, scenesIn(story));
+  rig.solo(story.chapter.case === 'card'); // 這個案件只有一位法官
   const { stage, people } = rig;
   const old = settings.onChange;
   let quality: string | undefined;

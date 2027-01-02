@@ -32,7 +32,7 @@ export function openSheet(host: HTMLElement, title: string, body: Node[], onclos
     (e.shiftKey ? all.at(-1) : all[0])?.focus();
   };
   const shut = button('關閉', close);
-  const sheet = h('aside', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+  const sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
     h('header', {}, h('h2', {}, title), shut), h('div', { class: 'body', tabindex: '0' }, ...body));
   const others = [...host.children].filter((e): e is HTMLElement => e instanceof HTMLElement && !e.inert);
   for (const e of others) e.inert = true;

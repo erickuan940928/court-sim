@@ -68,7 +68,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
     button('設定', () => open('設定', settingsBody(settings, [button('回首頁', o.onHome, 'ghost')]))));
   const edge = h('div', { class: 'edge', hidden: true });
   const live = h('p', { class: 'sr', 'aria-live': 'polite' });
-  let bottom = h('section', { class: 'bottom' });
+  let bottom = h('section', { 'aria-label': '對話與選項', class: 'bottom' });
   const game = h('div', { class: 'game play' }, view, top, edge, live, bottom);
   root.replaceChildren(game);
 
@@ -155,7 +155,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       const { late, seconds } = node.widget;
       const { nodes, left } = objectionText(node.widget, titles);
       live.textContent = '';
-      fresh = h('section', { class: 'bottom pick objection' }, h('div', { class: 'say', role: 'alert' }, ...nodes), list);
+      fresh = h('section', { 'aria-label': '對話與選項', class: 'bottom pick objection' }, h('div', { class: 'say', role: 'alert' }, ...nodes), list);
       bottom.replaceWith(fresh);
       bottom = fresh;
       showChoices();
@@ -166,7 +166,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       const { form } = node.widget;
       const paper = warrantPaper(form, node.id, (id) => state.choices.filter((c) => c.node === id).at(-1)?.choice, (c) => test(c, state), (t) => fill(t, state));
       live.textContent = node.text ?? '';
-      fresh = h('section', { class: `bottom pick form${state.view.cam === 'asked' ? ' beside' : ''}` }, h('div', { class: 'say', tabindex: '0', 'aria-label': form.title }, paper, law && h('p', { class: 'slip-law' }, law)), list);
+      fresh = h('section', { 'aria-label': '對話與選項', class: `bottom pick form${state.view.cam === 'asked' ? ' beside' : ''}` }, h('div', { class: 'say', tabindex: '0', 'aria-label': form.title }, paper, law && h('p', { class: 'slip-law' }, law)), list);
       bottom.replaceWith(fresh);
       bottom = fresh;
       showChoices();
@@ -210,7 +210,7 @@ export function play(root: HTMLElement, o: PlayOptions): () => void {
       const { view } = state;
       const look = LOOKS[view.cam] || Object.keys(view.held).length || Object.keys(view.items).length;
       list.hidden = true;
-      fresh = h('section', { class: `bottom${node.choices ? ' pick' : look ? ' look' : ''}${node.widget?.kind === 'vote' ? ' vote' : ''}${node.board ? ' tally' : ''}` }, say, node.choices ? list : foot);
+      fresh = h('section', { 'aria-label': '對話與選項', class: `bottom${node.choices ? ' pick' : look ? ' look' : ''}${node.widget?.kind === 'vote' ? ' vote' : ''}${node.board ? ' tally' : ''}` }, say, node.choices ? list : foot);
       if (node.choices && law) say.append(h('p', { class: 'side' }, law));
       bottom.replaceWith(fresh);
       bottom = fresh;

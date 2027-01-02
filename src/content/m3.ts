@@ -9,7 +9,7 @@
 //   comm 'yes' | 'no'                 折算標準               prob 'pay' | 'plain' | 'no'   緩刑
 //   tell 'ok' | 'law'                 宣判後怎麼說           main 主文    up 上級審（由 mainM、appealM 算出來）
 import type { Chapter, Choice, Cond, Doc, Effect, Ending, Node, RoleId, StageCue, WarrantForm } from '../engine/types';
-import { chapter as m2, docs as before, seen } from './m2.ts';
+import { aided, chapter as m2, docs as before, seen } from './m2.ts';
 
 export const chapter: Chapter = {
   id: 'M3', title: '第三章　主文', order: 3, case: 'card', after: 'M2', me: 'judge_b', ending: true,
@@ -28,7 +28,7 @@ const both = (...all: Cond[]): Cond => ({ all });
 const guilty = is('how', 'guilty'), clear = is('how', 'clear');
 const deal = (x: string): Cond => ({ eq: ['f.m2.deal', x] });
 const up = (x: string): Cond => is('up.how', x);
-const court: StageCue[] = [{ clear: true }, { audience: 3 }, { remove: 'citizen_2' }, { put: 'su', seat: 'guest7' }, { put: 'clerk', seat: 'clerk' }, { put: 'prosecutor_inv', seat: 'prosecutor' }, { put: 'fan', seat: 'defendant' }, { put: 'bailiff', seat: 'bailiff' }, { all: 'stand' }];
+const court: StageCue[] = [{ clear: true }, { audience: 3 }, { remove: 'citizen_2' }, { put: 'su', seat: 'guest7' }, { put: 'clerk', seat: 'clerk' }, { put: 'prosecutor_inv', seat: 'prosecutor' }, { put: 'fan', seat: 'defendant' }, { put: 'bailiff', seat: 'bailiff' }];
 
 // ── 理由草稿：查到的情節一項一項寫。同一項有不利、有利兩種，每局只會出現一種 ──
 type Clue = 'out' | 'ask' | 'loan' | 'late';
@@ -68,7 +68,7 @@ export const nodes: Node[] = [
     ] },
   { id: 'M3.talk.020', if: is('talk', 'ask'), cam: 'deskRight', who: 'judge_a_plain', law: ['憲法§80'], text: '這個我不能替你決定。……我沒有看過卷，也沒有看過他說話的樣子。', next: 'M3.talk.040' },
   { id: 'M3.talk.030', if: no(is('talk', 'ask')), cam: 'deskRight', who: 'judge_a_plain', text: '好。那你慢慢寫，不要太晚回去。', next: 'M3.talk.040' },
-  { id: 'M3.talk.040', fade: true, cam: 'deskTop', step: '一項一項寫', date: '2027-05-31 19:30', stage: [{ clear: true }, { lay: 'draft', at: 'desk' }], law: ['刑訴§310', '刑訴§155Ⅰ'], text: '你打開空白的草稿。查到的事情，一項一項寫下來：對他不利，還是對他有利？', next: rows[0]!.id },
+  { id: 'M3.talk.040', fade: true, cam: 'deskTop', step: '一項一項寫', date: '2027-05-31 19:30', stage: [{ clear: true }, { lay: 'draft', at: 'desk' }], law: ['刑訴§310', '刑訴§155Ⅰ'], text: '你打開草稿。查到的事情，一項一項寫下來：對他不利，還是對他有利？', next: rows[0]!.id },
   ...weigh,
   { id: 'M3.weigh.gap', if: any(no(seen.ask), no(seen.loan), no(seen.late)), cam: 'desk', law: ['刑訴§163Ⅱ'], text: '草稿上有空格。有些事你沒有查，判決裡寫不出來。讀的人也不會知道你沒有查。', next: 'M3.how.010' },
 
@@ -138,17 +138,19 @@ export const nodes: Node[] = [
         why: '緩刑是「得」宣告，不是一定要給。不給的話，在量刑的理由裡說明，他比較能明白。', set: [set('prob', 'no')], next: 'M3.write.010' },
     ] },
   { id: 'M3.write.010', cam: 'deskTop', step: '主文', date: '2027-05-31 23:10', set: [{ run: 'mainM' }], stage: [{ lay: 'soloVerdict', at: 'desk' }], law: ['刑訴§308'], text: '判決印出來了。最後只有一個簽名的位置，你簽上自己的名字。', next: 'M3.write.020' },
-  { id: 'M3.write.020', if: deal('late'), cam: 'deskTop', stage: [{ lay: 'dealPaper', at: 'desk' }], text: '旁邊是今天下午送來的調解筆錄：每個月三千元，分四十個月。蘇玉琴簽了名。', next: 'M3.say.010' },
+  { id: 'M3.write.020', if: deal('late'), cam: 'deskTop', stage: [{ lay: 'dealPaper', at: 'desk' }], text: '旁邊是今天下午送來的調解筆錄：每個月三千元，分四十個月。蘇玉琴簽了名。', next: 'M3.say.001' },
 
   // ── 6/3 宣判 ──
-  { id: 'M3.say.010', fade: true, scene: 'court', cam: 'bench', light: 'day', step: '宣判', date: '2027-06-03 10:00', stage: court, law: ['刑訴§225Ⅰ'], text: '全部的人都站著。你拿起判決，開始念主文。', next: 'M3.say.020' },
+  { id: 'M3.say.001', fade: true, scene: 'court', cam: 'bench', light: 'day', step: '宣判', date: '2027-06-03 10:00', stage: court, next: 'M3.say.002' },
+  { id: 'M3.say.002', if: aided, stage: [{ put: 'defender', seat: 'defender' }], next: 'M3.say.010' },
+  { id: 'M3.say.010', cam: 'bench', stage: [{ all: 'stand' }], law: ['刑訴§225Ⅰ'], text: '全部的人都站著。你拿起判決，開始念主文。', next: 'M3.say.020' },
   { id: 'M3.say.020', cam: 'defendant', law: ['刑訴§225Ⅰ', '刑訴§309'], text: '「{f.m3.main}」', next: 'M3.say.030' },
   { id: 'M3.say.030', if: guilty, cam: 'defendant', stage: [{ all: 'sit' }], who: 'fan', law: ['刑訴§225Ⅰ'], text: '所以……我也是騙他的人嗎？', next: 'M3.say.040',
     choices: [
       { id: 'ok', text: '說明：判決認定他幫了騙人的人，沒有說他動手騙。', verdict: 'ok', law: ['刑訴§225Ⅰ', '刑法§30Ⅰ'],
         why: '宣判要說明主文的意義，也要告知理由的要旨。他聽得懂，才能決定要不要上訴。', set: [set('tell', 'ok')], next: 'M3.say.050' },
       { id: 'law', text: '「理由都寫在判決書裡，你回去看。」', verdict: 'flaw', law: ['刑訴§225Ⅰ'],
-        why: '法律要你當庭說明意義和理由的要旨。他等了兩個多月，得到的是一句回去看。', set: [set('tell', 'law')], next: 'M3.say.060' },
+        why: '法律要你當庭說明意義和理由的要旨。他等了三個月，得到的是一句回去看。', set: [set('tell', 'law')], next: 'M3.say.060' },
     ] },
   { id: 'M3.say.040', if: clear, cam: 'crowd', stage: [{ all: 'sit' }], who: 'su', anim: { su: 'sit' }, law: ['刑訴§225Ⅰ'], text: '他沒有罪？那我的錢，到底是誰拿走的？', next: 'M3.say.050',
     choices: [

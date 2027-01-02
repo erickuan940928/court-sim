@@ -122,6 +122,9 @@ export class Rig {
     if (picture !== this.picture) this.screens.show(this.picture = picture);
   }
 
+  /** 一位法官審理的案件（P18） */
+  solo(on: boolean) { this.court?.solo(on); }
+
   /** 敲幾下。回傳敲完要幾秒 */
   gavel(times: number): number {
     if (!this.court && ![...this.rooms.values()].some((r) => r.liftGavel)) return 0;

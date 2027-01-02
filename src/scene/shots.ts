@@ -22,7 +22,7 @@ export const SHOTS: Record<ShotId, Shot> = {
   ...SHOP_CAMS, ...WORKS_CAMS, ...CAR_CAMS, ...HOTEL_CAMS, ...SUSPECT_CAMS, ...HOLDING_CAMS, ...INTAKE_CAMS, ...CELL_CAMS, ...JAIL_MEET_CAMS, ...VISIT_CAMS, ...PRISON_MEET_CAMS, ...CLERK_CAMS, ...JUROR_CAMS, // 被告線（P13a、P13b）
   ...CAMS, // 國民法官路線的三個場景（P8a）
   bench: { from: [0, 1.95, -9.2], to: [0, 0.95, -2.5], fov: [50, 62] },
-  judges: { from: [0, 1.7, -3.2], to: [0, 1.35, -7.9], fov: [42, 60] },
+  judges: { from: [0, 1.7, -3.2], to: [0, 1.35, -7.9], fov: [42, 74] },
   gallery: { from: [0, 2.6, 6.3], to: [0, 0.95, -6], fov: [50, 62] },
   defense: { from: [-0.6, 1.5, -4.6], to: [-3.65, 1.2, -3.5], fov: [42, 60], lift: true },
   witness: { from: [0.9, 1.5, -4.9], to: 'witness', fov: [36, 46], lift: true },
@@ -66,7 +66,9 @@ export interface Pose { from: Vec3; to: Vec3; fov: number }
 /** 開「特大」字時對話框比較高。看法庭螢幕、候選人號碼牌的鏡位拉遠一些、往上一些，才不會被擋住（P12d、P12e）。[視角的倍數, 往上移的比例] */
 const ROOMY: Partial<Record<ShotId, { land: readonly [number, number]; port?: readonly [number, number] }>> = { screen: { land: [1.52, 0.37] }, cScreen: { land: [1.52, 0.37] }, asked: { land: [1.42, 0.22], port: [1.1, 0.6] },
   // 被告線看物件的鏡位，選項出現以後也看得到（P13b）
-  fsBoss: { land: [1.42, 0.42] }, mtChief: { land: [1.3, 0.36] }, shTop: { land: [1.5, 0.5] }, carSeat: { land: [1.5, 0.5] }, hoTop: { land: [1.5, 0.62] }, wkTop: { land: [1.5, 0.5] }, hdBench: { land: [1.5, 0.5] }, inTop: { land: [1.5, 0.5] }, ceTop: { land: [1.5, 0.5] }, vwTop: { land: [1.5, 0.5] }, jvTop: { land: [1.5, 0.5] }, crTop: { land: [1.5, 0.5] }, crVisitor: { land: [1.42, 0.42] }, recTop: { land: [1.75, 0.34] }, fsTop: { land: [1.5, 0.5] }, myTop: { land: [1.5, 0.5] }, rvTop: { land: [1.5, 0.4] }, c5Top: { land: [1.5, 0.4] }, ssLawyer: { land: [1.3, 0.36] }, jsSeat: { land: [1.38, 0.44] }, stDefendant: { land: [1.62, 0.56] }, chGuard: { land: [1.45, 0.5] }, stTop: { land: [1.45, 0.62], port: [1.15, 0.62] } };
+  fsBoss: { land: [1.42, 0.42] }, mtChief: { land: [1.3, 0.36] }, shTop: { land: [1.5, 0.5] }, carSeat: { land: [1.5, 0.5] }, hoTop: { land: [1.5, 0.62], port: [1.15, 0.86] }, wkTop: { land: [1.5, 0.5] }, hdBench: { land: [1.5, 0.5] }, inTop: { land: [1.5, 0.5] }, ceTop: { land: [1.5, 0.5], port: [1.15, 0.62] }, vwTop: { land: [1.5, 0.5] }, jvTop: { land: [1.5, 0.5] }, crTop: { land: [1.5, 0.5], port: [1.15, 0.62] }, crVisitor: { land: [1.42, 0.42] }, recTop: { land: [1.75, 0.34] }, fsTop: { land: [1.5, 0.5], port: [1.15, 0.62] }, myTop: { land: [1.5, 0.5], port: [1.15, 0.62] }, rvTop: { land: [1.5, 0.4], port: [1.15, 0.62] }, c5Top: { land: [1.5, 0.4], port: [1.15, 0.62] }, ssLawyer: { land: [1.3, 0.36] }, jsSeat: { land: [1.38, 0.44] }, stDefendant: { land: [1.62, 0.56] }, chGuard: { land: [1.45, 0.5] }, stTop: { land: [1.45, 0.62], port: [1.15, 0.62] },
+  // 直放開特大字，選項把桌上的東西蓋掉一半（P18）
+  deskTop: { land: [1.25, 0.42], port: [1.15, 0.62] }, benchTop: { land: [1, 0.22], port: [1.15, 0.62] }, cBenchTop: { land: [1, 0.22], port: [1.15, 0.62] }, tableTop: { land: [1, 0.22], port: [1.15, 0.62] }, plantTop: { land: [1, 0.22], port: [1.15, 0.62] } };
 const roomy = (id: ShotId, portrait: boolean) => {
   if (!ROOMY[id] || typeof window === 'undefined' || document.documentElement.dataset['size'] !== 'xl') return undefined;
   return portrait ? ROOMY[id].port : window.innerHeight < 480 ? ROOMY[id].land : undefined; // 橫放只有手機需要

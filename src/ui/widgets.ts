@@ -62,7 +62,7 @@ export function clockPanel(ask: string, w: Extract<Widget, { kind: 'clock' }>, l
   const list = more(h('ol', { class: 'rows', tabindex: '-1', 'aria-label': '點一下，標成不計入' }, ...rows.map((r) => h('li', {}, r.b))));
   return {
     list,
-    panel: h('section', { class: 'bottom clock' },
+    panel: h('section', { 'aria-label': '對話與選項', class: 'bottom clock' },
       h('div', { class: 'sum' }, h('p', { class: 'ask' }, ask), meter, h('p', { class: 'calc', 'aria-live': 'polite' }, h('span', {}, '計入 ', big), small)),
       list, h('div', { class: 'foot' }, law, go)),
   };
@@ -88,7 +88,7 @@ export function cardsPanel(ask: string, w: Extract<Widget, { kind: 'cards' }>, t
     ...items.map((b) => h('li', {}, b))));
   return {
     list, toggle: (i: number) => items[i]?.click(), submit: () => go.click(),
-    panel: h('section', { class: 'bottom cards' }, h('div', { class: 'say' }, h('p', { class: 'narrate' }, ask)), list, h('div', { class: 'foot' }, law, go)),
+    panel: h('section', { 'aria-label': '對話與選項', class: 'bottom cards' }, h('div', { class: 'say' }, h('p', { class: 'narrate' }, ask)), list, h('div', { class: 'foot' }, law, go)),
   };
 }
 
